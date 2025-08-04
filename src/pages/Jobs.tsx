@@ -35,21 +35,33 @@ const Jobs = () => {
 
   const loadJobs = async () => {
     try {
-      // First get all active jobs
+      console.log('Loading active jobs from Supabase...');
+      
+      // Get all active jobs
       const { data: jobsData, error: jobsError } = await supabase
         .from("jobs")
         .select("*")
         .eq("status", "active")
         .order("created_at", { ascending: false });
 
-      if (jobsError) throw jobsError;
+      console.log('Jobs query result:', { jobsData, jobsError });
 
-      // Then get application counts for each job
+      if (jobsError) {
+        console.error('Error loading jobs:', jobsError);
+        throw jobsError;
+      }
+
+      // Get application counts for each job
       const { data: applicationsData, error: appsError } = await supabase
         .from("applications")
         .select("job_id");
 
-      if (appsError) throw appsError;
+      console.log('Applications query result:', { applicationsData, appsError });
+
+      if (appsError) {
+        console.error('Error loading applications:', appsError);
+        // Don't throw, continue without application counts
+      }
 
       // Count applications per job
       const applicationCounts = applicationsData?.reduce((acc, app) => {
@@ -63,12 +75,13 @@ const Jobs = () => {
         application_count: applicationCounts[job.id] || 0
       })) as Job[];
       
+      console.log('Final jobs with application counts:', jobsWithCounts);
       setJobs(jobsWithCounts || []);
     } catch (error) {
-      console.error("Error loading jobs:", error);
+      console.error("Error in loadJobs:", error);
       toast({
         title: "Error",
-        description: "Failed to load jobs",
+        description: "Failed to load jobs. Check console for details.",
         variant: "destructive",
       });
     } finally {
@@ -111,6 +124,9 @@ const Jobs = () => {
           <p className="text-xl text-muted-foreground max-w-3xl mx-auto">
             Experience the future of hiring. Apply with just your name and email, 
             then complete an AI interview to fast-track your application process.
+          </p>
+          <p className="text-sm text-muted-foreground mt-2">
+            Found {jobs.length} active positions
           </p>
         </div>
 

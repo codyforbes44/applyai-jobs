@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -53,20 +52,32 @@ const JobsManager = () => {
 
   const loadJobs = async () => {
     try {
-      // Get all jobs first
+      console.log('Loading jobs from Supabase...');
+      
+      // Get all jobs with a more explicit query
       const { data: jobsData, error: jobsError } = await supabase
         .from('jobs')
         .select('*')
         .order('created_at', { ascending: false });
 
-      if (jobsError) throw jobsError;
+      console.log('Jobs query result:', { jobsData, jobsError });
+
+      if (jobsError) {
+        console.error('Error loading jobs:', jobsError);
+        throw jobsError;
+      }
       
-      // Get application counts separately to avoid relationship issues
+      // Get application counts separately
       const { data: applicationCounts, error: countError } = await supabase
         .from('applications')
         .select('job_id');
         
-      if (countError) throw countError;
+      console.log('Application counts query result:', { applicationCounts, countError });
+        
+      if (countError) {
+        console.error('Error loading application counts:', countError);
+        // Don't throw here, just log and continue with zero counts
+      }
       
       // Count applications per job
       const counts = applicationCounts?.reduce((acc, app) => {
@@ -82,13 +93,13 @@ const JobsManager = () => {
         salary_range: job.salary_range || ''
       })) || [];
       
+      console.log('Final jobs with counts:', jobsWithCounts);
       setJobs(jobsWithCounts);
-      console.log('Loaded jobs:', jobsWithCounts);
     } catch (error) {
-      console.error('Error loading jobs:', error);
+      console.error('Error in loadJobs:', error);
       toast({
         title: "Error",
-        description: "Failed to load jobs",
+        description: "Failed to load jobs. Check console for details.",
         variant: "destructive",
       });
     } finally {
@@ -240,7 +251,7 @@ const JobsManager = () => {
         <div>
           <h3 className="text-lg font-semibold">Job Postings</h3>
           <p className="text-sm text-muted-foreground">
-            Manage your job postings and track applications
+            Manage your job postings and track applications ({jobs.length} jobs found)
           </p>
         </div>
         <Button onClick={openCreateDialog} variant="gradient">
