@@ -7,7 +7,6 @@ import { Link, useNavigate } from "react-router-dom";
 import Layout from "@/components/Layout";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
-
 interface Job {
   id: string;
   title: string;
@@ -22,42 +21,45 @@ interface Job {
   created_at: string;
   application_count?: number;
 }
-
 const Jobs = () => {
   const [jobs, setJobs] = useState<Job[]>([]);
   const [loading, setLoading] = useState(true);
-  const { toast } = useToast();
+  const {
+    toast
+  } = useToast();
   const navigate = useNavigate();
-
   useEffect(() => {
     loadJobs();
   }, []);
-
   const loadJobs = async () => {
     try {
       console.log('Loading active jobs from Supabase...');
-      
+
       // Force fresh data by disabling cache
-      const { data: jobsData, error: jobsError } = await supabase
-        .from("jobs")
-        .select("*")
-        .eq("status", "active")
-        .order("created_at", { ascending: false });
-
-      console.log('Jobs query result:', { jobsData, jobsError });
-
+      const {
+        data: jobsData,
+        error: jobsError
+      } = await supabase.from("jobs").select("*").eq("status", "active").order("created_at", {
+        ascending: false
+      });
+      console.log('Jobs query result:', {
+        jobsData,
+        jobsError
+      });
       if (jobsError) {
         console.error('Error loading jobs:', jobsError);
         throw jobsError;
       }
 
       // Get application counts for each job
-      const { data: applicationsData, error: appsError } = await supabase
-        .from("applications")
-        .select("job_id");
-
-      console.log('Applications query result:', { applicationsData, appsError });
-
+      const {
+        data: applicationsData,
+        error: appsError
+      } = await supabase.from("applications").select("job_id");
+      console.log('Applications query result:', {
+        applicationsData,
+        appsError
+      });
       if (appsError) {
         console.error('Error loading applications:', appsError);
         // Don't throw, continue without application counts
@@ -74,7 +76,6 @@ const Jobs = () => {
         ...job,
         application_count: applicationCounts[job.id] || 0
       })) as Job[];
-      
       console.log('Final jobs with application counts:', jobsWithCounts);
       setJobs(jobsWithCounts || []);
     } catch (error) {
@@ -82,13 +83,12 @@ const Jobs = () => {
       toast({
         title: "Error",
         description: "Failed to load jobs. Check console for details.",
-        variant: "destructive",
+        variant: "destructive"
       });
     } finally {
       setLoading(false);
     }
   };
-
   const handleApply = (jobId: string) => {
     navigate(`/apply/${jobId}`);
   };
@@ -99,7 +99,6 @@ const Jobs = () => {
       console.log('Page focus detected, refreshing jobs data...');
       loadJobs();
     };
-
     const handleVisibilityChange = () => {
       if (!document.hidden) {
         console.log('Page visibility change detected, refreshing jobs data...');
@@ -113,39 +112,31 @@ const Jobs = () => {
 
     // Initial load
     loadJobs();
-
     return () => {
       window.removeEventListener('focus', handleFocus);
       document.removeEventListener('visibilitychange', handleVisibilityChange);
     };
   }, []);
-
   const formatTimeAgo = (dateString: string) => {
     const date = new Date(dateString);
     const now = new Date();
     const diffInDays = Math.floor((now.getTime() - date.getTime()) / (1000 * 60 * 60 * 24));
-    
     if (diffInDays === 0) return "Today";
     if (diffInDays === 1) return "1 day ago";
     if (diffInDays < 7) return `${diffInDays} days ago`;
     if (diffInDays < 30) return `${Math.floor(diffInDays / 7)} weeks ago`;
     return `${Math.floor(diffInDays / 30)} months ago`;
   };
-
   if (loading) {
-    return (
-      <Layout>
+    return <Layout>
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
           <div className="flex items-center justify-center min-h-[400px]">
             <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
           </div>
         </div>
-      </Layout>
-    );
+      </Layout>;
   }
-
-  return (
-    <Layout>
+  return <Layout>
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* Hero Section */}
         <div className="text-center mb-8 sm:mb-12">
@@ -177,7 +168,7 @@ const Jobs = () => {
                 <Zap className="h-6 w-6 text-primary" />
               </div>
               <h3 className="font-semibold mb-2">AI Interview</h3>
-              <p className="text-sm text-muted-foreground">40-minute automated interview available 24/7</p>
+              <p className="text-sm text-muted-foreground">Automated interview available 24/7</p>
             </div>
             <div className="text-center">
               <div className="w-12 h-12 bg-primary/20 rounded-full flex items-center justify-center mx-auto mb-3">
@@ -190,8 +181,7 @@ const Jobs = () => {
         </div>
 
         {/* Job Listings */}
-        {jobs.length === 0 ? (
-          <Card className="text-center py-12">
+        {jobs.length === 0 ? <Card className="text-center py-12">
             <CardContent>
               <Briefcase className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
               <h3 className="text-lg font-semibold mb-2">No active positions</h3>
@@ -202,11 +192,8 @@ const Jobs = () => {
                 <Link to="/">Return Home</Link>
               </Button>
             </CardContent>
-          </Card>
-        ) : (
-          <div className="space-y-4 sm:space-y-6">
-            {jobs.map((job) => (
-              <Card key={job.id} className="shadow-lg hover:shadow-xl transition-all duration-300 border-border/50">
+          </Card> : <div className="space-y-4 sm:space-y-6">
+            {jobs.map(job => <Card key={job.id} className="shadow-lg hover:shadow-xl transition-all duration-300 border-border/50">
                 <CardHeader>
                   <div className="flex flex-col lg:flex-row lg:justify-between lg:items-start gap-4">
                     <div className="flex-1">
@@ -217,12 +204,7 @@ const Jobs = () => {
                       <Badge variant="secondary" className="w-fit">
                         {job.job_type.replace("_", " ")}
                       </Badge>
-                      <Button
-                        onClick={() => handleApply(job.id)}
-                        variant="gradient" 
-                        size="sm"
-                        className="w-full sm:w-auto"
-                      >
+                      <Button onClick={() => handleApply(job.id)} variant="gradient" size="sm" className="w-full sm:w-auto">
                         Apply Now
                       </Button>
                     </div>
@@ -233,12 +215,10 @@ const Jobs = () => {
                       <MapPin className="h-4 w-4" />
                       {job.location}
                     </div>
-                    {job.salary_range && (
-                      <div className="flex items-center gap-1">
+                    {job.salary_range && <div className="flex items-center gap-1">
                         <DollarSign className="h-4 w-4" />
                         {job.salary_range}
-                      </div>
-                    )}
+                      </div>}
                     <div className="flex items-center gap-1">
                       <Clock className="h-4 w-4" />
                       {formatTimeAgo(job.created_at)}
@@ -257,24 +237,20 @@ const Jobs = () => {
                     <div>
                       <h4 className="font-semibold mb-2">Requirements:</h4>
                       <ul className="text-sm text-muted-foreground space-y-1">
-                        {job.requirements.map((req, idx) => (
-                          <li key={idx} className="flex items-center gap-2">
+                        {job.requirements.map((req, idx) => <li key={idx} className="flex items-center gap-2">
                             <div className="w-1.5 h-1.5 bg-primary rounded-full" />
                             {req}
-                          </li>
-                        ))}
+                          </li>)}
                       </ul>
                     </div>
                     
                     <div>
                       <h4 className="font-semibold mb-2">Benefits:</h4>
                       <ul className="text-sm text-muted-foreground space-y-1">
-                        {job.benefits.map((benefit, idx) => (
-                          <li key={idx} className="flex items-center gap-2">
+                        {job.benefits.map((benefit, idx) => <li key={idx} className="flex items-center gap-2">
                             <div className="w-1.5 h-1.5 bg-success rounded-full" />
                             {benefit}
-                          </li>
-                        ))}
+                          </li>)}
                       </ul>
                     </div>
                   </div>
@@ -285,23 +261,14 @@ const Jobs = () => {
                     <div className="text-sm text-muted-foreground text-center lg:text-left">
                       AI interview takes ~40 minutes • Response within 48 hours
                     </div>
-                    <Button 
-                      onClick={() => handleApply(job.id)}
-                      variant="gradient" 
-                      size="lg"
-                      className="w-full lg:w-auto"
-                    >
+                    <Button onClick={() => handleApply(job.id)} variant="gradient" size="lg" className="w-full lg:w-auto">
                       Apply Now with AI Interview
                     </Button>
                   </div>
                 </CardFooter>
-              </Card>
-            ))}
-          </div>
-        )}
+              </Card>)}
+          </div>}
       </div>
-    </Layout>
-  );
+    </Layout>;
 };
-
 export default Jobs;
