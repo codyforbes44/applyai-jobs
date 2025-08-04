@@ -34,10 +34,10 @@ const Index = () => {
           <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="text-center mb-8">
               <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold text-foreground mb-3 sm:mb-4">
-                Find your next job with AI
+                Find your next job with AI-powered interviews
               </h1>
               <p className="text-base sm:text-lg text-muted-foreground max-w-2xl mx-auto">
-                Apply instantly and get interviewed by AI. Fast, fair, and available 24/7.
+                Skip traditional applications. Start your live AI interview instantly. Available 24/7.
               </p>
             </div>
 
@@ -119,8 +119,8 @@ const Index = () => {
                 <div className="text-sm text-muted-foreground">Fair Evaluation</div>
               </div>
               <div>
-                <div className="text-2xl sm:text-3xl font-bold text-primary">1 Min</div>
-                <div className="text-sm text-muted-foreground">To Apply</div>
+                <div className="text-2xl sm:text-3xl font-bold text-primary">Instant</div>
+                <div className="text-sm text-muted-foreground">Interview Access</div>
               </div>
             </div>
           </div>
@@ -131,32 +131,24 @@ const Index = () => {
           <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="text-center mb-12">
               <h2 className="text-2xl sm:text-3xl font-bold mb-4">How it works</h2>
-              <p className="text-lg text-muted-foreground">Get hired in 3 simple steps</p>
+              <p className="text-lg text-muted-foreground">Get interviewed and hired in 2 simple steps</p>
             </div>
             
-            <div className="grid md:grid-cols-3 gap-8">
+            <div className="grid md:grid-cols-2 gap-8">
               <div className="text-center">
                 <div className="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-4">
                   <span className="text-2xl font-bold text-primary">1</span>
                 </div>
-                <h3 className="text-xl font-semibold mb-3">Search & Apply</h3>
-                <p className="text-muted-foreground">Find jobs that match your skills. Apply instantly with just your name and email.</p>
+                <h3 className="text-xl font-semibold mb-3">Find & Start Interview</h3>
+                <p className="text-muted-foreground">Browse jobs and start your AI interview instantly. No applications, no waiting.</p>
               </div>
               
               <div className="text-center">
                 <div className="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-4">
                   <span className="text-2xl font-bold text-primary">2</span>
                 </div>
-                <h3 className="text-xl font-semibold mb-3">AI Interview</h3>
-                <p className="text-muted-foreground">Complete a personalized AI interview at your convenience, available 24/7.</p>
-              </div>
-              
-              <div className="text-center">
-                <div className="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-4">
-                  <span className="text-2xl font-bold text-primary">3</span>
-                </div>
                 <h3 className="text-xl font-semibold mb-3">Get Hired</h3>
-                <p className="text-muted-foreground">Receive feedback within 48 hours and connect directly with employers.</p>
+                <p className="text-muted-foreground">Complete your personalized interview and receive feedback within 48 hours. Connect directly with employers.</p>
               </div>
             </div>
           </div>
@@ -170,8 +162,8 @@ const Index = () => {
               <Card className="border-0 shadow-sm hover:shadow-md transition-all duration-300">
                 <CardContent className="p-6 text-center">
                   <Zap className="h-8 w-8 text-primary mx-auto mb-3" />
-                  <h3 className="font-semibold mb-2">Instant Applications</h3>
-                  <p className="text-sm text-muted-foreground">No lengthy forms or resume uploads needed</p>
+                  <h3 className="font-semibold mb-2">Instant Interviews</h3>
+                  <p className="text-sm text-muted-foreground">Start your interview immediately, no waiting</p>
                 </CardContent>
               </Card>
 
@@ -205,11 +197,11 @@ const Index = () => {
         {/* CTA Section */}
         <section className="py-12 sm:py-16">
           <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-            <h2 className="text-2xl sm:text-3xl font-bold mb-4">Ready to find your dream job?</h2>
-            <p className="text-lg text-muted-foreground mb-8">Join thousands of job seekers using AI-powered hiring</p>
+            <h2 className="text-2xl sm:text-3xl font-bold mb-4">Ready to start your AI interview?</h2>
+            <p className="text-lg text-muted-foreground mb-8">Join thousands using our revolutionary interview-first hiring process</p>
             <Button asChild size="lg" variant="gradient" className="px-8 py-4 text-lg">
               <Link to="/jobs">
-                Start your job search
+                Start interviewing now
                 <ArrowRight className="h-5 w-5 ml-2" />
               </Link>
             </Button>

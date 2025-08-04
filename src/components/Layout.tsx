@@ -17,7 +17,6 @@ const Layout = ({ children }: LayoutProps) => {
   const navigation = [
     { name: "Home", href: "/", icon: Home },
     { name: "Jobs", href: "/jobs", icon: FileText },
-    { name: "Applications", href: "/applications", icon: Users },
     { name: "Admin", href: "/admin", icon: Settings },
   ];
 
