@@ -28,6 +28,7 @@ const LiveInterview = () => {
   const [progress, setProgress] = useState(0);
   const [jobData, setJobData] = useState<any>(null);
   const [conversationId, setConversationId] = useState<string | null>(null);
+  const [interviewSessionId, setInterviewSessionId] = useState<string | null>(null);
 
   const conversation = useConversation({
     onConnect: () => {
@@ -60,12 +61,18 @@ const LiveInterview = () => {
           content: message.message,
           timestamp: Date.now()
         }]);
+        
+        // Record AI voice interaction
+        recordVoiceInteraction('agent', 'message', message.message);
       } else if (message.source === 'user' && message.message) {
         setMessages(prev => [...prev, {
           type: 'user',
           content: message.message,
           timestamp: Date.now()
         }]);
+        
+        // Record user voice interaction
+        recordVoiceInteraction('candidate', 'message', message.message);
       }
     },
     onError: (error) => {
@@ -114,10 +121,49 @@ const LiveInterview = () => {
     }
   };
 
+  const recordVoiceInteraction = async (speaker: 'agent' | 'candidate' | 'system', interactionType: string, content?: string, metadata: any = {}) => {
+    if (!conversationId || !interviewSessionId) return;
+    
+    try {
+      await supabase.functions.invoke('record-voice-interaction', {
+        body: {
+          interviewSessionId,
+          conversationId,
+          agentId: "agent_3001k1v7zbqdf80txwzf51e209rm",
+          interactionType,
+          speaker,
+          content,
+          metadata
+        }
+      });
+    } catch (error) {
+      console.error('Error recording voice interaction:', error);
+      // Don't show error to user as this is background logging
+    }
+  };
+
   const initializeInterview = async () => {
     try {
       // Request microphone permission
       await navigator.mediaDevices.getUserMedia({ audio: true });
+      
+      // Create interview session in database first
+      const { data: sessionData, error: sessionError } = await supabase
+        .from('interview_sessions')
+        .insert({
+          application_id: '00000000-0000-0000-0000-000000000000', // Placeholder - you might want to create a proper application flow
+          status: 'in_progress',
+          started_at: new Date().toISOString()
+        })
+        .select()
+        .single();
+
+      if (sessionError) {
+        console.error('Error creating interview session:', sessionError);
+        // Continue anyway - this shouldn't block the interview
+      } else {
+        setInterviewSessionId(sessionData.id);
+      }
       
       // Create job context for the agent
       const jobContext = `
@@ -167,6 +213,13 @@ Start the interview by welcoming the candidate and briefly introducing the role.
       
       setConversationId(id);
       
+      // Record conversation start
+      recordVoiceInteraction('system', 'conversation_started', 'Interview session started', {
+        jobId,
+        jobTitle: jobData.title,
+        company: jobData.company
+      });
+      
     } catch (error) {
       console.error('Error initializing interview:', error);
       toast({
@@ -186,8 +239,22 @@ Start the interview by welcoming the candidate and briefly introducing the role.
   };
 
   const endInterview = async () => {
+    // Record conversation end
+    recordVoiceInteraction('system', 'conversation_ended', 'Interview session ended');
+    
     await conversation.endSession();
     setInterviewStatus('completed');
+    
+    // Update interview session status
+    if (interviewSessionId) {
+      await supabase
+        .from('interview_sessions')
+        .update({
+          status: 'completed',
+          completed_at: new Date().toISOString()
+        })
+        .eq('id', interviewSessionId);
+    }
   };
 
   // Calculate progress based on interview duration from settings

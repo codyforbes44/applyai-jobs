@@ -332,6 +332,48 @@ export type Database = {
         }
         Relationships: []
       }
+      voice_agent_interactions: {
+        Row: {
+          agent_id: string | null
+          content: string | null
+          conversation_id: string | null
+          created_at: string
+          id: string
+          interaction_type: string
+          interview_session_id: string
+          metadata: Json | null
+          speaker: string
+          timestamp: string
+          updated_at: string
+        }
+        Insert: {
+          agent_id?: string | null
+          content?: string | null
+          conversation_id?: string | null
+          created_at?: string
+          id?: string
+          interaction_type?: string
+          interview_session_id: string
+          metadata?: Json | null
+          speaker: string
+          timestamp?: string
+          updated_at?: string
+        }
+        Update: {
+          agent_id?: string | null
+          content?: string | null
+          conversation_id?: string | null
+          created_at?: string
+          id?: string
+          interaction_type?: string
+          interview_session_id?: string
+          metadata?: Json | null
+          speaker?: string
+          timestamp?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       zapier_webhooks: {
         Row: {
           created_at: string

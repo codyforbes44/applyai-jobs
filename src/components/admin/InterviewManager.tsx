@@ -44,11 +44,26 @@ interface InterviewQuestion {
   created_at: string;
 }
 
+interface VoiceInteraction {
+  id: string;
+  interview_session_id: string;
+  conversation_id?: string;
+  agent_id?: string;
+  interaction_type: string;
+  speaker: 'agent' | 'candidate' | 'system';
+  content?: string;
+  timestamp: string;
+  metadata: any;
+  created_at: string;
+}
+
 const InterviewManager = () => {
   const [sessions, setSessions] = useState<InterviewSession[]>([]);
   const [questions, setQuestions] = useState<InterviewQuestion[]>([]);
+  const [voiceInteractions, setVoiceInteractions] = useState<VoiceInteraction[]>([]);
   const [loading, setLoading] = useState(true);
   const [selectedSession, setSelectedSession] = useState<InterviewSession | null>(null);
+  const [selectedSessionInteractions, setSelectedSessionInteractions] = useState<VoiceInteraction[]>([]);
   const [detailsOpen, setDetailsOpen] = useState(false);
   const [questionDialogOpen, setQuestionDialogOpen] = useState(false);
   const [editingQuestion, setEditingQuestion] = useState<InterviewQuestion | null>(null);
@@ -90,8 +105,17 @@ const InterviewManager = () => {
         .select('*')
         .order('created_at', { ascending: false });
 
+      // Load voice interactions
+      const voiceInteractionsResult = await supabase
+        .from('voice_agent_interactions')
+        .select('*')
+        .order('timestamp', { ascending: false });
+
+      console.log('Sessions query result:', sessionsResult);
       console.log('Questions query result:', questionsResult);
+      console.log('Voice interactions query result:', voiceInteractionsResult);
       console.log('Questions data length:', questionsResult.data?.length || 0);
+      console.log('Voice interactions data length:', voiceInteractionsResult.data?.length || 0);
       
       // Check current user session
       const { data: { session }, error: sessionError } = await supabase.auth.getSession();
@@ -105,6 +129,11 @@ const InterviewManager = () => {
       if (questionsResult.error) {
         console.error('Questions error:', questionsResult.error);
         throw questionsResult.error;
+      }
+
+      if (voiceInteractionsResult.error) {
+        console.error('Voice interactions error:', voiceInteractionsResult.error);
+        throw voiceInteractionsResult.error;
       }
 
       // Transform sessions data to match interface
@@ -124,17 +153,25 @@ const InterviewManager = () => {
         difficulty_level: question.difficulty_level as InterviewQuestion['difficulty_level']
       })) || [];
 
+      // Transform voice interactions data
+      const transformedVoiceInteractions = voiceInteractionsResult.data?.map(interaction => ({
+        ...interaction,
+        speaker: interaction.speaker as VoiceInteraction['speaker']
+      })) || [];
+
       console.log('Transformed sessions:', transformedSessions.length);
       console.log('Transformed questions:', transformedQuestions.length);
+      console.log('Transformed voice interactions:', transformedVoiceInteractions.length);
       console.log('Questions data preview:', transformedQuestions.slice(0, 2));
 
       setSessions(transformedSessions);
       setQuestions(transformedQuestions);
+      setVoiceInteractions(transformedVoiceInteractions);
       
       // Show success message with counts
       toast({
         title: "Data Loaded",
-        description: `Loaded ${transformedSessions.length} sessions and ${transformedQuestions.length} questions`,
+        description: `Loaded ${transformedSessions.length} sessions, ${transformedQuestions.length} questions, and ${transformedVoiceInteractions.length} voice interactions`,
       });
       
     } catch (error) {
@@ -186,6 +223,11 @@ const InterviewManager = () => {
 
   const showSessionDetails = (session: InterviewSession) => {
     setSelectedSession(session);
+    // Load interactions for this session
+    const sessionInteractions = voiceInteractions.filter(
+      interaction => interaction.interview_session_id === session.id
+    );
+    setSelectedSessionInteractions(sessionInteractions);
     setDetailsOpen(true);
   };
 
@@ -262,6 +304,7 @@ const InterviewManager = () => {
         <TabsList>
           <TabsTrigger value="sessions">Interview Sessions ({sessions.length})</TabsTrigger>
           <TabsTrigger value="questions">Question Bank ({questions.length})</TabsTrigger>
+          <TabsTrigger value="interactions">Voice Interactions ({voiceInteractions.length})</TabsTrigger>
         </TabsList>
         
         <TabsContent value="sessions" className="space-y-4">
@@ -422,6 +465,85 @@ const InterviewManager = () => {
             </CardContent>
           </Card>
         </TabsContent>
+
+        <TabsContent value="interactions" className="space-y-4">
+          <div className="flex justify-between items-center">
+            <div>
+              <h3 className="text-lg font-semibold">Voice Agent Interactions</h3>
+              <p className="text-sm text-muted-foreground">
+                View all ElevenLabs voice agent interactions across all interviews ({voiceInteractions.length} interactions)
+              </p>
+            </div>
+          </div>
+
+          <Card>
+            <CardContent className="p-0">
+              {voiceInteractions.length === 0 ? (
+                <div className="p-8 text-center text-muted-foreground">
+                  <MessageSquare className="h-12 w-12 mx-auto mb-4 opacity-50" />
+                  <h4 className="font-medium mb-2">No voice interactions found</h4>
+                  <p className="text-sm">
+                    Voice interactions will appear here when candidates start interviews with ElevenLabs voice agents.
+                  </p>
+                </div>
+              ) : (
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Session</TableHead>
+                      <TableHead>Speaker</TableHead>
+                      <TableHead>Type</TableHead>
+                      <TableHead>Content</TableHead>
+                      <TableHead>Timestamp</TableHead>
+                      <TableHead>Conversation ID</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {voiceInteractions.map((interaction) => {
+                      const session = sessions.find(s => s.id === interaction.interview_session_id);
+                      return (
+                        <TableRow key={interaction.id}>
+                          <TableCell>
+                            {session ? (
+                              <div>
+                                <div className="font-medium">{session.application.name}</div>
+                                <div className="text-sm text-muted-foreground">{session.application.job.title}</div>
+                              </div>
+                            ) : (
+                              <span className="text-muted-foreground">Unknown Session</span>
+                            )}
+                          </TableCell>
+                          <TableCell>
+                            <Badge variant={
+                              interaction.speaker === 'agent' ? 'default' : 
+                              interaction.speaker === 'candidate' ? 'secondary' : 'outline'
+                            }>
+                              {interaction.speaker}
+                            </Badge>
+                          </TableCell>
+                          <TableCell>
+                            <Badge variant="outline">{interaction.interaction_type}</Badge>
+                          </TableCell>
+                          <TableCell className="max-w-md">
+                            <p className="truncate">{interaction.content || '-'}</p>
+                          </TableCell>
+                          <TableCell>
+                            {new Date(interaction.timestamp).toLocaleString()}
+                          </TableCell>
+                          <TableCell>
+                            <span className="text-sm font-mono">
+                              {interaction.conversation_id ? interaction.conversation_id.slice(0, 8) + '...' : '-'}
+                            </span>
+                          </TableCell>
+                        </TableRow>
+                      );
+                    })}
+                  </TableBody>
+                </Table>
+              )}
+            </CardContent>
+          </Card>
+        </TabsContent>
       </Tabs>
 
       {/* Session Details Dialog */}
@@ -481,6 +603,51 @@ const InterviewManager = () => {
                   </CardHeader>
                   <CardContent>
                     <p className="text-sm">{selectedSession.feedback}</p>
+                  </CardContent>
+                </Card>
+              )}
+
+              {selectedSessionInteractions.length > 0 && (
+                <Card>
+                  <CardHeader>
+                    <CardTitle className="text-sm">Voice Agent Conversation</CardTitle>
+                    <p className="text-sm text-muted-foreground">
+                      {selectedSessionInteractions.length} interactions recorded
+                    </p>
+                  </CardHeader>
+                  <CardContent className="max-h-64 overflow-y-auto">
+                    <div className="space-y-3">
+                      {selectedSessionInteractions
+                        .sort((a, b) => new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime())
+                        .map((interaction) => (
+                          <div key={interaction.id} className={`flex gap-3 ${
+                            interaction.speaker === 'agent' ? 'justify-start' : 'justify-end'
+                          }`}>
+                            <div className={`max-w-[80%] p-3 rounded-lg ${
+                              interaction.speaker === 'agent' 
+                                ? 'bg-muted text-foreground' 
+                                : 'bg-primary text-primary-foreground'
+                            }`}>
+                              <div className="flex items-center gap-2 mb-1">
+                                <Badge variant={interaction.speaker === 'agent' ? 'secondary' : 'outline'} className="text-xs">
+                                  {interaction.speaker}
+                                </Badge>
+                                <span className="text-xs opacity-70">
+                                  {new Date(interaction.timestamp).toLocaleTimeString()}
+                                </span>
+                              </div>
+                              {interaction.content && (
+                                <p className="text-sm">{interaction.content}</p>
+                              )}
+                              {interaction.interaction_type !== 'message' && (
+                                <p className="text-xs opacity-70 mt-1">
+                                  {interaction.interaction_type}
+                                </p>
+                              )}
+                            </div>
+                          </div>
+                        ))}
+                    </div>
                   </CardContent>
                 </Card>
               )}
