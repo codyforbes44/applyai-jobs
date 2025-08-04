@@ -22,7 +22,7 @@ const Apply = () => {
     accommodationNeeded: false
   });
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     
     if (!formData.name || !formData.email) {
@@ -43,19 +43,56 @@ const Apply = () => {
       return;
     }
 
-    // Simulate application submission
     setStep(2);
-    
-    setTimeout(() => {
+
+    try {
+      // Submit application through API
+      const response = await fetch(`https://shfmhmreawwfjbaeiogp.supabase.co/functions/v1/submit-application`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          jobId,
+          name: formData.name,
+          email: formData.email,
+          accommodationNeeded: formData.accommodationNeeded
+        })
+      });
+
+      const result = await response.json();
+
+      if (!result.success) {
+        throw new Error(result.error || 'Failed to submit application');
+      }
+
       toast({
         title: "Application Submitted!",
-        description: "You'll receive an interview link within 24 hours.",
+        description: result.message,
         variant: "default"
       });
-      navigate(`/interview-scheduled/${jobId}`, { 
-        state: { applicantName: formData.name, email: formData.email } 
+
+      // Navigate to interview scheduled page after delay
+      setTimeout(() => {
+        navigate(`/interview-scheduled/${jobId}`, { 
+          state: { 
+            applicantName: formData.name, 
+            email: formData.email,
+            applicationId: result.applicationId,
+            interviewReady: result.interviewReady
+          } 
+        });
+      }, 2000);
+
+    } catch (error) {
+      console.error('Error submitting application:', error);
+      toast({
+        title: "Submission Failed",
+        description: error instanceof Error ? error.message : "Please try again.",
+        variant: "destructive"
       });
-    }, 2000);
+      setStep(1); // Go back to form
+    }
   };
 
   const jobTitles: { [key: string]: string } = {

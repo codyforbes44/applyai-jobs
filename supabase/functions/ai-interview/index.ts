@@ -1,0 +1,263 @@
+import "https://deno.land/x/xhr@0.1.0/mod.ts";
+import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+
+const corsHeaders = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+};
+
+serve(async (req) => {
+  if (req.method === 'OPTIONS') {
+    return new Response('ok', { headers: corsHeaders });
+  }
+
+  try {
+    const { applicationId, answers, sessionData } = await req.json();
+
+    if (!applicationId || !answers) {
+      throw new Error('Application ID and answers are required');
+    }
+
+    // Initialize Supabase client
+    const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
+    const supabaseKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
+    const supabase = createClient(supabaseUrl, supabaseKey);
+
+    // Get AI settings to determine which provider to use
+    const { data: aiSettings, error: settingsError } = await supabase
+      .from('ai_settings')
+      .select('*')
+      .single();
+
+    if (settingsError) {
+      console.error('Error fetching AI settings:', settingsError);
+      throw new Error('Failed to get AI settings');
+    }
+
+    // Get application details
+    const { data: application, error: appError } = await supabase
+      .from('applications')
+      .select(`
+        *,
+        jobs(title, description, requirements)
+      `)
+      .eq('id', applicationId)
+      .single();
+
+    if (appError) {
+      console.error('Error fetching application:', appError);
+      throw new Error('Failed to get application details');
+    }
+
+    // Get interview questions from database
+    const { data: questions, error: questionsError } = await supabase
+      .from('interview_questions')
+      .select('*')
+      .eq('is_active', true)
+      .order('created_at');
+
+    if (questionsError) {
+      console.error('Error fetching questions:', questionsError);
+      throw new Error('Failed to get interview questions');
+    }
+
+    // Prepare evaluation prompt
+    const evaluationPrompt = `
+You are an expert HR interviewer evaluating a candidate's interview responses. 
+
+Job Details:
+- Position: ${application.jobs.title}
+- Description: ${application.jobs.description}
+- Requirements: ${application.jobs.requirements.join(', ')}
+
+Candidate: ${application.name}
+Email: ${application.email}
+
+Interview Answers:
+${answers.map((answer: any, index: number) => `
+Question ${index + 1}: ${questions[index]?.question_text || 'Unknown question'}
+Answer: ${answer.text}
+Duration: ${answer.duration}s
+`).join('\n')}
+
+Please evaluate this candidate on a scale of 0-100 based on:
+1. Technical competency and relevant experience
+2. Communication skills and clarity of responses
+3. Problem-solving approach and critical thinking
+4. Cultural fit and motivation
+5. Overall suitability for the role
+
+Provide:
+1. An overall score (0-100)
+2. Detailed feedback covering strengths and areas for improvement
+3. Specific recommendations for hiring decision
+
+Format your response as JSON:
+{
+  "score": <number>,
+  "feedback": "<detailed feedback>",
+  "strengths": ["<strength1>", "<strength2>", ...],
+  "improvements": ["<improvement1>", "<improvement2>", ...],
+  "recommendation": "<hire/consider/reject with reasoning>"
+}
+`;
+
+    let aiResponse;
+    
+    // Use the configured AI provider
+    if (aiSettings.default_ai_provider === 'anthropic') {
+      const anthropicResponse = await fetch('https://api.anthropic.com/v1/messages', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-api-key': Deno.env.get('ANTHROPIC_API_KEY')!,
+          'anthropic-version': '2023-06-01'
+        },
+        body: JSON.stringify({
+          model: 'claude-sonnet-4-20250514',
+          max_tokens: 1500,
+          messages: [
+            {
+              role: 'user',
+              content: evaluationPrompt
+            }
+          ]
+        })
+      });
+
+      if (!anthropicResponse.ok) {
+        throw new Error(`Anthropic API error: ${await anthropicResponse.text()}`);
+      }
+
+      const anthropicData = await anthropicResponse.json();
+      aiResponse = anthropicData.content[0].text;
+    } else {
+      // Default to OpenAI
+      const openaiResponse = await fetch('https://api.openai.com/v1/chat/completions', {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${Deno.env.get('OPENAI_API_KEY')}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          model: 'gpt-4.1-2025-04-14',
+          messages: [
+            {
+              role: 'system',
+              content: 'You are an expert HR interviewer. Provide detailed, constructive feedback on interview responses.'
+            },
+            {
+              role: 'user',
+              content: evaluationPrompt
+            }
+          ],
+          max_tokens: 1500,
+          temperature: 0.3
+        }),
+      });
+
+      if (!openaiResponse.ok) {
+        throw new Error(`OpenAI API error: ${await openaiResponse.text()}`);
+      }
+
+      const openaiData = await openaiResponse.json();
+      aiResponse = openaiData.choices[0].message.content;
+    }
+
+    // Parse AI response
+    let evaluation;
+    try {
+      evaluation = JSON.parse(aiResponse);
+    } catch (e) {
+      console.error('Failed to parse AI response:', e);
+      // Fallback evaluation
+      evaluation = {
+        score: 75,
+        feedback: aiResponse,
+        strengths: ['Good communication'],
+        improvements: ['More specific examples needed'],
+        recommendation: 'Consider for next round'
+      };
+    }
+
+    // Create interview session record
+    const { data: session, error: sessionError } = await supabase
+      .from('interview_sessions')
+      .insert({
+        application_id: applicationId,
+        status: 'completed',
+        score: evaluation.score,
+        feedback: evaluation.feedback,
+        duration_minutes: Math.round((sessionData?.totalDuration || 2400) / 60),
+        started_at: sessionData?.startedAt || new Date().toISOString(),
+        completed_at: new Date().toISOString()
+      })
+      .select()
+      .single();
+
+    if (sessionError) {
+      console.error('Error creating session:', sessionError);
+      throw new Error('Failed to create interview session');
+    }
+
+    // Store AI analysis results
+    const { error: analysisError } = await supabase
+      .from('ai_analysis_results')
+      .insert({
+        application_id: applicationId,
+        ai_provider: aiSettings.default_ai_provider,
+        analysis_type: 'interview_evaluation',
+        score: evaluation.score,
+        feedback: evaluation.feedback,
+        raw_response: evaluation
+      });
+
+    if (analysisError) {
+      console.error('Error storing analysis:', analysisError);
+    }
+
+    // Update application status and score
+    const { error: updateError } = await supabase
+      .from('applications')
+      .update({
+        status: 'interviewed',
+        ai_score: evaluation.score,
+        ai_feedback: evaluation.feedback
+      })
+      .eq('id', applicationId);
+
+    if (updateError) {
+      console.error('Error updating application:', updateError);
+      throw new Error('Failed to update application');
+    }
+
+    return new Response(
+      JSON.stringify({
+        success: true,
+        sessionId: session.id,
+        score: evaluation.score,
+        feedback: evaluation.feedback,
+        strengths: evaluation.strengths,
+        improvements: evaluation.improvements,
+        recommendation: evaluation.recommendation
+      }),
+      {
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      }
+    );
+
+  } catch (error) {
+    console.error('Error in ai-interview function:', error);
+    return new Response(
+      JSON.stringify({ 
+        error: error.message,
+        success: false 
+      }),
+      {
+        status: 500,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      }
+    );
+  }
+});

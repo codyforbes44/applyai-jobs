@@ -1,85 +1,97 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Badge } from "@/components/ui/badge";
-import { supabase } from "@/integrations/supabase/client";
+import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
-import { Brain, Settings, Save } from "lucide-react";
-
-interface AISettings {
-  id: string;
-  default_ai_provider: 'openai' | 'anthropic';
-  voice_enabled: boolean;
-  auto_screening: boolean;
-  interview_duration: number;
-  created_at: string;
-  updated_at: string;
-}
+import { useAiSettings } from "@/hooks/useAiSettings";
+import { Brain, Settings, Save, Eye, TestTube, Zap } from "lucide-react";
 
 const AISettingsManager = () => {
-  const [settings, setSettings] = useState<AISettings | null>(null);
-  const [loading, setLoading] = useState(true);
+  const { settings, loading, error, updateSettings } = useAiSettings();
   const [saving, setSaving] = useState(false);
+  const [testingAI, setTestingAI] = useState(false);
   const { toast } = useToast();
 
-  useEffect(() => {
-    loadSettings();
-  }, []);
+  // Local state for form
+  const [formData, setFormData] = useState({
+    default_ai_provider: settings?.default_ai_provider || 'openai',
+    voice_enabled: settings?.voice_enabled || true,
+    auto_screening: settings?.auto_screening || true,
+    interview_duration: settings?.interview_duration || 40
+  });
 
-  const loadSettings = async () => {
-    try {
-      const { data, error } = await supabase
-        .from('ai_settings')
-        .select('*')
-        .maybeSingle();
-
-      if (error) throw error;
-      setSettings(data as AISettings);
-    } catch (error) {
-      console.error('Error loading AI settings:', error);
-      toast({
-        title: "Error",
-        description: "Failed to load AI settings",
-        variant: "destructive",
+  // Update form data when settings load
+  useState(() => {
+    if (settings) {
+      setFormData({
+        default_ai_provider: settings.default_ai_provider,
+        voice_enabled: settings.voice_enabled,
+        auto_screening: settings.auto_screening,
+        interview_duration: settings.interview_duration
       });
-    } finally {
-      setLoading(false);
     }
-  };
+  });
 
-  const saveSettings = async () => {
-    if (!settings) return;
+  const handleSave = async () => {
     setSaving(true);
-
-    try {
-      const { error } = await supabase
-        .from('ai_settings')
-        .update({
-          default_ai_provider: settings.default_ai_provider,
-          voice_enabled: settings.voice_enabled,
-          auto_screening: settings.auto_screening,
-          interview_duration: settings.interview_duration,
-        })
-        .eq('id', settings.id);
-
-      if (error) throw error;
-
+    
+    const success = await updateSettings(formData);
+    
+    if (success) {
       toast({
         title: "Success",
         description: "AI settings updated successfully",
       });
-    } catch (error) {
-      console.error('Error saving AI settings:', error);
+    } else {
       toast({
         title: "Error",
         description: "Failed to save AI settings",
         variant: "destructive",
       });
+    }
+    
+    setSaving(false);
+  };
+
+  const testAIConnection = async () => {
+    setTestingAI(true);
+    
+    try {
+      // Test the AI connection with a simple request
+      const response = await fetch(`https://shfmhmreawwfjbaeiogp.supabase.co/functions/v1/get-interview-questions`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          jobId: 'test',
+          jobCategory: 'Test'
+        })
+      });
+
+      const result = await response.json();
+      
+      if (result.success) {
+        toast({
+          title: "Success",
+          description: `${formData.default_ai_provider.toUpperCase()} connection is working properly`,
+        });
+      } else {
+        throw new Error(result.error || 'Connection test failed');
+      }
+    } catch (error) {
+      console.error('AI connection test failed:', error);
+      toast({
+        title: "Connection Failed",
+        description: `Unable to connect to ${formData.default_ai_provider.toUpperCase()}. Check your API keys.`,
+        variant: "destructive",
+      });
     } finally {
-      setSaving(false);
+      setTestingAI(false);
     }
   };
 
@@ -95,12 +107,12 @@ const AISettingsManager = () => {
     );
   }
 
-  if (!settings) {
+  if (error || !settings) {
     return (
       <Card>
         <CardContent className="p-6">
-          <div className="text-center text-muted-foreground">
-            No AI settings found. Please contact support.
+          <div className="text-center text-destructive">
+            {error || "No AI settings found. Please contact support."}
           </div>
         </CardContent>
       </Card>
@@ -123,9 +135,9 @@ const AISettingsManager = () => {
           <div className="space-y-3">
             <Label htmlFor="provider">Default AI Provider</Label>
             <Select
-              value={settings.default_ai_provider}
+              value={formData.default_ai_provider}
               onValueChange={(value: 'openai' | 'anthropic') =>
-                setSettings({ ...settings, default_ai_provider: value })
+                setFormData({ ...formData, default_ai_provider: value })
               }
             >
               <SelectTrigger>
@@ -134,24 +146,27 @@ const AISettingsManager = () => {
               <SelectContent>
                 <SelectItem value="openai">
                   <div className="flex items-center gap-2">
-                    OpenAI <Badge variant="secondary">GPT-4</Badge>
+                    OpenAI <Badge variant="secondary">GPT-4.1</Badge>
                   </div>
                 </SelectItem>
                 <SelectItem value="anthropic">
                   <div className="flex items-center gap-2">
-                    Anthropic <Badge variant="secondary">Claude</Badge>
+                    Anthropic <Badge variant="secondary">Claude Sonnet</Badge>
                   </div>
                 </SelectItem>
               </SelectContent>
             </Select>
+            <p className="text-sm text-muted-foreground">
+              This provider will be used for all AI-powered features including interview evaluation and candidate screening.
+            </p>
           </div>
 
           <div className="space-y-3">
             <Label htmlFor="duration">Interview Duration (minutes)</Label>
             <Select
-              value={settings.interview_duration.toString()}
+              value={formData.interview_duration.toString()}
               onValueChange={(value) =>
-                setSettings({ ...settings, interview_duration: parseInt(value) })
+                setFormData({ ...formData, interview_duration: parseInt(value) })
               }
             >
               <SelectTrigger>
@@ -163,6 +178,21 @@ const AISettingsManager = () => {
                 <SelectItem value="60">60 minutes</SelectItem>
               </SelectContent>
             </Select>
+            <p className="text-sm text-muted-foreground">
+              Recommended duration based on industry standards and optimal candidate experience.
+            </p>
+          </div>
+
+          <div className="flex justify-between items-center">
+            <Button 
+              onClick={testAIConnection}
+              disabled={testingAI}
+              variant="outline"
+              size="sm"
+            >
+              <TestTube className="h-4 w-4 mr-2" />
+              {testingAI ? "Testing..." : "Test Connection"}
+            </Button>
           </div>
         </CardContent>
       </Card>
@@ -182,13 +212,13 @@ const AISettingsManager = () => {
             <div className="space-y-1">
               <Label>Voice Interviews</Label>
               <p className="text-sm text-muted-foreground">
-                Enable voice-based AI interviews using speech recognition
+                Enable voice-based AI interviews using speech recognition and synthesis
               </p>
             </div>
             <Switch
-              checked={settings.voice_enabled}
+              checked={formData.voice_enabled}
               onCheckedChange={(checked) =>
-                setSettings({ ...settings, voice_enabled: checked })
+                setFormData({ ...formData, voice_enabled: checked })
               }
             />
           </div>
@@ -201,18 +231,55 @@ const AISettingsManager = () => {
               </p>
             </div>
             <Switch
-              checked={settings.auto_screening}
+              checked={formData.auto_screening}
               onCheckedChange={(checked) =>
-                setSettings({ ...settings, auto_screening: checked })
+                setFormData({ ...formData, auto_screening: checked })
               }
             />
           </div>
         </CardContent>
       </Card>
 
+      <Card>
+        <CardHeader>
+          <div className="flex items-center gap-2">
+            <Eye className="h-5 w-5 text-primary" />
+            <CardTitle>Current Configuration Status</CardTitle>
+          </div>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="grid grid-cols-2 gap-4">
+            <div>
+              <p className="text-sm font-medium">AI Provider</p>
+              <Badge variant="default" className="mt-1">
+                {formData.default_ai_provider.toUpperCase()}
+              </Badge>
+            </div>
+            <div>
+              <p className="text-sm font-medium">Interview Duration</p>
+              <Badge variant="secondary" className="mt-1">
+                {formData.interview_duration} minutes
+              </Badge>
+            </div>
+            <div>
+              <p className="text-sm font-medium">Voice Interviews</p>
+              <Badge variant={formData.voice_enabled ? "success" : "outline"} className="mt-1">
+                {formData.voice_enabled ? "Enabled" : "Disabled"}
+              </Badge>
+            </div>
+            <div>
+              <p className="text-sm font-medium">Auto Screening</p>
+              <Badge variant={formData.auto_screening ? "success" : "outline"} className="mt-1">
+                {formData.auto_screening ? "Enabled" : "Disabled"}
+              </Badge>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
       <div className="flex justify-end">
         <Button 
-          onClick={saveSettings} 
+          onClick={handleSave} 
           disabled={saving}
           variant="gradient"
           size="lg"

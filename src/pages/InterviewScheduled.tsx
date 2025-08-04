@@ -8,7 +8,12 @@ import Layout from "@/components/Layout";
 const InterviewScheduled = () => {
   const { jobId } = useParams();
   const location = useLocation();
-  const { applicantName, email } = location.state || { applicantName: "Candidate", email: "your.email@example.com" };
+  const { applicantName, email, applicationId, interviewReady } = location.state || { 
+    applicantName: "Candidate", 
+    email: "your.email@example.com",
+    applicationId: null,
+    interviewReady: true
+  };
 
   const jobTitles: { [key: string]: string } = {
     "1": "Senior Software Engineer at TechCorp Inc.",
@@ -38,14 +43,15 @@ const InterviewScheduled = () => {
               <CardHeader className="bg-gradient-to-r from-primary/10 to-accent border-b">
                 <div className="flex items-center justify-between">
                   <div>
-                    <CardTitle className="text-xl">{jobTitles[jobId || "1"]}</CardTitle>
-                    <CardDescription className="text-base mt-1">
-                      AI-Powered Interview • Estimated Duration: 40 minutes
-                    </CardDescription>
+                     <CardTitle className="text-xl">{jobTitles[jobId || "1"]}</CardTitle>
+                     <CardDescription className="text-base mt-1">
+                       AI-Powered Interview • Estimated Duration: 40 minutes
+                       {!interviewReady && <span className="text-orange-600"> • Under Review</span>}
+                     </CardDescription>
                   </div>
-                  <Badge variant="default" className="bg-success text-success-foreground">
-                    Ready to Start
-                  </Badge>
+                   <Badge variant="default" className={interviewReady ? "bg-success text-success-foreground" : "bg-orange-500 text-white"}>
+                     {interviewReady ? "Ready to Start" : "Under Review"}
+                   </Badge>
                 </div>
               </CardHeader>
               
@@ -112,22 +118,36 @@ const InterviewScheduled = () => {
                     </ul>
                   </div>
 
-                  {/* CTA Button */}
-                  <div className="text-center pt-4">
-                    <Button 
-                      size="lg" 
-                      variant="gradient" 
-                      className="w-full md:w-auto px-8"
-                      asChild
-                    >
-                      <Link to={`/interview/${jobId}`}>
-                        Start AI Interview Now
-                      </Link>
-                    </Button>
-                    <p className="text-sm text-muted-foreground mt-2">
-                      This link doesn't expire - start when you're ready
-                    </p>
-                  </div>
+                   {/* CTA Button */}
+                   <div className="text-center pt-4">
+                     {interviewReady ? (
+                       <Button 
+                         size="lg" 
+                         variant="gradient" 
+                         className="w-full md:w-auto px-8"
+                         asChild
+                       >
+                         <Link 
+                           to={`/interview/${jobId}`}
+                           state={{ applicationId }}
+                         >
+                           Start AI Interview Now
+                         </Link>
+                       </Button>
+                     ) : (
+                       <div className="text-center">
+                         <Button size="lg" variant="outline" disabled className="w-full md:w-auto px-8">
+                           Interview Under Review
+                         </Button>
+                         <p className="text-sm text-muted-foreground mt-2">
+                           We're reviewing your application. You'll be notified when the interview is ready.
+                         </p>
+                       </div>
+                     )}
+                     <p className="text-sm text-muted-foreground mt-2">
+                       This link doesn't expire - start when you're ready
+                     </p>
+                   </div>
                 </div>
               </CardContent>
             </Card>
