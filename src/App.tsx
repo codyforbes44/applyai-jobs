@@ -5,7 +5,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import Index from "./pages/Index";
 import Jobs from "./pages/Jobs";
-import Apply from "./pages/Apply";
+import LiveInterview from "./pages/LiveInterview";
 import InterviewScheduled from "./pages/InterviewScheduled";
 import Interview from "./pages/Interview";
 import Applications from "./pages/Applications";
@@ -24,9 +24,8 @@ const App = () => (
         <Routes>
           <Route path="/" element={<Index />} />
           <Route path="/jobs" element={<Jobs />} />
-          <Route path="/apply/:jobId" element={<Apply />} />
+          <Route path="/interview/:jobId" element={<LiveInterview />} />
           <Route path="/interview-scheduled/:jobId" element={<InterviewScheduled />} />
-          <Route path="/interview/:jobId" element={<Interview />} />
           <Route path="/applications" element={<Applications />} />
           <Route path="/admin" element={<Admin />} />
           <Route path="/interview-complete" element={<InterviewComplete />} />

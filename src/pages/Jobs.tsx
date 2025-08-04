@@ -90,7 +90,7 @@ const Jobs = () => {
     }
   };
   const handleApply = (jobId: string) => {
-    navigate(`/apply/${jobId}`);
+    navigate(`/interview/${jobId}`);
   };
 
   // Force refresh data when component mounts or when user returns to page
@@ -205,7 +205,7 @@ const Jobs = () => {
                         {job.job_type.replace("_", " ")}
                       </Badge>
                       <Button onClick={() => handleApply(job.id)} variant="gradient" size="sm" className="w-full sm:w-auto">
-                        Apply Now
+                        Start Interview
                       </Button>
                     </div>
                   </div>
@@ -259,10 +259,10 @@ const Jobs = () => {
                 <CardFooter className="bg-accent/30 border-t border-border/30">
                   <div className="flex flex-col lg:flex-row lg:justify-between lg:items-center w-full gap-3 lg:gap-4">
                     <div className="text-sm text-muted-foreground text-center lg:text-left">
-                      AI interview takes ~40 minutes • Response within 48 hours
+                      Live AI interview • Instant feedback • Available 24/7
                     </div>
                     <Button onClick={() => handleApply(job.id)} variant="gradient" size="lg" className="w-full lg:w-auto">
-                      Apply Now with AI Interview
+                      Start Live Interview
                     </Button>
                   </div>
                 </CardFooter>

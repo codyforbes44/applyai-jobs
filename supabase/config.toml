@@ -68,3 +68,6 @@ verify_jwt = false
 
 [functions.ai-test-connection]
 verify_jwt = false
+
+[functions.realtime-interview]
+verify_jwt = false
