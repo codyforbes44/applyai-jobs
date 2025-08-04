@@ -191,7 +191,18 @@ const AISettingsManager = () => {
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-6">
-            
+            <div className="flex items-center justify-between">
+              <div className="space-y-1">
+                <Label>Interactive Interviews</Label>
+                <p className="text-sm text-muted-foreground">
+                  Enable real-time AI interview conversations with candidates
+                </p>
+              </div>
+              <Switch checked={formData.voice_enabled} onCheckedChange={(checked: boolean) => setFormData({
+              ...formData,
+              voice_enabled: checked
+            })} />
+            </div>
 
             <div className="flex items-center justify-between">
               <div className="space-y-1">
