@@ -18,13 +18,13 @@ const AISettingsManager = () => {
 
   // Local state for form
   const [formData, setFormData] = useState({
-    default_ai_provider: settings?.default_ai_provider || 'openai',
-    voice_enabled: settings?.voice_enabled || true,
-    auto_screening: settings?.auto_screening || true,
-    interview_duration: settings?.interview_duration || 40
+    default_ai_provider: 'openai' as 'openai' | 'anthropic',
+    voice_enabled: true as boolean,
+    auto_screening: true as boolean,
+    interview_duration: 40
   });
 
-  // Update form data when settings load
+  // Update form data when settings load  
   useState(() => {
     if (settings) {
       setFormData({
@@ -217,7 +217,7 @@ const AISettingsManager = () => {
             </div>
             <Switch
               checked={formData.voice_enabled}
-              onCheckedChange={(checked) =>
+              onCheckedChange={(checked: boolean) =>
                 setFormData({ ...formData, voice_enabled: checked })
               }
             />
@@ -232,7 +232,7 @@ const AISettingsManager = () => {
             </div>
             <Switch
               checked={formData.auto_screening}
-              onCheckedChange={(checked) =>
+              onCheckedChange={(checked: boolean) =>
                 setFormData({ ...formData, auto_screening: checked })
               }
             />
