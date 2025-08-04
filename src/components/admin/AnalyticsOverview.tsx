@@ -59,7 +59,7 @@ const AnalyticsOverview = () => {
           status, 
           ai_score, 
           created_at,
-          jobs!inner(title)
+          jobs(title)
         `);
 
       if (appsError) throw appsError;
@@ -127,9 +127,10 @@ const AnalyticsOverview = () => {
         count
       }));
 
-      // Top performing jobs
+      // Top performing jobs  
       const jobPerformance = applications?.reduce((acc, app) => {
-        const jobTitle = app.jobs.title;
+        const jobTitle = app.jobs?.title;
+        if (!jobTitle) return acc;
         if (!acc[jobTitle]) {
           acc[jobTitle] = { applications: 0, totalScore: 0, scoreCount: 0 };
         }

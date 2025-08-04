@@ -55,8 +55,8 @@ const InterviewManager = () => {
 
   const [questionForm, setQuestionForm] = useState({
     question_text: "",
-    question_type: "general" as const,
-    difficulty_level: "medium" as const,
+    question_type: "general" as 'technical' | 'behavioral' | 'situational' | 'general',
+    difficulty_level: "medium" as 'easy' | 'medium' | 'hard',
     job_category: "",
     is_active: true,
   });
@@ -72,9 +72,9 @@ const InterviewManager = () => {
           .from('interview_sessions')
           .select(`
             *,
-            applications!inner(
+            applications(
               id, name, email,
-              jobs!inner(title, company)
+              jobs(title, company)
             )
           `)
           .order('created_at', { ascending: false }),
@@ -88,8 +88,25 @@ const InterviewManager = () => {
       if (sessionsResult.error) throw sessionsResult.error;
       if (questionsResult.error) throw questionsResult.error;
 
-      setSessions(sessionsResult.data || []);
-      setQuestions(questionsResult.data || []);
+      // Transform sessions data to match interface
+      const transformedSessions = sessionsResult.data?.map(session => ({
+        ...session,
+        application: {
+          ...session.applications,
+          job: session.applications.jobs // Rename jobs to job to match interface
+        },
+        status: session.status as InterviewSession['status']
+      })) || [];
+
+      // Transform questions data to match interface
+      const transformedQuestions = questionsResult.data?.map(question => ({
+        ...question,
+        question_type: question.question_type as InterviewQuestion['question_type'],
+        difficulty_level: question.difficulty_level as InterviewQuestion['difficulty_level']
+      })) || [];
+
+      setSessions(transformedSessions);
+      setQuestions(transformedQuestions);
     } catch (error) {
       console.error('Error loading data:', error);
       toast({

@@ -34,10 +34,10 @@ const AISettingsManager = () => {
       const { data, error } = await supabase
         .from('ai_settings')
         .select('*')
-        .single();
+        .maybeSingle();
 
       if (error) throw error;
-      setSettings(data);
+      setSettings(data as AISettings);
     } catch (error) {
       console.error('Error loading AI settings:', error);
       toast({

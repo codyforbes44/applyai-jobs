@@ -43,7 +43,7 @@ const JobsManager = () => {
     description: "",
     requirements: "",
     benefits: "",
-    status: "active" as const,
+    status: "active" as 'active' | 'inactive' | 'draft',
   });
 
   useEffect(() => {
@@ -55,16 +55,29 @@ const JobsManager = () => {
       const { data, error } = await supabase
         .from('jobs')
         .select(`
-          *,
-          applications!inner(count)
+          *
         `)
         .order('created_at', { ascending: false });
 
       if (error) throw error;
       
+      // Get application counts separately
+      const { data: applicationCounts, error: countError } = await supabase
+        .from('applications')
+        .select('job_id');
+        
+      if (countError) throw countError;
+      
+      const counts = applicationCounts?.reduce((acc, app) => {
+        acc[app.job_id] = (acc[app.job_id] || 0) + 1;
+        return acc;
+      }, {} as Record<string, number>) || {};
+      
       const jobsWithCounts = data?.map(job => ({
         ...job,
-        application_count: job.applications?.length || 0
+        application_count: counts[job.id] || 0,
+        status: job.status as Job['status'],
+        salary_range: job.salary_range || ''
       })) || [];
       
       setJobs(jobsWithCounts);
@@ -90,7 +103,7 @@ const JobsManager = () => {
       description: "",
       requirements: "",
       benefits: "",
-      status: "active",
+      status: "active" as 'active' | 'inactive' | 'draft',
     });
     setEditingJob(null);
   };

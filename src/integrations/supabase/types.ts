@@ -14,7 +14,255 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      ai_analysis_results: {
+        Row: {
+          ai_provider: string
+          analysis_type: string
+          application_id: string
+          created_at: string
+          feedback: string | null
+          id: string
+          raw_response: Json | null
+          score: number | null
+        }
+        Insert: {
+          ai_provider: string
+          analysis_type: string
+          application_id: string
+          created_at?: string
+          feedback?: string | null
+          id?: string
+          raw_response?: Json | null
+          score?: number | null
+        }
+        Update: {
+          ai_provider?: string
+          analysis_type?: string
+          application_id?: string
+          created_at?: string
+          feedback?: string | null
+          id?: string
+          raw_response?: Json | null
+          score?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ai_analysis_results_application_id_fkey"
+            columns: ["application_id"]
+            isOneToOne: false
+            referencedRelation: "applications"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ai_settings: {
+        Row: {
+          auto_screening: boolean
+          created_at: string
+          default_ai_provider: string
+          id: string
+          interview_duration: number
+          updated_at: string
+          voice_enabled: boolean
+        }
+        Insert: {
+          auto_screening?: boolean
+          created_at?: string
+          default_ai_provider?: string
+          id?: string
+          interview_duration?: number
+          updated_at?: string
+          voice_enabled?: boolean
+        }
+        Update: {
+          auto_screening?: boolean
+          created_at?: string
+          default_ai_provider?: string
+          id?: string
+          interview_duration?: number
+          updated_at?: string
+          voice_enabled?: boolean
+        }
+        Relationships: []
+      }
+      applications: {
+        Row: {
+          ai_feedback: string | null
+          ai_score: number | null
+          created_at: string
+          email: string
+          id: string
+          interview_date: string | null
+          job_id: string
+          name: string
+          phone: string | null
+          resume_url: string | null
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          ai_feedback?: string | null
+          ai_score?: number | null
+          created_at?: string
+          email: string
+          id?: string
+          interview_date?: string | null
+          job_id: string
+          name: string
+          phone?: string | null
+          resume_url?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          ai_feedback?: string | null
+          ai_score?: number | null
+          created_at?: string
+          email?: string
+          id?: string
+          interview_date?: string | null
+          job_id?: string
+          name?: string
+          phone?: string | null
+          resume_url?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "applications_job_id_fkey"
+            columns: ["job_id"]
+            isOneToOne: false
+            referencedRelation: "jobs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      interview_questions: {
+        Row: {
+          created_at: string
+          difficulty_level: string
+          id: string
+          is_active: boolean
+          job_category: string | null
+          question_text: string
+          question_type: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          difficulty_level?: string
+          id?: string
+          is_active?: boolean
+          job_category?: string | null
+          question_text: string
+          question_type?: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          difficulty_level?: string
+          id?: string
+          is_active?: boolean
+          job_category?: string | null
+          question_text?: string
+          question_type?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      interview_sessions: {
+        Row: {
+          application_id: string
+          completed_at: string | null
+          created_at: string
+          duration_minutes: number | null
+          feedback: string | null
+          id: string
+          score: number | null
+          started_at: string | null
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          application_id: string
+          completed_at?: string | null
+          created_at?: string
+          duration_minutes?: number | null
+          feedback?: string | null
+          id?: string
+          score?: number | null
+          started_at?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          application_id?: string
+          completed_at?: string | null
+          created_at?: string
+          duration_minutes?: number | null
+          feedback?: string | null
+          id?: string
+          score?: number | null
+          started_at?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "interview_sessions_application_id_fkey"
+            columns: ["application_id"]
+            isOneToOne: false
+            referencedRelation: "applications"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      jobs: {
+        Row: {
+          benefits: string[]
+          company: string
+          created_at: string
+          description: string
+          id: string
+          job_type: string
+          location: string
+          requirements: string[]
+          salary_range: string | null
+          status: string
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          benefits?: string[]
+          company: string
+          created_at?: string
+          description: string
+          id?: string
+          job_type?: string
+          location: string
+          requirements?: string[]
+          salary_range?: string | null
+          status?: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          benefits?: string[]
+          company?: string
+          created_at?: string
+          description?: string
+          id?: string
+          job_type?: string
+          location?: string
+          requirements?: string[]
+          salary_range?: string | null
+          status?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never

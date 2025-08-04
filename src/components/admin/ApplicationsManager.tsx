@@ -53,13 +53,21 @@ const ApplicationsManager = () => {
         .from('applications')
         .select(`
           *,
-          jobs!inner(id, title, company),
+          jobs(id, title, company),
           interview_sessions(id, status, score, feedback, completed_at)
         `)
         .order('created_at', { ascending: false });
 
       if (error) throw error;
-      setApplications(data || []);
+      
+      // Transform the data to match our interface
+      const transformedData = data?.map(item => ({
+        ...item,
+        job: item.jobs, // Rename jobs to job to match interface
+        status: item.status as Application['status']
+      })) || [];
+      
+      setApplications(transformedData);
     } catch (error) {
       console.error('Error loading applications:', error);
       toast({
