@@ -11,7 +11,7 @@ import { useToast } from "@/hooks/use-toast";
 import Layout from "@/components/Layout";
 
 const Apply = () => {
-  const { jobId } = useParams();
+  const { jobId: rawJobId } = useParams();
   const navigate = useNavigate();
   const { toast } = useToast();
   const [step, setStep] = useState(1);
@@ -21,6 +21,12 @@ const Apply = () => {
     agreedToTerms: false,
     accommodationNeeded: false
   });
+
+  // Clean the job ID by removing any colon prefix
+  const jobId = rawJobId?.replace(/^:/, '') || '';
+
+  console.log('Raw jobId from params:', rawJobId);
+  console.log('Cleaned jobId:', jobId);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -43,9 +49,20 @@ const Apply = () => {
       return;
     }
 
+    if (!jobId) {
+      toast({
+        title: "Invalid Job",
+        description: "Job ID is missing or invalid.",
+        variant: "destructive"
+      });
+      return;
+    }
+
     setStep(2);
 
     try {
+      console.log('Submitting application for job ID:', jobId);
+      
       // Submit application through API
       const response = await fetch(`https://shfmhmreawwfjbaeiogp.supabase.co/functions/v1/submit-application`, {
         method: 'POST',
@@ -53,7 +70,7 @@ const Apply = () => {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          jobId,
+          jobId: jobId,
           name: formData.name,
           email: formData.email,
           accommodationNeeded: formData.accommodationNeeded
@@ -61,6 +78,7 @@ const Apply = () => {
       });
 
       const result = await response.json();
+      console.log('API response:', result);
 
       if (!result.success) {
         throw new Error(result.error || 'Failed to submit application');
@@ -96,9 +114,14 @@ const Apply = () => {
   };
 
   const jobTitles: { [key: string]: string } = {
-    "1": "Senior Software Engineer",
-    "2": "Product Manager"
+    "2a8dbc42-9f39-4bdd-a2e5-96c313d820ae": "Senior Frontend Developer",
+    "1b2c3d4e-5f6g-7h8i-9j0k-1l2m3n4o5p6q": "AI/ML Engineer",
+    "9c8b7a6f-5e4d-3c2b-1a09-8f7e6d5c4b3a": "Product Manager",
+    "7f8e9d0c-1b2a-3948-5768-9f8e7d6c5b4a": "UX/UI Designer",
+    "5d6c7b8a-9f0e-1d2c-3b4a-5968778695a4": "DevOps Engineer"
   };
+
+  const currentJobTitle = jobTitles[jobId] || "Unknown Position";
 
   return (
     <Layout>
@@ -106,7 +129,7 @@ const Apply = () => {
         {/* Progress Bar */}
         <div className="mb-8">
           <div className="flex items-center justify-between mb-2">
-            <h1 className="text-2xl font-bold">Apply for {jobTitles[jobId || "1"]}</h1>
+            <h1 className="text-2xl font-bold">Apply for {currentJobTitle}</h1>
             <div className="text-sm text-muted-foreground">Step {step} of 2</div>
           </div>
           <Progress value={step * 50} className="h-2" />

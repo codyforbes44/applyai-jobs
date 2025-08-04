@@ -1,3 +1,4 @@
+
 import "https://deno.land/x/xhr@0.1.0/mod.ts";
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
@@ -5,6 +6,11 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+};
+
+const isValidUUID = (uuid: string): boolean => {
+  const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+  return uuidRegex.test(uuid);
 };
 
 serve(async (req) => {
@@ -15,8 +21,18 @@ serve(async (req) => {
   try {
     const { jobId, name, email, phone, accommodationNeeded } = await req.json();
 
+    console.log('Received application request:', { jobId, name, email, phone, accommodationNeeded });
+
     if (!jobId || !name || !email) {
       throw new Error('Job ID, name, and email are required');
+    }
+
+    // Clean and validate job ID - remove any colon prefix and validate UUID format
+    const cleanJobId = jobId.replace(/^:/, '');
+    console.log('Cleaned job ID:', cleanJobId);
+    
+    if (!isValidUUID(cleanJobId)) {
+      throw new Error('Invalid job ID format');
     }
 
     // Initialize Supabase client
@@ -25,14 +41,22 @@ serve(async (req) => {
     const supabase = createClient(supabaseUrl, supabaseKey);
 
     // Verify job exists and is active
+    console.log('Looking for job with ID:', cleanJobId);
     const { data: job, error: jobError } = await supabase
       .from('jobs')
       .select('*')
-      .eq('id', jobId)
+      .eq('id', cleanJobId)
       .eq('status', 'active')
       .single();
 
-    if (jobError || !job) {
+    console.log('Job query result:', { job, jobError });
+
+    if (jobError) {
+      console.error('Job query error:', jobError);
+      throw new Error('Job not found or not active');
+    }
+
+    if (!job) {
       throw new Error('Job not found or not active');
     }
 
@@ -40,7 +64,7 @@ serve(async (req) => {
     const { data: existingApp, error: checkError } = await supabase
       .from('applications')
       .select('id')
-      .eq('job_id', jobId)
+      .eq('job_id', cleanJobId)
       .eq('email', email)
       .maybeSingle();
 
@@ -56,7 +80,7 @@ serve(async (req) => {
     const { data: application, error: appError } = await supabase
       .from('applications')
       .insert({
-        job_id: jobId,
+        job_id: cleanJobId,
         name: name.trim(),
         email: email.trim().toLowerCase(),
         phone: phone?.trim() || null,
@@ -70,6 +94,8 @@ serve(async (req) => {
       throw new Error('Failed to submit application');
     }
 
+    console.log('Application created successfully:', application);
+
     // Run AI screening if enabled
     try {
       const screeningResponse = await fetch(`${Deno.env.get('SUPABASE_URL')}/functions/v1/ai-screening`, {
@@ -81,7 +107,7 @@ serve(async (req) => {
         body: JSON.stringify({
           applicationData: {
             applicationId: application.id,
-            jobId,
+            jobId: cleanJobId,
             name,
             email,
             phone
