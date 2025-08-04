@@ -1,4 +1,3 @@
-
 import { supabase } from '@/integrations/supabase/client';
 
 export interface AIAnalysisResult {
@@ -17,6 +16,7 @@ export interface JobMatchAnalysis {
   culturalFit: number;
   keyInsights: string[];
   recommendations: string[];
+  confidence: number;
 }
 
 export class AIService {

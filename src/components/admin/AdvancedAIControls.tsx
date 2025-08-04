@@ -71,7 +71,7 @@ const AdvancedAIControls = () => {
       
       toast({
         title: "Matching Test Complete",
-        description: `Overall match: ${result.overallMatch}% with ${result.confidence}% confidence`,
+        description: `Overall match: ${result.overallMatch}% with ${result.confidence || 0}% confidence`,
       });
       
       console.log('Matching result:', result);
