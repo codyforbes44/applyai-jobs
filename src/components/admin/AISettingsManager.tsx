@@ -198,10 +198,13 @@ const AISettingsManager = () => {
                   Enable real-time AI interview conversations with candidates
                 </p>
               </div>
-              <Switch checked={formData.voice_enabled} onCheckedChange={(checked: boolean) => setFormData({
-              ...formData,
-              voice_enabled: checked
-            })} />
+              <Switch 
+                checked={formData.voice_enabled} 
+                disabled={true}
+                onCheckedChange={(checked: boolean) => setFormData({
+                ...formData,
+                voice_enabled: checked
+              })} />
             </div>
 
             <div className="flex items-center justify-between">
@@ -211,10 +214,13 @@ const AISettingsManager = () => {
                   Enable automatic scheduling for AI interviews when candidates apply
                 </p>
               </div>
-              <Switch checked={formData.auto_screening} onCheckedChange={(checked: boolean) => setFormData({
-              ...formData,
-              auto_screening: checked
-            })} />
+              <Switch 
+                checked={formData.auto_screening} 
+                disabled={true}
+                onCheckedChange={(checked: boolean) => setFormData({
+                ...formData,
+                auto_screening: checked
+              })} />
             </div>
           </CardContent>
         </Card>
