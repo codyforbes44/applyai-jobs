@@ -1,19 +1,68 @@
 import Layout from "@/components/Layout";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import AISettingsManager from "@/components/admin/AISettingsManager";
+import JobsManager from "@/components/admin/JobsManager";
+import ApplicationsManager from "@/components/admin/ApplicationsManager";
+import InterviewManager from "@/components/admin/InterviewManager";
+import AnalyticsOverview from "@/components/admin/AnalyticsOverview";
+import { Settings, Briefcase, Users, MessageSquare, BarChart3 } from "lucide-react";
 
 const Admin = () => {
   return (
     <Layout>
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <h1 className="text-3xl font-bold mb-8">Admin Dashboard</h1>
-        <Card>
-          <CardHeader>
-            <CardTitle>Recruitment Management</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <p className="text-muted-foreground">Manage job postings, review applications, and configure AI interview settings.</p>
-          </CardContent>
-        </Card>
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div className="mb-8">
+          <h1 className="text-3xl font-bold text-foreground mb-2">Admin Dashboard</h1>
+          <p className="text-muted-foreground">
+            Comprehensive recruitment management with AI-powered capabilities
+          </p>
+        </div>
+
+        <Tabs defaultValue="overview" className="w-full">
+          <TabsList className="grid w-full grid-cols-5 mb-8">
+            <TabsTrigger value="overview" className="flex items-center gap-2">
+              <BarChart3 className="h-4 w-4" />
+              Overview
+            </TabsTrigger>
+            <TabsTrigger value="ai-settings" className="flex items-center gap-2">
+              <Settings className="h-4 w-4" />
+              AI Settings
+            </TabsTrigger>
+            <TabsTrigger value="jobs" className="flex items-center gap-2">
+              <Briefcase className="h-4 w-4" />
+              Jobs
+            </TabsTrigger>
+            <TabsTrigger value="applications" className="flex items-center gap-2">
+              <Users className="h-4 w-4" />
+              Applications
+            </TabsTrigger>
+            <TabsTrigger value="interviews" className="flex items-center gap-2">
+              <MessageSquare className="h-4 w-4" />
+              Interviews
+            </TabsTrigger>
+          </TabsList>
+
+          <TabsContent value="overview" className="space-y-6">
+            <AnalyticsOverview />
+          </TabsContent>
+
+          <TabsContent value="ai-settings" className="space-y-6">
+            <AISettingsManager />
+          </TabsContent>
+
+          <TabsContent value="jobs" className="space-y-6">
+            <JobsManager />
+          </TabsContent>
+
+          <TabsContent value="applications" className="space-y-6">
+            <ApplicationsManager />
+          </TabsContent>
+
+          <TabsContent value="interviews" className="space-y-6">
+            <InterviewManager />
+          </TabsContent>
+        </Tabs>
       </div>
     </Layout>
   );
