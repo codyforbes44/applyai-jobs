@@ -230,7 +230,7 @@ const AISettingsManager = () => {
                 </Badge>
               </div>
               <div>
-                <p className="text-sm font-medium">Voice Interviews</p>
+                <p className="text-sm font-medium">Interactive Interviews</p>
                 <Badge variant={formData.voice_enabled ? "default" : "outline"} className="mt-1">
                   {formData.voice_enabled ? "Enabled" : "Disabled"}
                 </Badge>
