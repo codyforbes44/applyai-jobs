@@ -10,7 +10,7 @@ import { useAiSettings } from "@/hooks/useAiSettings";
 import { Brain, Settings, Save, Eye, TestTube, Zap } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { supabase } from "@/integrations/supabase/client";
-import AdvancedAIControls from "./AdvancedAIControls";
+
 const AISettingsManager = () => {
   const {
     settings,
@@ -111,19 +111,7 @@ const AISettingsManager = () => {
         </CardContent>
       </Card>;
   }
-  return <Tabs defaultValue="basic" className="w-full">
-      <TabsList className="grid w-full grid-cols-2">
-        <TabsTrigger value="basic" className="flex items-center gap-2">
-          <Settings className="h-4 w-4" />
-          Basic Settings
-        </TabsTrigger>
-        <TabsTrigger value="advanced" className="flex items-center gap-2">
-          <Brain className="h-4 w-4" />
-          Advanced AI
-        </TabsTrigger>
-      </TabsList>
-
-      <TabsContent value="basic" className="space-y-6">
+  return <div className="w-full space-y-6">
         <Card>
           <CardHeader>
             <div className="flex items-center gap-2">
@@ -263,11 +251,6 @@ const AISettingsManager = () => {
             {saving ? "Saving..." : "Save Settings"}
           </Button>
         </div>
-      </TabsContent>
-
-      <TabsContent value="advanced">
-        <AdvancedAIControls />
-      </TabsContent>
-    </Tabs>;
+    </div>;
 };
 export default AISettingsManager;
