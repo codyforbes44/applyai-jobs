@@ -1,5 +1,5 @@
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -27,7 +27,7 @@ const AISettingsManager = () => {
   });
 
   // Update form data when settings load  
-  useState(() => {
+  useEffect(() => {
     if (settings) {
       setFormData({
         default_ai_provider: settings.default_ai_provider,
@@ -36,7 +36,7 @@ const AISettingsManager = () => {
         interview_duration: settings.interview_duration
       });
     }
-  });
+  }, [settings]);
 
   const handleSave = async () => {
     setSaving(true);

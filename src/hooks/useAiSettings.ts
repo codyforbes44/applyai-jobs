@@ -30,7 +30,10 @@ export const useAiSettings = () => {
         throw fetchError;
       }
 
-      setSettings(data as AiSettings);
+      setSettings(data ? {
+        ...data,
+        default_ai_provider: data.default_ai_provider as 'openai' | 'anthropic'
+      } as AiSettings : null);
     } catch (err) {
       console.error('Error loading AI settings:', err);
       setError(err instanceof Error ? err.message : 'Failed to load AI settings');
@@ -40,20 +43,42 @@ export const useAiSettings = () => {
   };
 
   const updateSettings = async (updates: Partial<Omit<AiSettings, 'id' | 'created_at' | 'updated_at'>>) => {
-    if (!settings) return false;
-
     try {
-      const { error: updateError } = await supabase
+      // If no settings exist, create the first record
+      if (!settings) {
+        const { data, error: insertError } = await supabase
+          .from('ai_settings')
+          .insert([updates])
+          .select()
+          .single();
+
+        if (insertError) {
+          throw insertError;
+        }
+
+        setSettings({
+          ...data,
+          default_ai_provider: data.default_ai_provider as 'openai' | 'anthropic'
+        } as AiSettings);
+        return true;
+      }
+
+      // Update existing settings
+      const { data, error: updateError } = await supabase
         .from('ai_settings')
         .update(updates)
-        .eq('id', settings.id);
+        .eq('id', settings.id)
+        .select()
+        .single();
 
       if (updateError) {
         throw updateError;
       }
 
-      // Reload settings to get the updated data
-      await loadSettings();
+      setSettings({
+        ...data,
+        default_ai_provider: data.default_ai_provider as 'openai' | 'anthropic'
+      } as AiSettings);
       return true;
     } catch (err) {
       console.error('Error updating AI settings:', err);
