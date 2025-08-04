@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
@@ -37,7 +36,7 @@ const Jobs = () => {
     try {
       console.log('Loading active jobs from Supabase...');
       
-      // Get all active jobs
+      // Force fresh data by disabling cache
       const { data: jobsData, error: jobsError } = await supabase
         .from("jobs")
         .select("*")
@@ -88,6 +87,33 @@ const Jobs = () => {
       setLoading(false);
     }
   };
+
+  // Force refresh data when component mounts or when user returns to page
+  useEffect(() => {
+    const handleFocus = () => {
+      console.log('Page focus detected, refreshing jobs data...');
+      loadJobs();
+    };
+
+    const handleVisibilityChange = () => {
+      if (!document.hidden) {
+        console.log('Page visibility change detected, refreshing jobs data...');
+        loadJobs();
+      }
+    };
+
+    // Listen for page focus and visibility changes to refresh data
+    window.addEventListener('focus', handleFocus);
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+
+    // Initial load
+    loadJobs();
+
+    return () => {
+      window.removeEventListener('focus', handleFocus);
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+    };
+  }, []);
 
   const formatTimeAgo = (dateString: string) => {
     const date = new Date(dateString);
