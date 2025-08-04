@@ -38,7 +38,7 @@ const Jobs = () => {
         .from("jobs")
         .select(`
           *,
-          applications(count)
+          applications!applications_job_id_fkey(count)
         `)
         .eq("status", "active")
         .order("created_at", { ascending: false });

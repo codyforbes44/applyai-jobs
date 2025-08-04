@@ -72,9 +72,9 @@ const InterviewManager = () => {
           .from('interview_sessions')
           .select(`
             *,
-            applications!application_id(
+            applications!interview_sessions_application_id_fkey(
               id, name, email,
-              jobs!job_id(title, company)
+              jobs!applications_job_id_fkey(title, company)
             )
           `)
           .order('created_at', { ascending: false }),

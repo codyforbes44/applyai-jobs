@@ -49,7 +49,7 @@ const Applications = () => {
           interview_date,
           created_at,
           job_id,
-          jobs (
+          jobs!applications_job_id_fkey (
             id,
             title,
             company

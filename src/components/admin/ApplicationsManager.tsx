@@ -53,8 +53,8 @@ const ApplicationsManager = () => {
         .from('applications')
         .select(`
           *,
-          jobs!job_id(id, title, company),
-          interview_sessions(id, status, score, feedback, completed_at)
+          jobs!applications_job_id_fkey(id, title, company),
+          interview_sessions!interview_sessions_application_id_fkey(id, status, score, feedback, completed_at)
         `)
         .order('created_at', { ascending: false });
 
