@@ -1,3 +1,4 @@
+
 import { useState, useEffect } from "react";
 import Layout from "@/components/Layout";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -18,7 +19,8 @@ interface Application {
   ai_feedback?: string;
   interview_date?: string;
   created_at: string;
-  job: {
+  job_id: string;
+  job?: {
     id: string;
     title: string;
     company: string;
@@ -36,7 +38,8 @@ const Applications = () => {
 
   const loadApplications = async () => {
     try {
-      const { data, error } = await supabase
+      // Get applications first
+      const { data: appsData, error: appsError } = await supabase
         .from("applications")
         .select(`
           id,
@@ -48,24 +51,35 @@ const Applications = () => {
           ai_feedback,
           interview_date,
           created_at,
-          job_id,
-          jobs!applications_job_id_fkey (
-            id,
-            title,
-            company
-          )
+          job_id
         `)
         .order("created_at", { ascending: false });
 
-      if (error) throw error;
-      
-      // Transform the data to match our interface
-      const transformedData = data?.map(app => ({
+      if (appsError) throw appsError;
+
+      // Get job details separately to avoid relationship issues
+      const jobIds = appsData?.map(app => app.job_id) || [];
+      const { data: jobsData, error: jobsError } = await supabase
+        .from("jobs")
+        .select("id, title, company")
+        .in("id", jobIds);
+
+      if (jobsError) throw jobsError;
+
+      // Create a map of jobs by ID
+      const jobsMap = jobsData?.reduce((acc, job) => {
+        acc[job.id] = job;
+        return acc;
+      }, {} as Record<string, { id: string; title: string; company: string }>) || {};
+
+      // Combine applications with job data
+      const transformedData = appsData?.map(app => ({
         ...app,
-        job: app.jobs || { id: app.job_id, title: "Unknown Position", company: "Unknown Company" }
+        job: jobsMap[app.job_id] || { id: app.job_id, title: "Unknown Position", company: "Unknown Company" }
       })) as Application[];
       
       setApplications(transformedData || []);
+      console.log('Loaded applications:', transformedData);
     } catch (error) {
       console.error("Error loading applications:", error);
       toast({
@@ -138,10 +152,10 @@ const Applications = () => {
                   <div className="flex justify-between items-start">
                     <div>
                       <CardTitle className="text-xl mb-1">
-                        {application.job.title}
+                        {application.job?.title || "Unknown Position"}
                       </CardTitle>
                       <CardDescription className="text-lg font-medium text-foreground">
-                        {application.job.company}
+                        {application.job?.company || "Unknown Company"}
                       </CardDescription>
                     </div>
                     {getStatusBadge(application.status)}
@@ -192,7 +206,7 @@ const Applications = () => {
 
                   <div className="flex gap-2 pt-2">
                     <Button asChild variant="outline" size="sm">
-                      <Link to={`/interview-scheduled/${application.job.id}`}>
+                      <Link to={`/interview-scheduled/${application.job_id}`}>
                         <ExternalLink className="h-4 w-4 mr-2" />
                         View Details
                       </Link>

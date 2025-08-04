@@ -1,3 +1,4 @@
+
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
@@ -34,24 +35,35 @@ const Jobs = () => {
 
   const loadJobs = async () => {
     try {
-      const { data, error } = await supabase
+      // First get all active jobs
+      const { data: jobsData, error: jobsError } = await supabase
         .from("jobs")
-        .select(`
-          *,
-          applications!applications_job_id_fkey(count)
-        `)
+        .select("*")
         .eq("status", "active")
         .order("created_at", { ascending: false });
 
-      if (error) throw error;
-      
-      // Transform data to include application count
-      const jobsWithCount = data?.map(job => ({
+      if (jobsError) throw jobsError;
+
+      // Then get application counts for each job
+      const { data: applicationsData, error: appsError } = await supabase
+        .from("applications")
+        .select("job_id");
+
+      if (appsError) throw appsError;
+
+      // Count applications per job
+      const applicationCounts = applicationsData?.reduce((acc, app) => {
+        acc[app.job_id] = (acc[app.job_id] || 0) + 1;
+        return acc;
+      }, {} as Record<string, number>) || {};
+
+      // Combine jobs with their application counts
+      const jobsWithCounts = jobsData?.map(job => ({
         ...job,
-        application_count: job.applications?.[0]?.count || 0
+        application_count: applicationCounts[job.id] || 0
       })) as Job[];
       
-      setJobs(jobsWithCount || []);
+      setJobs(jobsWithCounts || []);
     } catch (error) {
       console.error("Error loading jobs:", error);
       toast({

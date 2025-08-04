@@ -1,3 +1,4 @@
+
 import { useState, useEffect } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -52,28 +53,29 @@ const JobsManager = () => {
 
   const loadJobs = async () => {
     try {
-      const { data, error } = await supabase
+      // Get all jobs first
+      const { data: jobsData, error: jobsError } = await supabase
         .from('jobs')
-        .select(`
-          *
-        `)
+        .select('*')
         .order('created_at', { ascending: false });
 
-      if (error) throw error;
+      if (jobsError) throw jobsError;
       
-      // Get application counts separately
+      // Get application counts separately to avoid relationship issues
       const { data: applicationCounts, error: countError } = await supabase
         .from('applications')
         .select('job_id');
         
       if (countError) throw countError;
       
+      // Count applications per job
       const counts = applicationCounts?.reduce((acc, app) => {
         acc[app.job_id] = (acc[app.job_id] || 0) + 1;
         return acc;
       }, {} as Record<string, number>) || {};
       
-      const jobsWithCounts = data?.map(job => ({
+      // Combine data
+      const jobsWithCounts = jobsData?.map(job => ({
         ...job,
         application_count: counts[job.id] || 0,
         status: job.status as Job['status'],
@@ -81,6 +83,7 @@ const JobsManager = () => {
       })) || [];
       
       setJobs(jobsWithCounts);
+      console.log('Loaded jobs:', jobsWithCounts);
     } catch (error) {
       console.error('Error loading jobs:', error);
       toast({
@@ -149,21 +152,26 @@ const JobsManager = () => {
           .update(jobData)
           .eq('id', editingJob.id);
         if (error) throw error;
+        
+        toast({
+          title: "Success",
+          description: "Job updated successfully",
+        });
       } else {
         const { error } = await supabase
           .from('jobs')
           .insert([jobData]);
         if (error) throw error;
+        
+        toast({
+          title: "Success",
+          description: "Job created successfully",
+        });
       }
-
-      toast({
-        title: "Success",
-        description: `Job ${editingJob ? 'updated' : 'created'} successfully`,
-      });
 
       setDialogOpen(false);
       resetForm();
-      loadJobs();
+      loadJobs(); // Refresh the jobs list
     } catch (error) {
       console.error('Error saving job:', error);
       toast({
@@ -190,7 +198,7 @@ const JobsManager = () => {
         description: "Job deleted successfully",
       });
 
-      loadJobs();
+      loadJobs(); // Refresh the jobs list
     } catch (error) {
       console.error('Error deleting job:', error);
       toast({
@@ -257,45 +265,55 @@ const JobsManager = () => {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {jobs.map((job) => (
-                <TableRow key={job.id}>
-                  <TableCell className="font-medium">{job.title}</TableCell>
-                  <TableCell>{job.company}</TableCell>
-                  <TableCell>{job.location}</TableCell>
-                  <TableCell className="capitalize">{job.job_type}</TableCell>
-                  <TableCell>{getStatusBadge(job.status)}</TableCell>
-                  <TableCell>
-                    <div className="flex items-center gap-1">
-                      <Users className="h-4 w-4" />
-                      {job.application_count}
-                    </div>
-                  </TableCell>
-                  <TableCell>
-                    <div className="flex items-center gap-1">
-                      <Calendar className="h-4 w-4" />
-                      {new Date(job.created_at).toLocaleDateString()}
-                    </div>
-                  </TableCell>
-                  <TableCell className="text-right">
-                    <div className="flex items-center justify-end gap-2">
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => openEditDialog(job)}
-                      >
-                        <Edit className="h-4 w-4" />
-                      </Button>
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => deleteJob(job.id)}
-                      >
-                        <Trash2 className="h-4 w-4" />
-                      </Button>
+              {jobs.length === 0 ? (
+                <TableRow>
+                  <TableCell colSpan={8} className="text-center py-8">
+                    <div className="text-muted-foreground">
+                      No jobs found. Create your first job posting to get started.
                     </div>
                   </TableCell>
                 </TableRow>
-              ))}
+              ) : (
+                jobs.map((job) => (
+                  <TableRow key={job.id}>
+                    <TableCell className="font-medium">{job.title}</TableCell>
+                    <TableCell>{job.company}</TableCell>
+                    <TableCell>{job.location}</TableCell>
+                    <TableCell className="capitalize">{job.job_type.replace('_', ' ')}</TableCell>
+                    <TableCell>{getStatusBadge(job.status)}</TableCell>
+                    <TableCell>
+                      <div className="flex items-center gap-1">
+                        <Users className="h-4 w-4" />
+                        {job.application_count}
+                      </div>
+                    </TableCell>
+                    <TableCell>
+                      <div className="flex items-center gap-1">
+                        <Calendar className="h-4 w-4" />
+                        {new Date(job.created_at).toLocaleDateString()}
+                      </div>
+                    </TableCell>
+                    <TableCell className="text-right">
+                      <div className="flex items-center justify-end gap-2">
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => openEditDialog(job)}
+                        >
+                          <Edit className="h-4 w-4" />
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => deleteJob(job.id)}
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </Button>
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                ))
+              )}
             </TableBody>
           </Table>
         </CardContent>
