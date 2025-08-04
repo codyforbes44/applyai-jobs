@@ -59,7 +59,7 @@ const AnalyticsOverview = () => {
           status, 
           ai_score, 
           created_at,
-          jobs(title)
+          jobs!job_id(title)
         `);
 
       if (appsError) throw appsError;

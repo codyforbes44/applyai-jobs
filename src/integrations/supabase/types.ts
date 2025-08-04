@@ -53,6 +53,13 @@ export type Database = {
             referencedRelation: "applications"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "fk_ai_analysis_results_application"
+            columns: ["application_id"]
+            isOneToOne: false
+            referencedRelation: "applications"
+            referencedColumns: ["id"]
+          },
         ]
       }
       ai_settings: {
@@ -136,6 +143,13 @@ export type Database = {
             referencedRelation: "jobs"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "fk_applications_job"
+            columns: ["job_id"]
+            isOneToOne: false
+            referencedRelation: "jobs"
+            referencedColumns: ["id"]
+          },
         ]
       }
       interview_questions: {
@@ -170,6 +184,54 @@ export type Database = {
           updated_at?: string
         }
         Relationships: []
+      }
+      interview_responses: {
+        Row: {
+          created_at: string
+          id: string
+          interview_session_id: string
+          question_id: string
+          question_text: string
+          response_duration_seconds: number | null
+          response_text: string | null
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          interview_session_id: string
+          question_id: string
+          question_text: string
+          response_duration_seconds?: number | null
+          response_text?: string | null
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          interview_session_id?: string
+          question_id?: string
+          question_text?: string
+          response_duration_seconds?: number | null
+          response_text?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "fk_interview_responses_question"
+            columns: ["question_id"]
+            isOneToOne: false
+            referencedRelation: "interview_questions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "fk_interview_responses_session"
+            columns: ["interview_session_id"]
+            isOneToOne: false
+            referencedRelation: "interview_sessions"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       interview_sessions: {
         Row: {
@@ -209,6 +271,13 @@ export type Database = {
           updated_at?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "fk_interview_sessions_application"
+            columns: ["application_id"]
+            isOneToOne: false
+            referencedRelation: "applications"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "interview_sessions_application_id_fkey"
             columns: ["application_id"]
@@ -260,6 +329,36 @@ export type Database = {
           status?: string
           title?: string
           updated_at?: string
+        }
+        Relationships: []
+      }
+      zapier_webhooks: {
+        Row: {
+          created_at: string
+          id: string
+          is_active: boolean
+          name: string
+          trigger_event: string
+          updated_at: string
+          webhook_url: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          name: string
+          trigger_event: string
+          updated_at?: string
+          webhook_url: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          name?: string
+          trigger_event?: string
+          updated_at?: string
+          webhook_url?: string
         }
         Relationships: []
       }

@@ -6,6 +6,7 @@ import JobsManager from "@/components/admin/JobsManager";
 import ApplicationsManager from "@/components/admin/ApplicationsManager";
 import InterviewManager from "@/components/admin/InterviewManager";
 import AnalyticsOverview from "@/components/admin/AnalyticsOverview";
+import { ZapierWebhooksManager } from "@/components/admin/ZapierWebhooksManager";
 import { Settings, Briefcase, Users, MessageSquare, BarChart3, Zap } from "lucide-react";
 import { CardDescription } from "@/components/ui/card";
 

@@ -72,9 +72,9 @@ const InterviewManager = () => {
           .from('interview_sessions')
           .select(`
             *,
-            applications(
+            applications!application_id(
               id, name, email,
-              jobs(title, company)
+              jobs!job_id(title, company)
             )
           `)
           .order('created_at', { ascending: false }),
@@ -91,10 +91,10 @@ const InterviewManager = () => {
       // Transform sessions data to match interface
       const transformedSessions = sessionsResult.data?.map(session => ({
         ...session,
-        application: {
+        application: session.applications ? {
           ...session.applications,
           job: session.applications.jobs // Rename jobs to job to match interface
-        },
+        } : null,
         status: session.status as InterviewSession['status']
       })) || [];
 
