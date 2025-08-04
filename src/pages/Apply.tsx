@@ -127,16 +127,16 @@ const Apply = () => {
     <Layout>
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* Progress Bar */}
-        <div className="mb-8">
-          <div className="flex items-center justify-between mb-2">
-            <h1 className="text-2xl font-bold">Apply for {currentJobTitle}</h1>
+        <div className="mb-6 sm:mb-8">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-3 sm:mb-2 gap-2">
+            <h1 className="text-xl sm:text-2xl font-bold leading-tight">Apply for {currentJobTitle}</h1>
             <div className="text-sm text-muted-foreground">Step {step} of 2</div>
           </div>
           <Progress value={step * 50} className="h-2" />
         </div>
 
         {step === 1 && (
-          <div className="grid lg:grid-cols-2 gap-8">
+          <div className="grid lg:grid-cols-2 gap-6 lg:gap-8">
             {/* Application Form */}
             <Card className="shadow-lg">
               <CardHeader>

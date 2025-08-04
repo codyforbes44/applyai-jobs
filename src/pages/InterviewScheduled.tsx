@@ -36,7 +36,7 @@ const InterviewScheduled = () => {
           </p>
         </div>
 
-        <div className="grid lg:grid-cols-3 gap-8">
+        <div className="grid lg:grid-cols-3 gap-6 lg:gap-8">
           {/* Main Interview Card */}
           <div className="lg:col-span-2">
             <Card className="shadow-xl border-primary/20">
@@ -57,8 +57,8 @@ const InterviewScheduled = () => {
               
               <CardContent className="p-6">
                 <div className="space-y-6">
-                  {/* Interview Details */}
-                  <div className="grid md:grid-cols-2 gap-4">
+                   {/* Interview Details */}
+                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div className="flex items-center gap-3">
                       <Calendar className="h-5 w-5 text-primary" />
                       <div>

@@ -124,9 +124,9 @@ const Applications = () => {
   return (
     <Layout>
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <div className="mb-8">
-          <h1 className="text-3xl font-bold text-foreground mb-2">Application Status</h1>
-          <p className="text-muted-foreground">
+        <div className="mb-6 sm:mb-8">
+          <h1 className="text-2xl sm:text-3xl font-bold text-foreground mb-2">Application Status</h1>
+          <p className="text-muted-foreground text-sm sm:text-base">
             Track your applications and interview progress
           </p>
         </div>
@@ -145,16 +145,16 @@ const Applications = () => {
             </CardContent>
           </Card>
         ) : (
-          <div className="space-y-6">
+          <div className="space-y-4 sm:space-y-6">
             {applications.map((application) => (
               <Card key={application.id} className="shadow-lg hover:shadow-xl transition-all duration-300">
                 <CardHeader>
-                  <div className="flex justify-between items-start">
-                    <div>
-                      <CardTitle className="text-xl mb-1">
+                  <div className="flex flex-col sm:flex-row sm:justify-between sm:items-start gap-3">
+                    <div className="flex-1">
+                      <CardTitle className="text-lg sm:text-xl mb-1 leading-tight">
                         {application.job?.title || "Unknown Position"}
                       </CardTitle>
-                      <CardDescription className="text-lg font-medium text-foreground">
+                      <CardDescription className="text-base sm:text-lg font-medium text-foreground">
                         {application.job?.company || "Unknown Company"}
                       </CardDescription>
                     </div>
@@ -163,7 +163,7 @@ const Applications = () => {
                 </CardHeader>
                 
                 <CardContent className="space-y-4">
-                  <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-4 text-sm">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 text-sm">
                     <div className="flex items-center gap-2">
                       <User className="h-4 w-4 text-muted-foreground" />
                       <span>{application.name}</span>
@@ -204,8 +204,8 @@ const Applications = () => {
                     </div>
                   )}
 
-                  <div className="flex gap-2 pt-2">
-                    <Button asChild variant="outline" size="sm">
+                  <div className="flex flex-col sm:flex-row gap-2 pt-2">
+                    <Button asChild variant="outline" size="sm" className="w-full sm:w-auto">
                       <Link to={`/interview-scheduled/${application.job_id}`}>
                         <ExternalLink className="h-4 w-4 mr-2" />
                         View Details

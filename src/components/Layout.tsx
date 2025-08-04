@@ -1,7 +1,9 @@
-import { ReactNode } from "react";
+import { ReactNode, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { BrainCircuit, Home, Users, Settings, FileText } from "lucide-react";
+import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
+import { BrainCircuit, Home, Users, Settings, FileText, Menu, X } from "lucide-react";
+import { useIsMobile } from "@/hooks/use-mobile";
 
 interface LayoutProps {
   children: ReactNode;
@@ -9,6 +11,8 @@ interface LayoutProps {
 
 const Layout = ({ children }: LayoutProps) => {
   const location = useLocation();
+  const isMobile = useIsMobile();
+  const [isOpen, setIsOpen] = useState(false);
 
   const navigation = [
     { name: "Home", href: "/", icon: Home },
@@ -24,10 +28,11 @@ const Layout = ({ children }: LayoutProps) => {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center h-16">
             <Link to="/" className="flex items-center space-x-2">
-              <BrainCircuit className="h-8 w-8 text-primary" />
-              <span className="text-xl font-bold text-foreground">AI Recruit</span>
+              <BrainCircuit className="h-6 w-6 sm:h-8 sm:w-8 text-primary" />
+              <span className="text-lg sm:text-xl font-bold text-foreground">AI Recruit</span>
             </Link>
             
+            {/* Desktop Navigation */}
             <nav className="hidden md:flex space-x-1">
               {navigation.map((item) => {
                 const Icon = item.icon;
@@ -48,6 +53,46 @@ const Layout = ({ children }: LayoutProps) => {
                 );
               })}
             </nav>
+
+            {/* Mobile Navigation */}
+            {isMobile && (
+              <Sheet open={isOpen} onOpenChange={setIsOpen}>
+                <SheetTrigger asChild>
+                  <Button variant="ghost" size="sm" className="md:hidden">
+                    <Menu className="h-5 w-5" />
+                  </Button>
+                </SheetTrigger>
+                <SheetContent side="right" className="w-64">
+                  <div className="flex items-center justify-between mb-6">
+                    <div className="flex items-center space-x-2">
+                      <BrainCircuit className="h-6 w-6 text-primary" />
+                      <span className="text-lg font-bold text-foreground">AI Recruit</span>
+                    </div>
+                  </div>
+                  <nav className="flex flex-col space-y-2">
+                    {navigation.map((item) => {
+                      const Icon = item.icon;
+                      const isActive = location.pathname === item.href;
+                      return (
+                        <Button
+                          key={item.name}
+                          variant={isActive ? "default" : "ghost"}
+                          size="sm"
+                          asChild
+                          className="justify-start transition-all duration-200"
+                          onClick={() => setIsOpen(false)}
+                        >
+                          <Link to={item.href} className="flex items-center space-x-2">
+                            <Icon className="h-4 w-4" />
+                            <span>{item.name}</span>
+                          </Link>
+                        </Button>
+                      );
+                    })}
+                  </nav>
+                </SheetContent>
+              </Sheet>
+            )}
           </div>
         </div>
       </header>

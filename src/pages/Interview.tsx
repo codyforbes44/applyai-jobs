@@ -268,7 +268,7 @@ const Interview = () => {
               </div>
 
               {/* Setup Checklist */}
-              <div className="grid md:grid-cols-2 gap-6">
+              <div className="grid sm:grid-cols-2 gap-4 sm:gap-6">
                 <div>
                   <h3 className="font-semibold mb-3">Technical Requirements</h3>
                   <div className="space-y-2 text-sm">
@@ -306,10 +306,10 @@ const Interview = () => {
                 </div>
               </div>
 
-              {/* Interview Overview */}
-              <div className="bg-accent/30 rounded-lg p-4">
-                <h3 className="font-semibold mb-2">Interview Overview</h3>
-                 <div className="grid md:grid-cols-3 gap-4 text-sm">
+               {/* Interview Overview */}
+               <div className="bg-accent/30 rounded-lg p-4">
+                 <h3 className="font-semibold mb-2">Interview Overview</h3>
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 text-sm">
                    <div>
                      <p className="font-medium">Duration</p>
                      <p className="text-muted-foreground">{aiSettings?.interviewDuration || 40} minutes</p>
@@ -349,18 +349,18 @@ const Interview = () => {
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* Header with Progress */}
         <div className="mb-6">
-          <div className="flex items-center justify-between mb-4">
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between mb-4 gap-3 lg:gap-4">
             <div>
-              <h1 className="text-2xl font-bold">AI Interview in Progress</h1>
-              <p className="text-muted-foreground">{jobTitles[jobId || "1"]}</p>
+              <h1 className="text-xl sm:text-2xl font-bold">AI Interview in Progress</h1>
+              <p className="text-muted-foreground text-sm sm:text-base">{jobTitles[jobId || "1"]}</p>
             </div>
-            <div className="flex items-center gap-4">
-              <Badge variant={isRecording ? "destructive" : "secondary"} className="px-3 py-1">
+            <div className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4">
+              <Badge variant={isRecording ? "destructive" : "secondary"} className="px-3 py-1 w-fit">
                 {isRecording ? "● Recording" : "Paused"}
               </Badge>
               <div className="flex items-center gap-2 text-muted-foreground">
                 <Clock className="h-4 w-4" />
-                <span className="font-mono">{formatTime(timeRemaining)}</span>
+                <span className="font-mono text-sm sm:text-base">{formatTime(timeRemaining)}</span>
               </div>
             </div>
           </div>
@@ -380,7 +380,7 @@ const Interview = () => {
           )}
         </div>
 
-        <div className="grid lg:grid-cols-3 gap-6">
+        <div className="grid lg:grid-cols-3 gap-4 lg:gap-6">
           {/* Main Interview Area */}
           <div className="lg:col-span-2">
             <Card className="shadow-lg">

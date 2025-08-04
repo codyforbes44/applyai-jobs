@@ -148,11 +148,11 @@ const Jobs = () => {
     <Layout>
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* Hero Section */}
-        <div className="text-center mb-12">
-          <h1 className="text-4xl font-bold text-foreground mb-4">
+        <div className="text-center mb-8 sm:mb-12">
+          <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold text-foreground mb-3 sm:mb-4 leading-tight">
             AI-Powered Job Opportunities
           </h1>
-          <p className="text-xl text-muted-foreground max-w-3xl mx-auto">
+          <p className="text-lg sm:text-xl text-muted-foreground max-w-3xl mx-auto px-4 leading-relaxed">
             Experience the future of hiring. Apply with just your name and email, 
             then complete an AI interview to fast-track your application process.
           </p>
@@ -162,9 +162,9 @@ const Jobs = () => {
         </div>
 
         {/* Features Banner */}
-        <div className="bg-gradient-to-r from-primary/10 to-accent border border-border/50 rounded-lg p-6 mb-8">
-          <h2 className="text-2xl font-semibold mb-4 text-center">How Our AI Hiring Process Works</h2>
-          <div className="grid md:grid-cols-3 gap-6">
+        <div className="bg-gradient-to-r from-primary/10 to-accent border border-border/50 rounded-lg p-4 sm:p-6 mb-6 sm:mb-8">
+          <h2 className="text-xl sm:text-2xl font-semibold mb-3 sm:mb-4 text-center">How Our AI Hiring Process Works</h2>
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
             <div className="text-center">
               <div className="w-12 h-12 bg-primary/20 rounded-full flex items-center justify-center mx-auto mb-3">
                 <Users className="h-6 w-6 text-primary" />
@@ -204,31 +204,31 @@ const Jobs = () => {
             </CardContent>
           </Card>
         ) : (
-          <div className="space-y-6">
+          <div className="space-y-4 sm:space-y-6">
             {jobs.map((job) => (
               <Card key={job.id} className="shadow-lg hover:shadow-xl transition-all duration-300 border-border/50">
                 <CardHeader>
-                  <div className="flex justify-between items-start">
-                    <div>
-                      <CardTitle className="text-xl mb-2">{job.title}</CardTitle>
-                      <CardDescription className="text-lg font-medium text-foreground">{job.company}</CardDescription>
+                  <div className="flex flex-col lg:flex-row lg:justify-between lg:items-start gap-4">
+                    <div className="flex-1">
+                      <CardTitle className="text-lg sm:text-xl mb-2 leading-tight">{job.title}</CardTitle>
+                      <CardDescription className="text-base sm:text-lg font-medium text-foreground">{job.company}</CardDescription>
                     </div>
-                    <div className="flex items-center gap-2">
-                      <Badge variant="secondary" className="ml-4">
+                    <div className="flex flex-col sm:flex-row items-start sm:items-center gap-2 sm:gap-3">
+                      <Badge variant="secondary" className="w-fit">
                         {job.job_type.replace("_", " ")}
                       </Badge>
-                      <Button 
+                      <Button
                         onClick={() => handleApply(job.id)}
                         variant="gradient" 
                         size="sm"
-                        className="ml-2"
+                        className="w-full sm:w-auto"
                       >
                         Apply Now
                       </Button>
                     </div>
                   </div>
                   
-                  <div className="flex flex-wrap gap-4 text-sm text-muted-foreground mt-4">
+                  <div className="grid grid-cols-2 sm:flex sm:flex-wrap gap-3 sm:gap-4 text-sm text-muted-foreground mt-4">
                     <div className="flex items-center gap-1">
                       <MapPin className="h-4 w-4" />
                       {job.location}
@@ -253,7 +253,7 @@ const Jobs = () => {
                 <CardContent>
                   <p className="text-muted-foreground mb-4">{job.description}</p>
                   
-                  <div className="grid md:grid-cols-2 gap-4">
+                  <div className="grid sm:grid-cols-2 gap-4 sm:gap-6">
                     <div>
                       <h4 className="font-semibold mb-2">Requirements:</h4>
                       <ul className="text-sm text-muted-foreground space-y-1">
@@ -281,14 +281,15 @@ const Jobs = () => {
                 </CardContent>
                 
                 <CardFooter className="bg-accent/30 border-t border-border/30">
-                  <div className="flex justify-between items-center w-full">
-                    <div className="text-sm text-muted-foreground">
+                  <div className="flex flex-col lg:flex-row lg:justify-between lg:items-center w-full gap-3 lg:gap-4">
+                    <div className="text-sm text-muted-foreground text-center lg:text-left">
                       AI interview takes ~40 minutes • Response within 48 hours
                     </div>
                     <Button 
                       onClick={() => handleApply(job.id)}
                       variant="gradient" 
                       size="lg"
+                      className="w-full lg:w-auto"
                     >
                       Apply Now with AI Interview
                     </Button>
