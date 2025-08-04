@@ -1,3 +1,4 @@
+
 import { useState, useEffect } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -67,33 +68,51 @@ const InterviewManager = () => {
 
   const loadData = async () => {
     try {
-      const [sessionsResult, questionsResult] = await Promise.all([
-        supabase
-          .from('interview_sessions')
-          .select(`
-            *,
-            applications!interview_sessions_application_id_fkey(
-              id, name, email,
-              jobs!applications_job_id_fkey(title, company)
-            )
-          `)
-          .order('created_at', { ascending: false }),
-        
-        supabase
-          .from('interview_questions')
-          .select('*')
-          .order('created_at', { ascending: false })
-      ]);
+      console.log('Loading interview data...');
+      
+      // Load sessions with better error handling
+      const sessionsResult = await supabase
+        .from('interview_sessions')
+        .select(`
+          *,
+          applications!interview_sessions_application_id_fkey(
+            id, name, email,
+            jobs!applications_job_id_fkey(title, company)
+          )
+        `)
+        .order('created_at', { ascending: false });
 
-      if (sessionsResult.error) throw sessionsResult.error;
-      if (questionsResult.error) throw questionsResult.error;
+      console.log('Sessions query result:', sessionsResult);
+
+      // Load questions with enhanced debugging
+      const questionsResult = await supabase
+        .from('interview_questions')
+        .select('*')
+        .order('created_at', { ascending: false });
+
+      console.log('Questions query result:', questionsResult);
+      console.log('Questions data length:', questionsResult.data?.length || 0);
+      
+      // Check current user session
+      const { data: { session }, error: sessionError } = await supabase.auth.getSession();
+      console.log('Current user session:', { session: !!session, sessionError });
+
+      if (sessionsResult.error) {
+        console.error('Sessions error:', sessionsResult.error);
+        throw sessionsResult.error;
+      }
+      
+      if (questionsResult.error) {
+        console.error('Questions error:', questionsResult.error);
+        throw questionsResult.error;
+      }
 
       // Transform sessions data to match interface
       const transformedSessions = sessionsResult.data?.map(session => ({
         ...session,
         application: session.applications ? {
           ...session.applications,
-          job: session.applications.jobs // Rename jobs to job to match interface
+          job: session.applications.jobs
         } : null,
         status: session.status as InterviewSession['status']
       })) || [];
@@ -105,13 +124,24 @@ const InterviewManager = () => {
         difficulty_level: question.difficulty_level as InterviewQuestion['difficulty_level']
       })) || [];
 
+      console.log('Transformed sessions:', transformedSessions.length);
+      console.log('Transformed questions:', transformedQuestions.length);
+      console.log('Questions data preview:', transformedQuestions.slice(0, 2));
+
       setSessions(transformedSessions);
       setQuestions(transformedQuestions);
+      
+      // Show success message with counts
+      toast({
+        title: "Data Loaded",
+        description: `Loaded ${transformedSessions.length} sessions and ${transformedQuestions.length} questions`,
+      });
+      
     } catch (error) {
       console.error('Error loading data:', error);
       toast({
         title: "Error",
-        description: "Failed to load interview data",
+        description: "Failed to load interview data. Check console for details.",
         variant: "destructive",
       });
     } finally {
@@ -230,8 +260,8 @@ const InterviewManager = () => {
     <div className="space-y-6">
       <Tabs defaultValue="sessions" className="w-full">
         <TabsList>
-          <TabsTrigger value="sessions">Interview Sessions</TabsTrigger>
-          <TabsTrigger value="questions">Question Bank</TabsTrigger>
+          <TabsTrigger value="sessions">Interview Sessions ({sessions.length})</TabsTrigger>
+          <TabsTrigger value="questions">Question Bank ({questions.length})</TabsTrigger>
         </TabsList>
         
         <TabsContent value="sessions" className="space-y-4">
@@ -239,7 +269,7 @@ const InterviewManager = () => {
             <div>
               <h3 className="text-lg font-semibold">Interview Sessions</h3>
               <p className="text-sm text-muted-foreground">
-                Monitor ongoing and completed interviews
+                Monitor ongoing and completed interviews ({sessions.length} found)
               </p>
             </div>
           </div>
@@ -322,7 +352,7 @@ const InterviewManager = () => {
             <div>
               <h3 className="text-lg font-semibold">Question Bank</h3>
               <p className="text-sm text-muted-foreground">
-                Manage interview questions used by AI
+                Manage interview questions used by AI ({questions.length} questions found)
               </p>
             </div>
             <Button onClick={() => openQuestionDialog()} variant="gradient">
@@ -333,44 +363,62 @@ const InterviewManager = () => {
 
           <Card>
             <CardContent className="p-0">
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Question</TableHead>
-                    <TableHead>Type</TableHead>
-                    <TableHead>Difficulty</TableHead>
-                    <TableHead>Category</TableHead>
-                    <TableHead>Status</TableHead>
-                    <TableHead className="text-right">Actions</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {questions.map((question) => (
-                    <TableRow key={question.id}>
-                      <TableCell className="max-w-md">
-                        <p className="truncate">{question.question_text}</p>
-                      </TableCell>
-                      <TableCell>{getTypeBadge(question.question_type)}</TableCell>
-                      <TableCell>{getDifficultyBadge(question.difficulty_level)}</TableCell>
-                      <TableCell>{question.job_category || 'General'}</TableCell>
-                      <TableCell>
-                        <Badge variant={question.is_active ? "success" : "secondary"}>
-                          {question.is_active ? "Active" : "Inactive"}
-                        </Badge>
-                      </TableCell>
-                      <TableCell className="text-right">
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => openQuestionDialog(question)}
-                        >
-                          <Edit className="h-4 w-4" />
-                        </Button>
-                      </TableCell>
+              {questions.length === 0 ? (
+                <div className="p-8 text-center text-muted-foreground">
+                  <MessageSquare className="h-12 w-12 mx-auto mb-4 opacity-50" />
+                  <h4 className="font-medium mb-2">No questions found</h4>
+                  <p className="text-sm">
+                    There are 8 entries in the database but they're not loading. 
+                    Check the console for debugging information.
+                  </p>
+                  <Button 
+                    onClick={loadData} 
+                    variant="outline" 
+                    className="mt-4"
+                  >
+                    Retry Loading
+                  </Button>
+                </div>
+              ) : (
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Question</TableHead>
+                      <TableHead>Type</TableHead>
+                      <TableHead>Difficulty</TableHead>
+                      <TableHead>Category</TableHead>
+                      <TableHead>Status</TableHead>
+                      <TableHead className="text-right">Actions</TableHead>
                     </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
+                  </TableHeader>
+                  <TableBody>
+                    {questions.map((question) => (
+                      <TableRow key={question.id}>
+                        <TableCell className="max-w-md">
+                          <p className="truncate">{question.question_text}</p>
+                        </TableCell>
+                        <TableCell>{getTypeBadge(question.question_type)}</TableCell>
+                        <TableCell>{getDifficultyBadge(question.difficulty_level)}</TableCell>
+                        <TableCell>{question.job_category || 'General'}</TableCell>
+                        <TableCell>
+                          <Badge variant={question.is_active ? "success" : "secondary"}>
+                            {question.is_active ? "Active" : "Inactive"}
+                          </Badge>
+                        </TableCell>
+                        <TableCell className="text-right">
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => openQuestionDialog(question)}
+                          >
+                            <Edit className="h-4 w-4" />
+                          </Button>
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              )}
             </CardContent>
           </Card>
         </TabsContent>
