@@ -6,7 +6,8 @@ import JobsManager from "@/components/admin/JobsManager";
 import ApplicationsManager from "@/components/admin/ApplicationsManager";
 import InterviewManager from "@/components/admin/InterviewManager";
 import AnalyticsOverview from "@/components/admin/AnalyticsOverview";
-import { Settings, Briefcase, Users, MessageSquare, BarChart3 } from "lucide-react";
+import { Settings, Briefcase, Users, MessageSquare, BarChart3, Zap } from "lucide-react";
+import { CardDescription } from "@/components/ui/card";
 
 const Admin = () => {
   return (
@@ -20,7 +21,7 @@ const Admin = () => {
         </div>
 
         <Tabs defaultValue="overview" className="w-full">
-          <TabsList className="grid w-full grid-cols-5 mb-8">
+          <TabsList className="grid w-full grid-cols-6 mb-8">
             <TabsTrigger value="overview" className="flex items-center gap-2">
               <BarChart3 className="h-4 w-4" />
               Overview
@@ -40,6 +41,10 @@ const Admin = () => {
             <TabsTrigger value="interviews" className="flex items-center gap-2">
               <MessageSquare className="h-4 w-4" />
               Interviews
+            </TabsTrigger>
+            <TabsTrigger value="zapier" className="flex items-center gap-2">
+              <Zap className="h-4 w-4" />
+              Zapier
             </TabsTrigger>
           </TabsList>
 
@@ -61,6 +66,33 @@ const Admin = () => {
 
           <TabsContent value="interviews" className="space-y-6">
             <InterviewManager />
+          </TabsContent>
+
+          <TabsContent value="zapier" className="space-y-6">
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <Zap className="h-5 w-5" />
+                  Zapier Integration
+                </CardTitle>
+                <CardDescription>
+                  Zapier webhooks will be available after the database migration is completed.
+                  This will allow you to automate workflows by connecting recruitment events to your favorite apps.
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <p className="text-muted-foreground mb-4">
+                  Once the migration is approved and executed, you'll be able to:
+                </p>
+                <ul className="list-disc pl-6 space-y-2 text-muted-foreground">
+                  <li>Set up webhooks for interview completion notifications</li>
+                  <li>Trigger automations when applications are received</li>
+                  <li>Send follow-up communications via your favorite tools</li>
+                  <li>Integrate with CRM systems and other business tools</li>
+                  <li>Automate candidate status updates across platforms</li>
+                </ul>
+              </CardContent>
+            </Card>
           </TabsContent>
         </Tabs>
       </div>
