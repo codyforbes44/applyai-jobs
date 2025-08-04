@@ -8,12 +8,14 @@ import { Progress } from "@/components/ui/progress";
 import { useParams, useNavigate } from "react-router-dom";
 import { Clock, Shield, Zap, CheckCircle, ArrowRight } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { useAiSettings } from "@/hooks/useAiSettings";
 import Layout from "@/components/Layout";
 
 const Apply = () => {
   const { jobId: rawJobId } = useParams();
   const navigate = useNavigate();
   const { toast } = useToast();
+  const { settings: aiSettings } = useAiSettings();
   const [step, setStep] = useState(1);
   const [formData, setFormData] = useState({
     name: "",
@@ -122,6 +124,9 @@ const Apply = () => {
   };
 
   const currentJobTitle = jobTitles[jobId] || "Unknown Position";
+  
+  // Get dynamic interview duration or fallback to default
+  const interviewDuration = aiSettings?.interview_duration || 20;
 
   return (
     <Layout>
@@ -235,12 +240,12 @@ const Apply = () => {
                     <div className="w-8 h-8 bg-primary/20 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
                       <span className="text-primary font-semibold text-sm">2</span>
                     </div>
-                    <div>
-                      <h3 className="font-semibold">Complete AI Interview</h3>
-                      <p className="text-sm text-muted-foreground">
-                        Take the 40-minute automated interview at your convenience. Available 24/7.
-                      </p>
-                    </div>
+                     <div>
+                       <h3 className="font-semibold">Complete AI Interview</h3>
+                       <p className="text-sm text-muted-foreground">
+                         Take the {interviewDuration}-minute automated interview at your convenience. Available 24/7.
+                       </p>
+                     </div>
                   </div>
 
                   <div className="flex items-start gap-3">
@@ -280,9 +285,9 @@ const Apply = () => {
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-3 text-sm text-muted-foreground">
-                  <p>• Duration: ~40 minutes</p>
+                  <p>• Duration: ~{interviewDuration} minutes</p>
                   <p>• Format: Scripted questions + your questions</p>
-                  <p>• Requirements: Webcam and microphone</p>
+                  <p>• Requirements: {aiSettings?.voice_enabled ? 'Webcam and microphone' : 'Webcam (voice optional)'}</p>
                   <p>• Available: 24/7, link doesn't expire</p>
                   <p>• Objective scoring based on skills and responses</p>
                 </CardContent>
