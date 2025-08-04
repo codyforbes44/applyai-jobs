@@ -67,11 +67,7 @@ export function WebhookTable({
           <div className="text-center py-12 text-muted-foreground">
             <Webhook className="h-12 w-12 mx-auto mb-4 opacity-50" />
             <p className="text-lg font-medium mb-2">No webhooks configured</p>
-            <p className="mb-4">Create your first webhook to start automating your recruitment workflow</p>
-            <Button onClick={onAddWebhook}>
-              <Plus className="w-4 h-4 mr-2" />
-              Add Your First Webhook
-            </Button>
+            <p className="mb-4">Your configured webhooks will appear here once created. Use the Create Webhook button above to set up automated notifications for recruitment events.</p>
           </div>
         </CardContent>
       </Card>
