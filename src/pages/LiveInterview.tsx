@@ -1,13 +1,15 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
+import { useConversation } from "@11labs/react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
-import { Mic, MicOff, Phone, PhoneOff, Volume2, VolumeX } from "lucide-react";
+import { Mic, MicOff, Phone, PhoneOff, Volume2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import Layout from "@/components/Layout";
-import { AudioRecorder, encodeAudioForAPI, playAudioData } from "@/utils/audioUtils";
+import { useAiSettings } from "@/hooks/useAiSettings";
+import { supabase } from "@/integrations/supabase/client";
 
 interface Message {
   type: 'user' | 'assistant';
@@ -19,64 +21,136 @@ const LiveInterview = () => {
   const { jobId } = useParams();
   const navigate = useNavigate();
   const { toast } = useToast();
+  const { settings: aiSettings, loading: settingsLoading } = useAiSettings();
   
-  const [isConnected, setIsConnected] = useState(false);
-  const [isRecording, setIsRecording] = useState(false);
-  const [isMuted, setIsMuted] = useState(false);
   const [messages, setMessages] = useState<Message[]>([]);
   const [interviewStatus, setInterviewStatus] = useState<'preparing' | 'active' | 'completed'>('preparing');
   const [progress, setProgress] = useState(0);
-  
-  const wsRef = useRef<WebSocket | null>(null);
-  const audioRecorderRef = useRef<AudioRecorder | null>(null);
-  const audioContextRef = useRef<AudioContext | null>(null);
-  const currentTranscriptRef = useRef<string>('');
+  const [jobData, setJobData] = useState<any>(null);
+  const [conversationId, setConversationId] = useState<string | null>(null);
+
+  const conversation = useConversation({
+    onConnect: () => {
+      console.log('Connected to ElevenLabs');
+      setInterviewStatus('active');
+      toast({
+        title: "Interview Started",
+        description: "Your AI interview is now live. Speak clearly and naturally.",
+      });
+    },
+    onDisconnect: () => {
+      console.log('Disconnected from ElevenLabs');
+      if (interviewStatus === 'active') {
+        setInterviewStatus('completed');
+        setTimeout(() => {
+          navigate('/interview-complete', { 
+            state: { 
+              jobId,
+              conversationId
+            }
+          });
+        }, 2000);
+      }
+    },
+    onMessage: (message) => {
+      console.log('Received message:', message);
+      if (message.source === 'ai' && message.message) {
+        setMessages(prev => [...prev, {
+          type: 'assistant',
+          content: message.message,
+          timestamp: Date.now()
+        }]);
+      } else if (message.source === 'user' && message.message) {
+        setMessages(prev => [...prev, {
+          type: 'user',
+          content: message.message,
+          timestamp: Date.now()
+        }]);
+      }
+    },
+    onError: (error) => {
+      console.error('Conversation error:', error);
+      toast({
+        title: "Interview Error",
+        description: "Connection error occurred. Please try again.",
+        variant: "destructive"
+      });
+    }
+  });
 
   useEffect(() => {
-    initializeInterview();
+    loadJobData();
+  }, [jobId]);
+
+  useEffect(() => {
+    if (jobData && aiSettings && !settingsLoading) {
+      initializeInterview();
+    }
     
     return () => {
-      cleanup();
+      conversation.endSession();
     };
-  }, []);
+  }, [jobData, aiSettings, settingsLoading]);
+
+  const loadJobData = async () => {
+    if (!jobId) return;
+    
+    try {
+      const { data, error } = await supabase
+        .from('jobs')
+        .select('*')
+        .eq('id', jobId)
+        .single();
+      
+      if (error) throw error;
+      setJobData(data);
+    } catch (error) {
+      console.error('Error loading job data:', error);
+      toast({
+        title: "Error",
+        description: "Failed to load job information",
+        variant: "destructive"
+      });
+    }
+  };
 
   const initializeInterview = async () => {
     try {
       // Request microphone permission
       await navigator.mediaDevices.getUserMedia({ audio: true });
       
-      // Initialize audio context
-      audioContextRef.current = new AudioContext({ sampleRate: 24000 });
+      // Create job context for the agent
+      const jobContext = `
+        Job Title: ${jobData.title}
+        Company: ${jobData.company}
+        Location: ${jobData.location}
+        Job Type: ${jobData.job_type}
+        
+        Job Description: ${jobData.description}
+        
+        Requirements: ${jobData.requirements.join(', ')}
+        
+        Benefits: ${jobData.benefits.join(', ')}
+        
+        Salary Range: ${jobData.salary_range || 'Not specified'}
+      `;
       
-      // Connect to realtime interview WebSocket
-      const wsUrl = `wss://shfmhmreawwfjbaeiogp.functions.supabase.co/realtime-interview`;
-      wsRef.current = new WebSocket(wsUrl);
+      // Get signed URL with job context from our edge function
+      const { data: urlData, error: urlError } = await supabase.functions.invoke('elevenlabs-interview', {
+        body: { jobId }
+      });
+
+      if (urlError || !urlData?.signed_url) {
+        throw new Error('Failed to get interview URL');
+      }
+
+      console.log('Starting interview with context:', urlData.job_context);
       
-      wsRef.current.onopen = () => {
-        console.log('Connected to interview service');
-        setIsConnected(true);
-        setInterviewStatus('active');
-        startRecording();
-      };
+      const id = await conversation.startSession({
+        agentId: "agent_3001k1v7zbqdf80txwzf51e209rm"
+      });
       
-      wsRef.current.onmessage = handleWebSocketMessage;
-      
-      wsRef.current.onerror = (error) => {
-        console.error('WebSocket error:', error);
-        toast({
-          title: "Connection Error",
-          description: "Failed to connect to interview service. Please try again.",
-          variant: "destructive"
-        });
-      };
-      
-      wsRef.current.onclose = () => {
-        console.log('WebSocket connection closed');
-        setIsConnected(false);
-        if (interviewStatus === 'active') {
-          setInterviewStatus('completed');
-        }
-      };
+      setConversationId(id);
       
     } catch (error) {
       console.error('Error initializing interview:', error);
@@ -88,167 +162,30 @@ const LiveInterview = () => {
     }
   };
 
-  const handleWebSocketMessage = async (event: MessageEvent) => {
-    try {
-      const data = JSON.parse(event.data);
-      console.log('Received message type:', data.type);
-      
-      switch (data.type) {
-        case 'response.audio.delta':
-          // Play audio response from AI
-          if (audioContextRef.current && data.delta) {
-            const binaryString = atob(data.delta);
-            const bytes = new Uint8Array(binaryString.length);
-            for (let i = 0; i < binaryString.length; i++) {
-              bytes[i] = binaryString.charCodeAt(i);
-            }
-            await playAudioData(audioContextRef.current, bytes);
-          }
-          break;
-          
-        case 'response.audio_transcript.delta':
-          // Update transcript as AI speaks
-          if (data.delta) {
-            currentTranscriptRef.current += data.delta;
-          }
-          break;
-          
-        case 'response.audio_transcript.done':
-          // Add complete AI message to chat
-          if (currentTranscriptRef.current.trim()) {
-            setMessages(prev => [...prev, {
-              type: 'assistant',
-              content: currentTranscriptRef.current.trim(),
-              timestamp: Date.now()
-            }]);
-            currentTranscriptRef.current = '';
-          }
-          break;
-          
-        case 'conversation.item.input_audio_transcription.completed':
-          // Add user message to chat
-          if (data.transcript) {
-            setMessages(prev => [...prev, {
-              type: 'user',
-              content: data.transcript,
-              timestamp: Date.now()
-            }]);
-          }
-          break;
-          
-        case 'response.function_call_arguments.done':
-          // Handle function calls (e.g., end interview)
-          if (data.name === 'end_interview') {
-            console.log('Interview ending:', data.arguments);
-            setInterviewStatus('completed');
-            setTimeout(() => {
-              navigate('/interview-complete', { 
-                state: { 
-                  jobId,
-                  summary: JSON.parse(data.arguments).summary,
-                  rating: JSON.parse(data.arguments).rating
-                }
-              });
-            }, 2000);
-          }
-          break;
-          
-        case 'error':
-          console.error('Interview error:', data.message);
-          toast({
-            title: "Interview Error",
-            description: data.message,
-            variant: "destructive"
-          });
-          break;
-      }
-    } catch (error) {
-      console.error('Error handling WebSocket message:', error);
-    }
-  };
-
-  const startRecording = async () => {
-    try {
-      audioRecorderRef.current = new AudioRecorder((audioData) => {
-        if (wsRef.current?.readyState === WebSocket.OPEN && !isMuted) {
-          const encodedAudio = encodeAudioForAPI(audioData);
-          wsRef.current.send(JSON.stringify({
-            type: 'input_audio_buffer.append',
-            audio: encodedAudio
-          }));
-        }
-      });
-      
-      await audioRecorderRef.current.start();
-      setIsRecording(true);
-      
-      toast({
-        title: "Interview Started",
-        description: "Your interview is now live. Speak clearly and naturally.",
-      });
-      
-    } catch (error) {
-      console.error('Error starting recording:', error);
-      toast({
-        title: "Recording Error",
-        description: "Failed to start recording. Please check your microphone.",
-        variant: "destructive"
-      });
-    }
-  };
-
   const toggleMute = () => {
-    setIsMuted(!isMuted);
+    // ElevenLabs handles muting internally
     toast({
-      title: isMuted ? "Microphone Unmuted" : "Microphone Muted",
-      description: isMuted ? "The AI can now hear you" : "The AI cannot hear you",
+      title: "Mute/Unmute",
+      description: "Use your browser's microphone controls or the conversation interface",
     });
   };
 
-  const endInterview = () => {
-    if (wsRef.current?.readyState === WebSocket.OPEN) {
-      wsRef.current.send(JSON.stringify({
-        type: 'conversation.item.create',
-        item: {
-          type: 'message',
-          role: 'user',
-          content: [{
-            type: 'input_text',
-            text: 'I would like to end the interview now. Please provide a summary.'
-          }]
-        }
-      }));
-      
-      wsRef.current.send(JSON.stringify({
-        type: 'response.create'
-      }));
-    }
-    
+  const endInterview = async () => {
+    await conversation.endSession();
     setInterviewStatus('completed');
   };
 
-  const cleanup = () => {
-    if (audioRecorderRef.current) {
-      audioRecorderRef.current.stop();
-    }
-    if (wsRef.current) {
-      wsRef.current.close();
-    }
-    if (audioContextRef.current) {
-      audioContextRef.current.close();
-    }
-  };
-
-  // Calculate progress based on time (assume 15 minute interview)
+  // Calculate progress based on interview duration from settings
   useEffect(() => {
-    if (interviewStatus === 'active') {
+    if (interviewStatus === 'active' && aiSettings?.interview_duration) {
+      const totalSeconds = aiSettings.interview_duration * 60; // Convert minutes to seconds
       const interval = setInterval(() => {
-        setProgress(prev => Math.min(prev + 1, 100));
-      }, 9000); // 15 minutes = 900 seconds, update every 9 seconds for 1% increments
+        setProgress(prev => Math.min(prev + (100 / totalSeconds) * 60, 100)); // Update every minute
+      }, 60000); // Update every minute
       
       return () => clearInterval(interval);
     }
-  }, [interviewStatus]);
+  }, [interviewStatus, aiSettings?.interview_duration]);
 
   return (
     <Layout>
@@ -257,10 +194,16 @@ const LiveInterview = () => {
         <div className="mb-6">
           <div className="flex items-center justify-between mb-4">
             <h1 className="text-2xl font-bold">Live AI Interview</h1>
-            <Badge variant={isConnected ? "default" : "secondary"}>
-              {isConnected ? "Connected" : "Connecting..."}
+            <Badge variant={conversation.status === "connected" ? "default" : "secondary"}>
+              {conversation.status === "connected" ? "Connected" : "Connecting..."}
             </Badge>
           </div>
+          {jobData && (
+            <div className="mb-4 p-4 bg-accent/30 rounded-lg">
+              <h2 className="font-semibold">{jobData.title}</h2>
+              <p className="text-sm text-muted-foreground">{jobData.company} • {jobData.location}</p>
+            </div>
+          )}
           <Progress value={progress} className="h-2" />
           <p className="text-sm text-muted-foreground mt-2">
             Interview Progress: {progress}%
@@ -282,21 +225,11 @@ const LiveInterview = () => {
             <CardContent className="space-y-4">
               <div className="flex items-center gap-4">
                 <Button
-                  onClick={toggleMute}
-                  variant={isMuted ? "destructive" : "default"}
-                  size="lg"
-                  className="flex-1"
-                >
-                  {isMuted ? <MicOff className="h-4 w-4 mr-2" /> : <Mic className="h-4 w-4 mr-2" />}
-                  {isMuted ? "Unmute" : "Mute"}
-                </Button>
-                
-                <Button
                   onClick={endInterview}
-                  variant="outline"
+                  variant="destructive"
                   size="lg"
                   className="flex-1"
-                  disabled={interviewStatus !== 'active'}
+                  disabled={conversation.status !== 'connected'}
                 >
                   <PhoneOff className="h-4 w-4 mr-2" />
                   End Interview
@@ -304,19 +237,19 @@ const LiveInterview = () => {
               </div>
               
               <div className="flex items-center justify-center p-6 bg-accent/30 rounded-lg">
-                {isRecording && !isMuted && (
+                {conversation.status === 'connected' && conversation.isSpeaking && (
+                  <div className="flex items-center gap-3">
+                    <div className="w-3 h-3 bg-green-500 rounded-full animate-pulse"></div>
+                    <span className="text-sm font-medium">AI Speaking...</span>
+                  </div>
+                )}
+                {conversation.status === 'connected' && !conversation.isSpeaking && (
                   <div className="flex items-center gap-3">
                     <div className="w-3 h-3 bg-red-500 rounded-full animate-pulse"></div>
-                    <span className="text-sm font-medium">Recording...</span>
+                    <span className="text-sm font-medium">Listening...</span>
                   </div>
                 )}
-                {isMuted && (
-                  <div className="flex items-center gap-3">
-                    <MicOff className="h-4 w-4 text-muted-foreground" />
-                    <span className="text-sm text-muted-foreground">Microphone muted</span>
-                  </div>
-                )}
-                {!isRecording && !isMuted && (
+                {conversation.status !== 'connected' && (
                   <div className="flex items-center gap-3">
                     <div className="w-3 h-3 bg-gray-400 rounded-full"></div>
                     <span className="text-sm text-muted-foreground">Connecting...</span>
@@ -328,7 +261,7 @@ const LiveInterview = () => {
                 <p className="text-sm font-medium">Status: {interviewStatus}</p>
                 <p className="text-xs text-muted-foreground">
                   {interviewStatus === 'active' 
-                    ? "Speak naturally and clearly. The AI will respond in real-time."
+                    ? `Speak naturally and clearly. Interview duration: ${aiSettings?.interview_duration || 15} minutes.`
                     : interviewStatus === 'preparing'
                     ? "Setting up your interview session..."
                     : "Interview completed. Generating summary..."}
@@ -374,15 +307,6 @@ const LiveInterview = () => {
                     </div>
                   ))
                 )}
-                {currentTranscriptRef.current && (
-                  <div className="p-3 rounded-lg bg-accent/30 mr-4 opacity-75">
-                    <div className="flex items-center gap-2 mb-1">
-                      <Badge variant="secondary">AI Interviewer</Badge>
-                      <span className="text-xs text-muted-foreground">Speaking...</span>
-                    </div>
-                    <p className="text-sm">{currentTranscriptRef.current}</p>
-                  </div>
-                )}
               </div>
             </CardContent>
           </Card>
@@ -409,7 +333,7 @@ const LiveInterview = () => {
                 <ul className="space-y-1 text-muted-foreground">
                   <li>• Use the mute button if you need a moment</li>
                   <li>• The AI responds in real-time</li>
-                  <li>• Interview typically lasts 15-20 minutes</li>
+                  <li>• Interview duration: {aiSettings?.interview_duration || 15} minutes</li>
                   <li>• You can end the interview at any time</li>
                 </ul>
               </div>
