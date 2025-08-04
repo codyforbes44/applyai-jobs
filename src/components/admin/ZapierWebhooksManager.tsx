@@ -485,7 +485,6 @@ export function ZapierWebhooksManager() {
                           <Switch
                             checked={webhook.is_active}
                             onCheckedChange={() => handleToggleActive(webhook.id, webhook.is_active)}
-                            size="sm"
                           />
                           <Badge variant={webhook.is_active ? "default" : "secondary"}>
                             {webhook.is_active ? "Active" : "Inactive"}
