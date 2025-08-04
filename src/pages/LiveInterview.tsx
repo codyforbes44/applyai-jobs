@@ -146,8 +146,23 @@ const LiveInterview = () => {
 
       console.log('Starting interview with context:', urlData.job_context);
       
+      // Create dynamic prompt for the agent with job context
+      const dynamicPrompt = `You are conducting a professional interview for the position of "${jobData.title}" at ${jobData.company}. 
+
+${urlData.job_context}
+
+Start the interview by welcoming the candidate and briefly introducing the role. Then proceed with relevant questions based on the job requirements. Keep the conversation natural and engaging, and conclude after approximately ${urlData.interview_duration} minutes.`;
+
       const id = await conversation.startSession({
-        agentId: "agent_3001k1v7zbqdf80txwzf51e209rm"
+        agentId: "agent_3001k1v7zbqdf80txwzf51e209rm",
+        overrides: {
+          agent: {
+            prompt: {
+              prompt: dynamicPrompt
+            },
+            firstMessage: `Hello! Welcome to your AI interview for the ${jobData.title} position at ${jobData.company}. I'm excited to learn more about your background and experience. Let's get started - could you please briefly introduce yourself and tell me what interests you about this role?`
+          }
+        }
       });
       
       setConversationId(id);
