@@ -235,9 +235,9 @@ const AISettingsManager = () => {
 
             <div className="flex items-center justify-between">
               <div className="space-y-1">
-                <Label>Automatic Screening</Label>
+                <Label>Auto Interview Scheduling</Label>
                 <p className="text-sm text-muted-foreground">
-                  Automatically screen applications before interview scheduling
+                  Enable automatic scheduling for AI interviews when candidates apply
                 </p>
               </div>
               <Switch

@@ -3,7 +3,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import AISettingsManager from "@/components/admin/AISettingsManager";
 import JobsManager from "@/components/admin/JobsManager";
-import ApplicationsManager from "@/components/admin/ApplicationsManager";
+
 import InterviewManager from "@/components/admin/InterviewManager";
 import AnalyticsOverview from "@/components/admin/AnalyticsOverview";
 import { ZapierWebhooksManager } from "@/components/admin/ZapierWebhooksManager";
@@ -18,12 +18,12 @@ const Admin = () => {
         <div className="mb-8">
           <h1 className="text-3xl font-bold text-foreground mb-2">Admin Dashboard</h1>
           <p className="text-muted-foreground">
-            Comprehensive recruitment management with AI-powered capabilities
+            AI-powered interview management and recruitment analytics
           </p>
         </div>
 
         <Tabs defaultValue="overview" className="w-full">
-          <TabsList className="grid w-full grid-cols-7 mb-8">
+          <TabsList className="grid w-full grid-cols-6 mb-8">
             <TabsTrigger value="overview" className="flex items-center gap-2">
               <BarChart3 className="h-4 w-4" />
               Overview
@@ -35,10 +35,6 @@ const Admin = () => {
             <TabsTrigger value="jobs" className="flex items-center gap-2">
               <Briefcase className="h-4 w-4" />
               Jobs
-            </TabsTrigger>
-            <TabsTrigger value="applications" className="flex items-center gap-2">
-              <Users className="h-4 w-4" />
-              Applications
             </TabsTrigger>
             <TabsTrigger value="interviews" className="flex items-center gap-2">
               <MessageSquare className="h-4 w-4" />
@@ -66,9 +62,6 @@ const Admin = () => {
             <JobsManager />
           </TabsContent>
 
-          <TabsContent value="applications" className="space-y-6">
-            <ApplicationsManager />
-          </TabsContent>
 
           <TabsContent value="interviews" className="space-y-6">
             <InterviewManager />

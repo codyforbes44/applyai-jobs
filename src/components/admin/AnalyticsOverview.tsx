@@ -31,13 +31,13 @@ import {
 } from "lucide-react";
 
 interface AnalyticsData {
-  totalApplications: number;
+  totalInterviewSessions: number;
   totalJobs: number;
-  totalInterviews: number;
+  completedInterviews: number;
   averageScore: number;
-  applicationsByStatus: Array<{ status: string; count: number; color: string }>;
+  interviewsByStatus: Array<{ status: string; count: number; color: string }>;
   interviewsByMonth: Array<{ month: string; count: number }>;
-  topPerformingJobs: Array<{ job_title: string; applications: number; avg_score: number }>;
+  topPerformingJobs: Array<{ job_title: string; interviews: number; avg_score: number }>;
   aiProviderUsage: Array<{ provider: string; usage: number }>;
 }
 
@@ -52,18 +52,6 @@ const AnalyticsOverview = () => {
 
   const loadAnalytics = async () => {
     try {
-      // Load applications data
-      const { data: applications, error: appsError } = await supabase
-        .from('applications')
-        .select(`
-          status, 
-          ai_score, 
-          created_at,
-          jobs!applications_job_id_fkey(title)
-        `);
-
-      if (appsError) throw appsError;
-
       // Load jobs data
       const { data: jobs, error: jobsError } = await supabase
         .from('jobs')
@@ -71,40 +59,47 @@ const AnalyticsOverview = () => {
 
       if (jobsError) throw jobsError;
 
-      // Load interview sessions
+      // Load interview sessions with job details
       const { data: interviews, error: interviewsError } = await supabase
         .from('interview_sessions')
-        .select('score, status, created_at');
+        .select(`
+          score, 
+          status, 
+          created_at,
+          application_id,
+          applications!interview_sessions_application_id_fkey(
+            job_id,
+            jobs!applications_job_id_fkey(title)
+          )
+        `);
 
       if (interviewsError) throw interviewsError;
 
       // Process data
-      const totalApplications = applications?.length || 0;
+      const totalInterviewSessions = interviews?.length || 0;
       const totalJobs = jobs?.filter(job => job.status === 'active').length || 0;
-      const totalInterviews = interviews?.filter(interview => interview.status === 'completed').length || 0;
+      const completedInterviews = interviews?.filter(interview => interview.status === 'completed').length || 0;
 
       // Calculate average score
-      const completedInterviews = interviews?.filter(i => i.score && i.status === 'completed') || [];
-      const averageScore = completedInterviews.length > 0 
-        ? Math.round(completedInterviews.reduce((sum, i) => sum + (i.score || 0), 0) / completedInterviews.length)
+      const scoredInterviews = interviews?.filter(i => i.score && i.status === 'completed') || [];
+      const averageScore = scoredInterviews.length > 0 
+        ? Math.round(scoredInterviews.reduce((sum, i) => sum + (i.score || 0), 0) / scoredInterviews.length)
         : 0;
 
-      // Applications by status
-      const statusCounts = applications?.reduce((acc, app) => {
-        acc[app.status] = (acc[app.status] || 0) + 1;
+      // Interviews by status
+      const statusCounts = interviews?.reduce((acc, interview) => {
+        acc[interview.status] = (acc[interview.status] || 0) + 1;
         return acc;
       }, {} as Record<string, number>) || {};
 
       const statusColors = {
-        pending: '#fbbf24',
-        screened: '#6b7280',
-        interview_scheduled: '#3b82f6',
-        interviewed: '#10b981',
-        accepted: '#059669',
-        rejected: '#ef4444'
+        scheduled: '#fbbf24',
+        in_progress: '#3b82f6', 
+        completed: '#10b981',
+        cancelled: '#ef4444'
       };
 
-      const applicationsByStatus = Object.entries(statusCounts).map(([status, count]) => ({
+      const interviewsByStatus = Object.entries(statusCounts).map(([status, count]) => ({
         status: status.replace('_', ' ').replace(/\b\w/g, l => l.toUpperCase()),
         count,
         color: statusColors[status as keyof typeof statusColors] || '#6b7280'
@@ -127,28 +122,28 @@ const AnalyticsOverview = () => {
         count
       }));
 
-      // Top performing jobs  
-      const jobPerformance = applications?.reduce((acc, app) => {
-        const jobTitle = app.jobs?.title;
+      // Top performing jobs by interview volume
+      const jobPerformance = interviews?.reduce((acc, interview) => {
+        const jobTitle = interview.applications?.jobs?.title;
         if (!jobTitle) return acc;
         if (!acc[jobTitle]) {
-          acc[jobTitle] = { applications: 0, totalScore: 0, scoreCount: 0 };
+          acc[jobTitle] = { interviews: 0, totalScore: 0, scoreCount: 0 };
         }
-        acc[jobTitle].applications++;
-        if (app.ai_score) {
-          acc[jobTitle].totalScore += app.ai_score;
+        acc[jobTitle].interviews++;
+        if (interview.score) {
+          acc[jobTitle].totalScore += interview.score;
           acc[jobTitle].scoreCount++;
         }
         return acc;
-      }, {} as Record<string, { applications: number; totalScore: number; scoreCount: number }>) || {};
+      }, {} as Record<string, { interviews: number; totalScore: number; scoreCount: number }>) || {};
 
       const topPerformingJobs = Object.entries(jobPerformance)
         .map(([job_title, data]) => ({
           job_title,
-          applications: data.applications,
+          interviews: data.interviews,
           avg_score: data.scoreCount > 0 ? Math.round(data.totalScore / data.scoreCount) : 0
         }))
-        .sort((a, b) => b.applications - a.applications)
+        .sort((a, b) => b.interviews - a.interviews)
         .slice(0, 5);
 
       // AI Provider usage (mock data since we don't track this yet)
@@ -158,11 +153,11 @@ const AnalyticsOverview = () => {
       ];
 
       setAnalytics({
-        totalApplications,
+        totalInterviewSessions,
         totalJobs,
-        totalInterviews,
+        completedInterviews,
         averageScore,
-        applicationsByStatus,
+        interviewsByStatus,
         interviewsByMonth,
         topPerformingJobs,
         aiProviderUsage
@@ -212,8 +207,8 @@ const AnalyticsOverview = () => {
           <CardContent className="p-6">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-muted-foreground">Total Applications</p>
-                <p className="text-2xl font-bold">{analytics.totalApplications}</p>
+                <p className="text-sm font-medium text-muted-foreground">Total Interview Sessions</p>
+                <p className="text-2xl font-bold">{analytics.totalInterviewSessions}</p>
               </div>
               <Users className="h-8 w-8 text-primary" />
             </div>
@@ -237,7 +232,7 @@ const AnalyticsOverview = () => {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm font-medium text-muted-foreground">Completed Interviews</p>
-                <p className="text-2xl font-bold">{analytics.totalInterviews}</p>
+                <p className="text-2xl font-bold">{analytics.completedInterviews}</p>
               </div>
               <Calendar className="h-8 w-8 text-primary" />
             </div>
@@ -259,22 +254,22 @@ const AnalyticsOverview = () => {
 
       {/* Charts */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* Application Status Distribution */}
+        {/* Interview Status Distribution */}
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <Target className="h-5 w-5" />
-              Application Status Distribution
+              Interview Status Distribution
             </CardTitle>
             <CardDescription>
-              Breakdown of applications by current status
+              Breakdown of interviews by current status
             </CardDescription>
           </CardHeader>
           <CardContent>
             <ResponsiveContainer width="100%" height={300}>
               <PieChart>
                 <Pie
-                  data={analytics.applicationsByStatus}
+                  data={analytics.interviewsByStatus}
                   cx="50%"
                   cy="50%"
                   labelLine={false}
@@ -283,7 +278,7 @@ const AnalyticsOverview = () => {
                   fill="#8884d8"
                   dataKey="count"
                 >
-                  {analytics.applicationsByStatus.map((entry, index) => (
+                  {analytics.interviewsByStatus.map((entry, index) => (
                     <Cell key={`cell-${index}`} fill={entry.color} />
                   ))}
                 </Pie>
@@ -332,7 +327,7 @@ const AnalyticsOverview = () => {
             Top Performing Jobs
           </CardTitle>
           <CardDescription>
-            Jobs with highest application volumes and AI scores
+            Jobs with highest interview volumes and AI scores
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -343,7 +338,7 @@ const AnalyticsOverview = () => {
               <YAxis yAxisId="left" />
               <YAxis yAxisId="right" orientation="right" />
               <Tooltip />
-              <Bar yAxisId="left" dataKey="applications" fill="hsl(var(--primary))" name="Applications" />
+              <Bar yAxisId="left" dataKey="interviews" fill="hsl(var(--primary))" name="Interviews" />
               <Bar yAxisId="right" dataKey="avg_score" fill="hsl(var(--warning))" name="Avg Score" />
             </BarChart>
           </ResponsiveContainer>
