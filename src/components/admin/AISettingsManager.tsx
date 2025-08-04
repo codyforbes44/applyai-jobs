@@ -182,9 +182,10 @@ const AISettingsManager = () => {
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="30">30 minutes</SelectItem>
-                  <SelectItem value="40">40 minutes</SelectItem>
-                  <SelectItem value="60">60 minutes</SelectItem>
+                  <SelectItem value="8">8 minutes</SelectItem>
+                  <SelectItem value="12">12 minutes</SelectItem>
+                  <SelectItem value="16">16 minutes</SelectItem>
+                  <SelectItem value="20">20 minutes</SelectItem>
                 </SelectContent>
               </Select>
               <p className="text-sm text-muted-foreground">
