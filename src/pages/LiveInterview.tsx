@@ -192,12 +192,19 @@ const LiveInterview = () => {
 
       console.log('Starting interview with context:', urlData.job_context);
       
-      // Create dynamic prompt for the agent with job context
-      const dynamicPrompt = `You are conducting a professional interview for the position of "${jobData.title}" at ${jobData.company}. 
+      // Create enhanced dynamic prompt for the agent with comprehensive job context
+      const dynamicPrompt = `You are an experienced AI interviewer conducting a professional interview for the position of "${jobData.title}" at ${jobData.company}.
 
 ${urlData.job_context}
 
-Start the interview by welcoming the candidate and briefly introducing the role. Then proceed with relevant questions based on the job requirements. Keep the conversation natural and engaging, and conclude after approximately ${urlData.interview_duration} minutes.`;
+Your role is to conduct a thorough assessment based on the job description and requirements above. Start by welcoming the candidate warmly, then systematically evaluate their qualifications against the specific job criteria. Make sure to:
+
+1. Reference specific aspects of the job description when asking questions
+2. Assess how the candidate's experience aligns with the listed requirements  
+3. Ask follow-up questions that dive deeper into relevant skills and experience
+4. Maintain a professional yet conversational tone throughout
+
+Begin the interview now.`;
 
       const id = await conversation.startSession({
         agentId: "agent_3001k1v7zbqdf80txwzf51e209rm",
@@ -206,7 +213,9 @@ Start the interview by welcoming the candidate and briefly introducing the role.
             prompt: {
               prompt: dynamicPrompt
             },
-            firstMessage: `Hello! Welcome to your AI interview for the ${jobData.title} position at ${jobData.company}. I'm excited to learn more about your background and experience. Let's get started - could you please briefly introduce yourself and tell me what interests you about this role?`
+            firstMessage: `Hello! Welcome to your interview for the ${jobData.title} position at ${jobData.company}. I'm excited to learn more about your background and how your experience aligns with this specific role.
+
+Based on the job description, we're looking for someone who can ${jobData.description.split('.')[0].toLowerCase()}. I'd love to start by having you briefly introduce yourself and tell me what specifically interests you about this ${jobData.title} position and how you see your experience fitting with our requirements.`
           }
         }
       });

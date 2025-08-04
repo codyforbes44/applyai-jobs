@@ -48,28 +48,45 @@ serve(async (req) => {
 
     const interviewDuration = aiSettings?.interview_duration || 15;
 
-    // Create job context for the agent
+    // Create comprehensive job context for the agent
     const jobContext = `
 JOB INTERVIEW CONTEXT:
-- Position: ${jobData.title}
+======================
+
+POSITION OVERVIEW:
+- Title: ${jobData.title}
 - Company: ${jobData.company}
 - Location: ${jobData.location}
-- Job Type: ${jobData.job_type}
-- Description: ${jobData.description}
-- Requirements: ${jobData.requirements.join(', ')}
-- Benefits: ${jobData.benefits.join(', ')}
-- Salary Range: ${jobData.salary_range || 'Not specified'}
+- Employment Type: ${jobData.job_type}
+- Salary Range: ${jobData.salary_range || 'Competitive compensation package'}
+
+JOB DESCRIPTION:
+${jobData.description}
+
+KEY REQUIREMENTS TO ASSESS:
+${jobData.requirements.map(req => `• ${req}`).join('\n')}
+
+BENEFITS & PERKS:
+${jobData.benefits.map(benefit => `• ${benefit}`).join('\n')}
 
 INTERVIEW INSTRUCTIONS:
-- Conduct a professional ${interviewDuration}-minute interview for this specific position
-- Ask relevant questions about the candidate's experience related to the job requirements
-- Focus on technical skills, cultural fit, and behavioral questions
-- Keep the conversation natural and engaging
-- Conclude the interview after approximately ${interviewDuration} minutes
-- Be encouraging and professional throughout
+======================
+- Duration: Conduct a professional ${interviewDuration}-minute interview
+- Primary Focus: Evaluate the candidate's qualifications against the specific job description and requirements listed above
+- Question Strategy: 
+  * Ask about experience directly related to the job description responsibilities
+  * Probe technical skills mentioned in the requirements
+  * Assess cultural fit with the company
+  * Include behavioral questions relevant to the role
+- Interview Flow: 
+  * Welcome and role introduction (1-2 minutes)
+  * Background and experience questions (40% of time)
+  * Technical/role-specific questions (40% of time)
+  * Candidate questions and wrap-up (20% of time)
+- Tone: Professional, encouraging, and conversational
+- Assessment: Continuously evaluate how well the candidate matches the job description throughout the conversation
 
-Ask questions that are directly relevant to the job requirements and assess the candidate's fit for this specific role.
-    `;
+IMPORTANT: Reference the specific job description and requirements throughout the interview to ensure relevant assessment.`;
 
     console.log('Job context created for agent:', jobContext);
 
