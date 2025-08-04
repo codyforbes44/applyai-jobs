@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -12,12 +11,18 @@ import { Brain, Settings, Save, Eye, TestTube, Zap } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { supabase } from "@/integrations/supabase/client";
 import AdvancedAIControls from "./AdvancedAIControls";
-
 const AISettingsManager = () => {
-  const { settings, loading, error, updateSettings } = useAiSettings();
+  const {
+    settings,
+    loading,
+    error,
+    updateSettings
+  } = useAiSettings();
   const [saving, setSaving] = useState(false);
   const [testingAI, setTestingAI] = useState(false);
-  const { toast } = useToast();
+  const {
+    toast
+  } = useToast();
 
   // Local state for form
   const [formData, setFormData] = useState({
@@ -38,44 +43,41 @@ const AISettingsManager = () => {
       });
     }
   }, [settings]);
-
   const handleSave = async () => {
     setSaving(true);
-    
     const success = await updateSettings(formData);
-    
     if (success) {
       toast({
         title: "Success",
-        description: "AI settings updated successfully",
+        description: "AI settings updated successfully"
       });
     } else {
       toast({
         title: "Error",
         description: "Failed to save AI settings",
-        variant: "destructive",
+        variant: "destructive"
       });
     }
-    
     setSaving(false);
   };
-
   const testAIConnection = async () => {
     setTestingAI(true);
-    
     try {
-      const { data, error } = await supabase.functions.invoke('ai-test-connection', {
-        body: { test: true }
+      const {
+        data,
+        error
+      } = await supabase.functions.invoke('ai-test-connection', {
+        body: {
+          test: true
+        }
       });
-
       if (error) {
         throw new Error(error.message || 'Connection test failed');
       }
-      
       if (data.success) {
         toast({
           title: "Success",
-          description: `${formData.default_ai_provider.toUpperCase()} connection is working properly`,
+          description: `${formData.default_ai_provider.toUpperCase()} connection is working properly`
         });
       } else {
         throw new Error(data.error || 'Connection test failed');
@@ -85,39 +87,31 @@ const AISettingsManager = () => {
       toast({
         title: "Connection Failed",
         description: `Unable to connect to ${formData.default_ai_provider.toUpperCase()}. Check your API keys.`,
-        variant: "destructive",
+        variant: "destructive"
       });
     } finally {
       setTestingAI(false);
     }
   };
-
   if (loading) {
-    return (
-      <Card>
+    return <Card>
         <CardContent className="p-6">
           <div className="flex items-center justify-center h-32">
             <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
           </div>
         </CardContent>
-      </Card>
-    );
+      </Card>;
   }
-
   if (error || !settings) {
-    return (
-      <Card>
+    return <Card>
         <CardContent className="p-6">
           <div className="text-center text-destructive">
             {error || "No AI settings found. Please contact support."}
           </div>
         </CardContent>
-      </Card>
-    );
+      </Card>;
   }
-
-  return (
-    <Tabs defaultValue="basic" className="w-full">
+  return <Tabs defaultValue="basic" className="w-full">
       <TabsList className="grid w-full grid-cols-2">
         <TabsTrigger value="basic" className="flex items-center gap-2">
           <Settings className="h-4 w-4" />
@@ -143,12 +137,10 @@ const AISettingsManager = () => {
           <CardContent className="space-y-6">
             <div className="space-y-3">
               <Label htmlFor="provider">Default AI Provider</Label>
-              <Select
-                value={formData.default_ai_provider}
-                onValueChange={(value: 'openai' | 'anthropic') =>
-                  setFormData({ ...formData, default_ai_provider: value })
-                }
-              >
+              <Select value={formData.default_ai_provider} onValueChange={(value: 'openai' | 'anthropic') => setFormData({
+              ...formData,
+              default_ai_provider: value
+            })}>
                 <SelectTrigger>
                   <SelectValue />
                 </SelectTrigger>
@@ -172,12 +164,10 @@ const AISettingsManager = () => {
 
             <div className="space-y-3">
               <Label htmlFor="duration">Interview Duration (minutes)</Label>
-              <Select
-                value={formData.interview_duration.toString()}
-                onValueChange={(value) =>
-                  setFormData({ ...formData, interview_duration: parseInt(value) })
-                }
-              >
+              <Select value={formData.interview_duration.toString()} onValueChange={value => setFormData({
+              ...formData,
+              interview_duration: parseInt(value)
+            })}>
                 <SelectTrigger>
                   <SelectValue />
                 </SelectTrigger>
@@ -194,12 +184,7 @@ const AISettingsManager = () => {
             </div>
 
             <div className="flex justify-between items-center">
-              <Button 
-                onClick={testAIConnection}
-                disabled={testingAI}
-                variant="outline"
-                size="sm"
-              >
+              <Button onClick={testAIConnection} disabled={testingAI} variant="outline" size="sm">
                 <TestTube className="h-4 w-4 mr-2" />
                 {testingAI ? "Testing..." : "Test Connection"}
               </Button>
@@ -218,20 +203,7 @@ const AISettingsManager = () => {
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-6">
-            <div className="flex items-center justify-between">
-              <div className="space-y-1">
-                <Label>Voice Interviews</Label>
-                <p className="text-sm text-muted-foreground">
-                  Enable voice-based AI interviews using speech recognition and synthesis
-                </p>
-              </div>
-              <Switch
-                checked={formData.voice_enabled}
-                onCheckedChange={(checked: boolean) =>
-                  setFormData({ ...formData, voice_enabled: checked })
-                }
-              />
-            </div>
+            
 
             <div className="flex items-center justify-between">
               <div className="space-y-1">
@@ -240,12 +212,10 @@ const AISettingsManager = () => {
                   Enable automatic scheduling for AI interviews when candidates apply
                 </p>
               </div>
-              <Switch
-                checked={formData.auto_screening}
-                onCheckedChange={(checked: boolean) =>
-                  setFormData({ ...formData, auto_screening: checked })
-                }
-              />
+              <Switch checked={formData.auto_screening} onCheckedChange={(checked: boolean) => setFormData({
+              ...formData,
+              auto_screening: checked
+            })} />
             </div>
           </CardContent>
         </Card>
@@ -288,11 +258,7 @@ const AISettingsManager = () => {
         </Card>
 
         <div className="flex justify-end">
-          <Button 
-            onClick={handleSave} 
-            disabled={saving}
-            size="lg"
-          >
+          <Button onClick={handleSave} disabled={saving} size="lg">
             <Save className="h-4 w-4 mr-2" />
             {saving ? "Saving..." : "Save Settings"}
           </Button>
@@ -302,8 +268,6 @@ const AISettingsManager = () => {
       <TabsContent value="advanced">
         <AdvancedAIControls />
       </TabsContent>
-    </Tabs>
-  );
+    </Tabs>;
 };
-
 export default AISettingsManager;
