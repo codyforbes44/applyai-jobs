@@ -7,7 +7,8 @@ import ApplicationsManager from "@/components/admin/ApplicationsManager";
 import InterviewManager from "@/components/admin/InterviewManager";
 import AnalyticsOverview from "@/components/admin/AnalyticsOverview";
 import { ZapierWebhooksManager } from "@/components/admin/ZapierWebhooksManager";
-import { Settings, Briefcase, Users, MessageSquare, BarChart3, Zap } from "lucide-react";
+import { OnetJobImporter } from "@/components/admin/OnetJobImporter";
+import { Settings, Briefcase, Users, MessageSquare, BarChart3, Zap, Database } from "lucide-react";
 import { CardDescription } from "@/components/ui/card";
 
 const Admin = () => {
@@ -22,7 +23,7 @@ const Admin = () => {
         </div>
 
         <Tabs defaultValue="overview" className="w-full">
-          <TabsList className="grid w-full grid-cols-6 mb-8">
+          <TabsList className="grid w-full grid-cols-7 mb-8">
             <TabsTrigger value="overview" className="flex items-center gap-2">
               <BarChart3 className="h-4 w-4" />
               Overview
@@ -46,6 +47,10 @@ const Admin = () => {
             <TabsTrigger value="zapier" className="flex items-center gap-2">
               <Zap className="h-4 w-4" />
               Zapier
+            </TabsTrigger>
+            <TabsTrigger value="onet" className="flex items-center gap-2">
+              <Database className="h-4 w-4" />
+              O*NET
             </TabsTrigger>
           </TabsList>
 
@@ -71,6 +76,10 @@ const Admin = () => {
 
           <TabsContent value="zapier" className="space-y-6">
             <ZapierWebhooksManager />
+          </TabsContent>
+
+          <TabsContent value="onet" className="space-y-6">
+            <OnetJobImporter />
           </TabsContent>
         </Tabs>
       </div>
