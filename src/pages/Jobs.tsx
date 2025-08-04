@@ -1,41 +1,92 @@
+import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Clock, MapPin, DollarSign, Users, Calendar, Zap } from "lucide-react";
+import { Clock, MapPin, DollarSign, Users, Calendar, Zap, Briefcase } from "lucide-react";
 import { Link } from "react-router-dom";
 import Layout from "@/components/Layout";
+import { supabase } from "@/integrations/supabase/client";
+import { useToast } from "@/hooks/use-toast";
+
+interface Job {
+  id: string;
+  title: string;
+  company: string;
+  location: string;
+  salary_range?: string;
+  job_type: string;
+  description: string;
+  requirements: string[];
+  benefits: string[];
+  status: string;
+  created_at: string;
+  application_count?: number;
+}
 
 const Jobs = () => {
-  const jobs = [
-    {
-      id: 1,
-      title: "Senior Software Engineer",
-      company: "TechCorp Inc.",
-      location: "Remote",
-      salary: "$120,000 - $160,000",
-      type: "Full-time",
-      posted: "2 days ago",
-      applicants: 23,
-      description: "We're looking for a senior software engineer to join our growing team. You'll work on cutting-edge projects using React, TypeScript, and cloud technologies.",
-      requirements: ["5+ years experience", "React/TypeScript", "Cloud platforms", "Team leadership"],
-      benefits: ["Health insurance", "401k matching", "Flexible PTO", "Remote work"],
-      startDate: "February 15, 2024"
-    },
-    {
-      id: 2,
-      title: "Product Manager",
-      company: "Innovation Labs",
-      location: "San Francisco, CA",
-      salary: "$140,000 - $180,000",
-      type: "Full-time",
-      posted: "1 week ago",
-      applicants: 31,
-      description: "Lead product strategy and development for our AI-powered platform. Work with cross-functional teams to deliver exceptional user experiences.",
-      requirements: ["3+ years PM experience", "AI/ML knowledge", "Agile methodology", "Analytics tools"],
-      benefits: ["Equity package", "Health insurance", "Commuter benefits", "Learning budget"],
-      startDate: "March 1, 2024"
+  const [jobs, setJobs] = useState<Job[]>([]);
+  const [loading, setLoading] = useState(true);
+  const { toast } = useToast();
+
+  useEffect(() => {
+    loadJobs();
+  }, []);
+
+  const loadJobs = async () => {
+    try {
+      const { data, error } = await supabase
+        .from("jobs")
+        .select(`
+          *,
+          applications(count)
+        `)
+        .eq("status", "active")
+        .order("created_at", { ascending: false });
+
+      if (error) throw error;
+      
+      // Transform data to include application count
+      const jobsWithCount = data?.map(job => ({
+        ...job,
+        application_count: job.applications?.[0]?.count || 0
+      })) as Job[];
+      
+      setJobs(jobsWithCount || []);
+    } catch (error) {
+      console.error("Error loading jobs:", error);
+      toast({
+        title: "Error",
+        description: "Failed to load jobs",
+        variant: "destructive",
+      });
+    } finally {
+      setLoading(false);
     }
-  ];
+  };
+
+  const formatTimeAgo = (dateString: string) => {
+    const date = new Date(dateString);
+    const now = new Date();
+    const diffInDays = Math.floor((now.getTime() - date.getTime()) / (1000 * 60 * 60 * 24));
+    
+    if (diffInDays === 0) return "Today";
+    if (diffInDays === 1) return "1 day ago";
+    if (diffInDays < 7) return `${diffInDays} days ago`;
+    if (diffInDays < 30) return `${Math.floor(diffInDays / 7)} weeks ago`;
+    return `${Math.floor(diffInDays / 30)} months ago`;
+  };
+
+  if (loading) {
+    return (
+      <Layout>
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+          <div className="flex items-center justify-center min-h-[400px]">
+            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
+          </div>
+        </div>
+      </Layout>
+    );
+  }
 
   return (
     <Layout>
@@ -80,89 +131,102 @@ const Jobs = () => {
         </div>
 
         {/* Job Listings */}
-        <div className="space-y-6">
-          {jobs.map((job) => (
-            <Card key={job.id} className="shadow-lg hover:shadow-xl transition-all duration-300 border-border/50">
-              <CardHeader>
-                <div className="flex justify-between items-start">
-                  <div>
-                    <CardTitle className="text-xl mb-2">{job.title}</CardTitle>
-                    <CardDescription className="text-lg font-medium text-foreground">{job.company}</CardDescription>
-                  </div>
-                  <Badge variant="secondary" className="ml-4">
-                    {job.type}
-                  </Badge>
-                </div>
-                
-                <div className="flex flex-wrap gap-4 text-sm text-muted-foreground mt-4">
-                  <div className="flex items-center gap-1">
-                    <MapPin className="h-4 w-4" />
-                    {job.location}
-                  </div>
-                  <div className="flex items-center gap-1">
-                    <DollarSign className="h-4 w-4" />
-                    {job.salary}
-                  </div>
-                  <div className="flex items-center gap-1">
-                    <Clock className="h-4 w-4" />
-                    {job.posted}
-                  </div>
-                  <div className="flex items-center gap-1">
-                    <Users className="h-4 w-4" />
-                    {job.applicants} applicants
-                  </div>
-                  <div className="flex items-center gap-1">
-                    <Calendar className="h-4 w-4" />
-                    Start: {job.startDate}
-                  </div>
-                </div>
-              </CardHeader>
-              
-              <CardContent>
-                <p className="text-muted-foreground mb-4">{job.description}</p>
-                
-                <div className="grid md:grid-cols-2 gap-4">
-                  <div>
-                    <h4 className="font-semibold mb-2">Requirements:</h4>
-                    <ul className="text-sm text-muted-foreground space-y-1">
-                      {job.requirements.map((req, idx) => (
-                        <li key={idx} className="flex items-center gap-2">
-                          <div className="w-1.5 h-1.5 bg-primary rounded-full" />
-                          {req}
-                        </li>
-                      ))}
-                    </ul>
+        {jobs.length === 0 ? (
+          <Card className="text-center py-12">
+            <CardContent>
+              <Briefcase className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
+              <h3 className="text-lg font-semibold mb-2">No active positions</h3>
+              <p className="text-muted-foreground mb-6">
+                Check back soon for new AI-powered job opportunities
+              </p>
+              <Button asChild variant="outline">
+                <Link to="/">Return Home</Link>
+              </Button>
+            </CardContent>
+          </Card>
+        ) : (
+          <div className="space-y-6">
+            {jobs.map((job) => (
+              <Card key={job.id} className="shadow-lg hover:shadow-xl transition-all duration-300 border-border/50">
+                <CardHeader>
+                  <div className="flex justify-between items-start">
+                    <div>
+                      <CardTitle className="text-xl mb-2">{job.title}</CardTitle>
+                      <CardDescription className="text-lg font-medium text-foreground">{job.company}</CardDescription>
+                    </div>
+                    <Badge variant="secondary" className="ml-4">
+                      {job.job_type.replace("_", " ")}
+                    </Badge>
                   </div>
                   
-                  <div>
-                    <h4 className="font-semibold mb-2">Benefits:</h4>
-                    <ul className="text-sm text-muted-foreground space-y-1">
-                      {job.benefits.map((benefit, idx) => (
-                        <li key={idx} className="flex items-center gap-2">
-                          <div className="w-1.5 h-1.5 bg-success rounded-full" />
-                          {benefit}
-                        </li>
-                      ))}
-                    </ul>
+                  <div className="flex flex-wrap gap-4 text-sm text-muted-foreground mt-4">
+                    <div className="flex items-center gap-1">
+                      <MapPin className="h-4 w-4" />
+                      {job.location}
+                    </div>
+                    {job.salary_range && (
+                      <div className="flex items-center gap-1">
+                        <DollarSign className="h-4 w-4" />
+                        {job.salary_range}
+                      </div>
+                    )}
+                    <div className="flex items-center gap-1">
+                      <Clock className="h-4 w-4" />
+                      {formatTimeAgo(job.created_at)}
+                    </div>
+                    <div className="flex items-center gap-1">
+                      <Users className="h-4 w-4" />
+                      {job.application_count || 0} applicants
+                    </div>
                   </div>
-                </div>
-              </CardContent>
-              
-              <CardFooter className="bg-accent/30 border-t border-border/30">
-                <div className="flex justify-between items-center w-full">
-                  <div className="text-sm text-muted-foreground">
-                    AI interview takes ~40 minutes • Response within 48 hours
+                </CardHeader>
+                
+                <CardContent>
+                  <p className="text-muted-foreground mb-4">{job.description}</p>
+                  
+                  <div className="grid md:grid-cols-2 gap-4">
+                    <div>
+                      <h4 className="font-semibold mb-2">Requirements:</h4>
+                      <ul className="text-sm text-muted-foreground space-y-1">
+                        {job.requirements.map((req, idx) => (
+                          <li key={idx} className="flex items-center gap-2">
+                            <div className="w-1.5 h-1.5 bg-primary rounded-full" />
+                            {req}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                    
+                    <div>
+                      <h4 className="font-semibold mb-2">Benefits:</h4>
+                      <ul className="text-sm text-muted-foreground space-y-1">
+                        {job.benefits.map((benefit, idx) => (
+                          <li key={idx} className="flex items-center gap-2">
+                            <div className="w-1.5 h-1.5 bg-success rounded-full" />
+                            {benefit}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
                   </div>
-                  <Button asChild variant="gradient" size="lg">
-                    <Link to={`/apply/${job.id}`}>
-                      Apply Now with AI Interview
-                    </Link>
-                  </Button>
-                </div>
-              </CardFooter>
-            </Card>
-          ))}
-        </div>
+                </CardContent>
+                
+                <CardFooter className="bg-accent/30 border-t border-border/30">
+                  <div className="flex justify-between items-center w-full">
+                    <div className="text-sm text-muted-foreground">
+                      AI interview takes ~40 minutes • Response within 48 hours
+                    </div>
+                    <Button asChild variant="gradient" size="lg">
+                      <Link to={`/apply/${job.id}`}>
+                        Apply Now with AI Interview
+                      </Link>
+                    </Button>
+                  </div>
+                </CardFooter>
+              </Card>
+            ))}
+          </div>
+        )}
       </div>
     </Layout>
   );

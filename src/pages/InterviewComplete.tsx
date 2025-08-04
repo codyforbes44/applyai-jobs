@@ -1,18 +1,165 @@
+import { useLocation, useNavigate } from "react-router-dom";
+import { Button } from "@/components/ui/button";
 import Layout from "@/components/Layout";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { CheckCircle } from "lucide-react";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { CheckCircle, Clock, Star, MessageSquare, Home, Search } from "lucide-react";
 
 const InterviewComplete = () => {
+  const location = useLocation();
+  const navigate = useNavigate();
+  
+  const { jobId, completedAt, score, feedback } = location.state || {
+    jobId: "1",
+    completedAt: new Date().toISOString(),
+    score: null,
+    feedback: null
+  };
+
+  const jobTitles: { [key: string]: string } = {
+    "1": "Senior Software Engineer",
+    "2": "Product Manager"
+  };
+
   return (
     <Layout>
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <Card className="text-center shadow-xl">
-          <CardHeader>
-            <CheckCircle className="h-16 w-16 text-success mx-auto mb-4" />
-            <CardTitle className="text-2xl">Interview Complete!</CardTitle>
+        <Card className="shadow-xl">
+          <CardHeader className="text-center bg-gradient-to-r from-success/10 to-success/5 border-b">
+            <div className="w-20 h-20 bg-success/20 rounded-full flex items-center justify-center mx-auto mb-4">
+              <CheckCircle className="h-10 w-10 text-success" />
+            </div>
+            <CardTitle className="text-3xl text-success">Interview Complete!</CardTitle>
+            <CardDescription className="text-lg">
+              Thank you for completing the AI interview for {jobTitles[jobId] || "the position"}
+            </CardDescription>
           </CardHeader>
-          <CardContent>
-            <p className="text-muted-foreground">Thank you for completing the AI interview. You'll receive results within 48 hours.</p>
+          
+          <CardContent className="p-8 space-y-6">
+            {/* Interview Summary */}
+            <div className="grid md:grid-cols-3 gap-4 text-center">
+              <div className="bg-accent/30 rounded-lg p-4">
+                <Clock className="h-6 w-6 text-primary mx-auto mb-2" />
+                <p className="font-semibold">Completed</p>
+                <p className="text-sm text-muted-foreground">
+                  {new Date(completedAt).toLocaleDateString()} at{" "}
+                  {new Date(completedAt).toLocaleTimeString()}
+                </p>
+              </div>
+              
+              {score && (
+                <div className="bg-success/10 rounded-lg p-4">
+                  <Star className="h-6 w-6 text-success mx-auto mb-2" />
+                  <p className="font-semibold">Preliminary Score</p>
+                  <Badge variant="success" className="text-lg px-3 py-1">
+                    {score}/100
+                  </Badge>
+                </div>
+              )}
+              
+              <div className="bg-primary/10 rounded-lg p-4">
+                <MessageSquare className="h-6 w-6 text-primary mx-auto mb-2" />
+                <p className="font-semibold">Response Time</p>
+                <p className="text-sm text-muted-foreground">Within 48 hours</p>
+              </div>
+            </div>
+
+            {/* AI Feedback */}
+            {feedback && (
+              <div className="bg-accent/30 rounded-lg p-6">
+                <h3 className="font-semibold mb-3 flex items-center gap-2">
+                  <MessageSquare className="h-5 w-5 text-primary" />
+                  Initial AI Feedback
+                </h3>
+                <p className="text-muted-foreground leading-relaxed">{feedback}</p>
+              </div>
+            )}
+
+            {/* What Happens Next */}
+            <div className="bg-primary/5 border border-primary/20 rounded-lg p-6">
+              <h3 className="font-semibold mb-4 text-primary">What happens next?</h3>
+              <div className="space-y-3">
+                <div className="flex items-start gap-3">
+                  <div className="w-8 h-8 bg-primary/20 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
+                    <span className="text-primary font-semibold text-sm">1</span>
+                  </div>
+                  <div>
+                    <p className="font-medium">AI Analysis Complete</p>
+                    <p className="text-sm text-muted-foreground">
+                      Your responses have been processed by our AI evaluation system
+                    </p>
+                  </div>
+                </div>
+                
+                <div className="flex items-start gap-3">
+                  <div className="w-8 h-8 bg-primary/20 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
+                    <span className="text-primary font-semibold text-sm">2</span>
+                  </div>
+                  <div>
+                    <p className="font-medium">Human Review</p>
+                    <p className="text-sm text-muted-foreground">
+                      Our hiring team will review the AI assessment and your interview
+                    </p>
+                  </div>
+                </div>
+                
+                <div className="flex items-start gap-3">
+                  <div className="w-8 h-8 bg-primary/20 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
+                    <span className="text-primary font-semibold text-sm">3</span>
+                  </div>
+                  <div>
+                    <p className="font-medium">Decision & Next Steps</p>
+                    <p className="text-sm text-muted-foreground">
+                      You'll receive an email with results and potential next steps within 48 hours
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Action Buttons */}
+            <div className="flex flex-col sm:flex-row gap-4 pt-6">
+              <Button 
+                onClick={() => navigate("/applications")}
+                variant="gradient" 
+                size="lg"
+                className="flex-1"
+              >
+                <MessageSquare className="h-4 w-4 mr-2" />
+                Track Application Status
+              </Button>
+              
+              <Button 
+                onClick={() => navigate("/jobs")}
+                variant="outline" 
+                size="lg"
+                className="flex-1"
+              >
+                <Search className="h-4 w-4 mr-2" />
+                Explore More Opportunities
+              </Button>
+              
+              <Button 
+                onClick={() => navigate("/")}
+                variant="ghost" 
+                size="lg"
+                className="flex-1"
+              >
+                <Home className="h-4 w-4 mr-2" />
+                Return Home
+              </Button>
+            </div>
+
+            {/* Contact Information */}
+            <div className="text-center pt-6 border-t border-border/50">
+              <p className="text-sm text-muted-foreground mb-2">
+                Have questions about your interview or application?
+              </p>
+              <p className="text-sm">
+                <strong>Email:</strong> support@airecruit.com |{" "}
+                <strong>Response time:</strong> Within 2 hours
+              </p>
+            </div>
           </CardContent>
         </Card>
       </div>
