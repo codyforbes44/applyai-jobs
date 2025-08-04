@@ -17,7 +17,7 @@ const Interview = () => {
   const [isRecording, setIsRecording] = useState(false);
   const [videoEnabled, setVideoEnabled] = useState(true);
   const [audioEnabled, setAudioEnabled] = useState(true);
-  const [timeRemaining, setTimeRemaining] = useState(2400); // 40 minutes in seconds
+  const [timeRemaining, setTimeRemaining] = useState(600); // 10 minutes in seconds
   const [phase, setPhase] = useState<'setup' | 'interview' | 'questions' | 'complete'>('setup');
   const [interviewStarted, setInterviewStarted] = useState(false);
 
@@ -199,7 +199,7 @@ const Interview = () => {
                 <div className="grid md:grid-cols-3 gap-4 text-sm">
                   <div>
                     <p className="font-medium">Duration</p>
-                    <p className="text-muted-foreground">~40 minutes</p>
+                    <p className="text-muted-foreground">less than 10 minutes</p>
                   </div>
                   <div>
                     <p className="font-medium">Questions</p>
