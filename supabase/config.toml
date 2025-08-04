@@ -65,3 +65,6 @@ verify_jwt = false
 
 [functions.optimize-job-description]
 verify_jwt = false
+
+[functions.ai-test-connection]
+verify_jwt = false

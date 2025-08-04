@@ -10,6 +10,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useAiSettings } from "@/hooks/useAiSettings";
 import { Brain, Settings, Save, Eye, TestTube, Zap } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { supabase } from "@/integrations/supabase/client";
 import AdvancedAIControls from "./AdvancedAIControls";
 
 const AISettingsManager = () => {
@@ -63,26 +64,21 @@ const AISettingsManager = () => {
     setTestingAI(true);
     
     try {
-      const response = await fetch(`https://shfmhmreawwfjbaeiogp.supabase.co/functions/v1/get-interview-questions`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          jobId: 'test',
-          jobCategory: 'Test'
-        })
+      const { data, error } = await supabase.functions.invoke('ai-test-connection', {
+        body: { test: true }
       });
 
-      const result = await response.json();
+      if (error) {
+        throw new Error(error.message || 'Connection test failed');
+      }
       
-      if (result.success) {
+      if (data.success) {
         toast({
           title: "Success",
           description: `${formData.default_ai_provider.toUpperCase()} connection is working properly`,
         });
       } else {
-        throw new Error(result.error || 'Connection test failed');
+        throw new Error(data.error || 'Connection test failed');
       }
     } catch (error) {
       console.error('AI connection test failed:', error);
