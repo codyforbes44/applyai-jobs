@@ -4,11 +4,9 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import AISettingsManager from "@/components/admin/AISettingsManager";
 import JobsManager from "@/components/admin/JobsManager";
 
-import InterviewManager from "@/components/admin/InterviewManager";
-import AnalyticsOverview from "@/components/admin/AnalyticsOverview";
 import { ZapierWebhooksManager } from "@/components/admin/ZapierWebhooksManager";
 import { OnetJobImporter } from "@/components/admin/OnetJobImporter";
-import { Settings, Briefcase, Users, MessageSquare, BarChart3, Zap, Database } from "lucide-react";
+import { Settings, Briefcase, Zap, Database } from "lucide-react";
 import { CardDescription } from "@/components/ui/card";
 
 const Admin = () => {
@@ -22,12 +20,8 @@ const Admin = () => {
           </p>
         </div>
 
-        <Tabs defaultValue="overview" className="w-full">
-          <TabsList className="grid w-full grid-cols-6 mb-8">
-            <TabsTrigger value="overview" className="flex items-center gap-2">
-              <BarChart3 className="h-4 w-4" />
-              Overview
-            </TabsTrigger>
+        <Tabs defaultValue="ai-settings" className="w-full">
+          <TabsList className="grid w-full grid-cols-4 mb-8">
             <TabsTrigger value="ai-settings" className="flex items-center gap-2">
               <Settings className="h-4 w-4" />
               AI Settings
@@ -35,10 +29,6 @@ const Admin = () => {
             <TabsTrigger value="jobs" className="flex items-center gap-2">
               <Briefcase className="h-4 w-4" />
               Jobs
-            </TabsTrigger>
-            <TabsTrigger value="interviews" className="flex items-center gap-2">
-              <MessageSquare className="h-4 w-4" />
-              Interviews
             </TabsTrigger>
             <TabsTrigger value="zapier" className="flex items-center gap-2">
               <Zap className="h-4 w-4" />
@@ -50,21 +40,12 @@ const Admin = () => {
             </TabsTrigger>
           </TabsList>
 
-          <TabsContent value="overview" className="space-y-6">
-            <AnalyticsOverview />
-          </TabsContent>
-
           <TabsContent value="ai-settings" className="space-y-6">
             <AISettingsManager />
           </TabsContent>
 
           <TabsContent value="jobs" className="space-y-6">
             <JobsManager />
-          </TabsContent>
-
-
-          <TabsContent value="interviews" className="space-y-6">
-            <InterviewManager />
           </TabsContent>
 
           <TabsContent value="zapier" className="space-y-6">
