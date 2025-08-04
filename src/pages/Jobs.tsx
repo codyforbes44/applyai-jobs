@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Clock, MapPin, DollarSign, Users, Calendar, Zap, Briefcase } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import Layout from "@/components/Layout";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
@@ -27,6 +27,7 @@ const Jobs = () => {
   const [jobs, setJobs] = useState<Job[]>([]);
   const [loading, setLoading] = useState(true);
   const { toast } = useToast();
+  const navigate = useNavigate();
 
   useEffect(() => {
     loadJobs();
@@ -86,6 +87,10 @@ const Jobs = () => {
     } finally {
       setLoading(false);
     }
+  };
+
+  const handleApply = (jobId: string) => {
+    navigate(`/apply/${jobId}`);
   };
 
   // Force refresh data when component mounts or when user returns to page
@@ -208,9 +213,19 @@ const Jobs = () => {
                       <CardTitle className="text-xl mb-2">{job.title}</CardTitle>
                       <CardDescription className="text-lg font-medium text-foreground">{job.company}</CardDescription>
                     </div>
-                    <Badge variant="secondary" className="ml-4">
-                      {job.job_type.replace("_", " ")}
-                    </Badge>
+                    <div className="flex items-center gap-2">
+                      <Badge variant="secondary" className="ml-4">
+                        {job.job_type.replace("_", " ")}
+                      </Badge>
+                      <Button 
+                        onClick={() => handleApply(job.id)}
+                        variant="gradient" 
+                        size="sm"
+                        className="ml-2"
+                      >
+                        Apply Now
+                      </Button>
+                    </div>
                   </div>
                   
                   <div className="flex flex-wrap gap-4 text-sm text-muted-foreground mt-4">
@@ -270,10 +285,12 @@ const Jobs = () => {
                     <div className="text-sm text-muted-foreground">
                       AI interview takes ~40 minutes • Response within 48 hours
                     </div>
-                    <Button asChild variant="gradient" size="lg">
-                      <Link to={`/apply/${job.id}`}>
-                        Apply Now with AI Interview
-                      </Link>
+                    <Button 
+                      onClick={() => handleApply(job.id)}
+                      variant="gradient" 
+                      size="lg"
+                    >
+                      Apply Now with AI Interview
                     </Button>
                   </div>
                 </CardFooter>
