@@ -1,6 +1,7 @@
 import Layout from "@/components/Layout";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
 import AISettingsManager from "@/components/admin/AISettingsManager";
 import JobsManager from "@/components/admin/JobsManager";
 
@@ -14,15 +15,19 @@ const Admin = () => {
     <Layout>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div className="mb-8">
-          <h1 className="text-3xl font-bold text-foreground mb-2">Admin Dashboard</h1>
-          <p className="text-muted-foreground">
-            AI-powered interview management and recruitment analytics
+          <Badge variant="outline" className="mb-4 px-3 py-1">
+            <Settings className="h-4 w-4 mr-2" />
+            Administrative Dashboard
+          </Badge>
+          <h1 className="text-4xl font-bold text-foreground mb-4">AI Recruit Admin</h1>
+          <p className="text-xl text-muted-foreground max-w-2xl">
+            Manage your AI-powered recruitment platform with advanced analytics, settings, and integrations
           </p>
         </div>
 
         <Tabs defaultValue="ai-settings" className="w-full">
-          <TabsList className="grid w-full grid-cols-4 mb-8">
-            <TabsTrigger value="ai-settings" className="flex items-center gap-2">
+          <TabsList className="grid w-full grid-cols-4 mb-8 bg-accent/30">
+            <TabsTrigger value="ai-settings" className="flex items-center gap-2 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
               <Settings className="h-4 w-4" />
               AI Settings
             </TabsTrigger>

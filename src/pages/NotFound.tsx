@@ -17,23 +17,26 @@ const NotFound = () => {
 
   return (
     <Layout>
-      <div className="min-h-[60vh] flex items-center justify-center">
-        <Card className="max-w-md w-full mx-4 shadow-xl text-center">
+      <div className="min-h-[70vh] flex items-center justify-center">
+        <Card className="max-w-lg w-full mx-4 shadow-2xl text-center bg-gradient-to-br from-background to-accent/10">
           <CardHeader>
-            <div className="w-20 h-20 bg-destructive/10 rounded-full flex items-center justify-center mx-auto mb-4">
-              <AlertTriangle className="h-10 w-10 text-destructive" />
+            <div className="w-24 h-24 bg-destructive/10 rounded-full flex items-center justify-center mx-auto mb-6">
+              <AlertTriangle className="h-12 w-12 text-destructive" />
             </div>
-            <CardTitle className="text-3xl">404</CardTitle>
+            <CardTitle className="text-4xl mb-2">404</CardTitle>
+            <CardTitle className="text-xl font-medium text-muted-foreground">Page Not Found</CardTitle>
           </CardHeader>
-          <CardContent className="space-y-4">
-            <p className="text-xl text-muted-foreground">Page not found</p>
-            <p className="text-sm text-muted-foreground">
-              The page you're looking for doesn't exist or has been moved.
-            </p>
-            <Button asChild variant="gradient" size="lg" className="w-full">
+          <CardContent className="space-y-6 pb-8">
+            <div>
+              <p className="text-lg text-muted-foreground mb-3">We couldn't find what you're looking for</p>
+              <p className="text-sm text-muted-foreground">
+                The page you're trying to access doesn't exist or has been moved to a new location.
+              </p>
+            </div>
+            <Button asChild size="lg" className="w-full bg-gradient-to-r from-primary to-secondary hover:from-primary/90 hover:to-secondary/90">
               <Link to="/" className="flex items-center gap-2">
-                <Home className="h-4 w-4" />
-                Return to Home
+                <Home className="h-5 w-5" />
+                Return to AI Recruit Home
               </Link>
             </Button>
           </CardContent>

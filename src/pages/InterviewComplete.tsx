@@ -26,12 +26,12 @@ const InterviewComplete = () => {
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <Card className="shadow-xl">
           <CardHeader className="text-center bg-gradient-to-r from-success/10 to-success/5 border-b">
-            <div className="w-20 h-20 bg-success/20 rounded-full flex items-center justify-center mx-auto mb-4">
-              <CheckCircle className="h-10 w-10 text-success" />
+            <div className="w-24 h-24 bg-success/20 rounded-full flex items-center justify-center mx-auto mb-6">
+              <CheckCircle className="h-12 w-12 text-success" />
             </div>
-            <CardTitle className="text-3xl text-success">Interview Complete!</CardTitle>
-            <CardDescription className="text-lg">
-              Thank you for completing the AI interview for {jobTitles[jobId] || "the position"}
+            <CardTitle className="text-4xl text-success mb-2">Interview Complete!</CardTitle>
+            <CardDescription className="text-xl">
+              Thank you for completing your AI interview for <span className="font-semibold">{jobTitles[jobId] || "the position"}</span>
             </CardDescription>
           </CardHeader>
           
@@ -76,8 +76,8 @@ const InterviewComplete = () => {
             )}
 
             {/* What Happens Next */}
-            <div className="bg-primary/5 border border-primary/20 rounded-lg p-6">
-              <h3 className="font-semibold mb-4 text-primary">What happens next?</h3>
+            <div className="bg-gradient-to-r from-primary/10 to-secondary/5 border border-primary/20 rounded-xl p-8">
+              <h3 className="font-bold text-xl mb-6 text-primary">What happens next?</h3>
               <div className="space-y-3">
                 <div className="flex items-start gap-3">
                   <div className="w-8 h-8 bg-primary/20 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">

@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
-import { Mic, MicOff, Phone, PhoneOff, Volume2 } from "lucide-react";
+import { Mic, MicOff, Phone, PhoneOff, Volume2, Clock } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import Layout from "@/components/Layout";
 import { useAiSettings } from "@/hooks/useAiSettings";
@@ -29,6 +29,7 @@ const LiveInterview = () => {
   const [jobData, setJobData] = useState<any>(null);
   const [conversationId, setConversationId] = useState<string | null>(null);
   const [interviewSessionId, setInterviewSessionId] = useState<string | null>(null);
+  const [timeRemaining, setTimeRemaining] = useState(600); // 10 minutes default
 
   const conversation = useConversation({
     onConnect: () => {
@@ -278,84 +279,99 @@ Based on the job description, we're looking for someone who can ${jobData.descri
     }
   }, [interviewStatus, aiSettings?.interview_duration]);
 
+  const formatTime = (seconds: number) => {
+    const minutes = Math.floor(seconds / 60);
+    const remainingSeconds = seconds % 60;
+    return `${minutes}:${remainingSeconds.toString().padStart(2, '0')}`;
+  };
+
   return (
     <Layout>
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        {/* Header */}
-        <div className="mb-6">
-          <div className="flex items-center justify-between mb-4">
-            <h1 className="text-2xl font-bold">Live AI Interview</h1>
-            <Badge variant={conversation.status === "connected" ? "default" : "secondary"}>
-              {conversation.status === "connected" ? "Connected" : "Connecting..."}
-            </Badge>
+        {/* Enhanced Header */}
+        <div className="mb-8">
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between mb-6 gap-4">
+            <div>
+              <h1 className="text-3xl sm:text-4xl font-bold bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">Live AI Interview</h1>
+              <p className="text-muted-foreground text-base sm:text-lg mt-1">Advanced conversational AI technology</p>
+            </div>
+            <div className="flex flex-col sm:flex-row sm:items-center gap-3">
+              <Badge variant={conversation.status === "connected" ? "default" : "secondary"} className="px-4 py-2 text-sm">
+                {conversation.status === "connected" ? "● Connected" : "Connecting..."}
+              </Badge>
+              <div className="flex items-center gap-2 text-muted-foreground">
+                <Clock className="h-5 w-5" />
+                <span className="font-mono text-lg">{formatTime(timeRemaining)}</span>
+              </div>
+            </div>
           </div>
           {jobData && (
-            <div className="mb-4 p-4 bg-accent/30 rounded-lg">
-              <h2 className="font-semibold">{jobData.title}</h2>
-              <p className="text-sm text-muted-foreground">{jobData.company} • {jobData.location}</p>
+            <div className="mb-6 p-6 bg-gradient-to-r from-primary/10 to-secondary/5 rounded-xl border border-primary/20">
+              <h2 className="font-bold text-xl text-primary">{jobData.title}</h2>
+              <p className="text-muted-foreground">{jobData.company} • {jobData.location}</p>
             </div>
           )}
-          <Progress value={progress} className="h-2" />
-          <p className="text-sm text-muted-foreground mt-2">
-            Interview Progress: {progress}%
+          <Progress value={progress} className="h-3 rounded-full" />
+          <p className="text-sm text-muted-foreground mt-3 text-center">
+            Interview Progress: {Math.round(progress)}% • Powered by Advanced AI
           </p>
         </div>
 
         <div className="grid lg:grid-cols-2 gap-6">
-          {/* Interview Controls */}
-          <Card>
+          {/* Enhanced Interview Controls */}
+          <Card className="shadow-xl bg-gradient-to-br from-background to-accent/5">
             <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <Mic className="h-5 w-5" />
-                Interview Controls
+              <CardTitle className="flex items-center gap-3 text-xl">
+                <Mic className="h-6 w-6 text-primary" />
+                AI Interview Controls
               </CardTitle>
-              <CardDescription>
-                Manage your interview session
+              <CardDescription className="text-base">
+                Manage your live interview session with our advanced AI interviewer
               </CardDescription>
             </CardHeader>
-            <CardContent className="space-y-4">
+            <CardContent className="space-y-6">
               <div className="flex items-center gap-4">
                 <Button
                   onClick={endInterview}
                   variant="destructive"
                   size="lg"
-                  className="flex-1"
+                  className="flex-1 py-3"
                   disabled={conversation.status !== 'connected'}
                 >
-                  <PhoneOff className="h-4 w-4 mr-2" />
+                  <PhoneOff className="h-5 w-5 mr-2" />
                   End Interview
                 </Button>
               </div>
               
-              <div className="flex items-center justify-center p-6 bg-accent/30 rounded-lg">
+              <div className="flex items-center justify-center p-8 bg-gradient-to-r from-accent/30 to-primary/10 rounded-xl">
                 {conversation.status === 'connected' && conversation.isSpeaking && (
                   <div className="flex items-center gap-3">
-                    <div className="w-3 h-3 bg-green-500 rounded-full animate-pulse"></div>
-                    <span className="text-sm font-medium">AI Speaking...</span>
+                    <div className="w-4 h-4 bg-green-500 rounded-full animate-pulse"></div>
+                    <span className="text-base font-medium">AI Speaking...</span>
                   </div>
                 )}
                 {conversation.status === 'connected' && !conversation.isSpeaking && (
                   <div className="flex items-center gap-3">
-                    <div className="w-3 h-3 bg-red-500 rounded-full animate-pulse"></div>
-                    <span className="text-sm font-medium">Listening...</span>
+                    <div className="w-4 h-4 bg-red-500 rounded-full animate-pulse"></div>
+                    <span className="text-base font-medium">Listening for your response...</span>
                   </div>
                 )}
                 {conversation.status !== 'connected' && (
                   <div className="flex items-center gap-3">
-                    <div className="w-3 h-3 bg-gray-400 rounded-full"></div>
-                    <span className="text-sm text-muted-foreground">Connecting...</span>
+                    <div className="w-4 h-4 bg-gray-400 rounded-full animate-pulse"></div>
+                    <span className="text-base text-muted-foreground">Connecting to AI interviewer...</span>
                   </div>
                 )}
               </div>
               
-              <div className="text-center space-y-2">
-                <p className="text-sm font-medium">Status: {interviewStatus}</p>
-                <p className="text-xs text-muted-foreground">
+              <div className="text-center space-y-3">
+                <p className="text-base font-medium">Status: {interviewStatus}</p>
+                <p className="text-sm text-muted-foreground">
                   {interviewStatus === 'active' 
                     ? `Speak naturally and clearly. Interview duration: ${aiSettings?.interview_duration || 15} minutes.`
                     : interviewStatus === 'preparing'
-                    ? "Setting up your interview session..."
-                    : "Interview completed. Generating summary..."}
+                    ? "Setting up your AI interview session..."
+                    : "Interview completed. Generating comprehensive summary..."}
                 </p>
               </div>
             </CardContent>
