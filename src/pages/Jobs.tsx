@@ -267,34 +267,6 @@ const Jobs = () => {
           </p>
         </div>
 
-        {/* Enhanced Features Banner */}
-        <div className="bg-gradient-to-r from-primary/10 to-secondary/10 border border-border/50 rounded-xl p-6 sm:p-8 mb-8">
-          <h2 className="text-2xl sm:text-3xl font-bold mb-6 text-center">Revolutionary AI Hiring Process</h2>
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            <div className="text-center">
-              <div className="w-16 h-16 bg-primary/20 rounded-full flex items-center justify-center mx-auto mb-4">
-                <Users className="h-8 w-8 text-primary" />
-              </div>
-              <h3 className="font-semibold mb-3">Instant Application</h3>
-              <p className="text-sm text-muted-foreground">Just enter your basic info and start interviewing immediately</p>
-            </div>
-            <div className="text-center">
-              <div className="w-16 h-16 bg-secondary/20 rounded-full flex items-center justify-center mx-auto mb-4">
-                <Zap className="h-8 w-8 text-secondary" />
-              </div>
-              <h3 className="font-semibold mb-3">AI-Powered Interview</h3>
-              <p className="text-sm text-muted-foreground">Advanced voice AI conducts personalized interviews 24/7</p>
-            </div>
-            <div className="text-center">
-              <div className="w-16 h-16 bg-accent/40 rounded-full flex items-center justify-center mx-auto mb-4">
-                <Clock className="h-8 w-8 text-accent-foreground" />
-              </div>
-              <h3 className="font-semibold mb-3">Lightning Fast Response</h3>
-              <p className="text-sm text-muted-foreground">Get detailed feedback and results within 48 hours</p>
-            </div>
-          </div>
-        </div>
-
         {/* Job Filters */}
         <div className="mb-8">
           <JobFiltersComponent
