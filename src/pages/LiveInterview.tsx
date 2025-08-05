@@ -417,42 +417,84 @@ Based on the job description, we're looking for someone who can ${jobData.descri
               </CardDescription>
             </CardHeader>
             <CardContent>
-              <div className="space-y-4 max-h-96 overflow-y-auto">
+              <div className="space-y-3 max-h-96 overflow-y-auto">
                 {messages.length === 0 ? (
                   <div className="text-center text-muted-foreground py-8">
                     <Volume2 className="h-8 w-8 mx-auto mb-2 opacity-50" />
                     <p>Interview conversation will appear here</p>
+                    <p className="text-sm mt-1">Speak to begin your interview</p>
                   </div>
                 ) : (
-                  messages.map((message, index) => (
-                    <div
-                      key={index}
-                      className={`p-3 rounded-lg transition-all duration-200 ${
-                        message.type === 'user'
-                          ? 'bg-primary/10 ml-4'
-                          : 'bg-accent/50 mr-4'
-                      } ${message.isTranscribing ? 'border-2 border-primary/30 animate-pulse' : ''}`}
-                    >
-                      <div className="flex items-center gap-2 mb-1">
-                        <Badge variant={message.type === 'user' ? 'default' : 'secondary'}>
-                          {message.type === 'user' ? 'You' : 'AI Interviewer'}
-                        </Badge>
-                        {message.isTranscribing && (
-                          <Badge variant="outline" className="text-xs">
-                            Transcribing...
-                          </Badge>
-                        )}
-                        <span className="text-xs text-muted-foreground">
-                          {new Date(message.timestamp).toLocaleTimeString()}
-                        </span>
+                  <div className="space-y-3">
+                    {messages.map((message, index) => (
+                      <div
+                        key={index}
+                        className={`p-3 rounded-lg transition-all duration-200 ${
+                          message.type === 'user'
+                            ? 'bg-blue-50 border-l-4 border-blue-400'
+                            : 'bg-green-50 border-l-4 border-green-400'
+                        } ${message.isTranscribing ? 'border-2 border-primary/30 animate-pulse' : ''}`}
+                      >
+                        <div className="flex items-center gap-2 mb-2">
+                          <div className={`w-2 h-2 rounded-full ${
+                            message.type === 'user' ? 'bg-blue-500' : 'bg-green-500'
+                          }`}></div>
+                          <span className={`text-xs font-medium ${
+                            message.type === 'user' ? 'text-blue-700' : 'text-green-700'
+                          }`}>
+                            {message.type === 'user' ? 'You' : 'AI Interviewer'}
+                          </span>
+                          {message.isTranscribing && (
+                            <Badge variant="outline" className="text-xs animate-pulse">
+                              Transcribing...
+                            </Badge>
+                          )}
+                          <span className="text-xs text-muted-foreground ml-auto">
+                            {new Date(message.timestamp).toLocaleTimeString([], { 
+                              hour: '2-digit', 
+                              minute: '2-digit',
+                              second: '2-digit'
+                            })}
+                          </span>
+                        </div>
+                        <p className={`text-sm leading-relaxed ${
+                          message.isTranscribing ? 'italic text-muted-foreground' : ''
+                        } ${message.type === 'user' ? 'text-blue-800' : 'text-green-800'}`}>
+                          {message.content}
+                          {message.isTranscribing && <span className="animate-pulse ml-1">●</span>}
+                        </p>
                       </div>
-                      <p className={`text-sm ${message.isTranscribing ? 'italic text-muted-foreground' : ''}`}>
-                        {message.content}
-                        {message.isTranscribing && <span className="animate-pulse">|</span>}
-                      </p>
-                    </div>
-                  ))
+                    ))}
+                    
+                    {/* Auto-scroll to bottom */}
+                    <div 
+                      ref={(el) => {
+                        if (el && messages.length > 0) {
+                          el.scrollIntoView({ behavior: 'smooth' });
+                        }
+                      }}
+                    />
+                  </div>
                 )}
+              </div>
+              
+              {/* Live Status Indicator */}
+              <div className="mt-4 pt-3 border-t">
+                <div className="flex items-center justify-between text-sm">
+                  <div className="flex items-center gap-2">
+                    <div className={`w-2 h-2 rounded-full ${
+                      conversation.status === 'connected' 
+                        ? 'bg-green-500 animate-pulse' 
+                        : 'bg-gray-400'
+                    }`}></div>
+                    <span className="text-muted-foreground">
+                      {conversation.status === 'connected' ? 'Live transcription active' : 'Connecting...'}
+                    </span>
+                  </div>
+                  <span className="text-muted-foreground">
+                    {messages.length} messages
+                  </span>
+                </div>
               </div>
             </CardContent>
           </Card>
