@@ -34,7 +34,7 @@ const LiveInterview = () => {
 
   const conversation = useConversation({
     onConnect: () => {
-      console.log('Connected to ElevenLabs');
+      console.log('📞 Connected to ElevenLabs');
       setInterviewStatus('active');
       toast({
         title: "Interview Started",
@@ -42,7 +42,7 @@ const LiveInterview = () => {
       });
     },
     onDisconnect: () => {
-      console.log('Disconnected from ElevenLabs');
+      console.log('📞 Disconnected from ElevenLabs');
       if (interviewStatus === 'active') {
         setInterviewStatus('completed');
         setTimeout(() => {
@@ -56,51 +56,80 @@ const LiveInterview = () => {
       }
     },
     onMessage: (message) => {
-      console.log('Received message:', message);
+      console.log('📝 TRANSCRIPT DEBUG - Received message:', JSON.stringify(message, null, 2));
+      console.log('📝 TRANSCRIPT DEBUG - Message type:', typeof message);
+      console.log('📝 TRANSCRIPT DEBUG - Message keys:', Object.keys(message));
       
-      // Handle user messages (completed transcriptions)
-      if (message.source === 'user' && message.message) {
-        const content = message.message;
-        setMessages(prev => {
-          const lastMessage = prev[prev.length - 1];
-          if (lastMessage && lastMessage.type === 'user' && lastMessage.isTranscribing) {
-            // Update the last transcribing message with final content
-            return [...prev.slice(0, -1), {
-              ...lastMessage,
-              content,
-              isTranscribing: false,
-              timestamp: Date.now()
-            }];
-          } else {
-            // Add new user message
+      // Type-safe message handling with casting
+      const messageObj = message as any;
+      
+      // Handle user messages - try multiple possible formats
+      if (messageObj.source === 'user' || messageObj.type === 'user' || messageObj.role === 'user') {
+        const content = messageObj.message || messageObj.text || messageObj.content || messageObj.transcript || '';
+        console.log('📝 TRANSCRIPT DEBUG - User message content:', content);
+        
+        if (content) {
+          setMessages(prev => {
+            console.log('📝 TRANSCRIPT DEBUG - Adding user message to state');
             return [...prev, {
               type: 'user',
               content,
               timestamp: Date.now(),
               isTranscribing: false
             }];
-          }
+          });
+          
+          // Record user voice interaction
+          recordVoiceInteraction('candidate', 'message', content);
+        }
+      }
+      
+      // Handle AI responses - try multiple possible formats
+      else if (messageObj.source === 'ai' || messageObj.type === 'ai' || messageObj.role === 'assistant' || messageObj.source === 'agent') {
+        const content = messageObj.message || messageObj.text || messageObj.content || messageObj.transcript || '';
+        console.log('📝 TRANSCRIPT DEBUG - AI message content:', content);
+        
+        if (content) {
+          setMessages(prev => {
+            console.log('📝 TRANSCRIPT DEBUG - Adding AI message to state');
+            return [...prev, {
+              type: 'assistant',
+              content,
+              timestamp: Date.now(),
+              isTranscribing: false
+            }];
+          });
+          
+          // Record AI voice interaction
+          recordVoiceInteraction('agent', 'message', content);
+        }
+      }
+      
+      // Handle any message that might contain text - fallback
+      else if (messageObj.message || messageObj.text || messageObj.content) {
+        const content = messageObj.message || messageObj.text || messageObj.content;
+        console.log('📝 TRANSCRIPT DEBUG - Fallback message content:', content);
+        
+        // Try to determine speaker from context or default to user
+        const isAI = messageObj.source === 'ai' || messageObj.type === 'ai' || messageObj.role === 'assistant';
+        
+        setMessages(prev => {
+          console.log('📝 TRANSCRIPT DEBUG - Adding fallback message to state');
+          return [...prev, {
+            type: isAI ? 'assistant' : 'user',
+            content,
+            timestamp: Date.now(),
+            isTranscribing: false
+          }];
         });
         
-        // Record user voice interaction
-        recordVoiceInteraction('candidate', 'message', content);
+        recordVoiceInteraction(isAI ? 'agent' : 'candidate', 'message', content);
       }
       
-      // Handle AI responses
-      else if (message.source === 'ai' && message.message) {
-        setMessages(prev => [...prev, {
-          type: 'assistant',
-          content: message.message,
-          timestamp: Date.now(),
-          isTranscribing: false
-        }]);
-        
-        // Record AI voice interaction
-        recordVoiceInteraction('agent', 'message', message.message);
+      // If no recognizable content, log for debugging
+      else {
+        console.log('📝 TRANSCRIPT DEBUG - No recognizable content in message');
       }
-      
-      // For any additional message handling, we can expand this based on actual ElevenLabs message structure
-      console.log('Message structure:', JSON.stringify(message, null, 2));
     },
     onError: (error) => {
       console.error('Conversation error:', error);
