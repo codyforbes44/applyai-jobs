@@ -7,8 +7,11 @@ import { Link, useNavigate } from "react-router-dom";
 import Layout from "@/components/Layout";
 import { useJobs } from "@/hooks/useJobs";
 import { usePagination } from "@/hooks/usePagination";
+import { useIsMobile } from "@/hooks/use-mobile";
 import JobFiltersComponent, { JobFilters } from "@/components/jobs/JobFilters";
+import { MobileJobFilters } from "@/components/jobs/MobileJobFilters";
 import { JobList } from "@/components/jobs/JobList";
+import { MobileJobList } from "@/components/jobs/MobileJobList";
 import { JobStats } from "@/components/jobs/JobStats";
 import { JobTips } from "@/components/jobs/JobTips";
 
@@ -29,6 +32,7 @@ interface Job {
 
 const Jobs = () => {
   const { jobs, loading } = useJobs();
+  const isMobile = useIsMobile();
   const [filteredJobs, setFilteredJobs] = useState<Job[]>([]);
   const [filters, setFilters] = useState<JobFilters>({
     search: '',
@@ -40,7 +44,8 @@ const Jobs = () => {
     sortOrder: 'desc'
   });
 
-  const { currentPage, totalPages, paginatedItems: paginatedJobs, handlePageChange, resetPage } = usePagination(filteredJobs, 20);
+  const itemsPerPage = isMobile ? 10 : 20;
+  const { currentPage, totalPages, paginatedItems: paginatedJobs, handlePageChange, resetPage } = usePagination(filteredJobs, itemsPerPage);
   const navigate = useNavigate();
 
   const handleApply = (jobId: string) => {
@@ -162,33 +167,54 @@ const Jobs = () => {
   return (
     <Layout>
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        {/* Enhanced Hero Section */}
-        <div className="text-center mb-12">
-          <Badge variant="outline" className="mb-6 px-4 py-2 text-sm font-medium">
-            <Zap className="h-4 w-4 mr-2" />
-            AI-Powered Hiring Platform
-          </Badge>
-          <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold text-foreground mb-6 leading-tight">
-            Experience the Future of
-            <span className="bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent block">
-              AI-Powered Interviews
-            </span>
-          </h1>
-          <p className="text-lg sm:text-xl text-muted-foreground max-w-3xl mx-auto px-4 leading-relaxed mb-4">
-            Skip traditional applications and connect directly with opportunities through our advanced AI interview system. 
-            Available 24/7 with instant feedback and bias-free evaluation.
-          </p>
-        </div>
+        {/* Enhanced Hero Section - Hidden on mobile */}
+        {!isMobile && (
+          <div className="text-center mb-12">
+            <Badge variant="outline" className="mb-6 px-4 py-2 text-sm font-medium">
+              <Zap className="h-4 w-4 mr-2" />
+              AI-Powered Hiring Platform
+            </Badge>
+            <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold text-foreground mb-6 leading-tight">
+              Experience the Future of
+              <span className="bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent block">
+                AI-Powered Interviews
+              </span>
+            </h1>
+            <p className="text-lg sm:text-xl text-muted-foreground max-w-3xl mx-auto px-4 leading-relaxed mb-4">
+              Skip traditional applications and connect directly with opportunities through our advanced AI interview system. 
+              Available 24/7 with instant feedback and bias-free evaluation.
+            </p>
+          </div>
+        )}
+
+        {/* Mobile Header */}
+        {isMobile && (
+          <div className="mb-4">
+            <h1 className="text-xl font-bold text-foreground mb-2">Find Your Next Role</h1>
+            <p className="text-sm text-muted-foreground">
+              {filteredJobs.length} AI-powered job opportunities
+            </p>
+          </div>
+        )}
 
         {/* Job Filters */}
-        <div className="mb-8">
-          <JobFiltersComponent 
+        {isMobile ? (
+          <MobileJobFilters 
             filters={filters} 
             onFiltersChange={handleFiltersChange} 
             onClearFilters={handleClearFilters} 
             totalResults={filteredJobs.length} 
           />
-        </div>
+        ) : (
+          <div className="mb-8">
+            <JobFiltersComponent 
+              filters={filters} 
+              onFiltersChange={handleFiltersChange} 
+              onClearFilters={handleClearFilters} 
+              totalResults={filteredJobs.length} 
+            />
+          </div>
+        )}
 
         {/* Enhanced Job Listings */}
         {filteredJobs.length === 0 && !loading && jobs.length > 0 && (
@@ -220,6 +246,17 @@ const Jobs = () => {
               </Button>
             </CardContent>
           </Card>
+        ) : isMobile ? (
+          <div className="px-4 pb-4">
+            <MobileJobList 
+              jobs={paginatedJobs}
+              currentPage={currentPage}
+              totalPages={totalPages}
+              onPageChange={handlePageChange}
+              onApply={handleApply}
+              formatTimeAgo={formatTimeAgo}
+            />
+          </div>
         ) : (
           <div className="grid gap-6 lg:grid-cols-3">
             <div className="lg:col-span-2">
