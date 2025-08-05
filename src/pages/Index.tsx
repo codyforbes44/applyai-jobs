@@ -1,8 +1,11 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
+import { useConversation } from "@11labs/react";
+import { useToast } from "@/hooks/use-toast";
+import { supabase } from "@/integrations/supabase/client";
 import { 
   Search, 
   MapPin, 
@@ -21,7 +24,9 @@ import {
   Target,
   Sparkles,
   Play,
-  CheckCircle
+  CheckCircle,
+  PhoneOff,
+  Volume2
 } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import Layout from "@/components/Layout";
@@ -38,10 +43,152 @@ const Index = () => {
   const [jobTitle, setJobTitle] = useState("");
   const [location, setLocation] = useState("");
   const [activeDemo, setActiveDemo] = useState<string | null>(null);
+  const [demoJobData, setDemoJobData] = useState<any>(null);
+  const [demoMessages, setDemoMessages] = useState<any[]>([]);
   const navigate = useNavigate();
+  const { toast } = useToast();
+
+  const conversation = useConversation({
+    onConnect: () => {
+      console.log('Connected to ElevenLabs Demo');
+      toast({
+        title: "Demo Started",
+        description: "You're now connected to our AI interviewer. Try asking about the Product Manager role!",
+      });
+    },
+    onDisconnect: () => {
+      console.log('Disconnected from ElevenLabs Demo');
+      setActiveDemo(null);
+      setDemoMessages([]);
+    },
+    onMessage: (message) => {
+      console.log('Demo message received:', message);
+      if (message.source === 'ai' && message.message) {
+        setDemoMessages(prev => [...prev, {
+          type: 'assistant',
+          content: message.message,
+          timestamp: Date.now()
+        }]);
+      } else if (message.source === 'user' && message.message) {
+        setDemoMessages(prev => [...prev, {
+          type: 'user',
+          content: message.message,
+          timestamp: Date.now()
+        }]);
+      }
+    },
+    onError: (error) => {
+      console.error('Demo conversation error:', error);
+      toast({
+        title: "Demo Error",
+        description: "Connection error occurred. Please try again.",
+        variant: "destructive"
+      });
+    }
+  });
 
   const handleSearch = () => {
     navigate("/jobs");
+  };
+
+  // Load Product Manager job for demo
+  useEffect(() => {
+    const loadDemoJob = async () => {
+      try {
+        const { data, error } = await supabase
+          .from('jobs')
+          .select('*')
+          .eq('title', 'Product Manager')
+          .eq('status', 'active')
+          .single();
+        
+        if (error) {
+          console.error('Error loading demo job:', error);
+          return;
+        }
+        
+        setDemoJobData(data);
+      } catch (error) {
+        console.error('Error loading demo job:', error);
+      }
+    };
+
+    loadDemoJob();
+  }, []);
+
+  const startDemo = async () => {
+    if (!demoJobData) {
+      toast({
+        title: "Demo Not Available",
+        description: "Product Manager job data not found. Please try again later.",
+        variant: "destructive"
+      });
+      return;
+    }
+
+    try {
+      // Request microphone permission
+      await navigator.mediaDevices.getUserMedia({ audio: true });
+      
+      // Get signed URL for demo with Product Manager job context
+      const { data: urlData, error: urlError } = await supabase.functions.invoke('elevenlabs-interview', {
+        body: { 
+          jobId: demoJobData.id,
+          isDemo: true 
+        }
+      });
+
+      if (urlError || !urlData?.signed_url) {
+        throw new Error('Failed to get demo interview URL');
+      }
+
+      console.log('Starting demo with job context:', urlData.job_context);
+      
+      // Create demo prompt with Product Manager job details
+      const demoPrompt = `You are conducting a DEMO of our AI interviewing system for the Product Manager position at ${demoJobData.company}.
+
+Job Details:
+${urlData.job_context}
+
+This is a DEMONSTRATION, so:
+1. Keep responses concise and engaging (30-45 seconds max)
+2. Highlight key features of our AI interview system
+3. Ask 1-2 sample questions about product management experience
+4. Explain how our AI provides fair, unbiased evaluation
+5. Mention that this demo shows just a glimpse of our full interview process
+
+Start by welcoming them to the demo and briefly explaining what they'll experience.`;
+
+      const conversationId = await conversation.startSession({
+        agentId: "agent_3001k1v7zbqdf80txwzf51e209rm",
+        overrides: {
+          agent: {
+            prompt: {
+              prompt: demoPrompt
+            },
+            firstMessage: `Welcome to our AI Interview Demo! I'm here to give you a quick preview of how our AI conducts interviews for the ${demoJobData.title} position at ${demoJobData.company}. 
+
+This demo will show you our conversational AI in action - you can ask me about the role, and I'll ask you a sample question to demonstrate our interview process. Ready to experience the future of hiring?`
+          }
+        }
+      });
+      
+      setActiveDemo(conversationId);
+      
+    } catch (error) {
+      console.error('Error starting demo:', error);
+      toast({
+        title: "Demo Error", 
+        description: "Could not start demo. Please allow microphone access and try again.",
+        variant: "destructive"
+      });
+    }
+  };
+
+  const endDemo = async () => {
+    await conversation.endSession();
+    setActiveDemo(null);
+    setDemoMessages([]);
   };
 
   const aiCapabilities: AICapability[] = [
@@ -114,34 +261,80 @@ const Index = () => {
                 Skip traditional applications and connect directly with opportunities.
               </p>
               
-              {/* Interactive Demo Preview */}
+              {/* Enhanced Interactive Demo Preview */}
               <div className="max-w-2xl mx-auto mb-8">
-                <Card className="bg-background/50 backdrop-blur border-primary/20">
+                <Card className={`transition-all duration-300 ${activeDemo ? 'bg-primary/10 border-primary/40' : 'bg-background/50 backdrop-blur border-primary/20'}`}>
                   <CardContent className="p-6">
                     <div className="flex items-center justify-between mb-4">
                       <div className="flex items-center space-x-2">
-                        <div className="w-3 h-3 bg-green-500 rounded-full animate-pulse"></div>
-                        <span className="text-sm font-medium">Live AI Interview</span>
+                        <div className={`w-3 h-3 rounded-full ${conversation.status === 'connected' ? 'bg-green-500 animate-pulse' : 'bg-gray-400'}`}></div>
+                        <span className="text-sm font-medium">
+                          {activeDemo ? 'Live AI Interview Demo' : 'AI Interview Demo'}
+                        </span>
                       </div>
                       <Button 
-                        variant="outline" 
+                        variant={activeDemo ? "destructive" : "outline"}
                         size="sm"
-                        onClick={() => setActiveDemo(activeDemo ? null : "voice")}
+                        onClick={activeDemo ? endDemo : startDemo}
+                        disabled={!demoJobData && !activeDemo}
                       >
-                        <Play className="h-4 w-4 mr-2" />
-                        {activeDemo ? "Stop" : "Demo"}
+                        {activeDemo ? (
+                          <>
+                            <PhoneOff className="h-4 w-4 mr-2" />
+                            End Demo
+                          </>
+                        ) : (
+                          <>
+                            <Play className="h-4 w-4 mr-2" />
+                            Start Demo
+                          </>
+                        )}
                       </Button>
                     </div>
-                    <div className="text-left space-y-2">
-                      <p className="text-sm text-muted-foreground">
-                        <strong>AI:</strong> "Hello! I'm excited to learn about your experience. Can you tell me about your background in software development?"
-                      </p>
-                      {activeDemo && (
-                        <p className="text-sm text-primary animate-pulse">
-                          <strong>You:</strong> Speaking... (Voice recognition active)
+                    
+                    {!activeDemo ? (
+                      <div className="text-left space-y-2">
+                        <p className="text-sm text-muted-foreground">
+                          <strong>Demo Preview:</strong> "Hello! I'm excited to learn about your experience with product management. Can you tell me about your background and what interests you about this Product Manager position?"
                         </p>
-                      )}
-                    </div>
+                        <p className="text-xs text-muted-foreground mt-2">
+                          Click "Start Demo" to experience our AI interviewer live!
+                        </p>
+                      </div>
+                    ) : (
+                      <div className="space-y-3">
+                        <div className="flex items-center justify-center p-4 bg-gradient-to-r from-primary/10 to-secondary/10 rounded-lg">
+                          {conversation.status === 'connected' && conversation.isSpeaking && (
+                            <div className="flex items-center gap-3">
+                              <Volume2 className="h-5 w-5 text-primary animate-pulse" />
+                              <span className="text-sm font-medium">AI Speaking...</span>
+                            </div>
+                          )}
+                          {conversation.status === 'connected' && !conversation.isSpeaking && (
+                            <div className="flex items-center gap-3">
+                              <Mic className="h-5 w-5 text-red-500 animate-pulse" />
+                              <span className="text-sm font-medium">Listening for your response...</span>
+                            </div>
+                          )}
+                          {conversation.status !== 'connected' && (
+                            <div className="flex items-center gap-3">
+                              <div className="w-5 h-5 border-2 border-primary border-t-transparent rounded-full animate-spin"></div>
+                              <span className="text-sm text-muted-foreground">Connecting to AI interviewer...</span>
+                            </div>
+                          )}
+                        </div>
+                        
+                        {demoMessages.length > 0 && (
+                          <div className="max-h-32 overflow-y-auto space-y-2">
+                            {demoMessages.slice(-3).map((message, index) => (
+                              <div key={index} className={`text-xs p-2 rounded ${message.type === 'user' ? 'bg-primary/10 ml-4' : 'bg-accent/50 mr-4'}`}>
+                                <span className="font-medium">{message.type === 'user' ? 'You:' : 'AI:'}</span> {message.content}
+                              </div>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    )}
                   </CardContent>
                 </Card>
               </div>
