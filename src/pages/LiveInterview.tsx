@@ -15,6 +15,7 @@ interface Message {
   type: 'user' | 'assistant';
   content: string;
   timestamp: number;
+  isTranscribing?: boolean;
 }
 
 const LiveInterview = () => {
@@ -56,25 +57,50 @@ const LiveInterview = () => {
     },
     onMessage: (message) => {
       console.log('Received message:', message);
-      if (message.source === 'ai' && message.message) {
+      
+      // Handle user messages (completed transcriptions)
+      if (message.source === 'user' && message.message) {
+        const content = message.message;
+        setMessages(prev => {
+          const lastMessage = prev[prev.length - 1];
+          if (lastMessage && lastMessage.type === 'user' && lastMessage.isTranscribing) {
+            // Update the last transcribing message with final content
+            return [...prev.slice(0, -1), {
+              ...lastMessage,
+              content,
+              isTranscribing: false,
+              timestamp: Date.now()
+            }];
+          } else {
+            // Add new user message
+            return [...prev, {
+              type: 'user',
+              content,
+              timestamp: Date.now(),
+              isTranscribing: false
+            }];
+          }
+        });
+        
+        // Record user voice interaction
+        recordVoiceInteraction('candidate', 'message', content);
+      }
+      
+      // Handle AI responses
+      else if (message.source === 'ai' && message.message) {
         setMessages(prev => [...prev, {
           type: 'assistant',
           content: message.message,
-          timestamp: Date.now()
+          timestamp: Date.now(),
+          isTranscribing: false
         }]);
         
         // Record AI voice interaction
         recordVoiceInteraction('agent', 'message', message.message);
-      } else if (message.source === 'user' && message.message) {
-        setMessages(prev => [...prev, {
-          type: 'user',
-          content: message.message,
-          timestamp: Date.now()
-        }]);
-        
-        // Record user voice interaction
-        recordVoiceInteraction('candidate', 'message', message.message);
       }
+      
+      // For any additional message handling, we can expand this based on actual ElevenLabs message structure
+      console.log('Message structure:', JSON.stringify(message, null, 2));
     },
     onError: (error) => {
       console.error('Conversation error:', error);
@@ -377,12 +403,17 @@ Based on the job description, we're looking for someone who can ${jobData.descri
             </CardContent>
           </Card>
 
-          {/* Conversation Log */}
+          {/* Enhanced Real-time Conversation Transcript */}
           <Card>
             <CardHeader>
-              <CardTitle>Conversation</CardTitle>
+              <CardTitle className="flex items-center gap-2">
+                Live Transcript
+                <Badge variant="outline" className="text-xs">
+                  Real-time
+                </Badge>
+              </CardTitle>
               <CardDescription>
-                Live transcript of your interview
+                Live transcription of your interview conversation with AI
               </CardDescription>
             </CardHeader>
             <CardContent>
@@ -396,21 +427,29 @@ Based on the job description, we're looking for someone who can ${jobData.descri
                   messages.map((message, index) => (
                     <div
                       key={index}
-                      className={`p-3 rounded-lg ${
+                      className={`p-3 rounded-lg transition-all duration-200 ${
                         message.type === 'user'
                           ? 'bg-primary/10 ml-4'
                           : 'bg-accent/50 mr-4'
-                      }`}
+                      } ${message.isTranscribing ? 'border-2 border-primary/30 animate-pulse' : ''}`}
                     >
                       <div className="flex items-center gap-2 mb-1">
                         <Badge variant={message.type === 'user' ? 'default' : 'secondary'}>
                           {message.type === 'user' ? 'You' : 'AI Interviewer'}
                         </Badge>
+                        {message.isTranscribing && (
+                          <Badge variant="outline" className="text-xs">
+                            Transcribing...
+                          </Badge>
+                        )}
                         <span className="text-xs text-muted-foreground">
                           {new Date(message.timestamp).toLocaleTimeString()}
                         </span>
                       </div>
-                      <p className="text-sm">{message.content}</p>
+                      <p className={`text-sm ${message.isTranscribing ? 'italic text-muted-foreground' : ''}`}>
+                        {message.content}
+                        {message.isTranscribing && <span className="animate-pulse">|</span>}
+                      </p>
                     </div>
                   ))
                 )}
