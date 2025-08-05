@@ -37,7 +37,9 @@ const Jobs = () => {
     sortBy: 'created_at',
     sortOrder: 'desc'
   });
-  const { toast } = useToast();
+  const {
+    toast
+  } = useToast();
   const navigate = useNavigate();
   useEffect(() => {
     loadJobs();
@@ -112,20 +114,13 @@ const Jobs = () => {
     // Apply search filter
     if (filters.search) {
       const searchLower = filters.search.toLowerCase();
-      filtered = filtered.filter(job => 
-        job.title.toLowerCase().includes(searchLower) ||
-        job.company.toLowerCase().includes(searchLower) ||
-        job.description.toLowerCase().includes(searchLower) ||
-        job.requirements.some(req => req.toLowerCase().includes(searchLower))
-      );
+      filtered = filtered.filter(job => job.title.toLowerCase().includes(searchLower) || job.company.toLowerCase().includes(searchLower) || job.description.toLowerCase().includes(searchLower) || job.requirements.some(req => req.toLowerCase().includes(searchLower)));
     }
 
     // Apply location filter
     if (filters.location) {
       const locationLower = filters.location.toLowerCase();
-      filtered = filtered.filter(job => 
-        job.location.toLowerCase().includes(locationLower)
-      );
+      filtered = filtered.filter(job => job.location.toLowerCase().includes(locationLower));
     }
 
     // Apply job type filter
@@ -137,16 +132,12 @@ const Jobs = () => {
     if (filters.salaryMin > 0 || filters.salaryMax < 200000) {
       filtered = filtered.filter(job => {
         if (!job.salary_range) return true; // Include jobs without salary info
-        
+
         // Extract numbers from salary range string
         const salaryNumbers = job.salary_range.match(/\d+/g);
         if (!salaryNumbers) return true;
-        
         const minSalary = parseInt(salaryNumbers[0]) * (job.salary_range.includes('k') ? 1000 : 1);
-        const maxSalary = salaryNumbers.length > 1 
-          ? parseInt(salaryNumbers[1]) * (job.salary_range.includes('k') ? 1000 : 1)
-          : minSalary;
-        
+        const maxSalary = salaryNumbers.length > 1 ? parseInt(salaryNumbers[1]) * (job.salary_range.includes('k') ? 1000 : 1) : minSalary;
         return maxSalary >= filters.salaryMin && minSalary <= filters.salaryMax;
       });
     }
@@ -154,7 +145,6 @@ const Jobs = () => {
     // Apply sorting
     filtered.sort((a, b) => {
       let aValue: any, bValue: any;
-      
       switch (filters.sortBy) {
         case 'title':
           aValue = a.title.toLowerCase();
@@ -174,21 +164,17 @@ const Jobs = () => {
           bValue = new Date(b.created_at).getTime();
           break;
       }
-      
       if (filters.sortOrder === 'asc') {
         return aValue > bValue ? 1 : -1;
       } else {
         return aValue < bValue ? 1 : -1;
       }
     });
-
     setFilteredJobs(filtered);
   }, [jobs, filters]);
-
   const handleFiltersChange = (newFilters: JobFilters) => {
     setFilters(newFilters);
   };
-
   const handleClearFilters = () => {
     setFilters({
       search: '',
@@ -262,24 +248,16 @@ const Jobs = () => {
             Skip traditional applications and connect directly with opportunities through our advanced AI interview system. 
             Available 24/7 with instant feedback and bias-free evaluation.
           </p>
-          <p className="text-sm text-muted-foreground">
-            Found {filteredJobs.length} of {jobs.length} active AI-powered positions
-          </p>
+          
         </div>
 
         {/* Job Filters */}
         <div className="mb-8">
-          <JobFiltersComponent
-            filters={filters}
-            onFiltersChange={handleFiltersChange}
-            onClearFilters={handleClearFilters}
-            totalResults={filteredJobs.length}
-          />
+          <JobFiltersComponent filters={filters} onFiltersChange={handleFiltersChange} onClearFilters={handleClearFilters} totalResults={filteredJobs.length} />
         </div>
 
         {/* Enhanced Job Listings */}
-        {filteredJobs.length === 0 && !loading && jobs.length > 0 && (
-          <Card className="text-center py-12">
+        {filteredJobs.length === 0 && !loading && jobs.length > 0 && <Card className="text-center py-12">
             <CardContent>
               <h3 className="text-xl font-semibold mb-2">No jobs match your filters</h3>
               <p className="text-muted-foreground mb-4">
@@ -289,8 +267,7 @@ const Jobs = () => {
                 Clear All Filters
               </Button>
             </CardContent>
-          </Card>
-        )}
+          </Card>}
 
         {jobs.length === 0 ? <Card className="text-center py-16 bg-gradient-to-br from-accent/30 to-background">
             <CardContent>
@@ -389,9 +366,7 @@ const Jobs = () => {
             
             {/* Sidebar with Job Match Analysis */}
             <div className="space-y-6">
-              {filteredJobs.length > 0 && (
-                <CandidateFitScore job={filteredJobs[0]} />
-              )}
+              {filteredJobs.length > 0 && <CandidateFitScore job={filteredJobs[0]} />}
               
               {/* Job Statistics */}
               <Card className="bg-gradient-to-br from-primary/10 to-secondary/10 border-0">
@@ -416,14 +391,12 @@ const Jobs = () => {
                     <div className="text-sm font-medium mb-2">Popular Job Types</div>
                     <div className="space-y-2">
                       {['full-time', 'contract', 'part-time'].map(type => {
-                        const count = filteredJobs.filter(job => job.job_type === type).length;
-                        return count > 0 ? (
-                          <div key={type} className="flex justify-between text-xs">
+                    const count = filteredJobs.filter(job => job.job_type === type).length;
+                    return count > 0 ? <div key={type} className="flex justify-between text-xs">
                             <span className="capitalize">{type.replace('_', ' ')}</span>
                             <span className="text-muted-foreground">{count}</span>
-                          </div>
-                        ) : null;
-                      })}
+                          </div> : null;
+                  })}
                     </div>
                   </div>
                 </CardContent>
