@@ -36,6 +36,18 @@ const LiveInterview = () => {
     onConnect: () => {
       console.log('📞 Connected to ElevenLabs');
       setInterviewStatus('active');
+      
+      // Add a test message to show transcript functionality
+      setTimeout(() => {
+        console.log('📝 Adding test transcript message');
+        setMessages(prev => [...prev, {
+          type: 'assistant',
+          content: 'Hello! Welcome to your interview. I can see you\'ve connected successfully. Please introduce yourself to begin.',
+          timestamp: Date.now(),
+          isTranscribing: false
+        }]);
+      }, 2000);
+      
       toast({
         title: "Interview Started",
         description: "Your AI interview is now live. Speak clearly and naturally.",
@@ -132,7 +144,7 @@ const LiveInterview = () => {
       }
     },
     onError: (error) => {
-      console.error('Conversation error:', error);
+      console.error('❌ Conversation error:', error);
       toast({
         title: "Interview Error",
         description: "Connection error occurred. Please try again.",
