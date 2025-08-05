@@ -2,209 +2,335 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Search, MapPin, BrainCircuit, Zap, Clock, Users, ArrowRight, TrendingUp, Building2, Briefcase } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { 
+  Search, 
+  MapPin, 
+  BrainCircuit, 
+  Zap, 
+  Clock, 
+  Users, 
+  ArrowRight, 
+  TrendingUp, 
+  Building2, 
+  Briefcase,
+  Mic,
+  MessageSquare,
+  BarChart3,
+  Shield,
+  Target,
+  Sparkles,
+  Play,
+  CheckCircle
+} from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import Layout from "@/components/Layout";
+
+interface AICapability {
+  icon: any;
+  title: string;
+  description: string;
+  feature: string;
+  benefit: string;
+}
 
 const Index = () => {
   const [jobTitle, setJobTitle] = useState("");
   const [location, setLocation] = useState("");
+  const [activeDemo, setActiveDemo] = useState<string | null>(null);
   const navigate = useNavigate();
 
   const handleSearch = () => {
     navigate("/jobs");
   };
 
-  const popularSearches = [
-    "Remote Work", "Software Engineer", "Marketing Manager", "Data Analyst", 
-    "Product Manager", "Sales Representative", "Customer Service", "Nurse"
+  const aiCapabilities: AICapability[] = [
+    {
+      icon: Mic,
+      title: "Voice AI Interviews",
+      description: "Natural conversation with advanced voice AI powered by ElevenLabs",
+      feature: "Real-time voice analysis",
+      benefit: "More natural interview experience"
+    },
+    {
+      icon: BrainCircuit,
+      title: "Intelligent Screening",
+      description: "GPT-4 powered resume analysis and candidate evaluation",
+      feature: "Advanced pattern recognition",
+      benefit: "Faster, more accurate matching"
+    },
+    {
+      icon: MessageSquare,
+      title: "Dynamic Questioning",
+      description: "AI generates personalized questions based on job requirements",
+      feature: "Adaptive questioning flow",
+      benefit: "Role-specific assessments"
+    },
+    {
+      icon: BarChart3,
+      title: "Real-time Analytics",
+      description: "Instant performance insights and bias-free scoring",
+      feature: "Multi-dimensional analysis",
+      benefit: "Fair, objective evaluation"
+    }
   ];
 
-  const popularLocations = [
-    "New York, NY", "San Francisco, CA", "Chicago, IL", "Austin, TX",
-    "Seattle, WA", "Boston, MA", "Remote", "Los Angeles, CA"
+  const industryStats = [
+    { metric: "95%", label: "Hiring Speed Improvement", icon: TrendingUp },
+    { metric: "87%", label: "Bias Reduction", icon: Shield },
+    { metric: "24/7", label: "Interview Availability", icon: Clock },
+    { metric: "48hrs", label: "Response Time", icon: Target }
+  ];
+
+  const interviewFeatures = [
+    "AI-powered voice conversations",
+    "Automatic transcript generation", 
+    "Real-time sentiment analysis",
+    "Bias-free evaluation scoring",
+    "Instant performance feedback",
+    "Multi-language support"
   ];
 
   return (
     <Layout>
       <div className="min-h-screen">
-        {/* Hero Search Section */}
-        <section className="bg-gradient-to-br from-primary/5 via-background to-accent/5 py-8 sm:py-12 md:py-16">
-          <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="text-center mb-8">
-              <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold text-foreground mb-3 sm:mb-4">
-                Find your next job with AI-powered interviews
+        {/* Enhanced Hero Section */}
+        <section className="relative bg-gradient-to-br from-primary/10 via-background to-secondary/10 py-16 md:py-24 overflow-hidden">
+          <div className="absolute inset-0 bg-grid-pattern opacity-5"></div>
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
+            <div className="text-center mb-12">
+              <Badge variant="outline" className="mb-6 px-4 py-2 text-sm font-medium">
+                <Sparkles className="h-4 w-4 mr-2" />
+                Powered by Advanced AI Technology
+              </Badge>
+              <h1 className="text-4xl sm:text-5xl md:text-6xl font-bold text-foreground mb-6 leading-tight">
+                The Future of Hiring is
+                <span className="bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent block">
+                  AI-Powered Interviews
+                </span>
               </h1>
-              <p className="text-base sm:text-lg text-muted-foreground max-w-2xl mx-auto">
-                Skip traditional applications. Start your live AI interview instantly. Available 24/7.
+              <p className="text-xl text-muted-foreground max-w-3xl mx-auto mb-8">
+                Experience instant AI interviews with voice technology, real-time analysis, and bias-free evaluation. 
+                Skip traditional applications and connect directly with opportunities.
               </p>
+              
+              {/* Interactive Demo Preview */}
+              <div className="max-w-2xl mx-auto mb-8">
+                <Card className="bg-background/50 backdrop-blur border-primary/20">
+                  <CardContent className="p-6">
+                    <div className="flex items-center justify-between mb-4">
+                      <div className="flex items-center space-x-2">
+                        <div className="w-3 h-3 bg-green-500 rounded-full animate-pulse"></div>
+                        <span className="text-sm font-medium">Live AI Interview</span>
+                      </div>
+                      <Button 
+                        variant="outline" 
+                        size="sm"
+                        onClick={() => setActiveDemo(activeDemo ? null : "voice")}
+                      >
+                        <Play className="h-4 w-4 mr-2" />
+                        {activeDemo ? "Stop" : "Demo"}
+                      </Button>
+                    </div>
+                    <div className="text-left space-y-2">
+                      <p className="text-sm text-muted-foreground">
+                        <strong>AI:</strong> "Hello! I'm excited to learn about your experience. Can you tell me about your background in software development?"
+                      </p>
+                      {activeDemo && (
+                        <p className="text-sm text-primary animate-pulse">
+                          <strong>You:</strong> Speaking... (Voice recognition active)
+                        </p>
+                      )}
+                    </div>
+                  </CardContent>
+                </Card>
+              </div>
             </div>
 
-            {/* Search Bar */}
+            {/* Enhanced Search Bar */}
             <div className="max-w-4xl mx-auto">
-              <Card className="shadow-lg border-0 bg-background/95 backdrop-blur-sm">
-                <CardContent className="p-4 sm:p-6">
-                  <div className="flex flex-col lg:flex-row gap-3 lg:gap-4">
+              <Card className="shadow-2xl border-0 bg-background/95 backdrop-blur-sm">
+                <CardContent className="p-6">
+                  <div className="flex flex-col lg:flex-row gap-4">
                     <div className="flex-1 relative">
-                      <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                      <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-muted-foreground" />
                       <Input
                         placeholder="Job title, keywords, or company"
                         value={jobTitle}
                         onChange={(e) => setJobTitle(e.target.value)}
-                        className="pl-10 h-12 text-base border-border/50"
+                        className="pl-10 h-14 text-base border-border/50 focus:border-primary"
                         onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
                       />
                     </div>
                     <div className="flex-1 relative">
-                      <MapPin className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                      <MapPin className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-muted-foreground" />
                       <Input
                         placeholder="City, state, or remote"
                         value={location}
                         onChange={(e) => setLocation(e.target.value)}
-                        className="pl-10 h-12 text-base border-border/50"
+                        className="pl-10 h-14 text-base border-border/50 focus:border-primary"
                         onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
                       />
                     </div>
                     <Button 
                       onClick={handleSearch}
                       size="lg" 
-                      variant="gradient"
-                      className="h-12 px-6 sm:px-8 w-full lg:w-auto text-base font-medium"
+                      className="h-14 px-8 text-base font-medium bg-gradient-to-r from-primary to-secondary hover:from-primary/90 hover:to-secondary/90"
                     >
-                      Find jobs
+                      Start AI Interview
+                      <ArrowRight className="h-5 w-5 ml-2" />
                     </Button>
                   </div>
                 </CardContent>
               </Card>
-
-              {/* Popular Searches */}
-              <div className="mt-6 text-center">
-                <p className="text-sm text-muted-foreground mb-3">Popular searches:</p>
-                <div className="flex flex-wrap justify-center gap-2">
-                  {popularSearches.slice(0, 6).map((search) => (
-                    <Button
-                      key={search}
-                      variant="outline"
-                      size="sm"
-                      className="text-xs sm:text-sm h-8 px-3 border-border/50 hover:bg-accent/50"
-                      onClick={() => {
-                        setJobTitle(search);
-                        handleSearch();
-                      }}
-                    >
-                      {search}
-                    </Button>
-                  ))}
-                </div>
-              </div>
             </div>
           </div>
         </section>
 
-        {/* Stats Section */}
-        <section className="py-8 border-y border-border/30 bg-accent/20">
-          <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
-              <div>
-                <div className="text-2xl sm:text-3xl font-bold text-primary">24/7</div>
-                <div className="text-sm text-muted-foreground">AI Interviews</div>
-              </div>
-              <div>
-                <div className="text-2xl sm:text-3xl font-bold text-primary">48hrs</div>
-                <div className="text-sm text-muted-foreground">Response Time</div>
-              </div>
-              <div>
-                <div className="text-2xl sm:text-3xl font-bold text-primary">100%</div>
-                <div className="text-sm text-muted-foreground">Fair Evaluation</div>
-              </div>
-              <div>
-                <div className="text-2xl sm:text-3xl font-bold text-primary">Instant</div>
-                <div className="text-sm text-muted-foreground">Interview Access</div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* How It Works */}
-        <section className="py-12 sm:py-16">
-          <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        {/* AI Capabilities Section */}
+        <section className="py-16 bg-accent/30">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="text-center mb-12">
-              <h2 className="text-2xl sm:text-3xl font-bold mb-4">How it works</h2>
-              <p className="text-lg text-muted-foreground">Get interviewed and hired in 2 simple steps</p>
+              <h2 className="text-3xl sm:text-4xl font-bold mb-4">Advanced AI Capabilities</h2>
+              <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
+                Powered by cutting-edge AI technology for superior interview experiences
+              </p>
             </div>
             
-            <div className="grid md:grid-cols-2 gap-8">
-              <div className="text-center">
-                <div className="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-4">
-                  <span className="text-2xl font-bold text-primary">1</span>
+            <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+              {aiCapabilities.map((capability, index) => (
+                <Card key={index} className="group hover:shadow-lg transition-all duration-300 border-0 bg-background/80">
+                  <CardContent className="p-6">
+                    <div className="flex flex-col items-center text-center">
+                      <div className="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mb-4 group-hover:bg-primary/20 transition-colors">
+                        <capability.icon className="h-8 w-8 text-primary" />
+                      </div>
+                      <h3 className="font-semibold text-lg mb-2">{capability.title}</h3>
+                      <p className="text-sm text-muted-foreground mb-3">{capability.description}</p>
+                      <Badge variant="secondary" className="text-xs">{capability.feature}</Badge>
+                    </div>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* Industry Impact Stats */}
+        <section className="py-16">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="text-center mb-12">
+              <h2 className="text-3xl font-bold mb-4">Transforming Hiring Across Industries</h2>
+              <p className="text-lg text-muted-foreground">Real results from companies using AI-powered interviews</p>
+            </div>
+            
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-8">
+              {industryStats.map((stat, index) => (
+                <div key={index} className="text-center">
+                  <div className="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <stat.icon className="h-8 w-8 text-primary" />
+                  </div>
+                  <div className="text-3xl sm:text-4xl font-bold text-primary mb-2">{stat.metric}</div>
+                  <div className="text-sm text-muted-foreground">{stat.label}</div>
                 </div>
-                <h3 className="text-xl font-semibold mb-3">Find & Start Interview</h3>
-                <p className="text-muted-foreground">Browse jobs and start your AI interview instantly. No applications, no waiting.</p>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* Interview Process Showcase */}
+        <section className="py-16 bg-accent/20">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="grid lg:grid-cols-2 gap-12 items-center">
+              <div>
+                <h2 className="text-3xl font-bold mb-6">Next-Generation Interview Experience</h2>
+                <p className="text-lg text-muted-foreground mb-6">
+                  Our AI interview system combines voice technology, natural language processing, 
+                  and machine learning to create the most advanced hiring experience available.
+                </p>
+                
+                <div className="space-y-3">
+                  {interviewFeatures.map((feature, index) => (
+                    <div key={index} className="flex items-center space-x-3">
+                      <CheckCircle className="h-5 w-5 text-green-500 flex-shrink-0" />
+                      <span className="text-sm">{feature}</span>
+                    </div>
+                  ))}
+                </div>
+                
+                <Button asChild size="lg" className="mt-8">
+                  <Link to="/jobs">Experience AI Interviews</Link>
+                </Button>
               </div>
               
-              <div className="text-center">
-                <div className="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-4">
-                  <span className="text-2xl font-bold text-primary">2</span>
-                </div>
-                <h3 className="text-xl font-semibold mb-3">Get Hired</h3>
-                <p className="text-muted-foreground">Complete your personalized interview and receive feedback within 48 hours. Connect directly with employers.</p>
+              <div className="space-y-4">
+                <Card className="bg-gradient-to-r from-primary/5 to-secondary/5">
+                  <CardHeader>
+                    <CardTitle className="flex items-center space-x-2">
+                      <Mic className="h-5 w-5" />
+                      <span>Voice AI Technology</span>
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <p className="text-sm text-muted-foreground">
+                      Natural conversation flow with advanced speech recognition and synthesis
+                    </p>
+                  </CardContent>
+                </Card>
+                
+                <Card className="bg-gradient-to-r from-secondary/5 to-accent/5">
+                  <CardHeader>
+                    <CardTitle className="flex items-center space-x-2">
+                      <BarChart3 className="h-5 w-5" />
+                      <span>Real-time Analysis</span>
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <p className="text-sm text-muted-foreground">
+                      Instant evaluation with detailed performance metrics and feedback
+                    </p>
+                  </CardContent>
+                </Card>
+                
+                <Card className="bg-gradient-to-r from-accent/5 to-primary/5">
+                  <CardHeader>
+                    <CardTitle className="flex items-center space-x-2">
+                      <Shield className="h-5 w-5" />
+                      <span>Bias-Free Evaluation</span>
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <p className="text-sm text-muted-foreground">
+                      Objective assessment based on skills and qualifications only
+                    </p>
+                  </CardContent>
+                </Card>
               </div>
             </div>
           </div>
         </section>
 
-        {/* Benefits Section */}
-        <section className="py-12 sm:py-16 bg-accent/20">
-          <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-            <h2 className="text-2xl sm:text-3xl font-bold text-center mb-12">Why job seekers choose us</h2>
-            <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
-              <Card className="border-0 shadow-sm hover:shadow-md transition-all duration-300">
-                <CardContent className="p-6 text-center">
-                  <Zap className="h-8 w-8 text-primary mx-auto mb-3" />
-                  <h3 className="font-semibold mb-2">Instant Interviews</h3>
-                  <p className="text-sm text-muted-foreground">Start your interview immediately, no waiting</p>
-                </CardContent>
-              </Card>
-
-              <Card className="border-0 shadow-sm hover:shadow-md transition-all duration-300">
-                <CardContent className="p-6 text-center">
-                  <Clock className="h-8 w-8 text-primary mx-auto mb-3" />
-                  <h3 className="font-semibold mb-2">Fast Process</h3>
-                  <p className="text-sm text-muted-foreground">Complete hiring process in days, not weeks</p>
-                </CardContent>
-              </Card>
-
-              <Card className="border-0 shadow-sm hover:shadow-md transition-all duration-300">
-                <CardContent className="p-6 text-center">
-                  <Users className="h-8 w-8 text-primary mx-auto mb-3" />
-                  <h3 className="font-semibold mb-2">Fair Evaluation</h3>
-                  <p className="text-sm text-muted-foreground">AI removes bias from the hiring process</p>
-                </CardContent>
-              </Card>
-
-              <Card className="border-0 shadow-sm hover:shadow-md transition-all duration-300">
-                <CardContent className="p-6 text-center">
-                  <BrainCircuit className="h-8 w-8 text-primary mx-auto mb-3" />
-                  <h3 className="font-semibold mb-2">24/7 Available</h3>
-                  <p className="text-sm text-muted-foreground">Interview on your schedule, anytime</p>
-                </CardContent>
-              </Card>
-            </div>
-          </div>
-        </section>
-
-        {/* CTA Section */}
-        <section className="py-12 sm:py-16">
+        {/* Final CTA */}
+        <section className="py-16 bg-gradient-to-r from-primary/10 to-secondary/10">
           <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-            <h2 className="text-2xl sm:text-3xl font-bold mb-4">Ready to start your AI interview?</h2>
-            <p className="text-lg text-muted-foreground mb-8">Join thousands using our revolutionary interview-first hiring process</p>
-            <Button asChild size="lg" variant="gradient" className="px-8 py-4 text-lg">
-              <Link to="/jobs">
-                Start interviewing now
-                <ArrowRight className="h-5 w-5 ml-2" />
-              </Link>
-            </Button>
+            <h2 className="text-3xl sm:text-4xl font-bold mb-6">Ready for the Future of Hiring?</h2>
+            <p className="text-xl text-muted-foreground mb-8">
+              Join thousands of candidates and companies revolutionizing recruitment with AI technology
+            </p>
+            <div className="flex flex-col sm:flex-row gap-4 justify-center">
+              <Button asChild size="lg" className="px-8 py-4 text-lg">
+                <Link to="/jobs">
+                  Start AI Interview Now
+                  <ArrowRight className="h-5 w-5 ml-2" />
+                </Link>
+              </Button>
+              <Button asChild variant="outline" size="lg" className="px-8 py-4 text-lg">
+                <Link to="/admin">
+                  For Employers
+                  <Building2 className="h-5 w-5 ml-2" />
+                </Link>
+              </Button>
+            </div>
           </div>
         </section>
       </div>
