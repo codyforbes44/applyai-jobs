@@ -100,7 +100,8 @@ const Index = () => {
           .select('*')
           .eq('title', 'Product Manager')
           .eq('status', 'active')
-          .single();
+          .limit(1)
+          .maybeSingle();
         
         if (error) {
           console.error('Error loading demo job:', error);
