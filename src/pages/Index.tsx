@@ -128,19 +128,46 @@ const Index = () => {
     }
 
     try {
-      // Request microphone permission
-      await navigator.mediaDevices.getUserMedia({ audio: true });
+      // Request microphone permission with enhanced error handling
+      try {
+        await navigator.mediaDevices.getUserMedia({ audio: true });
+      } catch (micError) {
+        console.error('Microphone access denied:', micError);
+        toast({
+          title: "Microphone Access Required",
+          description: "Please allow microphone access to start the demo. Check your browser settings and try again.",
+          variant: "destructive"
+        });
+        return;
+      }
       
-      // Get signed URL for demo with Product Manager job context
-      const { data: urlData, error: urlError } = await supabase.functions.invoke('elevenlabs-interview', {
-        body: { 
-          jobId: demoJobData.id,
-          isDemo: true 
-        }
-      });
+      // Get signed URL for demo with enhanced error handling
+      let urlData;
+      try {
+        const { data, error: urlError } = await supabase.functions.invoke('elevenlabs-interview', {
+          body: { 
+            jobId: demoJobData.id,
+            isDemo: true 
+          }
+        });
 
-      if (urlError || !urlData?.signed_url) {
-        throw new Error('Failed to get demo interview URL');
+        if (urlError) {
+          throw new Error(urlError.message || 'Failed to get demo interview URL');
+        }
+
+        if (!data?.signed_url) {
+          throw new Error('No signed URL received from server');
+        }
+
+        urlData = data;
+      } catch (apiError) {
+        console.error('API call failed:', apiError);
+        toast({
+          title: "Demo Service Error",
+          description: "Our demo service is temporarily unavailable. Please try again in a few moments.",
+          variant: "destructive"
+        });
+        return;
       }
 
       console.log('Starting demo with job context:', urlData.job_context);
@@ -160,27 +187,37 @@ This is a DEMONSTRATION, so:
 
 Start by welcoming them to the demo and briefly explaining what they'll experience.`;
 
-      const conversationId = await conversation.startSession({
-        agentId: "agent_3001k1v7zbqdf80txwzf51e209rm",
-        overrides: {
-          agent: {
-            prompt: {
-              prompt: demoPrompt
-            },
-            firstMessage: `Welcome to our AI Interview Demo! I'm here to give you a quick preview of how our AI conducts interviews for the ${demoJobData.title} position at ${demoJobData.company}. 
+      // Start conversation with enhanced error handling
+      try {
+        const conversationId = await conversation.startSession({
+          agentId: "agent_3001k1v7zbqdf80txwzf51e209rm",
+          overrides: {
+            agent: {
+              prompt: {
+                prompt: demoPrompt
+              },
+              firstMessage: `Welcome to our AI Interview Demo! I'm here to give you a quick preview of how our AI conducts interviews for the ${demoJobData.title} position at ${demoJobData.company}. 
 
 This demo will show you our conversational AI in action - you can ask me about the role, and I'll ask you a sample question to demonstrate our interview process. Ready to experience the future of hiring?`
+            }
           }
-        }
-      });
-      
-      setActiveDemo(conversationId);
+        });
+        
+        setActiveDemo(conversationId);
+      } catch (sessionError) {
+        console.error('Session start failed:', sessionError);
+        toast({
+          title: "Connection Failed",
+          description: "Could not connect to our AI interviewer. Please check your internet connection and try again.",
+          variant: "destructive"
+        });
+      }
       
     } catch (error) {
-      console.error('Error starting demo:', error);
+      console.error('Unexpected error during demo start:', error);
       toast({
         title: "Demo Error", 
-        description: "Could not start demo. Please allow microphone access and try again.",
+        description: "An unexpected error occurred. Please refresh the page and try again.",
         variant: "destructive"
       });
     }
