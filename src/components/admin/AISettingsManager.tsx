@@ -346,7 +346,7 @@ const AISettingsManager = () => {
                   rows={6}
                 />
                 <p className="text-xs text-muted-foreground">
-                  Available variables: {`{{job_title}}, {{company}}, {{requirements}}, {{candidate_name}}`}
+                  Available variables: &#123;&#123;job_title&#125;&#125;, &#123;&#123;company&#125;&#125;, &#123;&#123;requirements&#125;&#125;, &#123;&#123;candidate_name&#125;&#125;
                 </p>
               </div>
               
