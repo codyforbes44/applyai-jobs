@@ -262,8 +262,16 @@ Your role is to conduct a thorough assessment based on the job description and r
 
 Begin the interview now.`;
 
+      console.log('📞 Starting conversation with agent ID and signed URL data');
+      
+      // Extract agent ID from the signed URL
+      const url = new URL(urlData.signed_url);
+      const agentId = url.searchParams.get('agent_id') || "agent_3001k1v7zbqdf80txwzf51e209rm";
+      
+      console.log('📞 Using agent ID:', agentId);
+      
       const id = await conversation.startSession({
-        agentId: "agent_3001k1v7zbqdf80txwzf51e209rm",
+        agentId: agentId,
         overrides: {
           agent: {
             prompt: {
