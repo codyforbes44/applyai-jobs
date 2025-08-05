@@ -10,6 +10,7 @@ import { useToast } from "@/hooks/use-toast";
 import JobFiltersComponent, { JobFilters } from "@/components/jobs/JobFilters";
 import JobBookmarks from "@/components/jobs/JobBookmarks";
 import CandidateFitScore from "@/components/jobs/CandidateFitScore";
+import { Pagination, PaginationContent, PaginationEllipsis, PaginationItem, PaginationLink, PaginationNext, PaginationPrevious } from "@/components/ui/pagination";
 interface Job {
   id: string;
   title: string;
@@ -27,7 +28,11 @@ interface Job {
 const Jobs = () => {
   const [jobs, setJobs] = useState<Job[]>([]);
   const [filteredJobs, setFilteredJobs] = useState<Job[]>([]);
+  const [paginatedJobs, setPaginatedJobs] = useState<Job[]>([]);
   const [loading, setLoading] = useState(true);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+  const jobsPerPage = 20;
   const [filters, setFilters] = useState<JobFilters>({
     search: '',
     location: '',
@@ -170,8 +175,25 @@ const Jobs = () => {
         return aValue < bValue ? 1 : -1;
       }
     });
+    
     setFilteredJobs(filtered);
+    setCurrentPage(1); // Reset to first page when filters change
   }, [jobs, filters]);
+
+  // Handle pagination
+  useEffect(() => {
+    const totalPagesCount = Math.ceil(filteredJobs.length / jobsPerPage);
+    setTotalPages(totalPagesCount);
+    
+    const startIndex = (currentPage - 1) * jobsPerPage;
+    const endIndex = startIndex + jobsPerPage;
+    setPaginatedJobs(filteredJobs.slice(startIndex, endIndex));
+  }, [filteredJobs, currentPage]);
+
+  const handlePageChange = (page: number) => {
+    setCurrentPage(page);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
   const handleFiltersChange = (newFilters: JobFilters) => {
     setFilters(newFilters);
   };
@@ -284,7 +306,7 @@ const Jobs = () => {
             </CardContent>
           </Card> : <div className="grid gap-6 lg:grid-cols-3">
             <div className="lg:col-span-2 space-y-6">
-              {filteredJobs.map(job => <Card key={job.id} className="group shadow-lg hover:shadow-2xl transition-all duration-300 border-border/50 hover:border-primary/30 bg-gradient-to-br from-background to-accent/5">
+              {paginatedJobs.map(job => <Card key={job.id} className="group shadow-lg hover:shadow-2xl transition-all duration-300 border-border/50 hover:border-primary/30 bg-gradient-to-br from-background to-accent/5">
                 <CardHeader>
                   <div className="flex flex-col lg:flex-row lg:justify-between lg:items-start gap-4">
                     <div className="flex-1">
@@ -362,11 +384,78 @@ const Jobs = () => {
                   </div>
                 </CardFooter>
               </Card>)}
+              
+              {/* Pagination */}
+              {totalPages > 1 && (
+                <div className="flex justify-center mt-8">
+                  <Pagination>
+                    <PaginationContent>
+                      <PaginationItem>
+                        <PaginationPrevious 
+                          onClick={() => currentPage > 1 && handlePageChange(currentPage - 1)}
+                          className={currentPage === 1 ? "opacity-50 cursor-not-allowed" : "cursor-pointer"}
+                        />
+                      </PaginationItem>
+                      
+                      {/* First page */}
+                      {currentPage > 3 && (
+                        <>
+                          <PaginationItem>
+                            <PaginationLink onClick={() => handlePageChange(1)} className="cursor-pointer">
+                              1
+                            </PaginationLink>
+                          </PaginationItem>
+                          {currentPage > 4 && <PaginationItem><PaginationEllipsis /></PaginationItem>}
+                        </>
+                      )}
+                      
+                      {/* Pages around current page */}
+                      {Array.from({ length: Math.min(5, totalPages) }, (_, i) => {
+                        const pageNum = Math.max(1, Math.min(currentPage - 2 + i, totalPages - 4 + i));
+                        if (pageNum < 1 || pageNum > totalPages) return null;
+                        if (totalPages <= 5 || (pageNum >= currentPage - 2 && pageNum <= currentPage + 2)) {
+                          return (
+                            <PaginationItem key={pageNum}>
+                              <PaginationLink 
+                                onClick={() => handlePageChange(pageNum)}
+                                isActive={currentPage === pageNum}
+                                className="cursor-pointer"
+                              >
+                                {pageNum}
+                              </PaginationLink>
+                            </PaginationItem>
+                          );
+                        }
+                        return null;
+                      })}
+                      
+                      {/* Last page */}
+                      {currentPage < totalPages - 2 && (
+                        <>
+                          {currentPage < totalPages - 3 && <PaginationItem><PaginationEllipsis /></PaginationItem>}
+                          <PaginationItem>
+                            <PaginationLink onClick={() => handlePageChange(totalPages)} className="cursor-pointer">
+                              {totalPages}
+                            </PaginationLink>
+                          </PaginationItem>
+                        </>
+                      )}
+                      
+                      <PaginationItem>
+                        <PaginationNext 
+                          onClick={() => currentPage < totalPages && handlePageChange(currentPage + 1)}
+                          className={currentPage === totalPages ? "opacity-50 cursor-not-allowed" : "cursor-pointer"}
+                        />
+                      </PaginationItem>
+                    </PaginationContent>
+                  </Pagination>
+                </div>
+              )}
             </div>
             
             {/* Sidebar with Job Match Analysis */}
             <div className="space-y-6">
-              {filteredJobs.length > 0 && <CandidateFitScore job={filteredJobs[0]} />}
+              {paginatedJobs.length > 0 && <CandidateFitScore job={paginatedJobs[0]} />}
               
               {/* Job Statistics */}
               <Card className="bg-gradient-to-br from-primary/10 to-secondary/10 border-0">
