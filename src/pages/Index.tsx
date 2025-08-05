@@ -1,19 +1,39 @@
 import Layout from "@/components/Layout";
+import { useIsMobile } from "@/hooks/use-mobile";
 import { HeroSection } from "@/components/home/HeroSection";
 import { AICapabilitiesSection } from "@/components/home/AICapabilitiesSection";
 import { IndustryStatsSection } from "@/components/home/IndustryStatsSection";
 import { InterviewProcessSection } from "@/components/home/InterviewProcessSection";
 import { CTASection } from "@/components/home/CTASection";
+import { MobileHeroSection } from "@/components/home/MobileHeroSection";
+import { MobileAICapabilitiesSection } from "@/components/home/MobileAICapabilitiesSection";
+import { MobileIndustryStatsSection } from "@/components/home/MobileIndustryStatsSection";
+import { MobileInterviewProcessSection } from "@/components/home/MobileInterviewProcessSection";
+import { MobileCTASection } from "@/components/home/MobileCTASection";
 
 const Index = () => {
+  const isMobile = useIsMobile();
+
   return (
     <Layout>
       <div className="min-h-screen">
-        <HeroSection />
-        <AICapabilitiesSection />
-        <IndustryStatsSection />
-        <InterviewProcessSection />
-        <CTASection />
+        {isMobile ? (
+          <>
+            <MobileHeroSection />
+            <MobileAICapabilitiesSection />
+            <MobileIndustryStatsSection />
+            <MobileInterviewProcessSection />
+            <MobileCTASection />
+          </>
+        ) : (
+          <>
+            <HeroSection />
+            <AICapabilitiesSection />
+            <IndustryStatsSection />
+            <InterviewProcessSection />
+            <CTASection />
+          </>
+        )}
       </div>
     </Layout>
   );
