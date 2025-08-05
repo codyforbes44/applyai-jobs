@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { BrainCircuit, Home, Users, Settings, FileText, Menu, X } from "lucide-react";
 import { useIsMobile } from "@/hooks/use-mobile";
+import { ModeToggle } from "@/components/ui/mode-toggle";
 
 interface LayoutProps {
   children: ReactNode;
@@ -32,65 +33,73 @@ const Layout = ({ children }: LayoutProps) => {
             </Link>
             
             {/* Desktop Navigation */}
-            <nav className="hidden md:flex space-x-1">
-              {navigation.map((item) => {
-                const Icon = item.icon;
-                const isActive = location.pathname === item.href;
-                return (
-                  <Button
-                    key={item.name}
-                    variant={isActive ? "default" : "ghost"}
-                    size="sm"
-                    asChild
-                    className="transition-all duration-200"
-                  >
-                    <Link to={item.href} className="flex items-center space-x-2">
-                      <Icon className="h-4 w-4" />
-                      <span>{item.name}</span>
-                    </Link>
-                  </Button>
-                );
-              })}
-            </nav>
+            <div className="hidden md:flex items-center space-x-4">
+              <nav className="flex space-x-1">
+                {navigation.map((item) => {
+                  const Icon = item.icon;
+                  const isActive = location.pathname === item.href;
+                  return (
+                    <Button
+                      key={item.name}
+                      variant={isActive ? "default" : "ghost"}
+                      size="sm"
+                      asChild
+                      className="transition-all duration-200"
+                    >
+                      <Link to={item.href} className="flex items-center space-x-2">
+                        <Icon className="h-4 w-4" />
+                        <span>{item.name}</span>
+                      </Link>
+                    </Button>
+                  );
+                })}
+              </nav>
+              
+              {/* Theme Toggle */}
+              <ModeToggle />
+            </div>
 
             {/* Mobile Navigation */}
             {isMobile && (
-              <Sheet open={isOpen} onOpenChange={setIsOpen}>
-                <SheetTrigger asChild>
-                  <Button variant="ghost" size="sm" className="md:hidden">
-                    <Menu className="h-5 w-5" />
-                  </Button>
-                </SheetTrigger>
-                <SheetContent side="right" className="w-64">
-                  <div className="flex items-center justify-between mb-6">
-                    <div className="flex items-center space-x-2">
-                      <BrainCircuit className="h-6 w-6 text-primary" />
-                      <span className="text-lg font-bold text-foreground">AI Recruit</span>
+              <div className="md:hidden flex items-center space-x-2">
+                <ModeToggle />
+                <Sheet open={isOpen} onOpenChange={setIsOpen}>
+                  <SheetTrigger asChild>
+                    <Button variant="ghost" size="sm">
+                      <Menu className="h-5 w-5" />
+                    </Button>
+                  </SheetTrigger>
+                  <SheetContent side="right" className="w-64">
+                    <div className="flex items-center justify-between mb-6">
+                      <div className="flex items-center space-x-2">
+                        <BrainCircuit className="h-6 w-6 text-primary" />
+                        <span className="text-lg font-bold text-foreground">AI Recruit</span>
+                      </div>
                     </div>
-                  </div>
-                  <nav className="flex flex-col space-y-2">
-                    {navigation.map((item) => {
-                      const Icon = item.icon;
-                      const isActive = location.pathname === item.href;
-                      return (
-                        <Button
-                          key={item.name}
-                          variant={isActive ? "default" : "ghost"}
-                          size="sm"
-                          asChild
-                          className="justify-start transition-all duration-200"
-                          onClick={() => setIsOpen(false)}
-                        >
-                          <Link to={item.href} className="flex items-center space-x-2">
-                            <Icon className="h-4 w-4" />
-                            <span>{item.name}</span>
-                          </Link>
-                        </Button>
-                      );
-                    })}
-                  </nav>
-                </SheetContent>
-              </Sheet>
+                    <nav className="flex flex-col space-y-2">
+                      {navigation.map((item) => {
+                        const Icon = item.icon;
+                        const isActive = location.pathname === item.href;
+                        return (
+                          <Button
+                            key={item.name}
+                            variant={isActive ? "default" : "ghost"}
+                            size="sm"
+                            asChild
+                            className="justify-start transition-all duration-200"
+                            onClick={() => setIsOpen(false)}
+                          >
+                            <Link to={item.href} className="flex items-center space-x-2">
+                              <Icon className="h-4 w-4" />
+                              <span>{item.name}</span>
+                            </Link>
+                          </Button>
+                        );
+                      })}
+                    </nav>
+                  </SheetContent>
+                </Sheet>
+              </div>
             )}
           </div>
         </div>
