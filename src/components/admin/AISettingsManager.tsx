@@ -5,11 +5,22 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Badge } from "@/components/ui/badge";
+import { Textarea } from "@/components/ui/textarea";
+import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
 import { useAiSettings } from "@/hooks/useAiSettings";
-import { Brain, Settings, Save, Eye, TestTube, Zap } from "lucide-react";
+import { Brain, Settings, Save, Eye, TestTube, Zap, Plus, Trash2, Edit } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { supabase } from "@/integrations/supabase/client";
+
+interface PromptTemplate {
+  id: string;
+  name: string;
+  description: string;
+  template: string;
+  category: 'screening' | 'interview' | 'evaluation';
+  isDefault: boolean;
+}
 
 const AISettingsManager = () => {
   const {
@@ -20,9 +31,15 @@ const AISettingsManager = () => {
   } = useAiSettings();
   const [saving, setSaving] = useState(false);
   const [testingAI, setTestingAI] = useState(false);
-  const {
-    toast
-  } = useToast();
+  const [promptTemplates, setPromptTemplates] = useState<PromptTemplate[]>([]);
+  const [newTemplate, setNewTemplate] = useState({
+    name: '',
+    description: '',
+    template: '',
+    category: 'interview' as const
+  });
+  const [editingTemplate, setEditingTemplate] = useState<PromptTemplate | null>(null);
+  const { toast } = useToast();
 
   // Local state for form
   const [formData, setFormData] = useState({
@@ -43,6 +60,87 @@ const AISettingsManager = () => {
       });
     }
   }, [settings]);
+
+  // Load prompt templates
+  useEffect(() => {
+    loadPromptTemplates();
+  }, []);
+
+  const loadPromptTemplates = () => {
+    // In a real app, this would load from database
+    const mockTemplates: PromptTemplate[] = [
+      {
+        id: '1',
+        name: 'Technical Interview',
+        description: 'Standard technical interview questions',
+        template: 'You are conducting a technical interview for a {{job_title}} position at {{company}}. Ask relevant technical questions based on: {{requirements}}',
+        category: 'interview',
+        isDefault: true
+      },
+      {
+        id: '2', 
+        name: 'Behavioral Assessment',
+        description: 'Focus on soft skills and cultural fit',
+        template: 'Conduct a behavioral interview focusing on cultural fit for {{company}}. Explore teamwork, communication, and problem-solving abilities.',
+        category: 'interview',
+        isDefault: false
+      },
+      {
+        id: '3',
+        name: 'Initial Screening',
+        description: 'Quick qualification check',
+        template: 'Perform initial screening for {{job_title}}. Verify basic qualifications: {{requirements}}. Keep it brief and focused.',
+        category: 'screening',
+        isDefault: true
+      }
+    ];
+    setPromptTemplates(mockTemplates);
+  };
+
+  const saveTemplate = () => {
+    if (!newTemplate.name || !newTemplate.template) {
+      toast({
+        title: "Error",
+        description: "Please fill in all required fields",
+        variant: "destructive"
+      });
+      return;
+    }
+
+    const template: PromptTemplate = {
+      id: Date.now().toString(),
+      ...newTemplate,
+      isDefault: false
+    };
+
+    setPromptTemplates(prev => [...prev, template]);
+    setNewTemplate({ name: '', description: '', template: '', category: 'interview' });
+    
+    toast({
+      title: "Success",
+      description: "Prompt template saved successfully"
+    });
+  };
+
+  const deleteTemplate = (id: string) => {
+    setPromptTemplates(prev => prev.filter(t => t.id !== id));
+    toast({
+      title: "Success", 
+      description: "Template deleted successfully"
+    });
+  };
+
+  const setDefaultTemplate = (id: string, category: string) => {
+    setPromptTemplates(prev => prev.map(t => ({
+      ...t,
+      isDefault: t.id === id && t.category === category
+    })));
+    
+    toast({
+      title: "Success",
+      description: "Default template updated"
+    });
+  };
   const handleSave = async () => {
     setSaving(true);
     const success = await updateSettings(formData);
@@ -111,163 +209,193 @@ const AISettingsManager = () => {
         </CardContent>
       </Card>;
   }
-  return <div className="w-full space-y-6">
-        <Card>
-          <CardHeader>
-            <div className="flex items-center gap-2">
-              <Brain className="h-5 w-5 text-primary" />
-              <CardTitle>AI Provider Configuration</CardTitle>
-            </div>
-            <CardDescription>
-              Configure which AI provider to use for interviews and screening
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-6">
-            <div className="space-y-3">
-              <Label htmlFor="provider">Default AI Provider</Label>
-              <Select value={formData.default_ai_provider} onValueChange={(value: 'openai' | 'anthropic') => setFormData({
-              ...formData,
-              default_ai_provider: value
-            })}>
-                <SelectTrigger>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="openai">
-                    <div className="flex items-center gap-2">
-                      OpenAI <Badge variant="secondary">GPT-4.1</Badge>
-                    </div>
-                  </SelectItem>
-                  <SelectItem value="anthropic">
-                    <div className="flex items-center gap-2">
-                      Anthropic <Badge variant="secondary">Claude Sonnet</Badge>
-                    </div>
-                  </SelectItem>
-                </SelectContent>
-              </Select>
-              <p className="text-sm text-muted-foreground">
-                This provider will be used for all AI-powered features including interview evaluation and candidate screening.
-              </p>
-            </div>
+  return (
+    <div className="w-full space-y-6">
+      <Tabs defaultValue="settings" className="w-full">
+        <TabsList className="grid w-full grid-cols-2">
+          <TabsTrigger value="settings">AI Settings</TabsTrigger>
+          <TabsTrigger value="templates">Prompt Templates</TabsTrigger>
+        </TabsList>
 
-            <div className="space-y-3">
-              <Label htmlFor="duration">Interview Duration (minutes)</Label>
-              <Select value={formData.interview_duration.toString()} onValueChange={value => setFormData({
-              ...formData,
-              interview_duration: parseInt(value)
-            })}>
-                <SelectTrigger>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="8">8 minutes</SelectItem>
-                  <SelectItem value="12">12 minutes</SelectItem>
-                  <SelectItem value="16">16 minutes</SelectItem>
-                  <SelectItem value="20">20 minutes</SelectItem>
-                </SelectContent>
-              </Select>
-              <p className="text-sm text-muted-foreground">
-                Recommended duration based on industry standards and optimal candidate experience.
-              </p>
-            </div>
+        <TabsContent value="settings" className="space-y-6">
+          <Card>
+            <CardHeader>
+              <div className="flex items-center gap-2">
+                <Brain className="h-5 w-5 text-primary" />
+                <CardTitle>AI Provider Configuration</CardTitle>
+              </div>
+              <CardDescription>
+                Configure which AI provider to use for interviews and screening
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-6">
+              <div className="space-y-3">
+                <Label htmlFor="provider">Default AI Provider</Label>
+                <Select value={formData.default_ai_provider} onValueChange={(value: 'openai' | 'anthropic') => setFormData({
+                ...formData,
+                default_ai_provider: value
+              })}>
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="openai">
+                      <div className="flex items-center gap-2">
+                        OpenAI <Badge variant="secondary">GPT-4.1</Badge>
+                      </div>
+                    </SelectItem>
+                    <SelectItem value="anthropic">
+                      <div className="flex items-center gap-2">
+                        Anthropic <Badge variant="secondary">Claude Sonnet</Badge>
+                      </div>
+                    </SelectItem>
+                  </SelectContent>
+                </Select>
+                <p className="text-sm text-muted-foreground">
+                  This provider will be used for all AI-powered features including interview evaluation and candidate screening.
+                </p>
+              </div>
 
-            <div className="flex justify-between items-center">
-              <Button onClick={testAIConnection} disabled={testingAI} variant="outline" size="sm">
-                <TestTube className="h-4 w-4 mr-2" />
-                {testingAI ? "Testing..." : "Test Connection"}
+              <div className="space-y-3">
+                <Label htmlFor="duration">Interview Duration (minutes)</Label>
+                <Select value={formData.interview_duration.toString()} onValueChange={value => setFormData({
+                ...formData,
+                interview_duration: parseInt(value)
+              })}>
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="8">8 minutes</SelectItem>
+                    <SelectItem value="12">12 minutes</SelectItem>
+                    <SelectItem value="16">16 minutes</SelectItem>
+                    <SelectItem value="20">20 minutes</SelectItem>
+                  </SelectContent>
+                </Select>
+                <p className="text-sm text-muted-foreground">
+                  Recommended duration based on industry standards and optimal candidate experience.
+                </p>
+              </div>
+
+              <div className="flex justify-between items-center">
+                <Button onClick={testAIConnection} disabled={testingAI} variant="outline" size="sm">
+                  <TestTube className="h-4 w-4 mr-2" />
+                  {testingAI ? "Testing..." : "Test Connection"}
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+
+          <div className="flex justify-end">
+            <Button onClick={handleSave} disabled={saving} size="lg">
+              <Save className="h-4 w-4 mr-2" />
+              {saving ? "Saving..." : "Save Settings"}
+            </Button>
+          </div>
+        </TabsContent>
+
+        <TabsContent value="templates" className="space-y-6">
+          {/* Create New Template */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Plus className="h-5 w-5" />
+                Create Custom Prompt Template
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label>Template Name</Label>
+                  <Input
+                    placeholder="e.g., Senior Engineer Interview"
+                    value={newTemplate.name}
+                    onChange={(e) => setNewTemplate(prev => ({ ...prev, name: e.target.value }))}
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label>Category</Label>
+                  <Select value={newTemplate.category} onValueChange={(value: any) => setNewTemplate(prev => ({ ...prev, category: value }))}>
+                    <SelectTrigger>
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="screening">Screening</SelectItem>
+                      <SelectItem value="interview">Interview</SelectItem>
+                      <SelectItem value="evaluation">Evaluation</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+              
+              <div className="space-y-2">
+                <Label>Description</Label>
+                <Input
+                  placeholder="Brief description of when to use this template"
+                  value={newTemplate.description}
+                  onChange={(e) => setNewTemplate(prev => ({ ...prev, description: e.target.value }))}
+                />
+              </div>
+              
+              <div className="space-y-2">
+                <Label>Prompt Template</Label>
+                <Textarea
+                  placeholder="Your AI prompt template. Use {{variable}} for dynamic content like {{job_title}}, {{company}}, {{requirements}}"
+                  value={newTemplate.template}
+                  onChange={(e) => setNewTemplate(prev => ({ ...prev, template: e.target.value }))}
+                  rows={6}
+                />
+                <p className="text-xs text-muted-foreground">
+                  Available variables: {`{{job_title}}, {{company}}, {{requirements}}, {{candidate_name}}`}
+                </p>
+              </div>
+              
+              <Button onClick={saveTemplate} className="w-full">
+                <Plus className="h-4 w-4 mr-2" />
+                Save Template
               </Button>
-            </div>
-          </CardContent>
-        </Card>
+            </CardContent>
+          </Card>
 
-        <Card>
-          <CardHeader>
-            <div className="flex items-center gap-2">
-              <Settings className="h-5 w-5 text-primary" />
-              <CardTitle>Feature Configuration</CardTitle>
-            </div>
-            <CardDescription>
-              Enable or disable AI-powered features
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-6">
-            <div className="flex items-center justify-between">
-              <div className="space-y-1">
-                <Label>Interactive Interviews</Label>
-                <p className="text-sm text-muted-foreground">
-                  Enable real-time AI interview conversations with candidates
-                </p>
-              </div>
-              <Switch 
-                checked={formData.voice_enabled} 
-                disabled={true}
-                onCheckedChange={(checked: boolean) => setFormData({
-                ...formData,
-                voice_enabled: checked
-              })} />
-            </div>
-
-            <div className="flex items-center justify-between">
-              <div className="space-y-1">
-                <Label>Auto Interview Scheduling</Label>
-                <p className="text-sm text-muted-foreground">
-                  Enable automatic scheduling for AI interviews when candidates apply
-                </p>
-              </div>
-              <Switch 
-                checked={formData.auto_screening} 
-                disabled={true}
-                onCheckedChange={(checked: boolean) => setFormData({
-                ...formData,
-                auto_screening: checked
-              })} />
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader>
-            <div className="flex items-center gap-2">
-              <Eye className="h-5 w-5 text-primary" />
-              <CardTitle>Current Configuration Status</CardTitle>
-            </div>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="grid grid-cols-2 gap-4">
-              <div>
-                <p className="text-sm font-medium">AI Provider</p>
-                <Badge variant="default" className="mt-1">
-                  {formData.default_ai_provider.toUpperCase()}
-                </Badge>
-              </div>
-              <div>
-                <p className="text-sm font-medium">Interview Duration</p>
-                <Badge variant="secondary" className="mt-1">
-                  {formData.interview_duration} minutes
-                </Badge>
-              </div>
-              <div>
-                <p className="text-sm font-medium">Interactive Interviews</p>
-                <Badge variant={formData.voice_enabled ? "default" : "outline"} className="mt-1">
-                  {formData.voice_enabled ? "Enabled" : "Disabled"}
-                </Badge>
-              </div>
-              <div>
-                <p className="text-sm font-medium">Auto Screening</p>
-                <Badge variant={formData.auto_screening ? "default" : "outline"} className="mt-1">
-                  {formData.auto_screening ? "Enabled" : "Disabled"}
-                </Badge>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-
-        <div className="flex justify-end">
-          <Button onClick={handleSave} disabled={saving} size="lg">
-            <Save className="h-4 w-4 mr-2" />
-            {saving ? "Saving..." : "Save Settings"}
-          </Button>
-        </div>
-    </div>;
+          {/* Existing Templates */}
+          <div className="space-y-4">
+            {['screening', 'interview', 'evaluation'].map(category => (
+              <Card key={category}>
+                <CardHeader>
+                  <CardTitle className="capitalize">{category} Templates</CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-3">
+                  {promptTemplates.filter(t => t.category === category).map(template => (
+                    <div key={template.id} className="p-4 border rounded-lg space-y-2">
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-2">
+                          <h4 className="font-medium">{template.name}</h4>
+                          {template.isDefault && <Badge variant="default" className="text-xs">Default</Badge>}
+                        </div>
+                        <div className="flex items-center gap-2">
+                          {!template.isDefault && (
+                            <Button size="sm" variant="outline" onClick={() => setDefaultTemplate(template.id, category)}>
+                              Set Default
+                            </Button>
+                          )}
+                          <Button size="sm" variant="ghost" onClick={() => deleteTemplate(template.id)}>
+                            <Trash2 className="h-4 w-4" />
+                          </Button>
+                        </div>
+                      </div>
+                      <p className="text-sm text-muted-foreground">{template.description}</p>
+                      <div className="text-xs font-mono bg-accent/50 p-2 rounded">
+                        {template.template.substring(0, 120)}...
+                      </div>
+                    </div>
+                  ))}
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        </TabsContent>
+      </Tabs>
+    </div>
+  );
 };
 export default AISettingsManager;

@@ -92,11 +92,18 @@ All colors MUST be HSL.
     --popover: 222.2 84% 4.9%;
     --popover-foreground: 210 40% 98%;
 
-    --primary: 210 40% 98%;
+    --primary: 217 91% 70%;
     --primary-foreground: 222.2 47.4% 11.2%;
+    --primary-hover: 217 91% 75%;
 
     --secondary: 217.2 32.6% 17.5%;
     --secondary-foreground: 210 40% 98%;
+
+    --success: 142 76% 45%;
+    --success-foreground: 0 0% 100%;
+
+    --warning: 38 92% 60%;
+    --warning-foreground: 0 0% 100%;
 
     --muted: 217.2 32.6% 17.5%;
     --muted-foreground: 215 20.2% 65.1%;
@@ -110,6 +117,18 @@ All colors MUST be HSL.
     --border: 217.2 32.6% 17.5%;
     --input: 217.2 32.6% 17.5%;
     --ring: 212.7 26.8% 83.9%;
+    
+    /* Dark mode gradients */
+    --gradient-primary: linear-gradient(135deg, hsl(217 91% 70%), hsl(217 91% 80%));
+    --gradient-secondary: linear-gradient(135deg, hsl(217.2 32.6% 17.5%), hsl(217.2 32.6% 25%));
+    --gradient-subtle: linear-gradient(180deg, hsl(222.2 84% 4.9%), hsl(217.2 32.6% 8%));
+
+    /* Dark mode shadows */
+    --shadow-sm: 0 1px 2px 0 hsl(217 91% 70% / 0.15);
+    --shadow-md: 0 4px 6px -1px hsl(217 91% 70% / 0.25), 0 2px 4px -1px hsl(217 91% 70% / 0.15);
+    --shadow-lg: 0 10px 15px -3px hsl(217 91% 70% / 0.25), 0 4px 6px -2px hsl(217 91% 70% / 0.15);
+    --shadow-xl: 0 20px 25px -5px hsl(217 91% 70% / 0.25), 0 10px 10px -5px hsl(217 91% 70% / 0.15);
+    
     --sidebar-background: 240 5.9% 10%;
     --sidebar-foreground: 240 4.8% 95.9%;
     --sidebar-primary: 224.3 76.3% 48%;
