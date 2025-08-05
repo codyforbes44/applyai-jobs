@@ -8,7 +8,6 @@ import Layout from "@/components/Layout";
 import { useJobs } from "@/hooks/useJobs";
 import { usePagination } from "@/hooks/usePagination";
 import JobFiltersComponent, { JobFilters } from "@/components/jobs/JobFilters";
-import CandidateFitScore from "@/components/jobs/CandidateFitScore";
 import { JobList } from "@/components/jobs/JobList";
 import { JobStats } from "@/components/jobs/JobStats";
 import { JobTips } from "@/components/jobs/JobTips";
@@ -234,9 +233,8 @@ const Jobs = () => {
               />
             </div>
             
-            {/* Sidebar with Job Match Analysis */}
+            {/* Sidebar */}
             <div className="space-y-6">
-              {paginatedJobs.length > 0 && <CandidateFitScore job={paginatedJobs[0]} />}
               <JobStats jobs={filteredJobs} />
               <JobTips />
             </div>
