@@ -49,22 +49,12 @@ export const HeroSection = () => {
                     </span>
                   </div>
                   <Button 
-                    variant={activeDemo ? "destructive" : "outline"}
+                    variant="outline"
                     size="sm"
-                    onClick={activeDemo ? endDemo : startDemo}
-                    disabled={!demoJobData && !activeDemo}
+                    onClick={() => window.location.href = 'tel:+14782427759'}
                   >
-                    {activeDemo ? (
-                      <>
-                        <PhoneOff className="h-4 w-4 mr-2" />
-                        End Demo
-                      </>
-                    ) : (
-                      <>
-                        <Play className="h-4 w-4 mr-2" />
-                        Start Demo
-                      </>
-                    )}
+                    <Play className="h-4 w-4 mr-2" />
+                    Start Demo
                   </Button>
                 </div>
                 
