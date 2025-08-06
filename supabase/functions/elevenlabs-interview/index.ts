@@ -33,8 +33,21 @@ serve(async (req) => {
       .single();
 
     if (jobError) {
+      console.error('Job fetch error:', jobError);
       throw new Error(`Failed to fetch job: ${jobError.message}`);
     }
+
+    if (!jobData) {
+      throw new Error('Job not found');
+    }
+
+    console.log('Job data fetched:', {
+      id: jobData.id,
+      title: jobData.title,
+      company: jobData.company,
+      hasRequirements: Array.isArray(jobData.requirements),
+      hasBenefits: Array.isArray(jobData.benefits)
+    });
 
     // Get AI settings
     const { data: aiSettings, error: settingsError } = await supabase
@@ -48,26 +61,30 @@ serve(async (req) => {
 
     const interviewDuration = aiSettings?.interview_duration || 15;
 
-    // Create comprehensive job context for the agent
+    // Safely handle job data fields with proper fallbacks
+    const requirements = Array.isArray(jobData.requirements) ? jobData.requirements : [];
+    const benefits = Array.isArray(jobData.benefits) ? jobData.benefits : [];
+    
+    // Create comprehensive job context for the agent with safe string handling
     const jobContext = `
 JOB INTERVIEW CONTEXT:
 ======================
 
 POSITION OVERVIEW:
-- Title: ${jobData.title}
-- Company: ${jobData.company}
-- Location: ${jobData.location}
-- Employment Type: ${jobData.job_type}
+- Title: ${jobData.title || 'Not specified'}
+- Company: ${jobData.company || 'Not specified'}
+- Location: ${jobData.location || 'Not specified'}
+- Employment Type: ${jobData.job_type || 'Not specified'}
 - Salary Range: ${jobData.salary_range || 'Competitive compensation package'}
 
 JOB DESCRIPTION:
-${jobData.description}
+${jobData.description || 'No description provided'}
 
 KEY REQUIREMENTS TO ASSESS:
-${jobData.requirements.map(req => `• ${req}`).join('\n')}
+${requirements.length > 0 ? requirements.map(req => `• ${String(req).replace(/[^\w\s\-.,]/g, '')}`).join('\n') : '• General qualifications and experience'}
 
 BENEFITS & PERKS:
-${jobData.benefits.map(benefit => `• ${benefit}`).join('\n')}
+${benefits.length > 0 ? benefits.map(benefit => `• ${String(benefit).replace(/[^\w\s\-.,]/g, '')}`).join('\n') : '• Standard benefits package'}
 
 INTERVIEW INSTRUCTIONS:
 ======================
@@ -96,9 +113,9 @@ IMPORTANT: Start the interview by explaining you need to collect some basic cont
 - Tone: Professional, encouraging, and conversational
 - Assessment: Continuously evaluate how well the candidate matches the job description throughout the conversation
 
-IMPORTANT: Reference the specific job description and requirements throughout the interview to ensure relevant assessment.`;
+IMPORTANT: Reference the specific job description and requirements throughout the interview to ensure relevant assessment.`.trim();
 
-    console.log('Job context created for agent:', jobContext);
+    console.log('Job context created for agent - length:', jobContext.length);
 
     // Get ElevenLabs API key
     const elevenLabsApiKey = Deno.env.get('ELEVENLABS_API_KEY');
@@ -106,8 +123,10 @@ IMPORTANT: Reference the specific job description and requirements throughout th
       throw new Error('ElevenLabs API key not found');
     }
 
-    // Generate signed URL for the agent
+    // Generate signed URL for the agent with error handling
     const agentId = "agent_3001k1v7zbqdf80txwzf51e209rm";
+    console.log('Requesting signed URL for agent:', agentId);
+    
     const response = await fetch(
       `https://api.elevenlabs.io/v1/convai/conversation/get_signed_url?agent_id=${agentId}`,
       {
@@ -120,16 +139,31 @@ IMPORTANT: Reference the specific job description and requirements throughout th
 
     if (!response.ok) {
       const errorText = await response.text();
+      console.error('ElevenLabs API error:', {
+        status: response.status,
+        statusText: response.statusText,
+        error: errorText
+      });
       throw new Error(`ElevenLabs API error: ${response.status} - ${errorText}`);
     }
 
     const data = await response.json();
+    console.log('ElevenLabs response received:', {
+      hasSignedUrl: !!data.signed_url,
+      signedUrlLength: data.signed_url?.length || 0
+    });
+    
+    // Validate the response data
+    if (!data.signed_url) {
+      throw new Error('No signed URL received from ElevenLabs');
+    }
     
     return new Response(
       JSON.stringify({ 
         signed_url: data.signed_url,
         job_context: jobContext,
-        interview_duration: interviewDuration
+        interview_duration: interviewDuration,
+        agent_id: agentId
       }),
       {
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
