@@ -19,11 +19,11 @@ interface Profile {
   full_name: string | null;
   email: string | null;
   bio: string | null;
-  skills: string[];
+  skills: string[] | null;
   experience_level: string;
   preferred_location: string | null;
   desired_salary_range: string | null;
-  role_preferences: string[];
+  role_preferences: string[] | null;
 }
 
 export default function Profile() {
@@ -62,7 +62,11 @@ export default function Profile() {
       }
 
       if (data) {
-        setProfile(data);
+        setProfile({
+          ...data,
+          skills: data.skills || [],
+          role_preferences: data.role_preferences || []
+        });
       } else {
         // Create new profile
         const newProfile = {
@@ -138,10 +142,11 @@ export default function Profile() {
     if (!newSkill.trim() || !profile) return;
     
     const trimmedSkill = newSkill.trim();
-    if (!profile.skills.includes(trimmedSkill)) {
+    const currentSkills = profile.skills || [];
+    if (!currentSkills.includes(trimmedSkill)) {
       setProfile({
         ...profile,
-        skills: [...profile.skills, trimmedSkill]
+        skills: [...currentSkills, trimmedSkill]
       });
     }
     setNewSkill('');
@@ -151,7 +156,7 @@ export default function Profile() {
     if (!profile) return;
     setProfile({
       ...profile,
-      skills: profile.skills.filter(skill => skill !== skillToRemove)
+      skills: (profile.skills || []).filter(skill => skill !== skillToRemove)
     });
   };
 
@@ -159,10 +164,11 @@ export default function Profile() {
     if (!newRole.trim() || !profile) return;
     
     const trimmedRole = newRole.trim();
-    if (!profile.role_preferences.includes(trimmedRole)) {
+    const currentRoles = profile.role_preferences || [];
+    if (!currentRoles.includes(trimmedRole)) {
       setProfile({
         ...profile,
-        role_preferences: [...profile.role_preferences, trimmedRole]
+        role_preferences: [...currentRoles, trimmedRole]
       });
     }
     setNewRole('');
@@ -172,7 +178,7 @@ export default function Profile() {
     if (!profile) return;
     setProfile({
       ...profile,
-      role_preferences: profile.role_preferences.filter(role => role !== roleToRemove)
+      role_preferences: (profile.role_preferences || []).filter(role => role !== roleToRemove)
     });
   };
 
@@ -273,7 +279,7 @@ export default function Profile() {
                 </Button>
               </div>
               <div className="flex flex-wrap gap-2">
-                {profile.skills.map((skill, index) => (
+                {(profile.skills || []).map((skill, index) => (
                   <Badge key={index} variant="secondary" className="flex items-center gap-1">
                     {skill}
                     <Button
@@ -348,7 +354,7 @@ export default function Profile() {
                   </Button>
                 </div>
                 <div className="flex flex-wrap gap-2">
-                  {profile.role_preferences.map((role, index) => (
+                  {(profile.role_preferences || []).map((role, index) => (
                     <Badge key={index} variant="outline" className="flex items-center gap-1">
                       {role}
                       <Button
