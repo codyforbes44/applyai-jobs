@@ -11,31 +11,44 @@ export const useDemo = () => {
 
   const conversation = useConversation({
     onConnect: () => {
-      console.log('Connected to ElevenLabs Demo');
+      console.log('✅ Connected to ElevenLabs Demo');
       toast({
         title: "Demo Started",
         description: "You're now connected to our AI interviewer. Try asking about the Product Manager role!",
       });
     },
     onDisconnect: () => {
-      console.log('Disconnected from ElevenLabs Demo');
+      console.log('📞 Disconnected from ElevenLabs Demo');
       setActiveDemo(null);
       setDemoMessages([]);
     },
     onMessage: (message) => {
-      console.log('Demo message received:', message);
-      if (message.source === 'ai' && message.message) {
-        setDemoMessages(prev => [...prev, {
-          type: 'assistant',
-          content: message.message,
-          timestamp: Date.now()
-        }]);
-      } else if (message.source === 'user' && message.message) {
-        setDemoMessages(prev => [...prev, {
-          type: 'user',
-          content: message.message,
-          timestamp: Date.now()
-        }]);
+      console.log('📝 Demo message received:', JSON.stringify(message, null, 2));
+      
+      // Handle different message formats from ElevenLabs
+      const messageObj = message as any;
+      
+      // Handle user messages
+      if (messageObj.source === 'user' || messageObj.type === 'user' || messageObj.role === 'user') {
+        const content = messageObj.message || messageObj.text || messageObj.content || messageObj.transcript || '';
+        if (content) {
+          setDemoMessages(prev => [...prev, {
+            type: 'user',
+            content,
+            timestamp: Date.now()
+          }]);
+        }
+      }
+      // Handle AI messages  
+      else if (messageObj.source === 'ai' || messageObj.type === 'ai' || messageObj.role === 'assistant' || messageObj.source === 'agent') {
+        const content = messageObj.message || messageObj.text || messageObj.content || messageObj.transcript || '';
+        if (content) {
+          setDemoMessages(prev => [...prev, {
+            type: 'assistant',
+            content,
+            timestamp: Date.now()
+          }]);
+        }
       }
     },
     onError: (error) => {
@@ -146,8 +159,12 @@ Start by welcoming them to the demo and briefly explaining what they'll experien
 
       // Start conversation with enhanced error handling
       try {
+        // Extract agent ID from the signed URL for the correct API
+        const url = new URL(urlData.signed_url);
+        const agentId = url.searchParams.get('agent_id') || "agent_3001k1v7zbqdf80txwzf51e209rm";
+        
         const conversationId = await conversation.startSession({
-          agentId: "agent_3001k1v7zbqdf80txwzf51e209rm",
+          agentId: agentId,
           overrides: {
             agent: {
               prompt: {

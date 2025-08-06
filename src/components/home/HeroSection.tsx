@@ -51,10 +51,20 @@ export const HeroSection = () => {
                   <Button 
                     variant="outline"
                     size="sm"
-                    onClick={() => window.location.href = 'tel:+14782427759'}
+                    onClick={activeDemo ? endDemo : startDemo}
+                    disabled={conversation.status === 'connecting'}
                   >
-                    <Play className="h-4 w-4 mr-2" />
-                    Start Demo
+                    {activeDemo ? (
+                      <>
+                        <PhoneOff className="h-4 w-4 mr-2" />
+                        End Demo
+                      </>
+                    ) : (
+                      <>
+                        <Play className="h-4 w-4 mr-2" />
+                        Start Demo
+                      </>
+                    )}
                   </Button>
                 </div>
                 

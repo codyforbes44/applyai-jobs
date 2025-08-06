@@ -201,10 +201,25 @@ const LiveInterview = () => {
   };
   const initializeInterview = async () => {
     try {
-      // Request microphone permission
-      await navigator.mediaDevices.getUserMedia({
-        audio: true
-      });
+      // Request microphone permission with better error handling
+      try {
+        await navigator.mediaDevices.getUserMedia({
+          audio: {
+            echoCancellation: true,
+            noiseSuppression: true,
+            autoGainControl: true
+          }
+        });
+        console.log('✅ Microphone access granted');
+      } catch (micError) {
+        console.error('❌ Microphone access denied:', micError);
+        toast({
+          title: "Microphone Access Required",
+          description: "Please allow microphone access and refresh the page to start the interview.",
+          variant: "destructive"
+        });
+        return;
+      }
 
       // Create interview session in database first
       const {
@@ -268,10 +283,11 @@ Your role is to conduct a thorough assessment based on the job description and r
 Begin the interview now.`;
       console.log('📞 Starting conversation with agent ID and signed URL data');
 
-      // Extract agent ID from the signed URL
+      // Extract agent ID from the signed URL for the conversation
       const url = new URL(urlData.signed_url);
       const agentId = url.searchParams.get('agent_id') || "agent_3001k1v7zbqdf80txwzf51e209rm";
       console.log('📞 Using agent ID:', agentId);
+      
       const id = await conversation.startSession({
         agentId: agentId,
         overrides: {
