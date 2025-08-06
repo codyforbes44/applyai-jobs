@@ -70,19 +70,14 @@ const EmployerPartnership = () => {
                 AI-powered candidate matching and screening.
               </p>
               
-              <div className="flex flex-col sm:flex-row gap-4 justify-center">
-                <Button 
-                  size="lg" 
-                  onClick={() => setShowChatbot(true)}
-                  className="bg-gradient-to-r from-primary to-primary-hover hover:from-primary-hover hover:to-primary transform hover:scale-105 transition-all duration-300 shadow-lg"
-                >
-                  <MessageSquare className="h-5 w-5 mr-2" />
-                  Start Partnership Chat
-                </Button>
-                <Button size="lg" variant="outline" className="border-primary/50 hover:border-primary">
-                  View Demo
-                </Button>
-              </div>
+              <Button 
+                size="lg" 
+                onClick={() => setShowChatbot(true)}
+                className="bg-gradient-to-r from-primary to-primary-hover hover:from-primary-hover hover:to-primary transform hover:scale-105 transition-all duration-300 shadow-lg"
+              >
+                <MessageSquare className="h-5 w-5 mr-2" />
+                Start Partnership Chat
+              </Button>
             </div>
           </div>
         </section>
