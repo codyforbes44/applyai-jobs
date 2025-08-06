@@ -3,15 +3,15 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
-import { Search, MapPin, Sparkles, ArrowRight, Play, PhoneOff, Mic, Volume2, Phone } from "lucide-react";
+import { Search, MapPin, Sparkles, ArrowRight, Phone } from "lucide-react";
 import { useNavigate } from "react-router-dom";
-import { useDemo } from "@/hooks/useDemo";
+
 
 export const HeroSection = () => {
   const [jobTitle, setJobTitle] = useState("");
   const [location, setLocation] = useState("");
   const navigate = useNavigate();
-  const { activeDemo, demoJobData, demoMessages, conversation, startDemo, endDemo } = useDemo();
+  
 
   const handleSearch = () => {
     navigate("/jobs");
@@ -37,83 +37,6 @@ export const HeroSection = () => {
             Skip traditional applications and connect directly with opportunities.
           </p>
           
-          {/* Enhanced Interactive Demo Preview */}
-          <div className="max-w-2xl mx-auto mb-8">
-            <Card className={`transition-all duration-300 ${activeDemo ? 'bg-primary/10 border-primary/40' : 'bg-background/50 backdrop-blur border-primary/20'}`}>
-              <CardContent className="p-6">
-                <div className="flex items-center justify-between mb-4">
-                  <div className="flex items-center space-x-2">
-                    <div className={`w-3 h-3 rounded-full ${conversation.status === 'connected' ? 'bg-green-500 animate-pulse' : 'bg-gray-400'}`}></div>
-                    <span className="text-sm font-medium">
-                      {activeDemo ? 'Live AI Interview Demo' : 'AI Interview Demo'}
-                    </span>
-                  </div>
-                  <Button 
-                    variant="outline"
-                    size="sm"
-                    onClick={activeDemo ? endDemo : startDemo}
-                    disabled={conversation.status === 'connecting'}
-                  >
-                    {activeDemo ? (
-                      <>
-                        <PhoneOff className="h-4 w-4 mr-2" />
-                        End Demo
-                      </>
-                    ) : (
-                      <>
-                        <Play className="h-4 w-4 mr-2" />
-                        Start Demo
-                      </>
-                    )}
-                  </Button>
-                </div>
-                
-                {!activeDemo ? (
-                  <div className="text-left space-y-2">
-                    <p className="text-sm text-muted-foreground">
-                      <strong>Demo Preview:</strong> "Hello! I'm excited to learn about your experience with product management. Can you tell me about your background and what interests you about this Product Manager position?"
-                    </p>
-                    <p className="text-xs text-muted-foreground mt-2">
-                      Click "Start Demo" to experience our AI interviewer live!
-                    </p>
-                  </div>
-                ) : (
-                  <div className="space-y-3">
-                    <div className="flex items-center justify-center p-4 bg-gradient-to-r from-primary/10 to-secondary/10 rounded-lg">
-                      {conversation.status === 'connected' && conversation.isSpeaking && (
-                        <div className="flex items-center gap-3">
-                          <Volume2 className="h-5 w-5 text-primary animate-pulse" />
-                          <span className="text-sm font-medium">AI Speaking...</span>
-                        </div>
-                      )}
-                      {conversation.status === 'connected' && !conversation.isSpeaking && (
-                        <div className="flex items-center gap-3">
-                          <Mic className="h-5 w-5 text-red-500 animate-pulse" />
-                          <span className="text-sm font-medium">Listening for your response...</span>
-                        </div>
-                      )}
-                      {conversation.status !== 'connected' && (
-                        <div className="flex items-center gap-3">
-                          <div className="w-5 h-5 border-2 border-primary border-t-transparent rounded-full animate-spin"></div>
-                          <span className="text-sm text-muted-foreground">Connecting to AI interviewer...</span>
-                        </div>
-                      )}
-                    </div>
-                    
-                    {demoMessages.length > 0 && (
-                      <div className="max-h-32 overflow-y-auto space-y-2">
-                        {demoMessages.slice(-3).map((message, index) => (
-                          <div key={index} className={`text-xs p-2 rounded ${message.type === 'user' ? 'bg-primary/10 ml-4' : 'bg-accent/50 mr-4'}`}>
-                            <span className="font-medium">{message.type === 'user' ? 'You:' : 'AI:'}</span> {message.content}
-                          </div>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                )}
-              </CardContent>
-            </Card>
-          </div>
         </div>
 
         {/* Enhanced Search Bar */}

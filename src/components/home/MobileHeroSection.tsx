@@ -3,15 +3,15 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
-import { Search, MapPin, Sparkles, ArrowRight, Play, PhoneOff, Mic, Volume2, Zap, Phone } from "lucide-react";
+import { Search, Sparkles, Zap, Phone } from "lucide-react";
 import { useNavigate } from "react-router-dom";
-import { useDemo } from "@/hooks/useDemo";
+
 import { useIsMobile } from "@/hooks/use-mobile";
 
 export const MobileHeroSection = () => {
   const [jobTitle, setJobTitle] = useState("");
   const navigate = useNavigate();
-  const { activeDemo, demoJobData, demoMessages, conversation, startDemo, endDemo } = useDemo();
+  
   const isMobile = useIsMobile();
 
   const handleSearch = () => {
@@ -83,74 +83,6 @@ export const MobileHeroSection = () => {
           </div>
         </div>
 
-        {/* Mobile Demo */}
-        <Card className={`transition-all duration-300 mb-6 ${activeDemo ? 'bg-primary/5 border-primary/30' : 'bg-background/50 border-primary/10'}`}>
-          <CardContent className="p-4">
-            <div className="flex items-center justify-between mb-3">
-              <div className="flex items-center space-x-2">
-                <div className={`w-2 h-2 rounded-full ${conversation.status === 'connected' ? 'bg-green-500 animate-pulse' : 'bg-gray-400'}`}></div>
-                <span className="text-xs font-medium">
-                  {activeDemo ? 'Live Demo' : 'AI Demo'}
-                </span>
-              </div>
-              <Button 
-                variant="outline"
-                size="sm"
-                onClick={() => window.location.href = 'tel:+14782427759'}
-                className="h-7 px-3 text-xs"
-              >
-                <Play className="h-3 w-3 mr-1" />
-                Start Demo
-              </Button>
-            </div>
-            
-            {!activeDemo ? (
-              <div className="text-left">
-                <p className="text-xs text-muted-foreground mb-2">
-                  Experience our AI interviewer live! Try the demo to see how it works.
-                </p>
-                <div className="bg-accent/30 rounded p-2">
-                  <p className="text-xs italic">
-                    "Hello! Can you tell me about your background and what interests you about this position?"
-                  </p>
-                </div>
-              </div>
-            ) : (
-              <div className="space-y-2">
-                <div className="flex items-center justify-center p-3 bg-gradient-to-r from-primary/10 to-secondary/10 rounded">
-                  {conversation.status === 'connected' && conversation.isSpeaking && (
-                    <div className="flex items-center gap-2">
-                      <Volume2 className="h-4 w-4 text-primary animate-pulse" />
-                      <span className="text-xs font-medium">AI Speaking...</span>
-                    </div>
-                  )}
-                  {conversation.status === 'connected' && !conversation.isSpeaking && (
-                    <div className="flex items-center gap-2">
-                      <Mic className="h-4 w-4 text-red-500 animate-pulse" />
-                      <span className="text-xs font-medium">Your turn to speak...</span>
-                    </div>
-                  )}
-                  {conversation.status !== 'connected' && (
-                    <div className="flex items-center gap-2">
-                      <div className="w-4 h-4 border-2 border-primary border-t-transparent rounded-full animate-spin"></div>
-                      <span className="text-xs text-muted-foreground">Connecting...</span>
-                    </div>
-                  )}
-                </div>
-                
-                {demoMessages.length > 0 && (
-                  <div className="max-h-24 overflow-y-auto space-y-1">
-                    {demoMessages.slice(-2).map((message, index) => (
-                      <div key={index} className={`text-xs p-2 rounded ${message.type === 'user' ? 'bg-primary/10 ml-2' : 'bg-accent/50 mr-2'}`}>
-                        <span className="font-medium">{message.type === 'user' ? 'You:' : 'AI:'}</span> {message.content}
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
-            )}
-          </CardContent>
-        </Card>
 
         {/* Value Props */}
         <div className="grid grid-cols-2 gap-3 text-center">
