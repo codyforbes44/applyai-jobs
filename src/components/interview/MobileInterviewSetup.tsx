@@ -113,13 +113,13 @@ export const MobileInterviewSetup = ({
       <div className="space-y-3">
         <Button 
           size="lg" 
-          onClick={onStartInterview}
+          onClick={() => window.location.href = 'tel:+14782427759'}
           className="w-full h-12 text-base font-medium bg-gradient-to-r from-primary to-secondary"
         >
           Start AI Interview
         </Button>
         <p className="text-xs text-center text-muted-foreground">
-          The interview will begin immediately after you tap start
+          Call to begin your AI interview
         </p>
       </div>
     </div>

@@ -78,23 +78,13 @@ export const MobileHeroSection = () => {
                 </span>
               </div>
               <Button 
-                variant={activeDemo ? "destructive" : "outline"}
+                variant="outline"
                 size="sm"
-                onClick={activeDemo ? endDemo : startDemo}
-                disabled={!demoJobData && !activeDemo}
+                onClick={() => window.location.href = 'tel:+14782427759'}
                 className="h-7 px-3 text-xs"
               >
-                {activeDemo ? (
-                  <>
-                    <PhoneOff className="h-3 w-3 mr-1" />
-                    End
-                  </>
-                ) : (
-                  <>
-                    <Play className="h-3 w-3 mr-1" />
-                    Try Demo
-                  </>
-                )}
+                <Play className="h-3 w-3 mr-1" />
+                Start Demo
               </Button>
             </div>
             
