@@ -1,0 +1,278 @@
+{
+  "company_info": {
+    "name": "AI Apply",
+    "location": "Dallas, TX",
+    "description": "Leading AI-powered recruiting platform that helps candidates find their perfect job match through advanced AI screening and interview processes",
+    "mission": "Connecting talented professionals with great opportunities using cutting-edge AI technology",
+    "services": [
+      "AI-powered job matching",
+      "Automated resume screening",
+      "AI interview processes",
+      "Personalized career recommendations",
+      "Real-time candidate assessment"
+    ]
+  },
+  "job_categories": [
+    {
+      "category": "Technology",
+      "roles": [
+        "Software Engineer",
+        "Data Scientist",
+        "Product Manager",
+        "DevOps Engineer",
+        "UI/UX Designer",
+        "Full Stack Developer",
+        "Mobile Developer",
+        "Machine Learning Engineer",
+        "Cybersecurity Specialist",
+        "Cloud Architect"
+      ]
+    },
+    {
+      "category": "Business",
+      "roles": [
+        "Business Analyst",
+        "Project Manager",
+        "Operations Manager",
+        "Sales Representative",
+        "Marketing Manager",
+        "Financial Analyst",
+        "HR Specialist",
+        "Customer Success Manager",
+        "Account Executive",
+        "Strategy Consultant"
+      ]
+    },
+    {
+      "category": "Healthcare",
+      "roles": [
+        "Registered Nurse",
+        "Medical Assistant",
+        "Healthcare Administrator",
+        "Physical Therapist",
+        "Medical Technician",
+        "Healthcare Data Analyst",
+        "Clinical Research Coordinator",
+        "Pharmacy Technician"
+      ]
+    },
+    {
+      "category": "Finance",
+      "roles": [
+        "Financial Advisor",
+        "Investment Analyst",
+        "Risk Manager",
+        "Compliance Officer",
+        "Credit Analyst",
+        "Portfolio Manager",
+        "Insurance Underwriter",
+        "Tax Specialist"
+      ]
+    },
+    {
+      "category": "Education",
+      "roles": [
+        "Teacher",
+        "Educational Administrator",
+        "Curriculum Developer",
+        "Training Specialist",
+        "Academic Advisor",
+        "Instructional Designer"
+      ]
+    }
+  ],
+  "job_types": [
+    {
+      "type": "full-time",
+      "description": "Regular full-time employment with benefits",
+      "hours": "40 hours per week"
+    },
+    {
+      "type": "part-time",
+      "description": "Flexible part-time opportunities",
+      "hours": "Less than 40 hours per week"
+    },
+    {
+      "type": "contract",
+      "description": "Project-based contract work",
+      "duration": "Varies by project"
+    },
+    {
+      "type": "remote",
+      "description": "Work from anywhere opportunities",
+      "location": "Remote/Virtual"
+    },
+    {
+      "type": "hybrid",
+      "description": "Combination of office and remote work",
+      "location": "Dallas, TX with remote flexibility"
+    }
+  ],
+  "application_requirements": {
+    "mandatory_fields": [
+      "Full name (first and last)",
+      "Email address",
+      "Phone number",
+      "Current location/city"
+    ],
+    "professional_info": [
+      "Current job title",
+      "Years of work experience",
+      "Key skills (top 3-5)",
+      "Education level/degree",
+      "Previous company (if comfortable sharing)"
+    ],
+    "preferences": [
+      "Desired salary range",
+      "Employment type preference",
+      "Remote work preference",
+      "Start date availability",
+      "Willingness to relocate"
+    ],
+    "optional_fields": [
+      "Resume upload",
+      "Professional certifications",
+      "Language skills",
+      "Portfolio or LinkedIn profile",
+      "Special requirements or accommodations"
+    ]
+  },
+  "salary_ranges": {
+    "entry_level": "$35,000 - $55,000",
+    "mid_level": "$55,000 - $85,000",
+    "senior_level": "$85,000 - $120,000",
+    "executive_level": "$120,000 - $200,000+",
+    "specialist_roles": "Varies by expertise"
+  },
+  "benefits_package": [
+    "Health, dental, and vision insurance",
+    "401(k) retirement plan with company matching",
+    "Paid time off and holidays",
+    "Professional development opportunities",
+    "Flexible work arrangements",
+    "Employee wellness programs",
+    "Performance bonuses",
+    "Stock options (for eligible positions)",
+    "Tuition reimbursement",
+    "Life and disability insurance"
+  ],
+  "interview_process": {
+    "steps": [
+      {
+        "step": 1,
+        "name": "AI Resume Screening",
+        "description": "Automated analysis of your application and resume",
+        "duration": "Immediate",
+        "ai_powered": true
+      },
+      {
+        "step": 2,
+        "name": "AI Interview",
+        "description": "Voice-powered AI interview session",
+        "duration": "30-45 minutes",
+        "ai_powered": true,
+        "format": "Voice conversation with AI interviewer"
+      },
+      {
+        "step": 3,
+        "name": "Human Review",
+        "description": "Final review by hiring team",
+        "duration": "2-3 business days",
+        "ai_powered": false
+      },
+      {
+        "step": 4,
+        "name": "Job Offer",
+        "description": "Offer extended to successful candidates",
+        "duration": "1-2 business days",
+        "ai_powered": false
+      }
+    ],
+    "ai_interview_details": {
+      "format": "Voice conversation",
+      "duration": "30-45 minutes",
+      "question_types": [
+        "Behavioral questions",
+        "Technical skills assessment",
+        "Problem-solving scenarios",
+        "Culture fit evaluation",
+        "Role-specific questions"
+      ],
+      "preparation_tips": [
+        "Test your microphone and internet connection",
+        "Find a quiet, distraction-free environment",
+        "Have your resume and job description handy",
+        "Prepare examples of your work and achievements",
+        "Think about why you're interested in the role"
+      ]
+    }
+  },
+  "data_collection_script": {
+    "personal_info": {
+      "full_name": "Could you please provide your full name, both first and last?",
+      "email": "What's the best email address to reach you at?",
+      "phone": "And what phone number should we use to contact you?",
+      "location": "What city are you currently located in?"
+    },
+    "professional_background": {
+      "current_title": "What's your current job title or most recent position?",
+      "experience": "How many years of work experience do you have in total?",
+      "skills": "What would you say are your top 3 to 5 key skills?",
+      "education": "What's your highest level of education or degree?",
+      "previous_company": "If you're comfortable sharing, where do you currently work or what was your last company?"
+    },
+    "job_preferences": {
+      "salary": "What salary range are you looking for in your next role?",
+      "employment_type": "Are you looking for full-time, part-time, or contract work?",
+      "remote_work": "Do you prefer remote work, office-based, or a hybrid arrangement?",
+      "start_date": "When would you be available to start a new position?",
+      "relocation": "Are you open to relocating for the right opportunity?"
+    }
+  },
+  "common_questions_responses": {
+    "about_ai_apply": "AI Apply is a cutting-edge recruiting platform that uses artificial intelligence to match candidates with their ideal jobs. We're based in Dallas, Texas, and we specialize in making the job search process more efficient and personalized through AI technology.",
+    "how_ai_works": "Our AI system analyzes your skills, experience, and preferences to match you with the most suitable job opportunities. It also conducts initial interviews to assess your fit for specific roles, making the process faster and more accurate.",
+    "interview_scheduling": "Once we collect your information, our AI will review your profile and match you with suitable positions. If there's a good match, you'll receive an invitation for an AI interview within 24-48 hours.",
+    "what_to_expect": "After our conversation today, our AI will analyze your profile against current job openings. If we find good matches, you'll receive an email with interview details and preparation materials.",
+    "cost_to_candidate": "Our service is completely free for job seekers. We're paid by employers when we successfully place candidates.",
+    "privacy_security": "We take your privacy very seriously. Your information is securely stored and only shared with potential employers with your consent.",
+    "multiple_opportunities": "Yes, we can match you with multiple opportunities that fit your profile. You'll have the chance to review and choose which ones interest you most."
+  },
+  "status_tracking": {
+    "pending": "Application received and under review",
+    "screening": "AI screening in progress",
+    "interview_scheduled": "AI interview scheduled",
+    "interview_completed": "AI interview completed, awaiting results",
+    "human_review": "Application under human review",
+    "approved": "Application approved, offer being prepared",
+    "rejected": "Application not selected",
+    "offer_extended": "Job offer extended",
+    "hired": "Candidate hired successfully"
+  },
+  "follow_up_timeline": {
+    "immediate": "Application confirmation email sent",
+    "24_hours": "AI screening results available",
+    "48_hours": "Interview invitation sent (if qualified)",
+    "72_hours": "Interview feedback provided",
+    "5_days": "Final hiring decision communicated"
+  },
+  "error_handling": {
+    "unclear_response": "I want to make sure I have the correct information. Could you please repeat that for me?",
+    "missing_info": "I need a bit more information to help you best. Could you tell me more about [specific field]?",
+    "technical_issues": "I'm having a slight technical difficulty. Let me call you back in just a moment to continue our conversation.",
+    "candidate_not_ready": "That's perfectly fine. When would be a better time for us to collect this information? I can call you back at your convenience."
+  },
+  "closing_scripts": {
+    "successful_collection": "Perfect! I have all the information I need. Our AI system will now match your profile with our current job opportunities. You should hear from us within 24-48 hours with potential matches and next steps. Thank you for your interest in AI Apply!",
+    "follow_up_needed": "Thank you for your time today. I've noted that we need to follow up on [specific items]. I'll call you back [timeframe] to complete your profile. In the meantime, feel free to call us if you have any questions.",
+    "not_qualified": "Thank you for your interest in AI Apply. Based on our current openings, we don't have immediate matches for your background, but we'll keep your information on file for future opportunities. We'll contact you if something suitable becomes available."
+  },
+  "technical_requirements": {
+    "ai_interview": {
+      "device": "Computer, tablet, or smartphone with microphone",
+      "internet": "Stable internet connection",
+      "browser": "Modern web browser (Chrome, Firefox, Safari, Edge)",
+      "environment": "Quiet space for 30-45 minutes"
+    }
+  }
+}
