@@ -10,7 +10,11 @@ import Jobs from "./pages/Jobs";
 import LiveInterview from "./pages/LiveInterview";
 import InterviewScheduled from "./pages/InterviewScheduled";
 import Interview from "./pages/Interview";
-
+import Auth from "./pages/Auth";
+import Profile from "./pages/Profile";
+import Recommendations from "./pages/Recommendations";
+import InterviewPrep from "./pages/InterviewPrep";
+import Integrations from "./pages/Integrations";
 import Admin from "./pages/Admin";
 import InterviewComplete from "./pages/InterviewComplete";
 import NotFound from "./pages/NotFound";
@@ -35,7 +39,11 @@ const App = () => (
           <Route path="/jobs" element={<Jobs />} />
           <Route path="/interview/:jobId" element={<LiveInterview />} />
           <Route path="/interview-scheduled/:jobId" element={<InterviewScheduled />} />
-          
+          <Route path="/auth" element={<Auth />} />
+          <Route path="/profile" element={<Profile />} />
+          <Route path="/recommendations" element={<Recommendations />} />
+          <Route path="/interview-prep" element={<InterviewPrep />} />
+          <Route path="/integrations" element={<Integrations />} />
           <Route path="/admin" element={<Admin />} />
           <Route path="/interview-complete" element={<InterviewComplete />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}

@@ -152,6 +152,90 @@ export type Database = {
           },
         ]
       }
+      integrations: {
+        Row: {
+          category: string
+          config_schema: Json | null
+          created_at: string
+          description: string | null
+          icon_url: string | null
+          id: string
+          install_count: number | null
+          is_featured: boolean | null
+          name: string
+          pricing_model: string | null
+          provider_name: string
+          rating: number | null
+          updated_at: string
+        }
+        Insert: {
+          category: string
+          config_schema?: Json | null
+          created_at?: string
+          description?: string | null
+          icon_url?: string | null
+          id?: string
+          install_count?: number | null
+          is_featured?: boolean | null
+          name: string
+          pricing_model?: string | null
+          provider_name: string
+          rating?: number | null
+          updated_at?: string
+        }
+        Update: {
+          category?: string
+          config_schema?: Json | null
+          created_at?: string
+          description?: string | null
+          icon_url?: string | null
+          id?: string
+          install_count?: number | null
+          is_featured?: boolean | null
+          name?: string
+          pricing_model?: string | null
+          provider_name?: string
+          rating?: number | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      interview_preparation: {
+        Row: {
+          completed_at: string | null
+          content: Json
+          created_at: string
+          id: string
+          job_id: string | null
+          preparation_type: string
+          progress: number | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          completed_at?: string | null
+          content: Json
+          created_at?: string
+          id?: string
+          job_id?: string | null
+          preparation_type: string
+          progress?: number | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          completed_at?: string | null
+          content?: Json
+          created_at?: string
+          id?: string
+          job_id?: string | null
+          preparation_type?: string
+          progress?: number | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       interview_questions: {
         Row: {
           created_at: string
@@ -287,6 +371,33 @@ export type Database = {
           },
         ]
       }
+      job_recommendations: {
+        Row: {
+          created_at: string
+          id: string
+          job_id: string
+          match_score: number
+          reasons: string[] | null
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          job_id: string
+          match_score: number
+          reasons?: string[] | null
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          job_id?: string
+          match_score?: number
+          reasons?: string[] | null
+          user_id?: string
+        }
+        Relationships: []
+      }
       jobs: {
         Row: {
           benefits: string[]
@@ -332,6 +443,81 @@ export type Database = {
         }
         Relationships: []
       }
+      profiles: {
+        Row: {
+          avatar_url: string | null
+          bio: string | null
+          created_at: string
+          desired_salary_range: string | null
+          email: string | null
+          experience_level: string | null
+          full_name: string | null
+          id: string
+          preferred_location: string | null
+          role_preferences: string[] | null
+          skills: string[] | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          avatar_url?: string | null
+          bio?: string | null
+          created_at?: string
+          desired_salary_range?: string | null
+          email?: string | null
+          experience_level?: string | null
+          full_name?: string | null
+          id?: string
+          preferred_location?: string | null
+          role_preferences?: string[] | null
+          skills?: string[] | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          avatar_url?: string | null
+          bio?: string | null
+          created_at?: string
+          desired_salary_range?: string | null
+          email?: string | null
+          experience_level?: string | null
+          full_name?: string | null
+          id?: string
+          preferred_location?: string | null
+          role_preferences?: string[] | null
+          skills?: string[] | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      user_integrations: {
+        Row: {
+          config: Json | null
+          id: string
+          installed_at: string
+          integration_id: string
+          is_active: boolean | null
+          user_id: string
+        }
+        Insert: {
+          config?: Json | null
+          id?: string
+          installed_at?: string
+          integration_id: string
+          is_active?: boolean | null
+          user_id: string
+        }
+        Update: {
+          config?: Json | null
+          id?: string
+          installed_at?: string
+          integration_id?: string
+          is_active?: boolean | null
+          user_id?: string
+        }
+        Relationships: []
+      }
       voice_agent_interactions: {
         Row: {
           agent_id: string | null
@@ -371,6 +557,42 @@ export type Database = {
           speaker?: string
           timestamp?: string
           updated_at?: string
+        }
+        Relationships: []
+      }
+      webhook_analytics: {
+        Row: {
+          created_at: string
+          error_message: string | null
+          event_type: string
+          id: string
+          payload_size: number | null
+          response_time_ms: number | null
+          status_code: number | null
+          success: boolean
+          webhook_id: string
+        }
+        Insert: {
+          created_at?: string
+          error_message?: string | null
+          event_type: string
+          id?: string
+          payload_size?: number | null
+          response_time_ms?: number | null
+          status_code?: number | null
+          success?: boolean
+          webhook_id: string
+        }
+        Update: {
+          created_at?: string
+          error_message?: string | null
+          event_type?: string
+          id?: string
+          payload_size?: number | null
+          response_time_ms?: number | null
+          status_code?: number | null
+          success?: boolean
+          webhook_id?: string
         }
         Relationships: []
       }
