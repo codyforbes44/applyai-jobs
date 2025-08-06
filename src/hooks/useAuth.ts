@@ -1,11 +1,35 @@
 import { useState, useEffect } from 'react';
 import { User, Session } from '@supabase/supabase-js';
 import { supabase } from '@/integrations/supabase/client';
+import { toast } from 'sonner';
 
 export function useAuth() {
   const [user, setUser] = useState<User | null>(null);
   const [session, setSession] = useState<Session | null>(null);
   const [loading, setLoading] = useState(true);
+
+  // Security: Rate limiting for auth attempts
+  const checkRateLimit = async (identifier: string, attemptType: string): Promise<boolean> => {
+    try {
+      const { data, error } = await supabase.rpc('check_rate_limit', {
+        p_identifier: identifier,
+        p_attempt_type: attemptType,
+        p_max_attempts: 5,
+        p_window_minutes: 15,
+        p_block_minutes: 30
+      });
+
+      if (error) {
+        console.error('Rate limit check failed:', error);
+        return true; // Allow attempt if check fails
+      }
+
+      return data;
+    } catch (error) {
+      console.error('Rate limit error:', error);
+      return true; // Allow attempt if check fails
+    }
+  };
 
   useEffect(() => {
     // Set up auth state listener FIRST
@@ -79,11 +103,78 @@ export function useAuth() {
     }
   };
 
+  // Enhanced sign in with rate limiting
+  const signIn = async (email: string, password: string) => {
+    // Security: Check rate limit before attempting sign in
+    const canAttempt = await checkRateLimit(email, 'login');
+    if (!canAttempt) {
+      toast.error('Too many login attempts. Please try again later.');
+      return { error: { message: 'Rate limit exceeded' } };
+    }
+
+    try {
+      const { data, error } = await supabase.auth.signInWithPassword({
+        email,
+        password,
+      });
+
+      if (error) {
+        toast.error(error.message);
+        return { error };
+      }
+
+      return { data, error: null };
+    } catch (error) {
+      const errorMessage = 'An unexpected error occurred during sign in';
+      toast.error(errorMessage);
+      return { error: { message: errorMessage } };
+    }
+  };
+
+  // Enhanced sign up with rate limiting
+  const signUp = async (email: string, password: string, metadata?: any) => {
+    // Security: Check rate limit before attempting sign up
+    const canAttempt = await checkRateLimit(email, 'signup');
+    if (!canAttempt) {
+      toast.error('Too many signup attempts. Please try again later.');
+      return { error: { message: 'Rate limit exceeded' } };
+    }
+
+    try {
+      const { data, error } = await supabase.auth.signUp({
+        email,
+        password,
+        options: {
+          emailRedirectTo: `${window.location.origin}/`,
+          data: metadata || {}
+        }
+      });
+
+      if (error) {
+        toast.error(error.message);
+        return { error };
+      }
+
+      if (data.user && !data.session) {
+        toast.success('Check your email for the confirmation link!');
+      }
+
+      return { data, error: null };
+    } catch (error) {
+      const errorMessage = 'An unexpected error occurred during sign up';
+      toast.error(errorMessage);
+      return { error: { message: errorMessage } };
+    }
+  };
+
   return {
     user,
     session,
     loading,
     signOut,
+    signIn,
+    signUp,
+    checkRateLimit,
     isAuthenticated: !!user,
   };
 }

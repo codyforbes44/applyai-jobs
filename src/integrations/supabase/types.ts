@@ -152,6 +152,36 @@ export type Database = {
           },
         ]
       }
+      auth_rate_limits: {
+        Row: {
+          attempt_type: string
+          attempts: number
+          blocked_until: string | null
+          first_attempt: string
+          id: string
+          identifier: string
+          last_attempt: string
+        }
+        Insert: {
+          attempt_type: string
+          attempts?: number
+          blocked_until?: string | null
+          first_attempt?: string
+          id?: string
+          identifier: string
+          last_attempt?: string
+        }
+        Update: {
+          attempt_type?: string
+          attempts?: number
+          blocked_until?: string | null
+          first_attempt?: string
+          id?: string
+          identifier?: string
+          last_attempt?: string
+        }
+        Relationships: []
+      }
       integrations: {
         Row: {
           category: string
@@ -490,6 +520,39 @@ export type Database = {
           role_preferences?: string[] | null
           skills?: string[] | null
           updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      role_change_audit: {
+        Row: {
+          changed_at: string
+          changed_by: string | null
+          id: string
+          ip_address: unknown | null
+          new_role: string | null
+          old_role: string | null
+          user_agent: string | null
+          user_id: string
+        }
+        Insert: {
+          changed_at?: string
+          changed_by?: string | null
+          id?: string
+          ip_address?: unknown | null
+          new_role?: string | null
+          old_role?: string | null
+          user_agent?: string | null
+          user_id: string
+        }
+        Update: {
+          changed_at?: string
+          changed_by?: string | null
+          id?: string
+          ip_address?: unknown | null
+          new_role?: string | null
+          old_role?: string | null
+          user_agent?: string | null
           user_id?: string
         }
         Relationships: []

@@ -53,15 +53,77 @@ export const ContactChatbot = ({ onClose }: ContactChatbotProps) => {
     setMessages(prev => [...prev, newMessage]);
   };
 
+  // Security: Input sanitization and validation
+  const sanitizeInput = (input: string): string => {
+    // Remove potential XSS characters and limit length
+    return input
+      .replace(/[<>'"&]/g, '') // Remove XSS characters
+      .replace(/\s+/g, ' ') // Normalize whitespace
+      .trim()
+      .slice(0, 500); // Limit input length
+  };
+
+  const validateEmail = (email: string): boolean => {
+    const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+    return emailRegex.test(email) && email.length <= 254;
+  };
+
+  const validatePhone = (phone: string): boolean => {
+    const phoneRegex = /^[\d\s\-\.\(\)\+]{10,}$/;
+    return phoneRegex.test(phone) && phone.replace(/\D/g, '').length >= 10;
+  };
+
   const extractContactInfo = (userMessage: string, currentInfo: typeof contactInfo) => {
+    const sanitizedMessage = sanitizeInput(userMessage);
+    
     const emailRegex = /\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Z|a-z]{2,}\b/;
     const phoneRegex = /\b\d{3}[-.]?\d{3}[-.]?\d{4}\b/;
     
-    const email = userMessage.match(emailRegex)?.[0];
-    const phone = userMessage.match(phoneRegex)?.[0];
+    const emailMatch = sanitizedMessage.match(emailRegex)?.[0];
+    const phoneMatch = sanitizedMessage.match(phoneRegex)?.[0];
+    
+    // Validate extracted data
+    const email = emailMatch && validateEmail(emailMatch) ? emailMatch : undefined;
+    const phone = phoneMatch && validatePhone(phoneMatch) ? phoneMatch : undefined;
+    
+    // Extract name and company from message context
+    const namePatterns = [
+      /(?:my name is|i'm|i am|name['']?s?)\s+([a-zA-Z\s]{2,30})/i,
+      /^([a-zA-Z\s]{2,30})\s+(?:from|at|with)/i
+    ];
+    
+    const companyPatterns = [
+      /(?:company is|work at|from|with)\s+([a-zA-Z0-9\s&.-]{2,50})/i,
+      /(?:at|from)\s+([a-zA-Z0-9\s&.-]{2,50})$/i
+    ];
+    
+    let extractedName = currentInfo.name;
+    let extractedCompany = currentInfo.company;
+    
+    if (!extractedName) {
+      for (const pattern of namePatterns) {
+        const match = sanitizedMessage.match(pattern);
+        if (match?.[1] && match[1].trim().length > 1) {
+          extractedName = match[1].trim();
+          break;
+        }
+      }
+    }
+    
+    if (!extractedCompany) {
+      for (const pattern of companyPatterns) {
+        const match = sanitizedMessage.match(pattern);
+        if (match?.[1] && match[1].trim().length > 1) {
+          extractedCompany = match[1].trim();
+          break;
+        }
+      }
+    }
     
     return {
       ...currentInfo,
+      ...(extractedName && { name: extractedName }),
+      ...(extractedCompany && { company: extractedCompany }),
       ...(email && { email }),
       ...(phone && { phone })
     };
@@ -108,11 +170,22 @@ Is there anything specific about our platform you'd like to know more about?`;
   const handleSendMessage = async () => {
     if (!inputValue.trim()) return;
 
-    const userMessage = inputValue.trim();
+    // Security: Sanitize user input before processing
+    const userMessage = sanitizeInput(inputValue);
+    
+    // Security: Rate limiting check (basic client-side)
+    const now = Date.now();
+    const lastMessageTime = localStorage.getItem('lastChatbotMessage');
+    if (lastMessageTime && now - parseInt(lastMessageTime) < 1000) {
+      toast.error("Please wait a moment before sending another message.");
+      return;
+    }
+    localStorage.setItem('lastChatbotMessage', now.toString());
+
     setInputValue("");
     setIsLoading(true);
 
-    // Add user message
+    // Add user message (using sanitized version)
     addMessage('user', userMessage);
 
     try {
