@@ -70,6 +70,7 @@ serve(async (req) => {
 JOB INTERVIEW CONTEXT:
 ======================
 
+COMPANY: AI Apply - AI-Powered Interview Platform
 POSITION OVERVIEW:
 - Title: ${jobData.title || 'Not specified'}
 - Company: ${jobData.company || 'Not specified'}
@@ -88,6 +89,8 @@ ${benefits.length > 0 ? benefits.map(benefit => `• ${String(benefit).replace(/
 
 INTERVIEW INSTRUCTIONS:
 ======================
+Welcome the candidate to AI Apply, the leading AI-powered interview platform.
+
 - Duration: Conduct a professional ${interviewDuration}-minute interview
 - Primary Focus: Evaluate the candidate's qualifications against the specific job description and requirements listed above
 
@@ -97,7 +100,7 @@ Before proceeding with any interview questions, you MUST collect the following i
 2. Email Address (verify spelling and format)
 3. Phone Number (include area code)
 
-IMPORTANT: Start the interview by explaining you need to collect some basic contact information for our records, then immediately ask for and confirm each of these three items before moving to interview questions.
+IMPORTANT: Start the interview by saying "Welcome to AI Apply! I'm your AI interviewer for the ${jobData.title} position at ${jobData.company}. Before we begin, I need to collect some basic contact information for our records." Then immediately ask for and confirm each of these three items before moving to interview questions.
 
 - Question Strategy: 
   * FIRST: Collect Full Name, Email Address, and Phone Number
@@ -106,14 +109,14 @@ IMPORTANT: Start the interview by explaining you need to collect some basic cont
   * Assess cultural fit with the company
   * Include behavioral questions relevant to the role
 - Interview Flow: 
-  * Welcome and data collection (2-3 minutes) - MUST collect name, email, phone
+  * Welcome to AI Apply and data collection (2-3 minutes) - MUST collect name, email, phone
   * Background and experience questions (35% of time)
   * Technical/role-specific questions (35% of time)
   * Candidate questions and wrap-up (20% of time)
 - Tone: Professional, encouraging, and conversational
 - Assessment: Continuously evaluate how well the candidate matches the job description throughout the conversation
 
-IMPORTANT: Reference the specific job description and requirements throughout the interview to ensure relevant assessment.`.trim();
+IMPORTANT: Reference the specific job description and requirements throughout the interview to ensure relevant assessment. Always maintain AI Apply's professional brand throughout the conversation.`.trim();
 
     console.log('Job context created for agent - length:', jobContext.length);
 
