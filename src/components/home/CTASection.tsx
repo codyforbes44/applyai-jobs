@@ -18,7 +18,7 @@ export const CTASection = () => {
             </Link>
           </Button>
           <Button asChild variant="outline" size="lg" className="px-8 py-4 text-lg">
-            <Link to="/admin">
+            <Link to="/employer_partnerships">
               For Employers
               <Building2 className="h-5 w-5 ml-2" />
             </Link>
