@@ -74,7 +74,7 @@ export const MobileHeroSection = () => {
               <div className="flex items-center space-x-2">
                 <div className={`w-2 h-2 rounded-full ${conversation.status === 'connected' ? 'bg-green-500 animate-pulse' : 'bg-gray-400'}`}></div>
                 <span className="text-xs font-medium">
-                  {activeDemo ? 'Live Demo Call' : 'AI Demo'}
+                  {activeDemo ? 'Live Demo' : 'AI Demo'}
                 </span>
               </div>
               <Button 
@@ -87,12 +87,12 @@ export const MobileHeroSection = () => {
                 {activeDemo ? (
                   <>
                     <PhoneOff className="h-3 w-3 mr-1" />
-                    End Call
+                    End
                   </>
                 ) : (
                   <>
                     <Play className="h-3 w-3 mr-1" />
-                    Start Demo
+                    Try Demo
                   </>
                 )}
               </Button>
@@ -101,7 +101,7 @@ export const MobileHeroSection = () => {
             {!activeDemo ? (
               <div className="text-left">
                 <p className="text-xs text-muted-foreground mb-2">
-                  Experience our AI interviewer live! Tap "Start Demo" to receive a call at +14782427759.
+                  Experience our AI interviewer live! Try the demo to see how it works.
                 </p>
                 <div className="bg-accent/30 rounded p-2">
                   <p className="text-xs italic">

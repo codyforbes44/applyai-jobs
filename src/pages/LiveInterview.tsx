@@ -199,45 +199,6 @@ const LiveInterview = () => {
       // Don't show error to user as this is background logging
     }
   };
-
-  // Function to trigger ElevenLabs outbound call
-  const triggerOutboundCall = async (phoneNumber: string, agentId: string, jobData: any) => {
-    try {
-      console.log(`🔄 Triggering outbound call to ${phoneNumber} with agent ${agentId}`);
-      
-      const { data, error } = await supabase.functions.invoke('elevenlabs-outbound-call', {
-        body: {
-          phoneNumber,
-          agentId,
-          jobData: {
-            title: jobData.title,
-            company: jobData.company,
-            description: jobData.description
-          }
-        }
-      });
-
-      if (error) {
-        console.error('Outbound call error:', error);
-        toast({
-          title: "Call Setup Notice",
-          description: "Interview session started. Phone call functionality being configured.",
-        });
-      } else {
-        console.log('Outbound call initiated:', data);
-        toast({
-          title: "Call Initiated",
-          description: `Calling ${phoneNumber} for interview session.`,
-        });
-      }
-    } catch (error) {
-      console.error('Error triggering outbound call:', error);
-      toast({
-        title: "Call Setup Notice", 
-        description: "Interview session active. Phone integration in progress.",
-      });
-    }
-  };
   const initializeInterview = async () => {
     try {
       // Request microphone permission
@@ -311,7 +272,6 @@ Begin the interview now.`;
       const url = new URL(urlData.signed_url);
       const agentId = url.searchParams.get('agent_id') || "agent_3001k1v7zbqdf80txwzf51e209rm";
       console.log('📞 Using agent ID:', agentId);
-      // Configure agent to dial phone number through ElevenLabs outbound call
       const id = await conversation.startSession({
         agentId: agentId,
         overrides: {
@@ -325,9 +285,6 @@ Based on the job description, we're looking for someone who can ${jobData.descri
           }
         }
       });
-      
-      // Trigger outbound call to phone number after session start
-      await triggerOutboundCall("+14782427759", agentId, jobData);
       setConversationId(id);
 
       // Record conversation start
