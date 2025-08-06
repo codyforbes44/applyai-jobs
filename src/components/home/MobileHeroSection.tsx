@@ -43,7 +43,7 @@ export const MobileHeroSection = () => {
           </p>
           <div className="bg-accent/20 rounded-lg p-3 mx-2 mb-6">
             <p className="text-xs text-muted-foreground">
-              <strong>How it works:</strong> Apply to job listed on AI Apply and details are shared with our recruiting agent. 
+              <strong>How it works:</strong> Apply to a job listed on AI Apply and details are shared with our recruiting agent. 
               Use "search by voice" for instant matching to relevant positions.
             </p>
           </div>
