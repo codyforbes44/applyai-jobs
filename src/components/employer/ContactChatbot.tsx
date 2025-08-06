@@ -6,6 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { X, Send, Bot, User, Loader2 } from "lucide-react";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { toast } from "sonner";
+import { useIsMobile } from "@/hooks/use-mobile";
 
 interface Message {
   id: string;
@@ -19,6 +20,7 @@ interface ContactChatbotProps {
 }
 
 export const ContactChatbot = ({ onClose }: ContactChatbotProps) => {
+  const isMobile = useIsMobile();
   const [messages, setMessages] = useState<Message[]>([
     {
       id: '1',
@@ -240,15 +242,15 @@ Our partnership team will reach out within 24 hours to discuss how AI Apply can 
   };
 
   return (
-    <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
-      <Card className="w-full max-w-2xl h-[600px] flex flex-col animate-scale-in">
+    <div className={`fixed inset-0 bg-black/50 z-50 flex items-center justify-center ${isMobile ? 'p-0' : 'p-4'}`}>
+      <Card className={`${isMobile ? 'w-full h-full rounded-none' : 'w-full max-w-2xl h-[600px]'} flex flex-col animate-scale-in`}>
         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-3 border-b">
           <div className="flex items-center space-x-2">
             <div className="p-2 bg-primary/10 rounded-full">
               <Bot className="h-5 w-5 text-primary" />
             </div>
             <div>
-              <CardTitle className="text-lg">Partnership Assistant</CardTitle>
+              <CardTitle className={`${isMobile ? 'text-base' : 'text-lg'}`}>Partnership Assistant</CardTitle>
               <div className="flex items-center space-x-2">
                 <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
                 <span className="text-xs text-muted-foreground">Online</span>
@@ -260,22 +262,22 @@ Our partnership team will reach out within 24 hours to discuss how AI Apply can 
           </Button>
         </CardHeader>
 
-        <CardContent className="flex-1 flex flex-col p-0">
-          <ScrollArea className="flex-1 p-4">
+        <CardContent className="flex-1 flex flex-col p-0 overflow-hidden">
+          <ScrollArea className={`flex-1 ${isMobile ? 'p-3' : 'p-4'}`}>
             <div className="space-y-4">
               {messages.map((message) => (
                 <div
                   key={message.id}
                   className={`flex ${message.role === 'user' ? 'justify-end' : 'justify-start'}`}
                 >
-                  <div className={`flex items-start space-x-2 max-w-[80%]`}>
+                  <div className={`flex items-start space-x-2 ${isMobile ? 'max-w-[90%]' : 'max-w-[80%]'}`}>
                     {message.role === 'assistant' && (
                       <div className="p-1.5 bg-primary/10 rounded-full flex-shrink-0 mt-1">
                         <Bot className="h-3 w-3 text-primary" />
                       </div>
                     )}
                     <div
-                      className={`p-3 rounded-lg whitespace-pre-wrap ${
+                      className={`${isMobile ? 'p-2.5 text-sm' : 'p-3'} rounded-lg whitespace-pre-wrap ${
                         message.role === 'user'
                           ? 'bg-primary text-primary-foreground ml-auto'
                           : 'bg-muted text-muted-foreground'
@@ -297,7 +299,7 @@ Our partnership team will reach out within 24 hours to discuss how AI Apply can 
                     <div className="p-1.5 bg-primary/10 rounded-full">
                       <Bot className="h-3 w-3 text-primary" />
                     </div>
-                    <div className="p-3 bg-muted rounded-lg">
+                    <div className={`${isMobile ? 'p-2.5' : 'p-3'} bg-muted rounded-lg`}>
                       <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
                     </div>
                   </div>
@@ -307,7 +309,7 @@ Our partnership team will reach out within 24 hours to discuss how AI Apply can 
             </div>
           </ScrollArea>
 
-          <div className="p-4 border-t">
+          <div className={`${isMobile ? 'p-3' : 'p-4'} border-t bg-background`}>
             <div className="flex space-x-2">
               <Input
                 value={inputValue}
@@ -315,24 +317,25 @@ Our partnership team will reach out within 24 hours to discuss how AI Apply can 
                 onKeyPress={handleKeyPress}
                 placeholder="Type your message..."
                 disabled={isLoading}
-                className="flex-1"
+                className={`flex-1 ${isMobile ? 'text-base' : ''}`}
               />
               <Button 
                 onClick={handleSendMessage} 
                 disabled={isLoading || !inputValue.trim()}
                 size="icon"
+                className={isMobile ? 'min-w-[44px] h-[44px]' : ''}
               >
                 <Send className="h-4 w-4" />
               </Button>
             </div>
-            <div className="flex flex-wrap gap-2 mt-3">
+            <div className={`flex flex-wrap gap-1.5 ${isMobile ? 'mt-2' : 'mt-3'}`}>
               {Object.entries(contactInfo).map(([key, value]) => 
                 value && (
-                  <Badge key={key} variant="secondary" className="text-xs">
+                  <Badge key={key} variant="secondary" className={`${isMobile ? 'text-xs px-2 py-1' : 'text-xs'}`}>
                     <span className="capitalize font-medium">
                       {key === 'name' ? 'Name' : key === 'company' ? 'Company' : 'Email'}:
                     </span>{' '}
-                    {value.length > 25 ? value.slice(0, 25) + '...' : value}
+                    {value.length > (isMobile ? 20 : 25) ? value.slice(0, isMobile ? 20 : 25) + '...' : value}
                   </Badge>
                 )
               )}
