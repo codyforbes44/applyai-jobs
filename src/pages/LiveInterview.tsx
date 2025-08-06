@@ -144,11 +144,38 @@ const LiveInterview = () => {
     },
     onError: error => {
       console.error('❌ Conversation error:', error);
-      toast({
-        title: "Interview Error",
-        description: "Connection error occurred. Please try again.",
-        variant: "destructive"
-      });
+      
+      // Handle specific ElevenLabs errors
+      const errorMessage = (typeof error === 'string' ? error : (error as any)?.message || String(error) || '');
+      
+      if (errorMessage.includes('429') || errorMessage.includes('system_busy') || errorMessage.includes('heavy traffic')) {
+        toast({
+          title: "Service Temporarily Busy",
+          description: "ElevenLabs is experiencing high traffic. The interview will automatically retry shortly.",
+          variant: "destructive"
+        });
+        
+        // Auto-retry after delay for 429 errors
+        setTimeout(() => {
+          console.log('Auto-retrying interview after 429 error...');
+          if (jobData && aiSettings) {
+            initializeInterview();
+          }
+        }, 10000); // Wait 10 seconds before retry
+        
+      } else if (errorMessage.includes('quota') || errorMessage.includes('limit')) {
+        toast({
+          title: "Usage Limit Reached",
+          description: "The interview service has reached its usage limit. Please contact support.",
+          variant: "destructive"
+        });
+      } else {
+        toast({
+          title: "Interview Error",
+          description: "Connection error occurred. Please refresh the page and try again.",
+          variant: "destructive"
+        });
+      }
     }
   });
   useEffect(() => {
@@ -254,17 +281,56 @@ const LiveInterview = () => {
         Salary Range: ${jobData.salary_range || 'Not specified'}
       `;
 
-      // Get signed URL with job context from our edge function
-      const {
-        data: urlData,
-        error: urlError
-      } = await supabase.functions.invoke('elevenlabs-interview', {
-        body: {
-          jobId
+      // Get signed URL with job context from our edge function with retry logic
+      let urlData;
+      let retryCount = 0;
+      const maxRetries = 3;
+      
+      while (retryCount < maxRetries) {
+        try {
+          const { data, error: urlError } = await supabase.functions.invoke('elevenlabs-interview', {
+            body: { jobId }
+          });
+          
+          if (urlError) {
+            throw new Error(urlError.message || 'Failed to get interview URL');
+          }
+          
+          if (!data?.signed_url) {
+            throw new Error('No signed URL received from server');
+          }
+          
+          urlData = data;
+          break; // Success, exit retry loop
+          
+        } catch (apiError: any) {
+          retryCount++;
+          console.error(`Interview URL fetch failed (attempt ${retryCount}/${maxRetries}):`, apiError);
+          
+          const errorMessage = apiError?.message || apiError?.toString() || '';
+          
+          // Check if it's a 429 or system busy error
+          if (errorMessage.includes('429') || errorMessage.includes('system_busy') || errorMessage.includes('heavy traffic')) {
+            if (retryCount < maxRetries) {
+              const delay = Math.pow(2, retryCount) * 3000; // Exponential backoff: 3s, 6s, 12s
+              toast({
+                title: "Service Busy - Retrying",
+                description: `ElevenLabs is busy. Retrying in ${delay/1000} seconds... (${retryCount}/${maxRetries})`,
+              });
+              await new Promise(resolve => setTimeout(resolve, delay));
+              continue;
+            }
+          }
+          
+          // If we've exhausted retries or it's not a retryable error
+          if (retryCount >= maxRetries) {
+            if (errorMessage.includes('429') || errorMessage.includes('system_busy')) {
+              throw new Error('ElevenLabs service is overloaded. Please try again later or upgrade your subscription for priority access.');
+            } else {
+              throw new Error('Failed to get interview URL after multiple attempts');
+            }
+          }
         }
-      });
-      if (urlError || !urlData?.signed_url) {
-        throw new Error('Failed to get interview URL');
       }
       console.log('Starting interview with context:', urlData.job_context);
 

@@ -53,11 +53,40 @@ export const useDemo = () => {
     },
     onError: (error) => {
       console.error('Demo conversation error:', error);
-      toast({
-        title: "Demo Error",
-        description: "Connection error occurred. Please try again.",
-        variant: "destructive"
-      });
+      
+      // Handle specific ElevenLabs errors
+      const errorMessage = (typeof error === 'string' ? error : (error as any)?.message || String(error) || '');
+      
+      if (errorMessage.includes('429') || errorMessage.includes('system_busy') || errorMessage.includes('heavy traffic')) {
+        toast({
+          title: "Service Temporarily Busy",
+          description: "ElevenLabs is experiencing high traffic. Please wait a moment and try again.",
+          variant: "destructive"
+        });
+      } else if (errorMessage.includes('quota') || errorMessage.includes('limit')) {
+        toast({
+          title: "Usage Limit Reached",
+          description: "The demo service has reached its usage limit. Please try again later.",
+          variant: "destructive"
+        });
+      } else {
+        toast({
+          title: "Demo Error",
+          description: "Connection error occurred. Please try again in a few moments.",
+          variant: "destructive"
+        });
+      }
+      
+      // Auto-retry after delay for 429 errors
+      if (errorMessage.includes('429') || errorMessage.includes('system_busy')) {
+        setTimeout(() => {
+          console.log('Auto-retrying demo after 429 error...');
+          if (activeDemo) {
+            endDemo();
+            setTimeout(() => startDemo(), 2000);
+          }
+        }, 5000);
+      }
     }
   });
 
@@ -111,33 +140,68 @@ export const useDemo = () => {
         return;
       }
       
-      // Get signed URL for demo with enhanced error handling
+      // Get signed URL for demo with enhanced error handling and retry logic
       let urlData;
-      try {
-        const { data, error: urlError } = await supabase.functions.invoke('elevenlabs-interview', {
-          body: { 
-            jobId: demoJobData.id,
-            isDemo: true 
+      let retryCount = 0;
+      const maxRetries = 3;
+      
+      while (retryCount < maxRetries) {
+        try {
+          const { data, error: urlError } = await supabase.functions.invoke('elevenlabs-interview', {
+            body: { 
+              jobId: demoJobData.id,
+              isDemo: true 
+            }
+          });
+
+          if (urlError) {
+            throw new Error(urlError.message || 'Failed to get demo interview URL');
           }
-        });
 
-        if (urlError) {
-          throw new Error(urlError.message || 'Failed to get demo interview URL');
+          if (!data?.signed_url) {
+            throw new Error('No signed URL received from server');
+          }
+
+          urlData = data;
+          break; // Success, exit retry loop
+          
+        } catch (apiError: any) {
+          retryCount++;
+          console.error(`API call failed (attempt ${retryCount}/${maxRetries}):`, apiError);
+          
+          const errorMessage = apiError?.message || apiError?.toString() || '';
+          
+          // Check if it's a 429 or system busy error
+          if (errorMessage.includes('429') || errorMessage.includes('system_busy') || errorMessage.includes('heavy traffic')) {
+            if (retryCount < maxRetries) {
+              const delay = Math.pow(2, retryCount) * 2000; // Exponential backoff: 2s, 4s, 8s
+              toast({
+                title: "Service Busy - Retrying",
+                description: `ElevenLabs is busy. Retrying in ${delay/1000} seconds... (${retryCount}/${maxRetries})`,
+              });
+              await new Promise(resolve => setTimeout(resolve, delay));
+              continue;
+            }
+          }
+          
+          // If we've exhausted retries or it's not a retryable error
+          if (retryCount >= maxRetries) {
+            if (errorMessage.includes('429') || errorMessage.includes('system_busy')) {
+              toast({
+                title: "Service Overloaded",
+                description: "ElevenLabs is experiencing heavy traffic. Please try again later or upgrade your subscription for priority access.",
+                variant: "destructive"
+              });
+            } else {
+              toast({
+                title: "Demo Service Error",
+                description: "Our demo service is temporarily unavailable. Please try again in a few moments.",
+                variant: "destructive"
+              });
+            }
+            return;
+          }
         }
-
-        if (!data?.signed_url) {
-          throw new Error('No signed URL received from server');
-        }
-
-        urlData = data;
-      } catch (apiError) {
-        console.error('API call failed:', apiError);
-        toast({
-          title: "Demo Service Error",
-          description: "Our demo service is temporarily unavailable. Please try again in a few moments.",
-          variant: "destructive"
-        });
-        return;
       }
 
       console.log('Starting demo with job context:', urlData.job_context);
