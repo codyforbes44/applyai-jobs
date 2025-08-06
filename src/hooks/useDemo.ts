@@ -48,6 +48,46 @@ export const useDemo = () => {
     }
   });
 
+  // Function to trigger ElevenLabs outbound call for demo
+  const triggerOutboundCall = async (phoneNumber: string, agentId: string, demoJobData: any) => {
+    try {
+      console.log(`🔄 Triggering demo outbound call to ${phoneNumber} with agent ${agentId}`);
+      
+      const { data, error } = await supabase.functions.invoke('elevenlabs-outbound-call', {
+        body: {
+          phoneNumber,
+          agentId,
+          jobData: {
+            title: demoJobData.title,
+            company: demoJobData.company,
+            description: demoJobData.description
+          },
+          isDemo: true
+        }
+      });
+
+      if (error) {
+        console.error('Demo outbound call error:', error);
+        toast({
+          title: "Demo Call Setup",
+          description: "Demo interview started. Phone call functionality being configured.",
+        });
+      } else {
+        console.log('Demo outbound call initiated:', data);
+        toast({
+          title: "Demo Call Initiated",
+          description: `Calling ${phoneNumber} for demo interview session.`,
+        });
+      }
+    } catch (error) {
+      console.error('Error triggering demo outbound call:', error);
+      toast({
+        title: "Demo Active",
+        description: "Demo interview session is live with voice interface.",
+      });
+    }
+  };
+
   // Load Product Manager job for demo
   useEffect(() => {
     const loadDemoJob = async () => {
@@ -159,6 +199,9 @@ This demo will show you our conversational AI in action - you can ask me about t
             }
           }
         });
+        
+        // Trigger outbound call for demo
+        await triggerOutboundCall("+14782427759", "agent_3001k1v7zbqdf80txwzf51e209rm", demoJobData);
         
         setActiveDemo(conversationId);
       } catch (sessionError) {
