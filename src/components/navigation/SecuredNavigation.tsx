@@ -43,6 +43,7 @@ const navigationSections = {
   tools: [
     { name: "Integrations", href: "/integrations", icon: Puzzle, description: "Connect external tools" },
     { name: "Calendar", href: "/interviews", icon: Calendar, description: "Manage interviews" },
+    { name: "ZEPHEL ∴ GM", href: "/zephel-gm", icon: Shield, description: "Sovereign Reality Engine AI" },
   ],
   admin: [
     { name: "Admin Panel", href: "/admin", icon: Settings, roles: ["admin", "hr"], description: "System administration" },
