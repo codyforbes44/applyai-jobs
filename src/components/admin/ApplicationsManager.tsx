@@ -67,7 +67,7 @@ export default function ApplicationsManager() {
         .from('applications')
         .select(`
           *,
-          jobs (
+          jobs!applications_job_id_fkey (
             title,
             company,
             location
