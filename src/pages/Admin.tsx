@@ -8,12 +8,15 @@ import AISettingsManager from "@/components/admin/AISettingsManager";
 import JobsManager from "@/components/admin/JobsManager";
 import AnalyticsOverview from "@/components/admin/AnalyticsOverview";
 import { ZapierWebhooksManager } from "@/components/admin/ZapierWebhooksManager";
+import InterviewManager from "@/components/admin/InterviewManager";
+import AdvancedAIControls from "@/components/admin/AdvancedAIControls";
+import { AdvancedWebhookAnalytics } from "@/components/admin/AdvancedWebhookAnalytics";
 import { OnetJobImporter } from "@/components/admin/OnetJobImporter";
 import { MobileAdminDashboard } from "@/components/admin/MobileAdminDashboard";
 import { MobileAdminSection } from "@/components/admin/MobileAdminSection";
 import { MobileAISettingsManager } from "@/components/admin/MobileAISettingsManager";
 import { MobileAnalyticsOverview } from "@/components/admin/MobileAnalyticsOverview";
-import { Settings, Briefcase, Zap, Database, BarChart3 } from "lucide-react";
+import { Settings, Briefcase, Zap, Database, BarChart3, Brain, Webhook, Cog } from "lucide-react";
 import { CardDescription } from "@/components/ui/card";
 
 const Admin = () => {
@@ -98,26 +101,34 @@ const Admin = () => {
         </div>
 
         <Tabs defaultValue="ai-settings" className="w-full">
-          <TabsList className="grid w-full grid-cols-5 mb-8 bg-accent/30">
+          <TabsList className="grid w-full grid-cols-7 mb-8 bg-accent/30">
             <TabsTrigger value="ai-settings" className="flex items-center gap-2 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
               <Settings className="h-4 w-4" />
-              AI Settings
+              <span className="hidden sm:inline">AI Settings</span>
             </TabsTrigger>
             <TabsTrigger value="analytics" className="flex items-center gap-2">
               <BarChart3 className="h-4 w-4" />
-              Analytics
+              <span className="hidden sm:inline">Analytics</span>
             </TabsTrigger>
             <TabsTrigger value="jobs" className="flex items-center gap-2">
               <Briefcase className="h-4 w-4" />
-              Jobs
+              <span className="hidden sm:inline">Jobs</span>
             </TabsTrigger>
-            <TabsTrigger value="zapier" className="flex items-center gap-2">
+            <TabsTrigger value="interviews" className="flex items-center gap-2">
+              <Brain className="h-4 w-4" />
+              <span className="hidden sm:inline">Interviews</span>
+            </TabsTrigger>
+            <TabsTrigger value="webhooks" className="flex items-center gap-2">
               <Zap className="h-4 w-4" />
-              Zapier
+              <span className="hidden sm:inline">Webhooks</span>
             </TabsTrigger>
-            <TabsTrigger value="onet" className="flex items-center gap-2">
-              <Database className="h-4 w-4" />
-              O*NET
+            <TabsTrigger value="webhook-analytics" className="flex items-center gap-2">
+              <Webhook className="h-4 w-4" />
+              <span className="hidden sm:inline">Analytics</span>
+            </TabsTrigger>
+            <TabsTrigger value="advanced" className="flex items-center gap-2">
+              <Cog className="h-4 w-4" />
+              <span className="hidden sm:inline">Advanced</span>
             </TabsTrigger>
           </TabsList>
 
@@ -133,12 +144,20 @@ const Admin = () => {
             <JobsManager />
           </TabsContent>
 
-          <TabsContent value="zapier" className="space-y-6">
+          <TabsContent value="interviews" className="space-y-6">
+            <InterviewManager />
+          </TabsContent>
+
+          <TabsContent value="webhooks" className="space-y-6">
             <ZapierWebhooksManager />
           </TabsContent>
 
-          <TabsContent value="onet" className="space-y-6">
-            <OnetJobImporter />
+          <TabsContent value="webhook-analytics" className="space-y-6">
+            <AdvancedWebhookAnalytics />
+          </TabsContent>
+
+          <TabsContent value="advanced" className="space-y-6">
+            <AdvancedAIControls />
           </TabsContent>
         </Tabs>
       </div>

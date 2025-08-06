@@ -265,27 +265,27 @@ export default function Recommendations() {
                       <div className="flex items-center gap-4 text-sm text-muted-foreground mb-2">
                         <div className="flex items-center gap-1">
                           <Building2 className="h-4 w-4" />
-                          {recommendation.job.company}
+                          {recommendation.jobs.company}
                         </div>
                         <div className="flex items-center gap-1">
                           <MapPin className="h-4 w-4" />
-                          {recommendation.job.location}
+                          {recommendation.jobs.location}
                         </div>
-                        {recommendation.job.salary_range && (
+                        {recommendation.jobs.salary_range && (
                           <div className="flex items-center gap-1">
                             <DollarSign className="h-4 w-4" />
-                            {recommendation.job.salary_range}
+                            {recommendation.jobs.salary_range}
                           </div>
                         )}
                       </div>
                       <div className="flex items-center gap-2 mb-3">
-                        <Badge variant="secondary">{recommendation.job.job_type}</Badge>
+                        <Badge variant="secondary">{recommendation.jobs.job_type}</Badge>
                         <Badge variant="outline" className={getMatchScoreColor(recommendation.match_score)}>
                           {getMatchScoreBadge(recommendation.match_score)}
                         </Badge>
                       </div>
                     </div>
-                    <Button onClick={() => handleApply(recommendation.job.id)}>
+                    <Button onClick={() => handleApply(recommendation.jobs.id)}>
                       Apply Now
                     </Button>
                   </div>
@@ -293,7 +293,7 @@ export default function Recommendations() {
                 <CardContent>
                   <div className="space-y-4">
                     <p className="text-sm text-muted-foreground line-clamp-3">
-                      {recommendation.job.description}
+                      {recommendation.jobs.description}
                     </p>
                     
                     {recommendation.reasons.length > 0 && (
@@ -307,18 +307,18 @@ export default function Recommendations() {
                       </div>
                     )}
 
-                    {recommendation.job.requirements.length > 0 && (
+                    {recommendation.jobs.requirements && recommendation.jobs.requirements.length > 0 && (
                       <div>
                         <h4 className="font-medium mb-2">Key Requirements:</h4>
                         <div className="flex flex-wrap gap-1">
-                          {recommendation.job.requirements.slice(0, 5).map((req, index) => (
+                          {recommendation.jobs.requirements.slice(0, 5).map((req, index) => (
                             <Badge key={index} variant="outline" className="text-xs">
                               {req}
                             </Badge>
                           ))}
-                          {recommendation.job.requirements.length > 5 && (
+                          {recommendation.jobs.requirements.length > 5 && (
                             <Badge variant="outline" className="text-xs">
-                              +{recommendation.job.requirements.length - 5} more
+                              +{recommendation.jobs.requirements.length - 5} more
                             </Badge>
                           )}
                         </div>

@@ -2,9 +2,11 @@ import { ReactNode, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
-import { BrainCircuit, Home, Users, Settings, FileText, Menu, X } from "lucide-react";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { BrainCircuit, Home, FileText, Settings, Menu, Target, BookOpen, Puzzle, User, LogOut } from "lucide-react";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { ModeToggle } from "@/components/ui/mode-toggle";
+import { useAuth } from "@/hooks/useAuth";
 
 interface LayoutProps {
   children: ReactNode;
@@ -14,10 +16,16 @@ const Layout = ({ children }: LayoutProps) => {
   const location = useLocation();
   const isMobile = useIsMobile();
   const [isOpen, setIsOpen] = useState(false);
+  const { user, signOut, isAuthenticated } = useAuth();
 
   const navigation = [
     { name: "Home", href: "/", icon: Home },
     { name: "Jobs", href: "/jobs", icon: FileText },
+    ...(isAuthenticated ? [
+      { name: "Recommendations", href: "/recommendations", icon: Target },
+      { name: "Interview Prep", href: "/interview-prep", icon: BookOpen },
+      { name: "Integrations", href: "/integrations", icon: Puzzle },
+    ] : []),
     { name: "Admin", href: "/admin", icon: Settings },
   ];
 
@@ -55,8 +63,34 @@ const Layout = ({ children }: LayoutProps) => {
                 })}
               </nav>
               
-              {/* Theme Toggle */}
-              <ModeToggle />
+              {/* Auth Section */}
+              <div className="flex items-center space-x-2">
+                {isAuthenticated ? (
+                  <>
+                    <Button variant="ghost" size="sm" asChild>
+                      <Link to="/profile" className="flex items-center space-x-2">
+                        <Avatar className="h-6 w-6">
+                          <AvatarFallback className="text-xs">
+                            {user?.user_metadata?.full_name?.charAt(0) || user?.email?.charAt(0) || 'U'}
+                          </AvatarFallback>
+                        </Avatar>
+                        <span className="hidden lg:inline">Profile</span>
+                      </Link>
+                    </Button>
+                    <Button variant="outline" size="sm" onClick={signOut}>
+                      <LogOut className="h-4 w-4 mr-2" />
+                      Sign Out
+                    </Button>
+                  </>
+                ) : (
+                  <Button variant="default" size="sm" asChild>
+                    <Link to="/auth">Sign In</Link>
+                  </Button>
+                )}
+                
+                {/* Theme Toggle */}
+                <ModeToggle />
+              </div>
             </div>
 
             {/* Mobile Navigation */}
@@ -96,6 +130,28 @@ const Layout = ({ children }: LayoutProps) => {
                           </Button>
                         );
                       })}
+                      
+                      {/* Mobile Auth Section */}
+                      <div className="pt-4 border-t border-border/50 space-y-2">
+                        {isAuthenticated ? (
+                          <>
+                            <Button variant="ghost" size="sm" asChild className="justify-start">
+                              <Link to="/profile" className="flex items-center space-x-2" onClick={() => setIsOpen(false)}>
+                                <User className="h-4 w-4" />
+                                <span>Profile</span>
+                              </Link>
+                            </Button>
+                            <Button variant="outline" size="sm" onClick={() => { signOut(); setIsOpen(false); }} className="justify-start w-full">
+                              <LogOut className="h-4 w-4 mr-2" />
+                              Sign Out
+                            </Button>
+                          </>
+                        ) : (
+                          <Button variant="default" size="sm" asChild className="justify-start">
+                            <Link to="/auth" onClick={() => setIsOpen(false)}>Sign In</Link>
+                          </Button>
+                        )}
+                      </div>
                     </nav>
                   </SheetContent>
                 </Sheet>
