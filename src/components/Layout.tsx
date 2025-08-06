@@ -2,11 +2,12 @@ import { ReactNode, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import { BrainCircuit, Home, FileText, Settings, Menu, Target, BookOpen, Puzzle, User, LogOut, Building2, LayoutDashboard } from "lucide-react";
+import { BrainCircuit, Menu, Building2, FileText } from "lucide-react";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { ModeToggle } from "@/components/ui/mode-toggle";
 import { useAuth } from "@/hooks/useAuth";
+import SecuredNavigation from "@/components/navigation/SecuredNavigation";
+import PublicNavigation from "@/components/navigation/PublicNavigation";
 
 interface LayoutProps {
   children: ReactNode;
@@ -16,15 +17,12 @@ const Layout = ({ children }: LayoutProps) => {
   const location = useLocation();
   const isMobile = useIsMobile();
   const [isOpen, setIsOpen] = useState(false);
-  const { user, signOut, isAuthenticated } = useAuth();
+  const { isAuthenticated } = useAuth();
 
-  const navigation = [
+  // Simplified public navigation for desktop header
+  const publicNavigation = [
+    { name: "Jobs", href: "/jobs", icon: FileText },
     { name: "For Employers", href: "/employer-partnership", icon: Building2 },
-    ...(isAuthenticated ? [
-      { name: "Recommendations", href: "/recommendations", icon: Target },
-      { name: "Interview Prep", href: "/interview-prep", icon: BookOpen },
-      { name: "Integrations", href: "/integrations", icon: Puzzle },
-    ] : []),
   ];
 
   return (
@@ -40,62 +38,41 @@ const Layout = ({ children }: LayoutProps) => {
             
             {/* Desktop Navigation */}
             <div className="hidden md:flex items-center space-x-4">
-              <nav className="flex space-x-1">
-                {navigation.map((item) => {
-                  const Icon = item.icon;
-                  const isActive = location.pathname === item.href;
-                  return (
-                    <Button
-                      key={item.name}
-                      variant={isActive ? "default" : "ghost"}
-                      size="sm"
-                      asChild
-                      className="transition-all duration-200"
-                    >
-                      <Link to={item.href} className="flex items-center space-x-2">
-                        <Icon className="h-4 w-4" />
-                        <span>{item.name}</span>
-                      </Link>
-                    </Button>
-                  );
-                })}
-              </nav>
+              {/* Desktop Navigation - Simplified for non-authenticated users */}
+              {!isAuthenticated && (
+                <nav className="flex space-x-1">
+                  {publicNavigation.map((item) => {
+                    const Icon = item.icon;
+                    const isActive = location.pathname === item.href;
+                    return (
+                      <Button
+                        key={item.name}
+                        variant={isActive ? "default" : "ghost"}
+                        size="sm"
+                        asChild
+                        className="transition-all duration-200"
+                      >
+                        <Link to={item.href} className="flex items-center space-x-2">
+                          <Icon className="h-4 w-4" />
+                          <span>{item.name}</span>
+                        </Link>
+                      </Button>
+                    );
+                  })}
+                </nav>
+              )}
               
               {/* Auth Section */}
               <div className="flex items-center space-x-2">
                 {isAuthenticated ? (
-                  <>
-                    <Button variant="ghost" size="sm" asChild>
-                      <Link to="/dashboard" className="flex items-center space-x-2">
-                        <LayoutDashboard className="h-4 w-4" />
-                        <span className="hidden lg:inline">Dashboard</span>
-                      </Link>
-                    </Button>
-                    <Button variant="ghost" size="sm" asChild>
-                      <Link to="/admin" className="flex items-center space-x-2">
-                        <Settings className="h-4 w-4" />
-                        <span className="hidden lg:inline">Admin</span>
-                      </Link>
-                    </Button>
-                    <Button variant="ghost" size="sm" asChild>
-                      <Link to="/profile" className="flex items-center space-x-2">
-                        <Avatar className="h-6 w-6">
-                          <AvatarFallback className="text-xs">
-                            {user?.user_metadata?.full_name?.charAt(0) || user?.email?.charAt(0) || 'U'}
-                          </AvatarFallback>
-                        </Avatar>
-                        <span className="hidden lg:inline">Profile</span>
-                      </Link>
-                    </Button>
-                    <Button variant="outline" size="sm" onClick={signOut}>
-                      <LogOut className="h-4 w-4 mr-2" />
-                      Sign Out
-                    </Button>
-                  </>
+                  <Button variant="outline" size="sm" asChild>
+                    <Link to="/dashboard" className="flex items-center space-x-2">
+                      <span>Dashboard</span>
+                    </Link>
+                  </Button>
                 ) : (
                   <Button variant="default" size="sm" asChild>
                     <Link to="/auth" className="flex items-center space-x-2">
-                      <User className="h-4 w-4" />
                       <span>Sign In</span>
                     </Link>
                   </Button>
@@ -116,71 +93,25 @@ const Layout = ({ children }: LayoutProps) => {
                       <Menu className="h-5 w-5" />
                     </Button>
                   </SheetTrigger>
-                  <SheetContent side="right" className="w-64">
-                    <div className="flex items-center justify-between mb-6">
-                      <div className="flex items-center space-x-2">
-                        <BrainCircuit className="h-6 w-6 text-primary" />
-                        <span className="text-lg font-bold text-foreground">AI Apply</span>
+                  <SheetContent side="right" className="w-80 p-0">
+                    <div className="flex flex-col h-full">
+                      {/* Header */}
+                      <div className="flex items-center justify-between p-6 border-b">
+                        <div className="flex items-center space-x-2">
+                          <BrainCircuit className="h-6 w-6 text-primary" />
+                          <span className="text-lg font-bold text-foreground">AI Apply</span>
+                        </div>
                       </div>
-                    </div>
-                    <nav className="flex flex-col space-y-2">
-                      {navigation.map((item) => {
-                        const Icon = item.icon;
-                        const isActive = location.pathname === item.href;
-                        return (
-                          <Button
-                            key={item.name}
-                            variant={isActive ? "default" : "ghost"}
-                            size="sm"
-                            asChild
-                            className="justify-start transition-all duration-200"
-                            onClick={() => setIsOpen(false)}
-                          >
-                            <Link to={item.href} className="flex items-center space-x-2">
-                              <Icon className="h-4 w-4" />
-                              <span>{item.name}</span>
-                            </Link>
-                          </Button>
-                        );
-                      })}
                       
-                      {/* Mobile Auth Section */}
-                      <div className="pt-4 border-t border-border/50 space-y-2">
+                      {/* Navigation Content */}
+                      <div className="flex-1 overflow-y-auto p-6">
                         {isAuthenticated ? (
-                          <>
-                            <Button variant="ghost" size="sm" asChild className="justify-start">
-                              <Link to="/dashboard" className="flex items-center space-x-2" onClick={() => setIsOpen(false)}>
-                                <LayoutDashboard className="h-4 w-4" />
-                                <span>Dashboard</span>
-                              </Link>
-                            </Button>
-                            <Button variant="ghost" size="sm" asChild className="justify-start">
-                              <Link to="/admin" className="flex items-center space-x-2" onClick={() => setIsOpen(false)}>
-                                <Settings className="h-4 w-4" />
-                                <span>Admin</span>
-                              </Link>
-                            </Button>
-                            <Button variant="ghost" size="sm" asChild className="justify-start">
-                              <Link to="/profile" className="flex items-center space-x-2" onClick={() => setIsOpen(false)}>
-                                <User className="h-4 w-4" />
-                                <span>Profile</span>
-                              </Link>
-                            </Button>
-                            <Button variant="outline" size="sm" onClick={() => { signOut(); setIsOpen(false); }} className="justify-start w-full">
-                              <LogOut className="h-4 w-4 mr-2" />
-                              Sign Out
-                            </Button>
-                          </>
+                          <SecuredNavigation isMobile onNavigate={() => setIsOpen(false)} />
                         ) : (
-                          <Button variant="default" size="sm" asChild className="justify-start w-full">
-                            <Link to="/auth" className="flex items-center space-x-2" onClick={() => setIsOpen(false)}>
-                              <User className="h-4 w-4" />
-                              <span>Sign In</span>
-                            </Link>
-                          </Button>
+                          <PublicNavigation isMobile onNavigate={() => setIsOpen(false)} />
                         )}
                       </div>
-                    </nav>
+                    </div>
                   </SheetContent>
                 </Sheet>
               </div>
