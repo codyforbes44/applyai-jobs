@@ -36,7 +36,7 @@ const NotFound = () => {
             <Button asChild size="lg" className="w-full bg-gradient-to-r from-primary to-secondary hover:from-primary/90 hover:to-secondary/90">
               <Link to="/" className="flex items-center gap-2">
                 <Home className="h-5 w-5" />
-                Return to AI Recruit Home
+                Return to AI Apply Home
               </Link>
             </Button>
           </CardContent>

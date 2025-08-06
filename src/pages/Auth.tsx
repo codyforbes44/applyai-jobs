@@ -187,7 +187,7 @@ export default function Auth() {
                 <User className="h-8 w-8 text-primary" />
               </div>
             </div>
-            <h1 className="text-2xl font-bold text-foreground">Welcome to AI Recruit</h1>
+            <h1 className="text-2xl font-bold text-foreground">Welcome to AI Apply</h1>
             <p className="text-muted-foreground mt-2">Sign in to access your account</p>
           </div>
 

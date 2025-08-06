@@ -37,7 +37,7 @@ const Layout = ({ children }: LayoutProps) => {
           <div className="flex justify-between items-center h-16">
             <Link to="/" className="flex items-center space-x-2">
               <BrainCircuit className="h-6 w-6 sm:h-8 sm:w-8 text-primary" />
-              <span className="text-lg sm:text-xl font-bold text-foreground">AI Recruit</span>
+              <span className="text-lg sm:text-xl font-bold text-foreground">AI Apply</span>
             </Link>
             
             {/* Desktop Navigation */}
@@ -107,7 +107,7 @@ const Layout = ({ children }: LayoutProps) => {
                     <div className="flex items-center justify-between mb-6">
                       <div className="flex items-center space-x-2">
                         <BrainCircuit className="h-6 w-6 text-primary" />
-                        <span className="text-lg font-bold text-foreground">AI Recruit</span>
+                        <span className="text-lg font-bold text-foreground">AI Apply</span>
                       </div>
                     </div>
                     <nav className="flex flex-col space-y-2">
@@ -170,7 +170,7 @@ const Layout = ({ children }: LayoutProps) => {
       <footer className="bg-secondary/10 border-t border-border/50 mt-auto">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
           <div className="text-center text-sm text-muted-foreground">
-            <p>&copy; 2024 AI Recruit. Revolutionizing hiring with AI-powered interviews by Ʒʙɪ.</p>
+            <p>&copy; 2024 AI Apply. Revolutionizing hiring with AI-powered interviews by Ʒʙɪ.</p>
           </div>
         </div>
       </footer>
