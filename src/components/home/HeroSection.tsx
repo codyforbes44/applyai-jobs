@@ -29,7 +29,7 @@ export const HeroSection = () => {
           <h1 className="text-4xl sm:text-5xl md:text-6xl font-bold text-foreground mb-6 leading-tight">
             The Future of Hiring is
             <span className="bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent block">
-              AI-Powered Interviews
+              AI-Powered by AI Apply
             </span>
           </h1>
           <p className="text-xl text-muted-foreground max-w-3xl mx-auto mb-4">
