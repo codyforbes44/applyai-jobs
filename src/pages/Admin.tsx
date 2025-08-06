@@ -16,8 +16,9 @@ import { MobileAdminDashboard } from "@/components/admin/MobileAdminDashboard";
 import { MobileAdminSection } from "@/components/admin/MobileAdminSection";
 import { MobileAISettingsManager } from "@/components/admin/MobileAISettingsManager";
 import { MobileAnalyticsOverview } from "@/components/admin/MobileAnalyticsOverview";
+import ApplicationsManager from "@/components/admin/ApplicationsManager";
 import UserManager from "@/components/admin/UserManager";
-import { Settings, Briefcase, Zap, Database, BarChart3, Brain, Webhook, Cog, Users } from "lucide-react";
+import { Settings, Briefcase, Zap, Database, BarChart3, Brain, Webhook, Cog, Users, FileCheck } from "lucide-react";
 import { CardDescription } from "@/components/ui/card";
 
 const Admin = () => {
@@ -127,9 +128,9 @@ const Admin = () => {
               <Zap className="h-4 w-4" />
               <span className="hidden sm:inline">Webhooks</span>
             </TabsTrigger>
-            <TabsTrigger value="webhook-analytics" className="flex items-center gap-2">
-              <Webhook className="h-4 w-4" />
-              <span className="hidden sm:inline">Analytics</span>
+            <TabsTrigger value="applications" className="flex items-center gap-2">
+              <FileCheck className="h-4 w-4" />
+              <span className="hidden sm:inline">Applications</span>
             </TabsTrigger>
             <TabsTrigger value="advanced" className="flex items-center gap-2">
               <Cog className="h-4 w-4" />
@@ -161,8 +162,8 @@ const Admin = () => {
             <ZapierWebhooksManager />
           </TabsContent>
 
-          <TabsContent value="webhook-analytics" className="space-y-6">
-            <AdvancedWebhookAnalytics />
+          <TabsContent value="applications" className="space-y-6">
+            <ApplicationsManager />
           </TabsContent>
 
           <TabsContent value="advanced" className="space-y-6">
