@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
-import { Search, MapPin, Sparkles, ArrowRight, Play, PhoneOff, Mic, Volume2, Zap } from "lucide-react";
+import { Search, MapPin, Sparkles, ArrowRight, Play, PhoneOff, Mic, Volume2, Zap, Phone } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useDemo } from "@/hooks/useDemo";
 import { useIsMobile } from "@/hooks/use-mobile";
@@ -64,6 +64,22 @@ export const MobileHeroSection = () => {
               className="pl-10 h-11 text-sm"
               onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
             />
+          </div>
+          
+          {/* Voice Alternative */}
+          <div className="text-center py-3 border-t border-border/30">
+            <p className="text-xs text-muted-foreground mb-2">
+              Or search by voice
+            </p>
+            <Button 
+              variant="outline"
+              size="sm"
+              onClick={() => window.location.href = 'tel:+14782427759'}
+              className="h-9 px-4 text-xs"
+            >
+              <Phone className="h-3 w-3 mr-2" />
+              Call 478-AI-APPLY
+            </Button>
           </div>
         </div>
 

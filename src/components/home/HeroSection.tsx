@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
-import { Search, MapPin, Sparkles, ArrowRight, Play, PhoneOff, Mic, Volume2 } from "lucide-react";
+import { Search, MapPin, Sparkles, ArrowRight, Play, PhoneOff, Mic, Volume2, Phone } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useDemo } from "@/hooks/useDemo";
 
@@ -149,6 +149,24 @@ export const HeroSection = () => {
                   Start AI Interview
                   <ArrowRight className="h-5 w-5 ml-2" />
                 </Button>
+              </div>
+              
+              {/* Voice Alternative */}
+              <div className="mt-4 pt-4 border-t border-border/50">
+                <div className="text-center">
+                  <p className="text-sm text-muted-foreground mb-2">
+                    Prefer to search by voice?
+                  </p>
+                  <Button 
+                    variant="outline"
+                    size="sm"
+                    onClick={() => window.location.href = 'tel:+14782427759'}
+                    className="text-sm"
+                  >
+                    <Phone className="h-4 w-4 mr-2" />
+                    Call 1-478-AI-APPLY
+                  </Button>
+                </div>
               </div>
             </CardContent>
           </Card>
