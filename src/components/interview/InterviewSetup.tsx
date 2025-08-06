@@ -106,7 +106,7 @@ export const InterviewSetup = ({
           <Button 
             size="lg" 
             variant="gradient"
-            onClick={() => window.location.href = 'tel:+14782427759'}
+            onClick={onStartInterview}
             className="px-8"
           >
             Start AI Interview
