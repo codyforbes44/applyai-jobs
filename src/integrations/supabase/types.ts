@@ -454,6 +454,7 @@ export type Database = {
           full_name: string | null
           id: string
           preferred_location: string | null
+          role: string | null
           role_preferences: string[] | null
           skills: string[] | null
           updated_at: string
@@ -469,6 +470,7 @@ export type Database = {
           full_name?: string | null
           id?: string
           preferred_location?: string | null
+          role?: string | null
           role_preferences?: string[] | null
           skills?: string[] | null
           updated_at?: string
@@ -484,6 +486,7 @@ export type Database = {
           full_name?: string | null
           id?: string
           preferred_location?: string | null
+          role?: string | null
           role_preferences?: string[] | null
           skills?: string[] | null
           updated_at?: string
@@ -631,7 +634,14 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      get_user_role: {
+        Args: { user_id: string }
+        Returns: string
+      }
+      has_role: {
+        Args: { required_role: string }
+        Returns: boolean
+      }
     }
     Enums: {
       [_ in never]: never
