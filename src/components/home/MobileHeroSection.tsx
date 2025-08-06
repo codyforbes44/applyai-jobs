@@ -38,9 +38,15 @@ export const MobileHeroSection = () => {
               Start AI Interviews
             </span>
           </h1>
-          <p className="text-sm text-muted-foreground mb-6 px-2">
+          <p className="text-sm text-muted-foreground mb-4 px-2">
             Experience instant voice interviews with AI. Available 24/7 with real-time feedback.
           </p>
+          <div className="bg-accent/20 rounded-lg p-3 mx-2 mb-6">
+            <p className="text-xs text-muted-foreground">
+              <strong>How it works:</strong> Apply to platform jobs and details are shared with our recruiting agent. 
+              Use "search by voice" for instant matching to relevant positions.
+            </p>
+          </div>
         </div>
 
         {/* Quick Actions */}

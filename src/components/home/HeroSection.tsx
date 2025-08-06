@@ -32,10 +32,16 @@ export const HeroSection = () => {
               AI-Powered Interviews
             </span>
           </h1>
-          <p className="text-xl text-muted-foreground max-w-3xl mx-auto mb-8">
+          <p className="text-xl text-muted-foreground max-w-3xl mx-auto mb-4">
             Experience instant AI interviews with voice technology, real-time analysis, and bias-free evaluation. 
             Skip traditional applications and connect directly with opportunities.
           </p>
+          <div className="bg-accent/20 rounded-lg p-4 max-w-2xl mx-auto mb-8">
+            <p className="text-sm text-muted-foreground">
+              <strong>How it works:</strong> When you apply to jobs on our platform, job details are automatically provided to our recruiting agent. 
+              Choose "search by voice" to be instantly matched with relevant available positions based on your conversation.
+            </p>
+          </div>
           
         </div>
 
