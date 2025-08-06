@@ -26,7 +26,6 @@ const Layout = ({ children }: LayoutProps) => {
       { name: "Interview Prep", href: "/interview-prep", icon: BookOpen },
       { name: "Integrations", href: "/integrations", icon: Puzzle },
     ] : []),
-    { name: "Admin", href: "/admin", icon: Settings },
   ];
 
   return (
