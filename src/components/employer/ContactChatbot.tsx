@@ -23,7 +23,7 @@ export const ContactChatbot = ({ onClose }: ContactChatbotProps) => {
     {
       id: '1',
       role: 'assistant',
-      content: "Hello! I'm here to help you learn about our employer partnership program. I'll collect some basic information to connect you with the right team member. What's your name and company?",
+      content: "Hello! 👋 I'm here to help you learn about our employer partnership program. I'll collect some basic information to connect you with the right team member. \n\nTo get started, could you please share your name and company?",
       timestamp: new Date()
     }
   ]);
@@ -73,48 +73,128 @@ export const ContactChatbot = ({ onClose }: ContactChatbotProps) => {
     return phoneRegex.test(phone) && phone.replace(/\D/g, '').length >= 10;
   };
 
+  // Enhanced information extraction with better NLP
   const extractContactInfo = (userMessage: string, currentInfo: typeof contactInfo) => {
     const sanitizedMessage = sanitizeInput(userMessage);
+    const lowerMessage = sanitizedMessage.toLowerCase();
     
-    const emailRegex = /\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Z|a-z]{2,}\b/;
-    const phoneRegex = /\b\d{3}[-.]?\d{3}[-.]?\d{4}\b/;
+    // Enhanced email extraction
+    const emailRegex = /\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Z|a-z]{2,}\b/g;
+    const phoneRegex = /(?:\+1[-.\s]?)?\(?([0-9]{3})\)?[-.\s]?([0-9]{3})[-.\s]?([0-9]{4})/g;
     
-    const emailMatch = sanitizedMessage.match(emailRegex)?.[0];
-    const phoneMatch = sanitizedMessage.match(phoneRegex)?.[0];
+    const emailMatches = sanitizedMessage.match(emailRegex);
+    const phoneMatches = sanitizedMessage.match(phoneRegex);
     
     // Validate extracted data
-    const email = emailMatch && validateEmail(emailMatch) ? emailMatch : undefined;
-    const phone = phoneMatch && validatePhone(phoneMatch) ? phoneMatch : undefined;
+    const email = emailMatches?.find(e => validateEmail(e));
+    const phone = phoneMatches?.find(p => validatePhone(p));
     
-    // Extract name and company from message context
+    // Enhanced name extraction patterns
     const namePatterns = [
-      /(?:my name is|i'm|i am|name['']?s?)\s+([a-zA-Z\s]{2,30})/i,
-      /^([a-zA-Z\s]{2,30})\s+(?:from|at|with)/i
+      /(?:my name is|i'm|i am|name['']?s?|call me)\s+([a-zA-Z\s]{2,40})/i,
+      /^([a-zA-Z\s]{2,40})\s+(?:from|at|with|here)/i,
+      /hi\s+(?:i'm\s+)?([a-zA-Z\s]{2,40})/i,
+      /(?:this is|it's)\s+([a-zA-Z\s]{2,40})/i
     ];
     
+    // Enhanced company extraction patterns
     const companyPatterns = [
-      /(?:company is|work at|from|with)\s+([a-zA-Z0-9\s&.-]{2,50})/i,
-      /(?:at|from)\s+([a-zA-Z0-9\s&.-]{2,50})$/i
+      /(?:company is|work at|from|with|at|for)\s+([a-zA-Z0-9\s&.,-]{2,60})/i,
+      /(?:i work at|employed at|representing)\s+([a-zA-Z0-9\s&.,-]{2,60})/i,
+      /(?:i'm from|coming from)\s+([a-zA-Z0-9\s&.,-]{2,60})/i
     ];
+
+    // Job volume extraction
+    const volumePatterns = [
+      /(?:hire|hiring|recruit|recruiting)\s+(?:about\s+)?(\d+)\s*(?:people|positions|roles|candidates|employees)?(?:\s+per\s+month)?/i,
+      /(\d+)\s*(?:hires?|positions?|roles?|openings?)\s*(?:per\s+month|monthly|a\s+month)/i,
+      /(?:monthly\s+hiring\s+volume|hiring\s+\d+|need\s+to\s+fill)\s*(?:is\s+)?(\d+)/i,
+      /(?:around|about|approximately)\s+(\d+)\s*(?:hires?|positions?)/i
+    ];
+
+    // Industry extraction
+    const industryKeywords = {
+      'technology': ['tech', 'software', 'it', 'saas', 'technology', 'startup', 'ai', 'fintech'],
+      'healthcare': ['healthcare', 'medical', 'hospital', 'pharma', 'biotech', 'health'],
+      'finance': ['finance', 'banking', 'investment', 'insurance', 'financial'],
+      'retail': ['retail', 'ecommerce', 'e-commerce', 'shopping', 'consumer'],
+      'manufacturing': ['manufacturing', 'production', 'factory', 'industrial'],
+      'education': ['education', 'school', 'university', 'academic', 'learning'],
+      'consulting': ['consulting', 'advisory', 'professional services'],
+      'real estate': ['real estate', 'property', 'construction', 'development']
+    };
     
     let extractedName = currentInfo.name;
     let extractedCompany = currentInfo.company;
+    let extractedVolume = currentInfo.jobVolume;
+    let extractedIndustry = currentInfo.industry;
     
+    // Extract name
     if (!extractedName) {
       for (const pattern of namePatterns) {
         const match = sanitizedMessage.match(pattern);
-        if (match?.[1] && match[1].trim().length > 1) {
-          extractedName = match[1].trim();
-          break;
+        if (match?.[1]) {
+          const nameCandidate = match[1].trim();
+          // Filter out common non-names
+          if (!['company', 'from', 'with', 'at', 'here', 'looking', 'interested'].includes(nameCandidate.toLowerCase())) {
+            extractedName = nameCandidate;
+            break;
+          }
         }
       }
     }
     
+    // Extract company
     if (!extractedCompany) {
       for (const pattern of companyPatterns) {
         const match = sanitizedMessage.match(pattern);
-        if (match?.[1] && match[1].trim().length > 1) {
-          extractedCompany = match[1].trim();
+        if (match?.[1]) {
+          const companyCandidate = match[1].trim();
+          // Clean up common suffixes and prefixes
+          const cleanCompany = companyCandidate
+            .replace(/\b(inc|llc|corp|corporation|ltd|limited|co|company)\b\.?/gi, '')
+            .trim();
+          if (cleanCompany.length > 1) {
+            extractedCompany = cleanCompany;
+            break;
+          }
+        }
+      }
+    }
+
+    // Extract job volume
+    if (!extractedVolume) {
+      for (const pattern of volumePatterns) {
+        const match = sanitizedMessage.match(pattern);
+        if (match?.[1]) {
+          const volume = parseInt(match[1]);
+          if (volume > 0 && volume < 10000) { // Reasonable range
+            extractedVolume = `${volume} positions per month`;
+            break;
+          }
+        }
+      }
+      
+      // Handle text-based numbers
+      const textNumbers = {
+        'one': 1, 'two': 2, 'three': 3, 'four': 4, 'five': 5,
+        'six': 6, 'seven': 7, 'eight': 8, 'nine': 9, 'ten': 10,
+        'few': '3-5', 'several': '5-10', 'many': '10+'
+      };
+      
+      for (const [text, num] of Object.entries(textNumbers)) {
+        if (lowerMessage.includes(text) && (lowerMessage.includes('hire') || lowerMessage.includes('position'))) {
+          extractedVolume = `${num} positions per month`;
+          break;
+        }
+      }
+    }
+
+    // Extract industry
+    if (!extractedIndustry) {
+      for (const [industry, keywords] of Object.entries(industryKeywords)) {
+        if (keywords.some(keyword => lowerMessage.includes(keyword))) {
+          extractedIndustry = industry;
           break;
         }
       }
@@ -125,46 +205,82 @@ export const ContactChatbot = ({ onClose }: ContactChatbotProps) => {
       ...(extractedName && { name: extractedName }),
       ...(extractedCompany && { company: extractedCompany }),
       ...(email && { email }),
-      ...(phone && { phone })
+      ...(phone && { phone }),
+      ...(extractedVolume && { jobVolume: extractedVolume }),
+      ...(extractedIndustry && { industry: extractedIndustry })
     };
   };
 
+  // Enhanced response generation with better conversation flow
   const generateResponse = async (userMessage: string) => {
     const updatedInfo = extractContactInfo(userMessage, contactInfo);
     setContactInfo(updatedInfo);
 
-    // Simple conversation flow based on collected information
-    if (!updatedInfo.name && !updatedInfo.company) {
-      return "Thank you! Could you please provide your full name and company name so I can personalize our conversation?";
-    } else if (!updatedInfo.email) {
-      return `Nice to meet you${updatedInfo.name ? `, ${updatedInfo.name}` : ''}! What's the best email address to reach you at?`;
-    } else if (!updatedInfo.phone) {
-      return "Great! Could you also share your phone number for follow-up calls?";
-    } else if (!updatedInfo.jobVolume) {
-      return "Perfect! How many positions do you typically hire for per month? This helps us recommend the right partnership tier.";
-    } else if (!updatedInfo.industry) {
-      return "Almost done! What industry is your company in? This helps us provide relevant case studies.";
-    } else {
-      // All info collected, provide summary and next steps
+    // Check what information we have and what we still need
+    const missingInfo = [];
+    if (!updatedInfo.name) missingInfo.push('name');
+    if (!updatedInfo.company) missingInfo.push('company');
+    if (!updatedInfo.email) missingInfo.push('email');
+    if (!updatedInfo.phone) missingInfo.push('phone');
+    if (!updatedInfo.jobVolume) missingInfo.push('hiring volume');
+    if (!updatedInfo.industry) missingInfo.push('industry');
+
+    // Acknowledge what we received and ask for what we need
+    let response = '';
+    
+    // If we just received some info, acknowledge it
+    const newInfo = [];
+    if (updatedInfo.name && updatedInfo.name !== contactInfo.name) newInfo.push(`name (${updatedInfo.name})`);
+    if (updatedInfo.company && updatedInfo.company !== contactInfo.company) newInfo.push(`company (${updatedInfo.company})`);
+    if (updatedInfo.email && updatedInfo.email !== contactInfo.email) newInfo.push(`email (${updatedInfo.email})`);
+    if (updatedInfo.phone && updatedInfo.phone !== contactInfo.phone) newInfo.push(`phone (${updatedInfo.phone})`);
+    if (updatedInfo.jobVolume && updatedInfo.jobVolume !== contactInfo.jobVolume) newInfo.push(`hiring volume (${updatedInfo.jobVolume})`);
+    if (updatedInfo.industry && updatedInfo.industry !== contactInfo.industry) newInfo.push(`industry (${updatedInfo.industry})`);
+
+    if (newInfo.length > 0) {
+      response += `Great! I've got your ${newInfo.join(', ')}. `;
+    }
+
+    // Generate appropriate next question based on what's missing
+    if (missingInfo.length === 0) {
+      // All info collected
       setTimeout(() => {
         toast.success("Contact information collected successfully!");
         onClose();
       }, 3000);
       
-      return `Thank you for providing all the information! Here's what I've collected:
-      
+      return `Perfect! I have all the information I need. Here's what I've collected:
+
 📝 **Contact Summary:**
-• Name: ${updatedInfo.name}
-• Company: ${updatedInfo.company}
-• Email: ${updatedInfo.email}
-• Phone: ${updatedInfo.phone}
-• Monthly hiring volume: ${updatedInfo.jobVolume}
-• Industry: ${updatedInfo.industry}
+• **Name:** ${updatedInfo.name}
+• **Company:** ${updatedInfo.company}
+• **Email:** ${updatedInfo.email}
+• **Phone:** ${updatedInfo.phone}
+• **Monthly hiring volume:** ${updatedInfo.jobVolume}
+• **Industry:** ${updatedInfo.industry}
 
 Our partnership team will reach out within 24 hours to discuss how AI Apply can transform your hiring process. We'll provide you with a custom demo and pricing based on your specific needs.
 
-Is there anything specific about our platform you'd like to know more about?`;
+Thank you for your interest in partnering with us! 🚀`;
+    } else if (missingInfo.length === 6) {
+      // First interaction - be welcoming
+      return "Thank you for your interest in our employer partnership program! To help connect you with the right team member, could you please share your name and company?";
+    } else {
+      // Ask for the next most important missing info
+      if (!updatedInfo.name || !updatedInfo.company) {
+        return response + "Could you please provide your full name and company name?";
+      } else if (!updatedInfo.email) {
+        return response + `Nice to meet you, ${updatedInfo.name}! What's the best email address to reach you at?`;
+      } else if (!updatedInfo.phone) {
+        return response + "Great! Could you also share your phone number for follow-up calls?";
+      } else if (!updatedInfo.jobVolume) {
+        return response + "Perfect! How many positions do you typically hire for per month? This helps us recommend the right partnership tier.";
+      } else if (!updatedInfo.industry) {
+        return response + "Almost done! What industry is your company in? This helps us provide relevant case studies and examples.";
+      }
     }
+    
+    return response + "Is there anything else you'd like to share about your hiring needs?";
   };
 
   const handleSendMessage = async () => {
@@ -301,7 +417,11 @@ Is there anything specific about our platform you'd like to know more about?`;
               {Object.entries(contactInfo).map(([key, value]) => 
                 value && (
                   <Badge key={key} variant="secondary" className="text-xs">
-                    {key}: {value}
+                    <span className="capitalize">{key.replace(/([A-Z])/g, ' $1').trim()}</span>: {
+                      key === 'email' ? value.slice(0, 20) + (value.length > 20 ? '...' : '') : 
+                      key === 'phone' ? value.slice(0, 15) + (value.length > 15 ? '...' : '') :
+                      value.slice(0, 30) + (value.length > 30 ? '...' : '')
+                    }
                   </Badge>
                 )
               )}
