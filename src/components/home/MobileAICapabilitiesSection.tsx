@@ -38,26 +38,30 @@ export const MobileAICapabilitiesSection = () => {
   ];
 
   return (
-    <section className="py-8 bg-accent/20">
+    <section className="py-12 bg-gradient-to-br from-accent/20 via-muted/10 to-primary/5">
       <div className="px-4">
-        <div className="text-center mb-6">
-          <h2 className="text-xl font-bold mb-2">Powered by Advanced AI</h2>
-          <p className="text-sm text-muted-foreground">
+        <div className="text-center mb-8 animate-fade-in">
+          <h2 className="text-2xl font-bold mb-3 animate-fade-in-up">Powered by Advanced AI</h2>
+          <p className="text-base text-muted-foreground leading-relaxed animate-slide-in-left">
             Next-generation interview technology
           </p>
         </div>
         
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-2 gap-4">
           {aiCapabilities.map((capability, index) => (
-            <Card key={index} className="border-0 bg-background/80 hover:bg-background transition-colors">
-              <CardContent className="p-4">
+            <Card 
+              key={index} 
+              className="border-0 bg-background/90 backdrop-blur-md hover:bg-background hover:shadow-lg hover:scale-105 transition-all duration-300 rounded-2xl animate-scale-in"
+              style={{ animationDelay: `${index * 0.1}s` }}
+            >
+              <CardContent className="p-6">
                 <div className="text-center">
-                  <div className="w-10 h-10 bg-primary/10 rounded-full flex items-center justify-center mb-2 mx-auto">
-                    <capability.icon className="h-5 w-5 text-primary" />
+                  <div className="w-12 h-12 bg-primary/10 rounded-full flex items-center justify-center mb-3 mx-auto">
+                    <capability.icon className="h-6 w-6 text-primary" />
                   </div>
-                  <h3 className="font-semibold text-sm mb-1">{capability.title}</h3>
-                  <p className="text-xs text-muted-foreground mb-2 leading-relaxed">{capability.description}</p>
-                  <Badge variant="secondary" className="text-xs py-0 px-2">{capability.feature}</Badge>
+                  <h3 className="font-semibold text-sm mb-2">{capability.title}</h3>
+                  <p className="text-xs text-muted-foreground mb-3 leading-relaxed">{capability.description}</p>
+                  <Badge variant="secondary" className="text-xs py-1 px-3 bg-primary/10 text-primary border-primary/20">{capability.feature}</Badge>
                 </div>
               </CardContent>
             </Card>

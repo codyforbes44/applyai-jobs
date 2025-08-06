@@ -31,28 +31,32 @@ export const MobileIndustryStatsSection = () => {
   ];
 
   return (
-    <section className="py-8 bg-gradient-to-r from-primary/5 to-secondary/5">
+    <section className="py-12 bg-gradient-to-br from-primary/5 via-accent/10 to-secondary/5">
       <div className="px-4">
-        <div className="text-center mb-6">
-          <Badge variant="outline" className="mb-2 px-3 py-1 text-xs">
+        <div className="text-center mb-8 animate-fade-in">
+          <Badge variant="outline" className="mb-4 px-4 py-2 text-sm border-primary/30 bg-primary/5">
             Trusted Globally
           </Badge>
-          <h2 className="text-xl font-bold mb-2">Transforming Hiring Worldwide</h2>
-          <p className="text-sm text-muted-foreground">
+          <h2 className="text-2xl font-bold mb-3 animate-fade-in-up">Transforming Hiring Worldwide</h2>
+          <p className="text-base text-muted-foreground leading-relaxed animate-slide-in-left">
             Join thousands of companies revolutionizing their hiring process
           </p>
         </div>
         
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-2 gap-4">
           {stats.map((stat, index) => (
-            <Card key={index} className="border-0 bg-background/60 backdrop-blur-sm text-center">
-              <CardContent className="p-4">
-                <div className="w-8 h-8 bg-primary/10 rounded-full flex items-center justify-center mb-2 mx-auto">
-                  <stat.icon className="h-4 w-4 text-primary" />
+            <Card 
+              key={index} 
+              className="border-0 bg-background/80 backdrop-blur-md text-center rounded-2xl hover:shadow-lg hover:scale-105 transition-all duration-300 animate-scale-in"
+              style={{ animationDelay: `${index * 0.1}s` }}
+            >
+              <CardContent className="p-6">
+                <div className="w-12 h-12 bg-primary/10 rounded-full flex items-center justify-center mb-3 mx-auto">
+                  <stat.icon className="h-6 w-6 text-primary" />
                 </div>
-                <div className="text-2xl font-bold text-primary mb-1">{stat.value}</div>
-                <div className="text-xs font-medium mb-1">{stat.label}</div>
-                <div className="text-xs text-muted-foreground leading-tight">{stat.description}</div>
+                <div className="text-3xl font-bold text-primary mb-2">{stat.value}</div>
+                <div className="text-sm font-semibold mb-2">{stat.label}</div>
+                <div className="text-xs text-muted-foreground leading-relaxed">{stat.description}</div>
               </CardContent>
             </Card>
           ))}
