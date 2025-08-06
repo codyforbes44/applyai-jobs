@@ -119,7 +119,7 @@ export const MobileInterviewSetup = ({
           Start AI Interview
         </Button>
         <p className="text-xs text-center text-muted-foreground">
-          The interview will begin immediately after you tap start
+          You'll receive a call at +14782427759 when the interview starts
         </p>
       </div>
     </div>
