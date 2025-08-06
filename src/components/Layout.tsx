@@ -3,7 +3,7 @@ import { Link, useLocation } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import { BrainCircuit, Home, FileText, Settings, Menu, Target, BookOpen, Puzzle, User, LogOut, Building2 } from "lucide-react";
+import { BrainCircuit, Home, FileText, Settings, Menu, Target, BookOpen, Puzzle, User, LogOut, Building2, LayoutDashboard } from "lucide-react";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { ModeToggle } from "@/components/ui/mode-toggle";
 import { useAuth } from "@/hooks/useAuth";
@@ -65,6 +65,12 @@ const Layout = ({ children }: LayoutProps) => {
               <div className="flex items-center space-x-2">
                 {isAuthenticated ? (
                   <>
+                    <Button variant="ghost" size="sm" asChild>
+                      <Link to="/dashboard" className="flex items-center space-x-2">
+                        <LayoutDashboard className="h-4 w-4" />
+                        <span className="hidden lg:inline">Dashboard</span>
+                      </Link>
+                    </Button>
                     <Button variant="ghost" size="sm" asChild>
                       <Link to="/admin" className="flex items-center space-x-2">
                         <Settings className="h-4 w-4" />
@@ -142,6 +148,12 @@ const Layout = ({ children }: LayoutProps) => {
                       <div className="pt-4 border-t border-border/50 space-y-2">
                         {isAuthenticated ? (
                           <>
+                            <Button variant="ghost" size="sm" asChild className="justify-start">
+                              <Link to="/dashboard" className="flex items-center space-x-2" onClick={() => setIsOpen(false)}>
+                                <LayoutDashboard className="h-4 w-4" />
+                                <span>Dashboard</span>
+                              </Link>
+                            </Button>
                             <Button variant="ghost" size="sm" asChild className="justify-start">
                               <Link to="/admin" className="flex items-center space-x-2" onClick={() => setIsOpen(false)}>
                                 <Settings className="h-4 w-4" />
