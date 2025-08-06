@@ -19,8 +19,6 @@ const Layout = ({ children }: LayoutProps) => {
   const { user, signOut, isAuthenticated } = useAuth();
 
   const navigation = [
-    ...(location.pathname !== "/" ? [{ name: "Home", href: "/", icon: Home }] : []),
-    { name: "Jobs", href: "/jobs", icon: FileText },
     { name: "For Employers", href: "/employer-partnership", icon: Building2 },
     ...(isAuthenticated ? [
       { name: "Recommendations", href: "/recommendations", icon: Target },
