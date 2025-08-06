@@ -17,6 +17,7 @@ import InterviewPrep from "./pages/InterviewPrep";
 import Integrations from "./pages/Integrations";
 import Admin from "./pages/Admin";
 import InterviewComplete from "./pages/InterviewComplete";
+import EmployerPartnership from "./pages/EmployerPartnership";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -45,6 +46,7 @@ const App = () => (
           <Route path="/interview-prep" element={<InterviewPrep />} />
           <Route path="/integrations" element={<Integrations />} />
           <Route path="/admin" element={<Admin />} />
+          <Route path="/employer-partnership" element={<EmployerPartnership />} />
           <Route path="/interview-complete" element={<InterviewComplete />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />

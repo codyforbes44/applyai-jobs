@@ -3,7 +3,7 @@ import { Link, useLocation } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import { BrainCircuit, Home, FileText, Settings, Menu, Target, BookOpen, Puzzle, User, LogOut } from "lucide-react";
+import { BrainCircuit, Home, FileText, Settings, Menu, Target, BookOpen, Puzzle, User, LogOut, Building2 } from "lucide-react";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { ModeToggle } from "@/components/ui/mode-toggle";
 import { useAuth } from "@/hooks/useAuth";
@@ -21,6 +21,7 @@ const Layout = ({ children }: LayoutProps) => {
   const navigation = [
     { name: "Home", href: "/", icon: Home },
     { name: "Jobs", href: "/jobs", icon: FileText },
+    { name: "For Employers", href: "/employer-partnership", icon: Building2 },
     ...(isAuthenticated ? [
       { name: "Recommendations", href: "/recommendations", icon: Target },
       { name: "Interview Prep", href: "/interview-prep", icon: BookOpen },
