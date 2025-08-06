@@ -63,7 +63,7 @@ const Layout = ({ children }: LayoutProps) => {
               
               {/* Auth Section */}
               <div className="flex items-center space-x-2">
-                {isAuthenticated ? (
+                {isAuthenticated && (
                   <>
                     <Button variant="ghost" size="sm" asChild>
                       <Link to="/profile" className="flex items-center space-x-2">
@@ -80,10 +80,6 @@ const Layout = ({ children }: LayoutProps) => {
                       Sign Out
                     </Button>
                   </>
-                ) : (
-                  <Button variant="default" size="sm" asChild>
-                    <Link to="/auth">Sign In</Link>
-                  </Button>
                 )}
                 
                 {/* Theme Toggle */}
@@ -131,7 +127,7 @@ const Layout = ({ children }: LayoutProps) => {
                       
                       {/* Mobile Auth Section */}
                       <div className="pt-4 border-t border-border/50 space-y-2">
-                        {isAuthenticated ? (
+                        {isAuthenticated && (
                           <>
                             <Button variant="ghost" size="sm" asChild className="justify-start">
                               <Link to="/profile" className="flex items-center space-x-2" onClick={() => setIsOpen(false)}>
@@ -144,10 +140,6 @@ const Layout = ({ children }: LayoutProps) => {
                               Sign Out
                             </Button>
                           </>
-                        ) : (
-                          <Button variant="default" size="sm" asChild className="justify-start">
-                            <Link to="/auth" onClick={() => setIsOpen(false)}>Sign In</Link>
-                          </Button>
                         )}
                       </div>
                     </nav>
