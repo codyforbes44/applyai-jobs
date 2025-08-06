@@ -9,7 +9,7 @@ import JobsManager from "@/components/admin/JobsManager";
 import AnalyticsOverview from "@/components/admin/AnalyticsOverview";
 import { ZapierWebhooksManager } from "@/components/admin/ZapierWebhooksManager";
 import InterviewManager from "@/components/admin/InterviewManager";
-import AdvancedAIControls from "@/components/admin/AdvancedAIControls";
+import AdvancedAIControls from "@/components/admin/AdvancedAIControls"; // AI tools component
 import { AdvancedWebhookAnalytics } from "@/components/admin/AdvancedWebhookAnalytics";
 import { OnetJobImporter } from "@/components/admin/OnetJobImporter";
 import { MobileAdminDashboard } from "@/components/admin/MobileAdminDashboard";
