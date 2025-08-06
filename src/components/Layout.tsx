@@ -63,8 +63,14 @@ const Layout = ({ children }: LayoutProps) => {
               
               {/* Auth Section */}
               <div className="flex items-center space-x-2">
-                {isAuthenticated && (
+                {isAuthenticated ? (
                   <>
+                    <Button variant="ghost" size="sm" asChild>
+                      <Link to="/admin" className="flex items-center space-x-2">
+                        <Settings className="h-4 w-4" />
+                        <span className="hidden lg:inline">Admin</span>
+                      </Link>
+                    </Button>
                     <Button variant="ghost" size="sm" asChild>
                       <Link to="/profile" className="flex items-center space-x-2">
                         <Avatar className="h-6 w-6">
@@ -80,6 +86,13 @@ const Layout = ({ children }: LayoutProps) => {
                       Sign Out
                     </Button>
                   </>
+                ) : (
+                  <Button variant="default" size="sm" asChild>
+                    <Link to="/auth" className="flex items-center space-x-2">
+                      <User className="h-4 w-4" />
+                      <span>Sign In</span>
+                    </Link>
+                  </Button>
                 )}
                 
                 {/* Theme Toggle */}
@@ -127,8 +140,14 @@ const Layout = ({ children }: LayoutProps) => {
                       
                       {/* Mobile Auth Section */}
                       <div className="pt-4 border-t border-border/50 space-y-2">
-                        {isAuthenticated && (
+                        {isAuthenticated ? (
                           <>
+                            <Button variant="ghost" size="sm" asChild className="justify-start">
+                              <Link to="/admin" className="flex items-center space-x-2" onClick={() => setIsOpen(false)}>
+                                <Settings className="h-4 w-4" />
+                                <span>Admin</span>
+                              </Link>
+                            </Button>
                             <Button variant="ghost" size="sm" asChild className="justify-start">
                               <Link to="/profile" className="flex items-center space-x-2" onClick={() => setIsOpen(false)}>
                                 <User className="h-4 w-4" />
@@ -140,6 +159,13 @@ const Layout = ({ children }: LayoutProps) => {
                               Sign Out
                             </Button>
                           </>
+                        ) : (
+                          <Button variant="default" size="sm" asChild className="justify-start w-full">
+                            <Link to="/auth" className="flex items-center space-x-2" onClick={() => setIsOpen(false)}>
+                              <User className="h-4 w-4" />
+                              <span>Sign In</span>
+                            </Link>
+                          </Button>
                         )}
                       </div>
                     </nav>
