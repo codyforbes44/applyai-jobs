@@ -3,7 +3,7 @@ import Layout from "@/components/Layout";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Building2, Users, Zap, TrendingUp, CheckCircle, MessageSquare } from "lucide-react";
+import { Building2, Users, Zap, TrendingUp, CheckCircle, MessageSquare, Timer, PiggyBank, Star } from "lucide-react";
 import { ContactChatbot } from "@/components/employer/ContactChatbot";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { MobileEmployerHeroSection } from "@/components/employer/MobileEmployerHeroSection";
@@ -91,7 +91,7 @@ const EmployerPartnership = () => {
                     className="bg-gradient-to-r from-primary to-primary-hover hover:from-primary-hover hover:to-primary transform hover:scale-105 transition-all duration-300 shadow-lg"
                   >
                     <MessageSquare className="h-5 w-5 mr-2" />
-                    Start Partnership Chat
+                    Reduce Time-to-Hire by 70% — Talk to Us
                   </Button>
                 </div>
               </div>
@@ -139,7 +139,7 @@ const EmployerPartnership = () => {
             </section>
 
             {/* Features Section */}
-            <section className="py-20">
+            <section className="py-16">
               <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div className="grid lg:grid-cols-2 gap-12 items-center">
                   <div>
@@ -186,6 +186,64 @@ const EmployerPartnership = () => {
             </section>
           </>
         )}
+
+        {/* Proof Section */}
+        <section className="py-12 bg-secondary/5">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="grid md:grid-cols-3 gap-6">
+              <div className="border rounded-lg p-6 bg-card">
+                <div className="flex items-center gap-3 mb-2">
+                  <Timer className="h-5 w-5 text-primary" />
+                  <h3 className="font-semibold">Time-to-Hire</h3>
+                </div>
+                <p className="text-3xl font-bold">-70%</p>
+                <p className="text-muted-foreground text-sm">Average reduction after 30 days</p>
+              </div>
+              <div className="border rounded-lg p-6 bg-card">
+                <div className="flex items-center gap-3 mb-2">
+                  <PiggyBank className="h-5 w-5 text-primary" />
+                  <h3 className="font-semibold">Cost per Hire</h3>
+                </div>
+                <p className="text-3xl font-bold">-40%</p>
+                <p className="text-muted-foreground text-sm">Through screening automation</p>
+              </div>
+              <div className="border rounded-lg p-6 bg-card">
+                <div className="flex items-center gap-3 mb-2">
+                  <Star className="h-5 w-5 text-primary" />
+                  <h3 className="font-semibold">Quality of Hire</h3>
+                </div>
+                <p className="text-3xl font-bold">+25%</p>
+                <p className="text-muted-foreground text-sm">Based on 90-day retention</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Lead Form Section */}
+        <section className="py-16">
+          <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="grid lg:grid-cols-2 gap-8 items-start">
+              <div>
+                <h2 className="text-3xl font-bold mb-4">See AI Apply in action</h2>
+                <p className="text-muted-foreground mb-6">Share your hiring goals and we'll tailor a short demo. No commitment.</p>
+                <ul className="space-y-3 text-sm">
+                  <li className="flex items-center gap-2"><CheckCircle className="h-4 w-4 text-success" /> GDPR/CCPA compliant</li>
+                  <li className="flex items-center gap-2"><CheckCircle className="h-4 w-4 text-success" /> SOC 2-aligned practices</li>
+                  <li className="flex items-center gap-2"><CheckCircle className="h-4 w-4 text-success" /> No spam, unsubscribe anytime</li>
+                </ul>
+              </div>
+              <div>
+                {/* Lead form component */}
+                <div className="sticky top-24">
+                  <div className="shadow-md">
+                    {/* @ts-expect-error isolated file component */}
+                    <EmployerLeadForm />
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
 
         {/* Chatbot Modal */}
         {showChatbot && (

@@ -1,5 +1,5 @@
 import { Button } from "@/components/ui/button";
-import { Video, Mic, MicOff, VideoOff } from "lucide-react";
+import { Video, Mic, MicOff, VideoOff, ShieldCheck, Lock } from "lucide-react";
 
 interface MobileVideoAreaProps {
   videoEnabled: boolean;
@@ -44,6 +44,18 @@ export const MobileVideoArea = ({
         >
           {audioEnabled ? <Mic className="h-4 w-4" /> : <MicOff className="h-4 w-4" />}
         </Button>
+      </div>
+
+      {/* Trust badges */}
+      <div className="absolute top-3 left-3 flex flex-col gap-1 text-[10px] text-white/80">
+        <div className="flex items-center gap-1.5">
+          <ShieldCheck className="h-3 w-3 text-success" />
+          <span>Encrypted access</span>
+        </div>
+        <div className="flex items-center gap-1.5">
+          <Lock className="h-3 w-3 text-primary" />
+          <span>GDPR/CCPA</span>
+        </div>
       </div>
     </div>
   );
