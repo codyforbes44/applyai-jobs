@@ -27,6 +27,15 @@ interface JobListProps {
 }
 
 export const JobList = ({ jobs, currentPage, totalPages, onPageChange, onApply, formatTimeAgo }: JobListProps) => {
+  // Compute unique pages to show
+  const pages = new Set<number>();
+  pages.add(1);
+  pages.add(totalPages);
+  for (let i = currentPage - 2; i <= currentPage + 2; i++) {
+    if (i >= 1 && i <= totalPages) pages.add(i);
+  }
+  const pageList = Array.from(pages).sort((a, b) => a - b);
+
   return (
     <div className="space-y-6">
       {jobs.map(job => (
@@ -49,51 +58,28 @@ export const JobList = ({ jobs, currentPage, totalPages, onPageChange, onApply, 
                   className={currentPage === 1 ? "opacity-50 cursor-not-allowed" : "cursor-pointer"}
                 />
               </PaginationItem>
-              
-              {/* First page */}
-              {currentPage > 3 && (
-                <>
-                  <PaginationItem>
-                    <PaginationLink onClick={() => onPageChange(1)} className="cursor-pointer">
-                      1
-                    </PaginationLink>
-                  </PaginationItem>
-                  {currentPage > 4 && <PaginationItem><PaginationEllipsis /></PaginationItem>}
-                </>
-              )}
-              
-              {/* Pages around current page */}
-              {Array.from({ length: Math.min(5, totalPages) }, (_, i) => {
-                const pageNum = Math.max(1, Math.min(currentPage - 2 + i, totalPages - 4 + i));
-                if (pageNum < 1 || pageNum > totalPages) return null;
-                if (totalPages <= 5 || (pageNum >= currentPage - 2 && pageNum <= currentPage + 2)) {
-                  return (
-                    <PaginationItem key={pageNum}>
+
+              {pageList.map((num, idx) => {
+                const prev = pageList[idx - 1];
+                const needsEllipsis = idx > 0 && prev !== undefined && num - prev > 1;
+                return (
+                  <>
+                    {needsEllipsis && (
+                      <PaginationItem key={`ellipsis-${prev}`}><PaginationEllipsis /></PaginationItem>
+                    )}
+                    <PaginationItem key={`page-${num}`}>
                       <PaginationLink 
-                        onClick={() => onPageChange(pageNum)}
-                        isActive={currentPage === pageNum}
+                        onClick={() => onPageChange(num)}
+                        isActive={currentPage === num}
                         className="cursor-pointer"
                       >
-                        {pageNum}
+                        {num}
                       </PaginationLink>
                     </PaginationItem>
-                  );
-                }
-                return null;
+                  </>
+                );
               })}
-              
-              {/* Last page */}
-              {currentPage < totalPages - 2 && (
-                <>
-                  {currentPage < totalPages - 3 && <PaginationItem><PaginationEllipsis /></PaginationItem>}
-                  <PaginationItem>
-                    <PaginationLink onClick={() => onPageChange(totalPages)} className="cursor-pointer">
-                      {totalPages}
-                    </PaginationLink>
-                  </PaginationItem>
-                </>
-              )}
-              
+
               <PaginationItem>
                 <PaginationNext 
                   onClick={() => currentPage < totalPages && onPageChange(currentPage + 1)}

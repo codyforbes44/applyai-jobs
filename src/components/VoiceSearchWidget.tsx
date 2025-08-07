@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Phone, Mic, Square, Move } from "lucide-react";
 import { useConversation } from "@11labs/react";
 import { useToast } from "@/components/ui/use-toast";
+import { track } from "@/utils/analytics";
 
 export const VoiceSearchWidget = ({ position = "bottom-center" }: { position?: "bottom-center" | "bottom-right" }) => {
   const [isConnected, setIsConnected] = useState(false);
@@ -15,28 +16,27 @@ export const VoiceSearchWidget = ({ position = "bottom-center" }: { position?: "
 
   // Load saved position from localStorage on mount
   useEffect(() => {
-    const savedPosition = localStorage.getItem('voiceWidgetPosition');
-    if (savedPosition) {
-      setCustomPosition(JSON.parse(savedPosition));
-    }
+    try {
+      if (typeof window === 'undefined') return;
+      const savedPosition = window.localStorage.getItem('voiceWidgetPosition');
+      if (savedPosition) setCustomPosition(JSON.parse(savedPosition));
+    } catch {}
   }, []);
 
   // Save position to localStorage when it changes
   useEffect(() => {
-    if (customPosition) {
-      localStorage.setItem('voiceWidgetPosition', JSON.stringify(customPosition));
-    }
+    try {
+      if (typeof window === 'undefined' || !customPosition) return;
+      window.localStorage.setItem('voiceWidgetPosition', JSON.stringify(customPosition));
+    } catch {}
   }, [customPosition]);
 
   const handleMouseDown = (e: React.MouseEvent) => {
     if (!widgetRef.current) return;
-    
     setIsDragging(true);
     const rect = widgetRef.current.getBoundingClientRect();
-    setDragOffset({
-      x: e.clientX - rect.left,
-      y: e.clientY - rect.top
-    });
+    setDragOffset({ x: e.clientX - rect.left, y: e.clientY - rect.top });
+    track('voice_widget_drag_start');
   };
 
   const handleMouseMove = (e: MouseEvent) => {
@@ -57,8 +57,8 @@ export const VoiceSearchWidget = ({ position = "bottom-center" }: { position?: "
 
   const handleMouseUp = () => {
     setIsDragging(false);
+    track('voice_widget_drag_end', { pos: customPosition });
   };
-
   useEffect(() => {
     if (isDragging) {
       document.addEventListener('mousemove', handleMouseMove);
@@ -72,9 +72,8 @@ export const VoiceSearchWidget = ({ position = "bottom-center" }: { position?: "
 
   const resetPosition = () => {
     setCustomPosition(null);
-    localStorage.removeItem('voiceWidgetPosition');
+    try { if (typeof window !== 'undefined') window.localStorage.removeItem('voiceWidgetPosition'); } catch {}
   };
-
   const conversation = useConversation({
     onConnect: () => {
       console.log("Connected to ElevenLabs");
@@ -107,37 +106,28 @@ export const VoiceSearchWidget = ({ position = "bottom-center" }: { position?: "
   const startVoiceSearch = async () => {
     try {
       setIsLoading(true);
-      
+      track('voice_widget_start');
       // Request microphone permission first
       await navigator.mediaDevices.getUserMedia({ audio: true });
-      
       // Start conversation with the agent
       await conversation.startSession({
         agentId: "agent_3001k1v7zbqdf80txwzf51e209rm"
       });
-      
-    } catch (error) {
+    } catch (error: any) {
       console.error("Error starting voice search:", error);
       setIsLoading(false);
-      
+      track('voice_widget_error', { name: error?.name });
       if (error.name === 'NotAllowedError') {
-        toast({
-          title: "Microphone Access Required",
-          description: "Please allow microphone access to use voice search",
-          variant: "destructive",
-        });
+        toast({ title: "Microphone Access Required", description: "Please allow microphone access to use voice search", variant: "destructive" });
       } else {
-        toast({
-          title: "Error",
-          description: "Failed to start voice search. Please try again.",
-          variant: "destructive",
-        });
+        toast({ title: "Error", description: "Failed to start voice search. Please try again.", variant: "destructive" });
       }
     }
   };
 
   const stopVoiceSearch = async () => {
     try {
+      track('voice_widget_stop');
       await conversation.endSession();
     } catch (error) {
       console.error("Error stopping voice search:", error);
@@ -166,13 +156,13 @@ export const VoiceSearchWidget = ({ position = "bottom-center" }: { position?: "
   return (
     <div 
       ref={widgetRef}
-      className={`hidden md:block ${isDragging ? 'cursor-grabbing' : 'cursor-grab'}`}
+      className={`hidden md:block ${isDragging ? 'cursor-grabbing ring-2 ring-primary/30' : 'cursor-grab'} rounded-xl`}
       style={getPositionStyle()}
       onMouseDown={handleMouseDown}
     >
       <div className="bg-background/95 backdrop-blur-sm rounded-full shadow-lg border border-border/50 p-2 flex items-center gap-3 min-w-[180px] select-none">
         {/* Drag handle */}
-        <div className="p-1 hover:bg-accent/50 rounded cursor-grab active:cursor-grabbing transition-colors">
+        <div className="p-1 hover:bg-accent/50 rounded cursor-grab active:cursor-grabbing transition-colors" aria-label="Drag to move voice widget">
           <Move className="h-3 w-3 text-muted-foreground" />
         </div>
         

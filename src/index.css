@@ -178,6 +178,14 @@ All colors MUST be HSL.
     display: none !important;
     visibility: hidden !important;
   }
+
+  /* Hide dev overlays if present */
+  #gpt-selector-tooltip,
+  #gpt-selected-tooltip {
+    display: none !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+  }
 }
 
 /* Reduced motion support */

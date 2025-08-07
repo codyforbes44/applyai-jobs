@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, lazy, Suspense } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -16,6 +16,7 @@ import { JobStats } from "@/components/jobs/JobStats";
 import { JobTips } from "@/components/jobs/JobTips";
 import { SEO } from "@/components/SEO";
 import { VoiceSearchWidget } from "@/components/VoiceSearchWidget";
+import { track } from "@/utils/analytics";
 
 interface Job {
   id: string;
@@ -51,6 +52,7 @@ const Jobs = () => {
   const navigate = useNavigate();
 
   const handleApply = (jobId: string) => {
+    track('apply_start', { jobId });
     navigate(`/interview/${jobId}`);
   };
 
@@ -127,12 +129,15 @@ const Jobs = () => {
     resetPage(); // Reset to first page when filters change
   }, [jobs, filters, resetPage]);
 
+  useEffect(() => {
+    track('jobs_filter_change', { filters });
+  }, [filters]);
+
   const handleFiltersChange = (newFilters: JobFilters) => {
     setFilters(newFilters);
   };
-
   const handleClearFilters = () => {
-    setFilters({
+    const cleared = {
       search: '',
       location: '',
       jobType: 'all',
@@ -140,7 +145,9 @@ const Jobs = () => {
       salaryMax: 200000,
       sortBy: 'created_at',
       sortOrder: 'desc'
-    });
+    } as const;
+    setFilters({ ...cleared });
+    track('jobs_filters_cleared');
   };
 
   const formatTimeAgo = (dateString: string) => {

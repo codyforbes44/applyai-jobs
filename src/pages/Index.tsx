@@ -18,7 +18,16 @@ const Index = () => {
 
   return (
     <Layout>
-      <SEO title="AI Apply - AI-Powered Interviews" description="Revolutionizing hiring with AI-powered interviews and job matching." />
+      <SEO 
+        title="AI Apply - AI-Powered Interviews" 
+        description="Revolutionizing hiring with AI-powered interviews and job matching." 
+        structuredData={{
+          '@type': 'Organization',
+          name: 'AI Apply',
+          url: typeof window !== 'undefined' ? window.location.origin : 'https://ai-apply.example',
+          logo: '/ai-recruit-logo-square.png'
+        }}
+      />
       <div className="min-h-screen">
         {isMobile ? (
           <>
