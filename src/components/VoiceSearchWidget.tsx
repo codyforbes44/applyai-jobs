@@ -81,7 +81,7 @@ export const VoiceSearchWidget = () => {
   const { status, isSpeaking } = conversation;
 
   return (
-    <div className="fixed bottom-8 left-1/2 transform -translate-x-1/2 z-50">
+    <div className="fixed bottom-8 left-1/2 transform -translate-x-1/2 z-50 hidden md:block">
       <div className="bg-background/95 backdrop-blur-sm rounded-full shadow-lg border border-border/50 p-2 flex items-center gap-3 min-w-[180px]">
         <Button
           onClick={isConnected ? stopVoiceSearch : startVoiceSearch}
