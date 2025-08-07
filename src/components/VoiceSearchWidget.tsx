@@ -1,0 +1,131 @@
+import { useState, useEffect } from "react";
+import { Button } from "@/components/ui/button";
+import { Phone, Mic, Square } from "lucide-react";
+import { useConversation } from "@11labs/react";
+import { useToast } from "@/components/ui/use-toast";
+
+export const VoiceSearchWidget = () => {
+  const [isConnected, setIsConnected] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
+  const { toast } = useToast();
+
+  const conversation = useConversation({
+    onConnect: () => {
+      console.log("Connected to ElevenLabs");
+      setIsConnected(true);
+      setIsLoading(false);
+      toast({
+        title: "Voice Connected",
+        description: "You can now speak to start your job search",
+      });
+    },
+    onDisconnect: () => {
+      console.log("Disconnected from ElevenLabs");
+      setIsConnected(false);
+      setIsLoading(false);
+    },
+    onError: (error) => {
+      console.error("ElevenLabs error:", error);
+      setIsLoading(false);
+      toast({
+        title: "Connection Error", 
+        description: "Failed to connect to voice assistant",
+        variant: "destructive",
+      });
+    },
+    onMessage: (message) => {
+      console.log("Received message:", message);
+    }
+  });
+
+  const startVoiceSearch = async () => {
+    try {
+      setIsLoading(true);
+      
+      // Request microphone permission first
+      await navigator.mediaDevices.getUserMedia({ audio: true });
+      
+      // Start conversation with the agent
+      await conversation.startSession({
+        agentId: "agent_3001k1v7zbqdf80txwzf51e209rm"
+      });
+      
+    } catch (error) {
+      console.error("Error starting voice search:", error);
+      setIsLoading(false);
+      
+      if (error.name === 'NotAllowedError') {
+        toast({
+          title: "Microphone Access Required",
+          description: "Please allow microphone access to use voice search",
+          variant: "destructive",
+        });
+      } else {
+        toast({
+          title: "Error",
+          description: "Failed to start voice search. Please try again.",
+          variant: "destructive",
+        });
+      }
+    }
+  };
+
+  const stopVoiceSearch = async () => {
+    try {
+      await conversation.endSession();
+    } catch (error) {
+      console.error("Error stopping voice search:", error);
+    }
+  };
+
+  const { status, isSpeaking } = conversation;
+
+  return (
+    <div className="fixed bottom-6 right-6 z-50">
+      <div className="bg-white/95 backdrop-blur-sm rounded-full shadow-lg border border-border/50 p-2 flex items-center gap-3 min-w-[200px]">
+        <Button
+          onClick={isConnected ? stopVoiceSearch : startVoiceSearch}
+          disabled={isLoading}
+          className={`relative h-12 w-12 rounded-full p-0 transition-all duration-300 ${
+            isConnected 
+              ? "bg-red-500 hover:bg-red-600" 
+              : "bg-gradient-to-br from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700"
+          } ${isSpeaking ? "animate-pulse" : ""}`}
+        >
+          {isLoading ? (
+            <div className="h-5 w-5 animate-spin rounded-full border-2 border-white border-r-transparent" />
+          ) : isConnected ? (
+            <Square className="h-5 w-5 text-white" />
+          ) : (
+            <Mic className="h-5 w-5 text-white" />
+          )}
+          
+          {/* Pulsing ring when speaking */}
+          {isSpeaking && (
+            <div className="absolute inset-0 rounded-full bg-blue-400/30 animate-ping" />
+          )}
+        </Button>
+        
+        <div className="flex-1 text-sm">
+          <div className="font-medium text-foreground">
+            {isConnected ? (
+              isSpeaking ? "Listening..." : "Tap to stop"
+            ) : (
+              "Search By Voice"
+            )}
+          </div>
+          {!isConnected && (
+            <div className="text-xs text-muted-foreground">
+              Powered by ElevenLabs
+            </div>
+          )}
+        </div>
+      </div>
+      
+      {/* Status indicator */}
+      {isConnected && (
+        <div className="absolute -top-2 -right-2 h-4 w-4 bg-green-500 rounded-full animate-pulse" />
+      )}
+    </div>
+  );
+};

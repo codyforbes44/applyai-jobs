@@ -10,6 +10,7 @@ import { MobileAICapabilitiesSection } from "@/components/home/MobileAICapabilit
 import { MobileIndustryStatsSection } from "@/components/home/MobileIndustryStatsSection";
 import { MobileInterviewProcessSection } from "@/components/home/MobileInterviewProcessSection";
 import { MobileCTASection } from "@/components/home/MobileCTASection";
+import { VoiceSearchWidget } from "@/components/VoiceSearchWidget";
 
 const Index = () => {
   const isMobile = useIsMobile();
@@ -34,6 +35,7 @@ const Index = () => {
             <CTASection />
           </>
         )}
+        <VoiceSearchWidget />
       </div>
     </Layout>
   );
