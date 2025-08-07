@@ -83,7 +83,7 @@ export const HeroSection = () => {
               {/* Voice Alternative */}
               <div className="mt-4 pt-4 border-t border-border/50">
                 <div className="text-center">
-                  <p className="text-sm text-muted-foreground mb-2">
+                  <p className="text-sm text-muted-foreground mb-2 md:hidden">
                     Prefer to search by voice?
                   </p>
                   <Button 
