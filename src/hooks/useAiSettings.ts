@@ -3,7 +3,7 @@ import { supabase } from '@/integrations/supabase/client';
 
 export interface AiSettings {
   id: string;
-  default_ai_provider: 'openai' | 'anthropic';
+  default_ai_provider: 'openai' | 'anthropic' | 'zephel';
   voice_enabled: boolean;
   auto_screening: boolean;
   interview_duration: number;
@@ -32,7 +32,7 @@ export const useAiSettings = () => {
 
       setSettings(data ? {
         ...data,
-        default_ai_provider: data.default_ai_provider as 'openai' | 'anthropic'
+        default_ai_provider: data.default_ai_provider as 'openai' | 'anthropic' | 'zephel'
       } as AiSettings : null);
     } catch (err) {
       console.error('Error loading AI settings:', err);
@@ -58,7 +58,7 @@ export const useAiSettings = () => {
 
         setSettings({
           ...data,
-          default_ai_provider: data.default_ai_provider as 'openai' | 'anthropic'
+          default_ai_provider: data.default_ai_provider as 'openai' | 'anthropic' | 'zephel'
         } as AiSettings);
         return true;
       }
@@ -77,7 +77,7 @@ export const useAiSettings = () => {
 
       setSettings({
         ...data,
-        default_ai_provider: data.default_ai_provider as 'openai' | 'anthropic'
+        default_ai_provider: data.default_ai_provider as 'openai' | 'anthropic' | 'zephel'
       } as AiSettings);
       return true;
     } catch (err) {
