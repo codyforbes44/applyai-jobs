@@ -128,8 +128,6 @@ const Layout = ({ children }: LayoutProps) => {
         {children}
       </main>
 
-      {/* ElevenLabs ConvAI Widget - Desktop Only */}
-      <div className="hidden md:block" dangerouslySetInnerHTML={{ __html: '<elevenlabs-convai agent-id="agent_3001k1v7zbqdf80txwzf51e209rm"></elevenlabs-convai>' }} />
 
       {/* Footer */}
       <footer className="bg-secondary/10 border-t border-border/50 mt-auto">
