@@ -95,45 +95,41 @@ const Layout = ({ children }: LayoutProps) => {
                     </Link>
                   </Button>
                 )}
-                
-                {/* Theme Toggle */}
-                <ModeToggle />
               </div>
             </div>
 
             {/* Mobile Navigation */}
-            {isMobile && (
-              <div className="md:hidden flex items-center space-x-2">
-                <ModeToggle />
-                <Sheet open={isOpen} onOpenChange={setIsOpen}>
-                  <SheetTrigger asChild>
-                    <Button variant="ghost" size="sm">
-                      <Menu className="h-5 w-5" />
-                    </Button>
-                  </SheetTrigger>
-                  <SheetContent side="right" className="w-80 p-0">
-                    <div className="flex flex-col h-full">
-                      {/* Header */}
-                      <div className="flex items-center justify-between p-6 border-b">
-                        <div className="flex items-center space-x-2">
-                          <BrainCircuit className="h-6 w-6 text-primary" />
-                          <span className="text-lg font-bold text-foreground">AI Apply</span>
-                        </div>
-                      </div>
-                      
-                      {/* Navigation Content */}
-                      <div className="flex-1 overflow-y-auto p-6">
-                        {isAuthenticated ? (
-                          <SecuredNavigation isMobile onNavigate={() => setIsOpen(false)} />
-                        ) : (
-                          <PublicNavigation isMobile onNavigate={() => setIsOpen(false)} />
-                        )}
+            <div className="flex items-center space-x-2">
+              {!isMobile && <ModeToggle />}
+              <Sheet open={isOpen} onOpenChange={setIsOpen}>
+                <SheetTrigger asChild>
+                  <Button variant="ghost" size="sm">
+                    <Menu className="h-5 w-5" />
+                  </Button>
+                </SheetTrigger>
+                <SheetContent side="right" className="w-80 p-0">
+                  <div className="flex flex-col h-full">
+                    {/* Header */}
+                    <div className="flex items-center justify-between p-6 border-b">
+                      <div className="flex items-center space-x-2">
+                        <BrainCircuit className="h-6 w-6 text-primary" />
+                        <span className="text-lg font-bold text-foreground">AI Apply</span>
                       </div>
                     </div>
-                  </SheetContent>
-                </Sheet>
-              </div>
-            )}
+                    
+                    {/* Navigation Content */}
+                    <div className="flex-1 overflow-y-auto p-6">
+                      {isAuthenticated ? (
+                        <SecuredNavigation isMobile={isMobile} onNavigate={() => setIsOpen(false)} />
+                      ) : (
+                        <PublicNavigation isMobile={isMobile} onNavigate={() => setIsOpen(false)} />
+                      )}
+                    </div>
+                  </div>
+                </SheetContent>
+              </Sheet>
+              {isMobile && <ModeToggle />}
+            </div>
           </div>
         </div>
       </header>
