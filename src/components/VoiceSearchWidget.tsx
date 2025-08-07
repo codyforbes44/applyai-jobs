@@ -81,28 +81,28 @@ export const VoiceSearchWidget = () => {
   const { status, isSpeaking } = conversation;
 
   return (
-    <div className="fixed bottom-6 right-6 z-50">
-      <div className="bg-white/95 backdrop-blur-sm rounded-full shadow-lg border border-border/50 p-2 flex items-center gap-3 min-w-[200px]">
+    <div className="fixed bottom-6 left-1/2 transform -translate-x-1/2 z-50">
+      <div className="bg-background/95 backdrop-blur-sm rounded-full shadow-lg border border-border/50 p-2 flex items-center gap-3 min-w-[180px]">
         <Button
           onClick={isConnected ? stopVoiceSearch : startVoiceSearch}
           disabled={isLoading}
           className={`relative h-12 w-12 rounded-full p-0 transition-all duration-300 ${
             isConnected 
-              ? "bg-red-500 hover:bg-red-600" 
-              : "bg-gradient-to-br from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700"
+              ? "bg-destructive hover:bg-destructive/90" 
+              : "bg-primary hover:bg-primary/90"
           } ${isSpeaking ? "animate-pulse" : ""}`}
         >
           {isLoading ? (
-            <div className="h-5 w-5 animate-spin rounded-full border-2 border-white border-r-transparent" />
+            <div className="h-5 w-5 animate-spin rounded-full border-2 border-primary-foreground border-r-transparent" />
           ) : isConnected ? (
-            <Square className="h-5 w-5 text-white" />
+            <Square className="h-5 w-5 text-primary-foreground" />
           ) : (
-            <Mic className="h-5 w-5 text-white" />
+            <Mic className="h-5 w-5 text-primary-foreground" />
           )}
           
           {/* Pulsing ring when speaking */}
           {isSpeaking && (
-            <div className="absolute inset-0 rounded-full bg-blue-400/30 animate-ping" />
+            <div className="absolute inset-0 rounded-full bg-primary/30 animate-ping" />
           )}
         </Button>
         
@@ -114,17 +114,12 @@ export const VoiceSearchWidget = () => {
               "Search By Voice"
             )}
           </div>
-          {!isConnected && (
-            <div className="text-xs text-muted-foreground">
-              Powered by ElevenLabs
-            </div>
-          )}
         </div>
       </div>
       
       {/* Status indicator */}
       {isConnected && (
-        <div className="absolute -top-2 -right-2 h-4 w-4 bg-green-500 rounded-full animate-pulse" />
+        <div className="absolute -top-2 -right-2 h-4 w-4 bg-success rounded-full animate-pulse" />
       )}
     </div>
   );
