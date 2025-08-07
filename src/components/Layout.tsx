@@ -2,7 +2,7 @@ import { ReactNode, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
-import { BrainCircuit, Menu, Building2, FileText } from "lucide-react";
+import { BrainCircuit, Menu, Building2, FileText, User } from "lucide-react";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { ModeToggle } from "@/components/ui/mode-toggle";
 import { useAuth } from "@/hooks/useAuth";
@@ -38,10 +38,11 @@ const Layout = ({ children }: LayoutProps) => {
             
             {/* Desktop Navigation */}
             <div className="hidden md:flex items-center space-x-4">
-              {/* Desktop Navigation - Simplified for non-authenticated users */}
-              {!isAuthenticated && (
-                <nav className="flex space-x-1">
-                  {publicNavigation.map((item) => {
+              {/* Desktop Navigation - Show relevant links based on auth status */}
+              <nav className="flex space-x-1">
+                {!isAuthenticated ? (
+                  // Public navigation for non-authenticated users
+                  publicNavigation.map((item) => {
                     const Icon = item.icon;
                     const isActive = location.pathname === item.href;
                     return (
@@ -58,19 +59,36 @@ const Layout = ({ children }: LayoutProps) => {
                         </Link>
                       </Button>
                     );
-                  })}
-                </nav>
-              )}
+                  })
+                ) : (
+                  // Secured navigation for authenticated users
+                  [
+                    { name: "Jobs", href: "/jobs", icon: FileText },
+                    { name: "Profile", href: "/profile", icon: User },
+                  ].map((item) => {
+                    const Icon = item.icon;
+                    const isActive = location.pathname === item.href;
+                    return (
+                      <Button
+                        key={item.name}
+                        variant={isActive ? "default" : "ghost"}
+                        size="sm"
+                        asChild
+                        className="transition-all duration-200"
+                      >
+                        <Link to={item.href} className="flex items-center space-x-2">
+                          <Icon className="h-4 w-4" />
+                          <span>{item.name}</span>
+                        </Link>
+                      </Button>
+                    );
+                  })
+                )}
+              </nav>
               
               {/* Auth Section */}
               <div className="flex items-center space-x-2">
-                {isAuthenticated ? (
-                  <Button variant="outline" size="sm" asChild>
-                    <Link to="/dashboard" className="flex items-center space-x-2">
-                      <span>Dashboard</span>
-                    </Link>
-                  </Button>
-                ) : (
+                {!isAuthenticated && (
                   <Button variant="default" size="sm" asChild>
                     <Link to="/auth" className="flex items-center space-x-2">
                       <span>Sign In</span>
