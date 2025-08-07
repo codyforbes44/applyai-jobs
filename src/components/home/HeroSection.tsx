@@ -90,7 +90,7 @@ export const HeroSection = () => {
                     variant="outline"
                     size="sm"
                     onClick={() => window.location.href = 'tel:+14782427759'}
-                    className="text-sm"
+                    className="text-sm md:hidden"
                   >
                     <Phone className="h-4 w-4 mr-2" />
                     Call 1-478-AI-APPLY
