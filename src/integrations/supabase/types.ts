@@ -182,6 +182,39 @@ export type Database = {
         }
         Relationships: []
       }
+      embed_rate_limits: {
+        Row: {
+          blocked_until: string | null
+          created_at: string
+          id: string
+          ip_address: unknown | null
+          origin: string
+          request_count: number
+          updated_at: string
+          window_start: string
+        }
+        Insert: {
+          blocked_until?: string | null
+          created_at?: string
+          id?: string
+          ip_address?: unknown | null
+          origin: string
+          request_count?: number
+          updated_at?: string
+          window_start?: string
+        }
+        Update: {
+          blocked_until?: string | null
+          created_at?: string
+          id?: string
+          ip_address?: unknown | null
+          origin?: string
+          request_count?: number
+          updated_at?: string
+          window_start?: string
+        }
+        Relationships: []
+      }
       integrations: {
         Row: {
           category: string
@@ -697,6 +730,16 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      check_embed_rate_limit: {
+        Args: {
+          p_origin: string
+          p_ip_address?: unknown
+          p_max_requests?: number
+          p_window_minutes?: number
+          p_block_minutes?: number
+        }
+        Returns: boolean
+      }
       check_rate_limit: {
         Args: {
           p_identifier: string

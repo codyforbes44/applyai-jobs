@@ -14,16 +14,50 @@ serve(async (req) => {
   }
 
   try {
-    const { jobId } = await req.json();
-    
-    if (!jobId) {
-      throw new Error('Job ID is required');
-    }
+    // Get request origin and IP for rate limiting
+    const origin = req.headers.get('origin') || 'unknown';
+    const xForwardedFor = req.headers.get('x-forwarded-for');
+    const ipAddress = xForwardedFor ? xForwardedFor.split(',')[0].trim() : 
+                     req.headers.get('x-real-ip') || 
+                     'unknown';
+
+    console.log('Request from origin:', origin, 'IP:', ipAddress);
 
     // Initialize Supabase client
     const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
     const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
     const supabase = createClient(supabaseUrl, supabaseServiceKey);
+
+    // Check rate limiting for external embeds (not for local/same-origin requests)
+    if (origin !== supabaseUrl && !origin.includes('localhost') && !origin.includes('127.0.0.1')) {
+      const { data: rateLimitOk, error: rateLimitError } = await supabase
+        .rpc('check_embed_rate_limit', {
+          p_origin: origin,
+          p_ip_address: ipAddress !== 'unknown' ? ipAddress : null,
+          p_max_requests: 50, // 50 requests per hour per origin
+          p_window_minutes: 60,
+          p_block_minutes: 30
+        });
+
+      if (rateLimitError) {
+        console.error('Rate limit check error:', rateLimitError);
+        // Continue without rate limiting if check fails
+      } else if (!rateLimitOk) {
+        console.log('Rate limit exceeded for origin:', origin);
+        return new Response(
+          JSON.stringify({ 
+            error: 'Rate limit exceeded. Please try again later.',
+            retry_after: 1800 // 30 minutes
+          }),
+          {
+            status: 429,
+            headers: { ...corsHeaders, 'Content-Type': 'application/json', 'Retry-After': '1800' },
+          }
+        );
+      }
+    }
+
+    const { jobId } = await req.json();
 
     // Get job details
     const { data: jobData, error: jobError } = await supabase
