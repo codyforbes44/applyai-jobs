@@ -9,6 +9,7 @@ import { useIsMobile } from "@/hooks/use-mobile";
 import { MobileEmployerHeroSection } from "@/components/employer/MobileEmployerHeroSection";
 import { MobileEmployerBenefitsSection } from "@/components/employer/MobileEmployerBenefitsSection";
 import { MobileEmployerFeaturesSection } from "@/components/employer/MobileEmployerFeaturesSection";
+import { VoiceSearchWidget } from "@/components/VoiceSearchWidget";
 
 const EmployerPartnership = () => {
   const [showChatbot, setShowChatbot] = useState(false);
@@ -189,6 +190,7 @@ const EmployerPartnership = () => {
         {showChatbot && (
           <ContactChatbot onClose={() => setShowChatbot(false)} />
         )}
+        <VoiceSearchWidget position="bottom-right" />
       </div>
     </Layout>
   );

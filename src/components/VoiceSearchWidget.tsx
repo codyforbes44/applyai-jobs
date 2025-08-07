@@ -4,7 +4,7 @@ import { Phone, Mic, Square } from "lucide-react";
 import { useConversation } from "@11labs/react";
 import { useToast } from "@/components/ui/use-toast";
 
-export const VoiceSearchWidget = () => {
+export const VoiceSearchWidget = ({ position = "bottom-center" }: { position?: "bottom-center" | "bottom-right" }) => {
   const [isConnected, setIsConnected] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const { toast } = useToast();
@@ -80,8 +80,12 @@ export const VoiceSearchWidget = () => {
 
   const { status, isSpeaking } = conversation;
 
+  const positionClasses = position === "bottom-right" 
+    ? "fixed bottom-8 right-8 z-50 hidden md:block"
+    : "fixed bottom-12 left-1/2 transform -translate-x-1/2 z-50 hidden md:block";
+
   return (
-    <div className="fixed bottom-8 left-1/2 transform -translate-x-1/2 z-50 hidden md:block">
+    <div className={positionClasses}>
       <div className="bg-background/95 backdrop-blur-sm rounded-full shadow-lg border border-border/50 p-2 flex items-center gap-3 min-w-[180px]">
         <Button
           onClick={isConnected ? stopVoiceSearch : startVoiceSearch}
