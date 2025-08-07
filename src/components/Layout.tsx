@@ -2,7 +2,7 @@ import { ReactNode, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
-import { BrainCircuit, Menu, Building2, FileText, User } from "lucide-react";
+import { BrainCircuit, Menu, Building2, FileText, User, MessageCircle } from "lucide-react";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { ModeToggle } from "@/components/ui/mode-toggle";
 import { useAuth } from "@/hooks/useAuth";
@@ -21,6 +21,7 @@ const Layout = ({ children }: LayoutProps) => {
 
   // Simplified public navigation for desktop header
   const publicNavigation = [
+    { name: "AI Chat", href: "/ai-chat", icon: MessageCircle },
     { name: "Jobs", href: "/jobs", icon: FileText },
     { name: "For Employers", href: "/employer-partnership", icon: Building2 },
   ];
