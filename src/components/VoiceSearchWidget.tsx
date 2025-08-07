@@ -97,7 +97,7 @@ export const VoiceSearchWidget = () => {
           ) : isConnected ? (
             <Square className="h-5 w-5 text-primary-foreground" />
           ) : (
-            <Mic className="h-5 w-5 text-primary-foreground" />
+            <Mic className="h-5 w-5 text-primary-foreground animate-pulse" />
           )}
           
           {/* Pulsing ring when speaking */}
