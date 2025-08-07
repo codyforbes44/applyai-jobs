@@ -85,17 +85,6 @@ const Layout = ({ children }: LayoutProps) => {
                   })
                 )}
               </nav>
-              
-              {/* Auth Section */}
-              <div className="flex items-center space-x-2">
-                {!isAuthenticated && (
-                  <Button variant="default" size="sm" asChild>
-                    <Link to="/auth" className="flex items-center space-x-2">
-                      <span>Sign In</span>
-                    </Link>
-                  </Button>
-                )}
-              </div>
             </div>
 
             {/* Mobile Navigation */}
