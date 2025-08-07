@@ -251,7 +251,7 @@ const AISettingsManager = () => {
                     </SelectItem>
                     <SelectItem value="zephel">
                       <div className="flex items-center gap-2">
-                        Zephel GM <Badge variant="secondary">Custom GPT</Badge>
+                        AIApply AI <Badge variant="secondary">Custom GPT</Badge>
                       </div>
                     </SelectItem>
                   </SelectContent>
