@@ -1,13 +1,79 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Button } from "@/components/ui/button";
-import { Phone, Mic, Square } from "lucide-react";
+import { Phone, Mic, Square, Move } from "lucide-react";
 import { useConversation } from "@11labs/react";
 import { useToast } from "@/components/ui/use-toast";
 
 export const VoiceSearchWidget = ({ position = "bottom-center" }: { position?: "bottom-center" | "bottom-right" }) => {
   const [isConnected, setIsConnected] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const [isDragging, setIsDragging] = useState(false);
+  const [dragOffset, setDragOffset] = useState({ x: 0, y: 0 });
+  const [customPosition, setCustomPosition] = useState<{ x: number; y: number } | null>(null);
   const { toast } = useToast();
+  const widgetRef = useRef<HTMLDivElement>(null);
+
+  // Load saved position from localStorage on mount
+  useEffect(() => {
+    const savedPosition = localStorage.getItem('voiceWidgetPosition');
+    if (savedPosition) {
+      setCustomPosition(JSON.parse(savedPosition));
+    }
+  }, []);
+
+  // Save position to localStorage when it changes
+  useEffect(() => {
+    if (customPosition) {
+      localStorage.setItem('voiceWidgetPosition', JSON.stringify(customPosition));
+    }
+  }, [customPosition]);
+
+  const handleMouseDown = (e: React.MouseEvent) => {
+    if (!widgetRef.current) return;
+    
+    setIsDragging(true);
+    const rect = widgetRef.current.getBoundingClientRect();
+    setDragOffset({
+      x: e.clientX - rect.left,
+      y: e.clientY - rect.top
+    });
+  };
+
+  const handleMouseMove = (e: MouseEvent) => {
+    if (!isDragging) return;
+    
+    const newX = e.clientX - dragOffset.x;
+    const newY = e.clientY - dragOffset.y;
+    
+    // Keep widget within viewport bounds
+    const maxX = window.innerWidth - 200; // widget width
+    const maxY = window.innerHeight - 80; // widget height
+    
+    setCustomPosition({
+      x: Math.max(0, Math.min(newX, maxX)),
+      y: Math.max(0, Math.min(newY, maxY))
+    });
+  };
+
+  const handleMouseUp = () => {
+    setIsDragging(false);
+  };
+
+  useEffect(() => {
+    if (isDragging) {
+      document.addEventListener('mousemove', handleMouseMove);
+      document.addEventListener('mouseup', handleMouseUp);
+      return () => {
+        document.removeEventListener('mousemove', handleMouseMove);
+        document.removeEventListener('mouseup', handleMouseUp);
+      };
+    }
+  }, [isDragging, dragOffset]);
+
+  const resetPosition = () => {
+    setCustomPosition(null);
+    localStorage.removeItem('voiceWidgetPosition');
+  };
 
   const conversation = useConversation({
     onConnect: () => {
@@ -80,16 +146,40 @@ export const VoiceSearchWidget = ({ position = "bottom-center" }: { position?: "
 
   const { status, isSpeaking } = conversation;
 
-  const positionClasses = position === "bottom-right" 
-    ? "fixed bottom-8 right-8 z-50 hidden md:block"
-    : "fixed bottom-12 left-1/2 transform -translate-x-1/2 z-50 hidden md:block";
+  // Determine position styling
+  const getPositionStyle = () => {
+    if (customPosition) {
+      return {
+        position: 'fixed' as const,
+        left: `${customPosition.x}px`,
+        top: `${customPosition.y}px`,
+        transform: 'none',
+        zIndex: 50
+      };
+    }
+    
+    return position === "bottom-right" 
+      ? { position: 'fixed' as const, bottom: '2rem', right: '2rem', zIndex: 50 }
+      : { position: 'fixed' as const, bottom: '3rem', left: '50%', transform: 'translateX(-50%)', zIndex: 50 };
+  };
 
   return (
-    <div className={positionClasses}>
-      <div className="bg-background/95 backdrop-blur-sm rounded-full shadow-lg border border-border/50 p-2 flex items-center gap-3 min-w-[180px]">
+    <div 
+      ref={widgetRef}
+      className={`hidden md:block ${isDragging ? 'cursor-grabbing' : 'cursor-grab'}`}
+      style={getPositionStyle()}
+      onMouseDown={handleMouseDown}
+    >
+      <div className="bg-background/95 backdrop-blur-sm rounded-full shadow-lg border border-border/50 p-2 flex items-center gap-3 min-w-[180px] select-none">
+        {/* Drag handle */}
+        <div className="p-1 hover:bg-accent/50 rounded cursor-grab active:cursor-grabbing transition-colors">
+          <Move className="h-3 w-3 text-muted-foreground" />
+        </div>
+        
         <Button
           onClick={isConnected ? stopVoiceSearch : startVoiceSearch}
           disabled={isLoading}
+          onMouseDown={(e) => e.stopPropagation()} // Prevent drag when clicking button
           className={`relative h-12 w-12 rounded-full p-0 transition-all duration-300 ${
             isConnected 
               ? "bg-destructive hover:bg-destructive/90" 
@@ -118,6 +208,15 @@ export const VoiceSearchWidget = ({ position = "bottom-center" }: { position?: "
               "Search Jobs By Voice"
             )}
           </div>
+          {customPosition && (
+            <button 
+              onClick={resetPosition}
+              onMouseDown={(e) => e.stopPropagation()}
+              className="text-xs text-muted-foreground hover:text-foreground transition-colors"
+            >
+              Reset position
+            </button>
+          )}
         </div>
       </div>
       
