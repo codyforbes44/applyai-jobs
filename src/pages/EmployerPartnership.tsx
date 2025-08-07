@@ -10,7 +10,7 @@ import { MobileEmployerHeroSection } from "@/components/employer/MobileEmployerH
 import { MobileEmployerBenefitsSection } from "@/components/employer/MobileEmployerBenefitsSection";
 import { MobileEmployerFeaturesSection } from "@/components/employer/MobileEmployerFeaturesSection";
 import { VoiceSearchWidget } from "@/components/VoiceSearchWidget";
-
+import { SEO } from "@/components/SEO";
 const EmployerPartnership = () => {
   const [showChatbot, setShowChatbot] = useState(false);
   const isMobile = useIsMobile();
@@ -53,6 +53,7 @@ const EmployerPartnership = () => {
 
   return (
     <Layout>
+      <SEO title="For Employers - AI Apply" description="Partner with AI Apply to accelerate hiring with AI-powered screening." />
       <div className="min-h-screen">
         {isMobile ? (
           <>

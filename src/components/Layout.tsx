@@ -8,6 +8,7 @@ import { ModeToggle } from "@/components/ui/mode-toggle";
 import { useAuth } from "@/hooks/useAuth";
 import SecuredNavigation from "@/components/navigation/SecuredNavigation";
 import PublicNavigation from "@/components/navigation/PublicNavigation";
+import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from "@/components/ui/breadcrumb";
 
 interface LayoutProps {
   children: ReactNode;
@@ -24,6 +25,12 @@ const Layout = ({ children }: LayoutProps) => {
     { name: "Jobs", href: "/jobs", icon: FileText },
     { name: "For Employers", href: "/employer-partnership", icon: Building2 },
   ];
+
+  const pathnames = location.pathname.split("/").filter(Boolean);
+  const formatSegment = (seg: string) => {
+    if (/^[0-9a-fA-F-]{10,}$/.test(seg)) return "Details";
+    return seg.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
+  };
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-background via-accent/20 to-background">
@@ -122,6 +129,42 @@ const Layout = ({ children }: LayoutProps) => {
           </div>
         </div>
       </header>
+
+      {/* Breadcrumbs */}
+      {location.pathname !== "/" && (
+        <nav aria-label="Breadcrumb" className="border-b border-border/40 bg-background/60 backdrop-blur-sm">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2">
+            <Breadcrumb>
+              <BreadcrumbList>
+                <BreadcrumbItem>
+                  <BreadcrumbLink asChild>
+                    <Link to="/">Home</Link>
+                  </BreadcrumbLink>
+                </BreadcrumbItem>
+                {pathnames.map((segment, idx) => {
+                  const href = "/" + pathnames.slice(0, idx + 1).join("/");
+                  const isLast = idx === pathnames.length - 1;
+                  const label = formatSegment(segment);
+                  return (
+                    <span key={href} className="flex items-center">
+                      <BreadcrumbSeparator />
+                      <BreadcrumbItem>
+                        {isLast ? (
+                          <BreadcrumbPage>{label}</BreadcrumbPage>
+                        ) : (
+                          <BreadcrumbLink asChild>
+                            <Link to={href}>{label}</Link>
+                          </BreadcrumbLink>
+                        )}
+                      </BreadcrumbItem>
+                    </span>
+                  );
+                })}
+              </BreadcrumbList>
+            </Breadcrumb>
+          </div>
+        </nav>
+      )}
 
       {/* Main Content */}
       <main className="flex-1">

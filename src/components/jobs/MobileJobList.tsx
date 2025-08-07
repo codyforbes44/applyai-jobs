@@ -1,6 +1,7 @@
 import { Button } from '@/components/ui/button';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { MobileJobCard } from './MobileJobCard';
+import { Skeleton } from "@/components/ui/skeleton";
 
 interface Job {
   id: string;
@@ -80,6 +81,27 @@ export const MobileJobList = ({
           </Button>
         </div>
       )}
+    </div>
+  );
+};
+
+export const MobileJobListSkeleton = () => {
+  return (
+    <div className="space-y-4">
+      {Array.from({ length: 5 }).map((_, i) => (
+        <div key={i} className="rounded-lg border border-border/50 bg-card p-4">
+          <Skeleton className="h-4 w-1/2" />
+          <Skeleton className="h-5 w-3/4 mt-2" />
+          <div className="mt-3 space-y-2">
+            <Skeleton className="h-3.5 w-full" />
+            <Skeleton className="h-3.5 w-5/6" />
+          </div>
+          <div className="mt-4 flex gap-2">
+            <Skeleton className="h-8 w-28" />
+            <Skeleton className="h-8 w-20" />
+          </div>
+        </div>
+      ))}
     </div>
   );
 };

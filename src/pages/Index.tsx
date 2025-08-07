@@ -11,12 +11,14 @@ import { MobileIndustryStatsSection } from "@/components/home/MobileIndustryStat
 import { MobileInterviewProcessSection } from "@/components/home/MobileInterviewProcessSection";
 import { MobileCTASection } from "@/components/home/MobileCTASection";
 import { VoiceSearchWidget } from "@/components/VoiceSearchWidget";
+import { SEO } from "@/components/SEO";
 
 const Index = () => {
   const isMobile = useIsMobile();
 
   return (
     <Layout>
+      <SEO title="AI Apply - AI-Powered Interviews" description="Revolutionizing hiring with AI-powered interviews and job matching." />
       <div className="min-h-screen">
         {isMobile ? (
           <>

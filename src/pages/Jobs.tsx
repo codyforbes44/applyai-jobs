@@ -10,10 +10,11 @@ import { usePagination } from "@/hooks/usePagination";
 import { useIsMobile } from "@/hooks/use-mobile";
 import JobFiltersComponent, { JobFilters } from "@/components/jobs/JobFilters";
 import { MobileJobFilters } from "@/components/jobs/MobileJobFilters";
-import { JobList } from "@/components/jobs/JobList";
-import { MobileJobList } from "@/components/jobs/MobileJobList";
+import { JobList, JobListSkeleton } from "@/components/jobs/JobList";
+import { MobileJobList, MobileJobListSkeleton } from "@/components/jobs/MobileJobList";
 import { JobStats } from "@/components/jobs/JobStats";
 import { JobTips } from "@/components/jobs/JobTips";
+import { SEO } from "@/components/SEO";
 import { VoiceSearchWidget } from "@/components/VoiceSearchWidget";
 
 interface Job {
@@ -156,10 +157,9 @@ const Jobs = () => {
   if (loading) {
     return (
       <Layout>
+        <SEO title="Jobs - AI Apply" description="Browse AI-matched jobs and start instant AI interviews." />
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-          <div className="flex items-center justify-center min-h-[400px]">
-            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
-          </div>
+          {isMobile ? <MobileJobListSkeleton /> : <JobListSkeleton />}
         </div>
       </Layout>
     );
@@ -167,6 +167,7 @@ const Jobs = () => {
 
   return (
     <Layout>
+      <SEO title="Jobs - AI Apply" description="Browse AI-matched jobs and start instant AI interviews." />
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* Enhanced Hero Section - Hidden on mobile */}
         {!isMobile && (

@@ -1,5 +1,6 @@
 import { JobCard } from "./JobCard";
 import { Pagination, PaginationContent, PaginationEllipsis, PaginationItem, PaginationLink, PaginationNext, PaginationPrevious } from "@/components/ui/pagination";
+import { Skeleton } from "@/components/ui/skeleton";
 
 interface Job {
   id: string;
@@ -103,6 +104,30 @@ export const JobList = ({ jobs, currentPage, totalPages, onPageChange, onApply, 
           </Pagination>
         </div>
       )}
+    </div>
+  );
+};
+
+export const JobListSkeleton = () => {
+  return (
+    <div className="space-y-6">
+      {Array.from({ length: 6 }).map((_, i) => (
+        <div key={i} className="rounded-lg border border-border/50 bg-card p-4">
+          <div className="flex items-center justify-between">
+            <Skeleton className="h-4 w-1/3" />
+            <Skeleton className="h-4 w-20" />
+          </div>
+          <Skeleton className="h-6 w-2/3 mt-2" />
+          <div className="mt-4 space-y-2">
+            <Skeleton className="h-4 w-full" />
+            <Skeleton className="h-4 w-5/6" />
+          </div>
+          <div className="mt-4 flex gap-2">
+            <Skeleton className="h-8 w-24" />
+            <Skeleton className="h-8 w-24" />
+          </div>
+        </div>
+      ))}
     </div>
   );
 };
