@@ -1,6 +1,6 @@
 import { Link, useLocation } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { Building2, User, FileText, MessageCircle } from "lucide-react";
+import { Building2, User, FileText } from "lucide-react";
 
 interface PublicNavigationProps {
   isMobile?: boolean;
@@ -8,7 +8,6 @@ interface PublicNavigationProps {
 }
 
 const publicNavigation = [
-  { name: "AI Chat", href: "/ai-chat", icon: MessageCircle },
   { name: "Jobs", href: "/jobs", icon: FileText },
   { name: "For Employers", href: "/employer-partnership", icon: Building2 },
 ];
