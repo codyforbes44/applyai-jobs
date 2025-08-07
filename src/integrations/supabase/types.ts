@@ -508,52 +508,115 @@ export type Database = {
       }
       profiles: {
         Row: {
+          availability_date: string | null
           avatar_url: string | null
           bio: string | null
+          certifications: string[] | null
           created_at: string
           desired_salary_range: string | null
+          education_level: string | null
           email: string | null
           experience_level: string | null
           full_name: string | null
+          github_url: string | null
           id: string
+          industries: string[] | null
+          job_types: string[] | null
+          languages: string[] | null
+          linkedin_url: string | null
+          open_to_sponsorship: boolean | null
+          portfolio_url: string | null
+          preferred_company_size: string | null
           preferred_location: string | null
+          preferred_locations: string[] | null
           role: string | null
           role_preferences: string[] | null
+          salary_max: number | null
+          salary_min: number | null
           skills: string[] | null
+          timezone: string | null
+          travel_willingness_percent: number | null
           updated_at: string
           user_id: string
+          visa_status: string | null
+          willing_to_relocate: boolean | null
+          work_authorization: string | null
+          work_preference: string | null
+          years_experience: number | null
         }
         Insert: {
+          availability_date?: string | null
           avatar_url?: string | null
           bio?: string | null
+          certifications?: string[] | null
           created_at?: string
           desired_salary_range?: string | null
+          education_level?: string | null
           email?: string | null
           experience_level?: string | null
           full_name?: string | null
+          github_url?: string | null
           id?: string
+          industries?: string[] | null
+          job_types?: string[] | null
+          languages?: string[] | null
+          linkedin_url?: string | null
+          open_to_sponsorship?: boolean | null
+          portfolio_url?: string | null
+          preferred_company_size?: string | null
           preferred_location?: string | null
+          preferred_locations?: string[] | null
           role?: string | null
           role_preferences?: string[] | null
+          salary_max?: number | null
+          salary_min?: number | null
           skills?: string[] | null
+          timezone?: string | null
+          travel_willingness_percent?: number | null
           updated_at?: string
           user_id: string
+          visa_status?: string | null
+          willing_to_relocate?: boolean | null
+          work_authorization?: string | null
+          work_preference?: string | null
+          years_experience?: number | null
         }
         Update: {
+          availability_date?: string | null
           avatar_url?: string | null
           bio?: string | null
+          certifications?: string[] | null
           created_at?: string
           desired_salary_range?: string | null
+          education_level?: string | null
           email?: string | null
           experience_level?: string | null
           full_name?: string | null
+          github_url?: string | null
           id?: string
+          industries?: string[] | null
+          job_types?: string[] | null
+          languages?: string[] | null
+          linkedin_url?: string | null
+          open_to_sponsorship?: boolean | null
+          portfolio_url?: string | null
+          preferred_company_size?: string | null
           preferred_location?: string | null
+          preferred_locations?: string[] | null
           role?: string | null
           role_preferences?: string[] | null
+          salary_max?: number | null
+          salary_min?: number | null
           skills?: string[] | null
+          timezone?: string | null
+          travel_willingness_percent?: number | null
           updated_at?: string
           user_id?: string
+          visa_status?: string | null
+          willing_to_relocate?: boolean | null
+          work_authorization?: string | null
+          work_preference?: string | null
+          years_experience?: number | null
         }
         Relationships: []
       }

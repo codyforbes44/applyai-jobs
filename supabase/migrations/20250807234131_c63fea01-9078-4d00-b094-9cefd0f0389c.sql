@@ -1,0 +1,23 @@
+-- Extend profiles table with job-matching preference fields
+ALTER TABLE public.profiles
+  ADD COLUMN IF NOT EXISTS work_preference text,
+  ADD COLUMN IF NOT EXISTS willing_to_relocate boolean DEFAULT false,
+  ADD COLUMN IF NOT EXISTS open_to_sponsorship boolean DEFAULT false,
+  ADD COLUMN IF NOT EXISTS work_authorization text,
+  ADD COLUMN IF NOT EXISTS visa_status text,
+  ADD COLUMN IF NOT EXISTS years_experience integer,
+  ADD COLUMN IF NOT EXISTS education_level text,
+  ADD COLUMN IF NOT EXISTS availability_date date,
+  ADD COLUMN IF NOT EXISTS salary_min integer,
+  ADD COLUMN IF NOT EXISTS salary_max integer,
+  ADD COLUMN IF NOT EXISTS travel_willingness_percent integer,
+  ADD COLUMN IF NOT EXISTS preferred_company_size text,
+  ADD COLUMN IF NOT EXISTS timezone text,
+  ADD COLUMN IF NOT EXISTS preferred_locations text[],
+  ADD COLUMN IF NOT EXISTS job_types text[],
+  ADD COLUMN IF NOT EXISTS languages text[],
+  ADD COLUMN IF NOT EXISTS industries text[],
+  ADD COLUMN IF NOT EXISTS certifications text[],
+  ADD COLUMN IF NOT EXISTS linkedin_url text,
+  ADD COLUMN IF NOT EXISTS github_url text,
+  ADD COLUMN IF NOT EXISTS portfolio_url text;

@@ -12,6 +12,9 @@ import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/integrations/supabase/client';
 import Layout from '@/components/Layout';
 import { User, Save, Plus, X } from 'lucide-react';
+import { Switch } from '@/components/ui/switch';
+import { Slider } from '@/components/ui/slider';
+import { SEO } from '@/components/SEO';
 
 interface Profile {
   id: string;
@@ -24,6 +27,28 @@ interface Profile {
   preferred_location: string | null;
   desired_salary_range: string | null;
   role_preferences: string[] | null;
+  // Job-matching fields
+  work_preference: string | null;
+  willing_to_relocate: boolean | null;
+  open_to_sponsorship: boolean | null;
+  work_authorization: string | null;
+  visa_status: string | null;
+  years_experience: number | null;
+  education_level: string | null;
+  availability_date: string | null; // ISO date
+  salary_min: number | null;
+  salary_max: number | null;
+  travel_willingness_percent: number | null;
+  preferred_company_size: string | null;
+  timezone: string | null;
+  preferred_locations: string[] | null;
+  job_types: string[] | null;
+  languages: string[] | null;
+  industries: string[] | null;
+  certifications: string[] | null;
+  linkedin_url: string | null;
+  github_url: string | null;
+  portfolio_url: string | null;
 }
 
 export default function Profile() {
@@ -33,8 +58,13 @@ export default function Profile() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [profile, setProfile] = useState<Profile | null>(null);
-  const [newSkill, setNewSkill] = useState('');
-  const [newRole, setNewRole] = useState('');
+const [newSkill, setNewSkill] = useState('');
+const [newRole, setNewRole] = useState('');
+const [newLocation, setNewLocation] = useState('');
+const [newJobType, setNewJobType] = useState('');
+const [newIndustry, setNewIndustry] = useState('');
+const [newLanguage, setNewLanguage] = useState('');
+const [newCertification, setNewCertification] = useState('');
 
   useEffect(() => {
     if (!authLoading && !user) {
@@ -61,25 +91,51 @@ export default function Profile() {
         throw error;
       }
 
-      if (data) {
-        setProfile({
-          ...data,
-          skills: data.skills || [],
-          role_preferences: data.role_preferences || []
-        });
-      } else {
+if (data) {
+  setProfile({
+    ...data,
+    skills: data.skills || [],
+    role_preferences: data.role_preferences || [],
+    preferred_locations: data.preferred_locations || [],
+    job_types: data.job_types || [],
+    languages: data.languages || [],
+    industries: data.industries || [],
+    certifications: data.certifications || []
+  });
+} else {
         // Create new profile
-        const newProfile = {
-          user_id: user.id,
-          full_name: user.user_metadata?.full_name || '',
-          email: user.email || '',
-          bio: null,
-          skills: [],
-          experience_level: 'entry',
-          preferred_location: null,
-          desired_salary_range: null,
-          role_preferences: [],
-        };
+const newProfile = {
+  user_id: user.id,
+  full_name: user.user_metadata?.full_name || '',
+  email: user.email || '',
+  bio: null,
+  skills: [],
+  experience_level: 'entry',
+  preferred_location: null,
+  desired_salary_range: null,
+  role_preferences: [],
+  work_preference: null,
+  willing_to_relocate: false,
+  open_to_sponsorship: false,
+  work_authorization: null,
+  visa_status: null,
+  years_experience: null,
+  education_level: null,
+  availability_date: null,
+  salary_min: null,
+  salary_max: null,
+  travel_willingness_percent: null,
+  preferred_company_size: null,
+  timezone: null,
+  preferred_locations: [],
+  job_types: [],
+  languages: [],
+  industries: [],
+  certifications: [],
+  linkedin_url: null,
+  github_url: null,
+  portfolio_url: null,
+};
 
         const { data: createdProfile, error: createError } = await supabase
           .from('profiles')
@@ -117,6 +173,27 @@ export default function Profile() {
           preferred_location: profile.preferred_location,
           desired_salary_range: profile.desired_salary_range,
           role_preferences: profile.role_preferences,
+          work_preference: profile.work_preference,
+          willing_to_relocate: profile.willing_to_relocate,
+          open_to_sponsorship: profile.open_to_sponsorship,
+          work_authorization: profile.work_authorization,
+          visa_status: profile.visa_status,
+          years_experience: profile.years_experience,
+          education_level: profile.education_level,
+          availability_date: profile.availability_date,
+          salary_min: profile.salary_min,
+          salary_max: profile.salary_max,
+          travel_willingness_percent: profile.travel_willingness_percent,
+          preferred_company_size: profile.preferred_company_size,
+          timezone: profile.timezone,
+          preferred_locations: profile.preferred_locations,
+          job_types: profile.job_types,
+          languages: profile.languages,
+          industries: profile.industries,
+          certifications: profile.certifications,
+          linkedin_url: profile.linkedin_url,
+          github_url: profile.github_url,
+          portfolio_url: profile.portfolio_url,
         })
         .eq('user_id', user.id);
 
@@ -210,6 +287,7 @@ export default function Profile() {
 
   return (
     <Layout>
+      <SEO title="Profile & Job Matching Preferences" description="Update your profile and job matching preferences to improve job match quality." canonical="/profile" />
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div className="mb-8">
           <div className="flex items-center gap-3 mb-4">
@@ -217,7 +295,7 @@ export default function Profile() {
               <User className="h-6 w-6 text-primary" />
             </div>
             <div>
-              <h1 className="text-3xl font-bold text-foreground">Profile Settings</h1>
+              <h1 className="text-3xl font-bold text-foreground">Profile & Job Matching Preferences</h1>
               <p className="text-muted-foreground">Manage your account and preferences</p>
             </div>
           </div>
@@ -367,6 +445,360 @@ export default function Profile() {
                       </Button>
                     </Badge>
                   ))}
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <CardTitle>Job Matching Preferences</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label>Work Preference</Label>
+                  <Select
+                    value={profile.work_preference || ''}
+                    onValueChange={(value) => setProfile({ ...profile, work_preference: value })}
+                  >
+                    <SelectTrigger>
+                      <SelectValue placeholder="Select preference" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="onsite">On-site</SelectItem>
+                      <SelectItem value="hybrid">Hybrid</SelectItem>
+                      <SelectItem value="remote">Remote</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <div className="space-y-2">
+                  <Label>Work Authorization</Label>
+                  <Select
+                    value={profile.work_authorization || ''}
+                    onValueChange={(value) => setProfile({ ...profile, work_authorization: value })}
+                  >
+                    <SelectTrigger>
+                      <SelectValue placeholder="Select status" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="citizen">Citizen</SelectItem>
+                      <SelectItem value="permanent_resident">Permanent Resident</SelectItem>
+                      <SelectItem value="visa_h1b">H-1B</SelectItem>
+                      <SelectItem value="visa_f1_opt">F1/OPT</SelectItem>
+                      <SelectItem value="other">Other</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <div className="space-y-2">
+                  <Label>Years of Experience</Label>
+                  <Input
+                    type="number"
+                    min={0}
+                    value={profile.years_experience ?? ''}
+                    onChange={(e) => setProfile({ ...profile, years_experience: e.target.value ? parseInt(e.target.value, 10) : null })}
+                    placeholder="e.g., 5"
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <Label>Education Level</Label>
+                  <Select
+                    value={profile.education_level || ''}
+                    onValueChange={(value) => setProfile({ ...profile, education_level: value })}
+                  >
+                    <SelectTrigger>
+                      <SelectValue placeholder="Select level" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="high_school">High School</SelectItem>
+                      <SelectItem value="associate">Associate</SelectItem>
+                      <SelectItem value="bachelor">Bachelor</SelectItem>
+                      <SelectItem value="master">Master</SelectItem>
+                      <SelectItem value="doctorate">Doctorate</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <div className="space-y-2">
+                  <Label>Availability Date</Label>
+                  <Input
+                    type="date"
+                    value={profile.availability_date || ''}
+                    onChange={(e) => setProfile({ ...profile, availability_date: e.target.value || null })}
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <Label>Timezone</Label>
+                  <Input
+                    value={profile.timezone || ''}
+                    onChange={(e) => setProfile({ ...profile, timezone: e.target.value })}
+                    placeholder="e.g., UTC-5"
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <Label>Preferred Company Size</Label>
+                  <Select
+                    value={profile.preferred_company_size || ''}
+                    onValueChange={(value) => setProfile({ ...profile, preferred_company_size: value })}
+                  >
+                    <SelectTrigger>
+                      <SelectValue placeholder="Select size" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="startup">Startup (1-50)</SelectItem>
+                      <SelectItem value="small">Small (51-200)</SelectItem>
+                      <SelectItem value="mid">Mid (201-1000)</SelectItem>
+                      <SelectItem value="enterprise">Enterprise (1000+)</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <div className="space-y-2">
+                  <Label>Visa Status</Label>
+                  <Input
+                    value={profile.visa_status || ''}
+                    onChange={(e) => setProfile({ ...profile, visa_status: e.target.value })}
+                    placeholder="e.g., H-1B valid until 2027"
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <Label>Salary Range (Min/Max)</Label>
+                  <div className="grid grid-cols-2 gap-2">
+                    <Input
+                      type="number"
+                      min={0}
+                      value={profile.salary_min ?? ''}
+                      onChange={(e) => setProfile({ ...profile, salary_min: e.target.value ? parseInt(e.target.value, 10) : null })}
+                      placeholder="Min (e.g., 80000)"
+                    />
+                    <Input
+                      type="number"
+                      min={0}
+                      value={profile.salary_max ?? ''}
+                      onChange={(e) => setProfile({ ...profile, salary_max: e.target.value ? parseInt(e.target.value, 10) : null })}
+                      placeholder="Max (e.g., 120000)"
+                    />
+                  </div>
+                </div>
+
+                <div className="space-y-2">
+                  <Label>Travel Willingness (%)</Label>
+                  <div className="pt-2">
+                    <Slider
+                      value={[profile.travel_willingness_percent || 0]}
+                      max={100}
+                      step={5}
+                      onValueChange={(vals) => setProfile({ ...profile, travel_willingness_percent: vals[0] })}
+                    />
+                    <p className="text-sm text-muted-foreground mt-1">{profile.travel_willingness_percent || 0}%</p>
+                  </div>
+                </div>
+
+                <div className="flex items-center justify-between space-y-0">
+                  <div className="space-y-1">
+                    <Label>Willing to Relocate</Label>
+                    <p className="text-sm text-muted-foreground">Open to relocating for the right role</p>
+                  </div>
+                  <Switch
+                    checked={!!profile.willing_to_relocate}
+                    onCheckedChange={(checked) => setProfile({ ...profile, willing_to_relocate: checked })}
+                  />
+                </div>
+
+                <div className="flex items-center justify-between space-y-0">
+                  <div className="space-y-1">
+                    <Label>Open to Sponsorship</Label>
+                    <p className="text-sm text-muted-foreground">Employer sponsorship if required</p>
+                  </div>
+                  <Switch
+                    checked={!!profile.open_to_sponsorship}
+                    onCheckedChange={(checked) => setProfile({ ...profile, open_to_sponsorship: checked })}
+                  />
+                </div>
+              </div>
+
+              <div className="space-y-4">
+                <div className="space-y-2">
+                  <Label>Preferred Locations</Label>
+                  <div className="flex gap-2">
+                    <Input
+                      value={newLocation}
+                      onChange={(e) => setNewLocation(e.target.value)}
+                      placeholder="Add location"
+                      onKeyPress={(e) => e.key === 'Enter' && addPreferredLocation()}
+                    />
+                    <Button onClick={addPreferredLocation} size="sm">
+                      <Plus className="h-4 w-4" />
+                    </Button>
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    {(profile.preferred_locations || []).map((loc, idx) => (
+                      <Badge key={idx} variant="secondary" className="flex items-center gap-1">
+                        {loc}
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          className="h-auto p-0 hover:bg-transparent"
+                          onClick={() => removePreferredLocation(loc)}
+                        >
+                          <X className="h-3 w-3" />
+                        </Button>
+                      </Badge>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="space-y-2">
+                  <Label>Job Types</Label>
+                  <div className="flex gap-2">
+                    <Input
+                      value={newJobType}
+                      onChange={(e) => setNewJobType(e.target.value)}
+                      placeholder="e.g., full-time, contract"
+                      onKeyPress={(e) => e.key === 'Enter' && addJobType()}
+                    />
+                    <Button onClick={addJobType} size="sm">
+                      <Plus className="h-4 w-4" />
+                    </Button>
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    {(profile.job_types || []).map((jt, idx) => (
+                      <Badge key={idx} variant="outline" className="flex items-center gap-1">
+                        {jt}
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          className="h-auto p-0 hover:bg-transparent"
+                          onClick={() => removeJobType(jt)}
+                        >
+                          <X className="h-3 w-3" />
+                        </Button>
+                      </Badge>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="space-y-2">
+                  <Label>Languages</Label>
+                  <div className="flex gap-2">
+                    <Input
+                      value={newLanguage}
+                      onChange={(e) => setNewLanguage(e.target.value)}
+                      placeholder="Add language"
+                      onKeyPress={(e) => e.key === 'Enter' && addLanguage()}
+                    />
+                    <Button onClick={addLanguage} size="sm">
+                      <Plus className="h-4 w-4" />
+                    </Button>
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    {(profile.languages || []).map((lang, idx) => (
+                      <Badge key={idx} variant="secondary" className="flex items-center gap-1">
+                        {lang}
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          className="h-auto p-0 hover:bg-transparent"
+                          onClick={() => removeLanguage(lang)}
+                        >
+                          <X className="h-3 w-3" />
+                        </Button>
+                      </Badge>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="space-y-2">
+                  <Label>Industries of Interest</Label>
+                  <div className="flex gap-2">
+                    <Input
+                      value={newIndustry}
+                      onChange={(e) => setNewIndustry(e.target.value)}
+                      placeholder="Add industry"
+                      onKeyPress={(e) => e.key === 'Enter' && addIndustry()}
+                    />
+                    <Button onClick={addIndustry} size="sm">
+                      <Plus className="h-4 w-4" />
+                    </Button>
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    {(profile.industries || []).map((ind, idx) => (
+                      <Badge key={idx} variant="outline" className="flex items-center gap-1">
+                        {ind}
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          className="h-auto p-0 hover:bg-transparent"
+                          onClick={() => removeIndustry(ind)}
+                        >
+                          <X className="h-3 w-3" />
+                        </Button>
+                      </Badge>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="space-y-2">
+                  <Label>Certifications</Label>
+                  <div className="flex gap-2">
+                    <Input
+                      value={newCertification}
+                      onChange={(e) => setNewCertification(e.target.value)}
+                      placeholder="Add certification"
+                      onKeyPress={(e) => e.key === 'Enter' && addCertification()}
+                    />
+                    <Button onClick={addCertification} size="sm">
+                      <Plus className="h-4 w-4" />
+                    </Button>
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    {(profile.certifications || []).map((cert, idx) => (
+                      <Badge key={idx} variant="secondary" className="flex items-center gap-1">
+                        {cert}
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          className="h-auto p-0 hover:bg-transparent"
+                          onClick={() => removeCertification(cert)}
+                        >
+                          <X className="h-3 w-3" />
+                        </Button>
+                      </Badge>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div className="space-y-2">
+                  <Label>LinkedIn URL</Label>
+                  <Input
+                    value={profile.linkedin_url || ''}
+                    onChange={(e) => setProfile({ ...profile, linkedin_url: e.target.value })}
+                    placeholder="https://linkedin.com/in/username"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label>GitHub URL</Label>
+                  <Input
+                    value={profile.github_url || ''}
+                    onChange={(e) => setProfile({ ...profile, github_url: e.target.value })}
+                    placeholder="https://github.com/username"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label>Portfolio URL</Label>
+                  <Input
+                    value={profile.portfolio_url || ''}
+                    onChange={(e) => setProfile({ ...profile, portfolio_url: e.target.value })}
+                    placeholder="https://your-portfolio.com"
+                  />
                 </div>
               </div>
             </CardContent>
