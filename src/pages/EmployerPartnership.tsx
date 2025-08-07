@@ -11,6 +11,7 @@ import { MobileEmployerBenefitsSection } from "@/components/employer/MobileEmplo
 import { MobileEmployerFeaturesSection } from "@/components/employer/MobileEmployerFeaturesSection";
 import { VoiceSearchWidget } from "@/components/VoiceSearchWidget";
 import { SEO } from "@/components/SEO";
+import { EmployerLeadForm } from "@/components/employer/EmployerLeadForm";
 const EmployerPartnership = () => {
   const [showChatbot, setShowChatbot] = useState(false);
   const isMobile = useIsMobile();
@@ -236,7 +237,6 @@ const EmployerPartnership = () => {
                 {/* Lead form component */}
                 <div className="sticky top-24">
                   <div className="shadow-md">
-                    {/* @ts-expect-error isolated file component */}
                     <EmployerLeadForm />
                   </div>
                 </div>
