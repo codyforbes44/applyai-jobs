@@ -21,7 +21,6 @@ const Layout = ({ children }: LayoutProps) => {
 
   // Simplified public navigation for desktop header
   const publicNavigation = [
-    { name: "AI Chat", href: "/ai-chat", icon: MessageCircle },
     { name: "Jobs", href: "/jobs", icon: FileText },
     { name: "For Employers", href: "/employer-partnership", icon: Building2 },
   ];
