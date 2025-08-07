@@ -111,7 +111,7 @@ export const VoiceSearchWidget = () => {
             {isConnected ? (
               isSpeaking ? "Listening..." : "Tap to stop"
             ) : (
-              "Search By Voice"
+              "Search Jobs By Voice"
             )}
           </div>
         </div>
