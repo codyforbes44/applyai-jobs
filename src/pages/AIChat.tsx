@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Badge } from "@/components/ui/badge";
-import { Mic, MicOff, MessageSquare, Bot, User, Volume2, VolumeX } from "lucide-react";
+import { Mic, MicOff, MessageSquare, Bot, User, Volume2, VolumeX, Copy, ExternalLink } from "lucide-react";
 import { useDemo } from "@/hooks/useDemo";
 import Layout from "@/components/Layout";
 
@@ -18,6 +18,25 @@ const AIChat = () => {
   } = useDemo();
   
   const [isMuted, setIsMuted] = useState(false);
+  const [embedCopied, setEmbedCopied] = useState(false);
+
+  const embedCode = `<iframe 
+  src="${window.location.origin}/ai-chat" 
+  width="100%" 
+  height="600" 
+  frameborder="0" 
+  title="AIApply AI Chat">
+</iframe>`;
+
+  const handleCopyEmbed = async () => {
+    try {
+      await navigator.clipboard.writeText(embedCode);
+      setEmbedCopied(true);
+      setTimeout(() => setEmbedCopied(false), 2000);
+    } catch (err) {
+      console.error('Failed to copy embed code:', err);
+    }
+  };
 
   const handleVolumeToggle = () => {
     const newVolume = isMuted ? 1 : 0;
@@ -145,6 +164,42 @@ const AIChat = () => {
                         End Conversation
                       </Button>
                     )}
+                  </div>
+                </CardContent>
+              </Card>
+
+              {/* Embed Section */}
+              <Card className="mt-6">
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <ExternalLink className="h-5 w-5 text-primary" />
+                    Embed on Your Website
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <p className="text-sm text-muted-foreground">
+                    Copy the code below to embed the AIApply ∴ AI Chat window on your website:
+                  </p>
+                  
+                  <div className="relative">
+                    <pre className="bg-muted p-3 rounded-lg text-xs overflow-x-auto border">
+                      <code>{embedCode}</code>
+                    </pre>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={handleCopyEmbed}
+                      className="absolute top-2 right-2 gap-1"
+                    >
+                      <Copy className="h-3 w-3" />
+                      {embedCopied ? 'Copied!' : 'Copy'}
+                    </Button>
+                  </div>
+                  
+                  <div className="text-xs text-muted-foreground space-y-1">
+                    <p>• Responsive design adapts to your website</p>
+                    <p>• No setup required - just paste the code</p>
+                    <p>• Works on any HTML website or platform</p>
                   </div>
                 </CardContent>
               </Card>
