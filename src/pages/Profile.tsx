@@ -259,6 +259,97 @@ const newProfile = {
     });
   };
 
+  // Preference tag helpers
+  const addPreferredLocation = () => {
+    if (!newLocation.trim() || !profile) return;
+    const value = newLocation.trim();
+    const current = profile.preferred_locations || [];
+    if (!current.includes(value)) {
+      setProfile({ ...profile, preferred_locations: [...current, value] });
+    }
+    setNewLocation('');
+  };
+
+  const removePreferredLocation = (value: string) => {
+    if (!profile) return;
+    setProfile({
+      ...profile,
+      preferred_locations: (profile.preferred_locations || []).filter((v) => v !== value),
+    });
+  };
+
+  const addJobType = () => {
+    if (!newJobType.trim() || !profile) return;
+    const value = newJobType.trim();
+    const current = profile.job_types || [];
+    if (!current.includes(value)) {
+      setProfile({ ...profile, job_types: [...current, value] });
+    }
+    setNewJobType('');
+  };
+
+  const removeJobType = (value: string) => {
+    if (!profile) return;
+    setProfile({
+      ...profile,
+      job_types: (profile.job_types || []).filter((v) => v !== value),
+    });
+  };
+
+  const addIndustry = () => {
+    if (!newIndustry.trim() || !profile) return;
+    const value = newIndustry.trim();
+    const current = profile.industries || [];
+    if (!current.includes(value)) {
+      setProfile({ ...profile, industries: [...current, value] });
+    }
+    setNewIndustry('');
+  };
+
+  const removeIndustry = (value: string) => {
+    if (!profile) return;
+    setProfile({
+      ...profile,
+      industries: (profile.industries || []).filter((v) => v !== value),
+    });
+  };
+
+  const addLanguage = () => {
+    if (!newLanguage.trim() || !profile) return;
+    const value = newLanguage.trim();
+    const current = profile.languages || [];
+    if (!current.includes(value)) {
+      setProfile({ ...profile, languages: [...current, value] });
+    }
+    setNewLanguage('');
+  };
+
+  const removeLanguage = (value: string) => {
+    if (!profile) return;
+    setProfile({
+      ...profile,
+      languages: (profile.languages || []).filter((v) => v !== value),
+    });
+  };
+
+  const addCertification = () => {
+    if (!newCertification.trim() || !profile) return;
+    const value = newCertification.trim();
+    const current = profile.certifications || [];
+    if (!current.includes(value)) {
+      setProfile({ ...profile, certifications: [...current, value] });
+    }
+    setNewCertification('');
+  };
+
+  const removeCertification = (value: string) => {
+    if (!profile) return;
+    setProfile({
+      ...profile,
+      certifications: (profile.certifications || []).filter((v) => v !== value),
+    });
+  };
+
   if (authLoading || loading) {
     return (
       <Layout>
