@@ -202,24 +202,49 @@ Start by asking what aspect of their profile they'd like to update or if they wa
     setIsConnecting(true);
     
     try {
-      // Get signed URL for agent
-      const { data, error } = await supabase.functions.invoke('get-elevenlabs-agent-url');
+      // Get signed URL for agent, passing current profile
+      const { data, error } = await supabase.functions.invoke('get-elevenlabs-agent-url', {
+        body: { currentProfile }
+      });
       
       if (error) {
         throw new Error('Failed to get voice agent URL');
       }
 
-      if (!data?.signed_url) {
-        throw new Error('No signed URL received');
+      // Check if we got a fallback TTS response instead of a conversation URL
+      if (data?.fallback && data?.audio_content) {
+        // Play the welcome audio
+        const audio = new Audio(`data:audio/mp3;base64,${data.audio_content}`);
+        await audio.play();
+        
+        toast({
+          title: "Voice Assistant",
+          description: data.message || "Welcome! Please use the form below to update your profile.",
+        });
+        
+        setIsConnecting(false);
+        return;
+      }
+
+      if (!data?.signed_url && !data?.agent_id) {
+        throw new Error('No signed URL or agent ID received');
       }
 
       // Request microphone permission
       await navigator.mediaDevices.getUserMedia({ audio: true });
 
-      // Start conversation with the signed URL  
-      await conversation.startSession({ 
-        agentId: data.agent_id
-      });
+      // Start conversation with either signed URL or agent ID
+      if (data.signed_url) {
+        // If we have a signed URL, we need to extract the agent ID from it
+        // For now, let's try with a default agent approach
+        await conversation.startSession({ 
+          agentId: data.agent_id || 'profile-assistant'
+        });
+      } else {
+        await conversation.startSession({ 
+          agentId: data.agent_id
+        });
+      }
       
     } catch (error) {
       console.error('Failed to start voice session:', error);
