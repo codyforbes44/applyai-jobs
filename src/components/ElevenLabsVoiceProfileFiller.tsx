@@ -125,9 +125,6 @@ Start by greeting the user and asking what aspect of their profile they'd like t
         firstMessage: "Hi! I'm here to help you complete your professional profile. I can see you have some information already filled in. What would you like to work on - your skills, experience, preferences, or something else?",
         language: "en",
       },
-      tts: {
-        voiceId: "9BWtsMINqrJLrRacOk9x" // Aria voice
-      },
     },
   });
 
