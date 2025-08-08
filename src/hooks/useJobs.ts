@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 
@@ -22,7 +22,7 @@ export const useJobs = () => {
   const [loading, setLoading] = useState(true);
   const { toast } = useToast();
 
-  const loadJobs = async () => {
+  const loadJobs = useCallback(async () => {
     try {
       console.log('Loading active jobs from Supabase...');
 
@@ -76,13 +76,8 @@ export const useJobs = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [toast]);
 
-  useEffect(() => {
-    loadJobs();
-  }, []);
-
-  // Force refresh data when component mounts or when user returns to page
   useEffect(() => {
     const handleFocus = () => {
       console.log('Page focus detected, refreshing jobs data...');
@@ -96,18 +91,18 @@ export const useJobs = () => {
       }
     };
 
+    // Initial load
+    loadJobs();
+
     // Listen for page focus and visibility changes to refresh data
     window.addEventListener('focus', handleFocus);
     document.addEventListener('visibilitychange', handleVisibilityChange);
-
-    // Initial load
-    loadJobs();
 
     return () => {
       window.removeEventListener('focus', handleFocus);
       document.removeEventListener('visibilitychange', handleVisibilityChange);
     };
-  }, []);
+  }, [loadJobs]);
 
   return { jobs, loading, loadJobs };
 };
