@@ -31,6 +31,8 @@ const AISettingsManager = () => {
   } = useAiSettings();
   const [saving, setSaving] = useState(false);
   const [testingAI, setTestingAI] = useState(false);
+  const [forcingOpenAI, setForcingOpenAI] = useState(false);
+  const [diagnosticsRunning, setDiagnosticsRunning] = useState(false);
   const [promptTemplates, setPromptTemplates] = useState<PromptTemplate[]>([]);
   const [newTemplate, setNewTemplate] = useState({
     name: '',
@@ -191,6 +193,60 @@ const AISettingsManager = () => {
       setTestingAI(false);
     }
   };
+
+  const forceOpenAI = async () => {
+    setForcingOpenAI(true);
+    try {
+      const success = await updateSettings({ ...formData, default_ai_provider: 'openai' });
+      if (success) {
+        setFormData(prev => ({ ...prev, default_ai_provider: 'openai' }));
+        toast({ title: "OpenAI enforced", description: "Default provider set to OpenAI for all AI features." });
+      } else {
+        throw new Error('Failed to update settings');
+      }
+    } catch (e) {
+      console.error(e);
+      toast({ title: "Error", description: "Could not set provider to OpenAI.", variant: "destructive" });
+    } finally {
+      setForcingOpenAI(false);
+    }
+  };
+
+  const runDiagnostics = async () => {
+    setDiagnosticsRunning(true);
+    try {
+      // 1) Connection test
+      const { data: connData, error: connError } = await supabase.functions.invoke('ai-test-connection', { body: { test: true } });
+      if (connError || !connData?.success) throw new Error('AI connection test failed');
+      toast({ title: "Connection OK", description: `${(connData.provider || 'openai').toUpperCase()} responded.` });
+
+      // 2) Job matching test
+      const { data: matchData, error: matchError } = await supabase.functions.invoke('ai-job-matching', {
+        body: {
+          candidateProfile: { skills: ['JavaScript', 'React'], experience_years: 3 },
+          jobRequirements: { title: 'Frontend Developer', requirements: ['React', 'TypeScript', 'UI'], company: 'Acme' }
+        }
+      });
+      if (matchError) throw new Error('Job matching failed');
+      const overall = Math.round((matchData?.overallMatch ?? matchData?.overall_match ?? 0));
+      toast({ title: "Job Matching OK", description: `Overall match: ${overall}%` });
+
+      // 3) JD optimization test
+      const { data: jdData, error: jdError } = await supabase.functions.invoke('optimize-job-description', {
+        body: { jobDescription: 'We need a frontend dev to build UI components.', industry: 'Software' }
+      });
+      if (jdError || !jdData?.optimizedDescription) throw new Error('JD optimization failed');
+      toast({ title: "JD Optimization OK", description: "Received optimized description." });
+
+      toast({ title: "Diagnostics complete", description: "All core AI functions responded successfully." });
+    } catch (e) {
+      console.error('Diagnostics failed:', e);
+      toast({ title: "Diagnostics failed", description: e instanceof Error ? e.message : 'Unknown error', variant: "destructive" });
+    } finally {
+      setDiagnosticsRunning(false);
+    }
+  };
+
   if (loading) {
     return <Card>
         <CardContent className="p-6">
@@ -282,10 +338,18 @@ const AISettingsManager = () => {
                 </p>
               </div>
 
-              <div className="flex justify-between items-center">
+              <div className="flex flex-wrap gap-2 items-center">
                 <Button onClick={testAIConnection} disabled={testingAI} variant="outline" size="sm">
                   <TestTube className="h-4 w-4 mr-2" />
                   {testingAI ? "Testing..." : "Test Connection"}
+                </Button>
+                <Button onClick={forceOpenAI} disabled={forcingOpenAI} variant="secondary" size="sm">
+                  <Zap className="h-4 w-4 mr-2" />
+                  {forcingOpenAI ? "Applying..." : "Force OpenAI Globally"}
+                </Button>
+                <Button onClick={runDiagnostics} disabled={diagnosticsRunning} variant="outline" size="sm">
+                  <Eye className="h-4 w-4 mr-2" />
+                  {diagnosticsRunning ? "Running..." : "Run AI Diagnostics"}
                 </Button>
               </div>
             </CardContent>
