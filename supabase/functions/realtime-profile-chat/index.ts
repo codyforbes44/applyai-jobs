@@ -32,7 +32,7 @@ serve(async (req) => {
     console.log("Connecting to OpenAI Realtime API...");
     
     openAISocket = new WebSocket(
-      "wss://api.openai.com/v1/realtime?model=gpt-4o-realtime-preview-2024-10-01",
+      "wss://api.openai.com/v1/realtime?model=gpt-4o-realtime-preview-2024-12-17",
       [],
       {
         headers: {
@@ -184,7 +184,7 @@ Start by asking what aspect of their profile they'd like to update.`,
 
     openAISocket.onerror = (error) => {
       console.error("OpenAI WebSocket error:", error);
-      socket.send(JSON.stringify({ type: 'error', message: 'OpenAI connection error' }));
+      socket.send(JSON.stringify({ type: 'error', message: 'OpenAI connection error', error: error }));
     };
 
     openAISocket.onclose = (event) => {
