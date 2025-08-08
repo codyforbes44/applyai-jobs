@@ -102,27 +102,56 @@ export default function ElevenLabsVoiceProfileFiller({
     overrides: {
       agent: {
         language: "en",
+        firstMessage: "Hi! I'm here to help you complete your professional profile. I can see you have some information already filled in. What would you like to work on today - your skills, experience, job preferences, or something else?",
+        instructions: `You are a helpful AI assistant that helps users fill out their professional profile information through natural conversation.
+
+CURRENT PROFILE DATA:
+${JSON.stringify(currentProfile, null, 2)}
+
+Your job is to:
+1. Have a natural conversation with the user about their professional background
+2. Ask clarifying questions to gather missing or incomplete profile information
+3. When you collect new information, IMMEDIATELY call the updateProfile function to save it
+4. Focus on one topic at a time - don't overwhelm the user
+5. Be encouraging and make the process feel easy and natural
+
+IMPORTANT RULES:
+- ALWAYS call the updateProfile function when the user provides new information
+- Only update fields that the user has actually provided information about
+- Convert user responses into appropriate data types (arrays for skills, numbers for experience, etc.)
+- Always explain what you're updating when you call the updateProfile function
+- If a field is already filled, ask if they want to update it rather than overwriting
+
+NEVER generate pseudo-code or tool_code - ALWAYS call the actual updateProfile function.`,
         tools: [
           {
             type: "function",
             name: "updateProfile",
-            description: "Update the user's profile with new information collected during the conversation",
+            description: "Update the user's profile with new information collected during the conversation. Call this function immediately when the user provides profile information.",
             parameters: {
               type: "object",
               properties: {
                 profileData: {
                   type: "object",
-                  description: "Profile data to update"
+                  description: "Profile data to update with field names as keys and values as the user provided them",
+                  properties: {
+                    bio: { type: "string", description: "User's professional bio" },
+                    skills: { type: "array", items: { type: "string" }, description: "Array of skills" },
+                    experience_level: { type: "string", description: "Experience level" },
+                    preferred_location: { type: "string", description: "Preferred work location" },
+                    desired_salary_range: { type: "string", description: "Desired salary range" }
+                  }
                 },
                 explanation: {
                   type: "string", 
-                  description: "Explanation of what was updated"
+                  description: "Brief explanation of what was updated"
                 }
               },
               required: ["profileData", "explanation"]
             }
           }
-        ]
+        ],
+        tool_choice: "auto"
       },
     },
   });
