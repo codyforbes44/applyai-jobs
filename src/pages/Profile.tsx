@@ -8,7 +8,8 @@ import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Badge } from '@/components/ui/badge';
 import { useToast } from '@/hooks/use-toast';
-import { useAuth } from '@/hooks/useAuth';
+import VoiceProfileFiller from "@/components/VoiceProfileFiller";
+import { useAuth } from "@/hooks/useAuth";
 import { supabase } from '@/integrations/supabase/client';
 import Layout from '@/components/Layout';
 import { User, Save, Plus, X } from 'lucide-react';
@@ -158,42 +159,69 @@ const newProfile = {
     }
   };
 
-  const saveProfile = async () => {
-    if (!profile || !user) return;
+  const handleVoiceDataCollected = (voiceData: any) => {
+    if (!profile) return;
+    
+    // Update profile state with voice-collected data
+    const updatedProfile = { ...profile };
+    
+    // Update all provided fields
+    Object.keys(voiceData).forEach(key => {
+      if (voiceData[key] !== undefined && voiceData[key] !== null) {
+        if (Array.isArray(voiceData[key])) {
+          // For arrays, merge with existing data
+           const existing = (updatedProfile[key as keyof typeof updatedProfile] as string[]) || [];
+           const newItems = voiceData[key].filter((item: string) => !existing.includes(item));
+           (updatedProfile as any)[key] = [...existing, ...newItems];
+        } else {
+          (updatedProfile as any)[key] = voiceData[key];
+        }
+      }
+    });
+    
+    setProfile(updatedProfile);
+    
+    // Auto-save the updated profile
+    saveProfile(updatedProfile);
+  };
+
+  const saveProfile = async (profileToSave?: Profile) => {
+    const targetProfile = profileToSave || profile;
+    if (!targetProfile || !user) return;
 
     setSaving(true);
     try {
       const { error } = await supabase
         .from('profiles')
         .update({
-          full_name: profile.full_name,
-          bio: profile.bio,
-          skills: profile.skills,
-          experience_level: profile.experience_level,
-          preferred_location: profile.preferred_location,
-          desired_salary_range: profile.desired_salary_range,
-          role_preferences: profile.role_preferences,
-          work_preference: profile.work_preference,
-          willing_to_relocate: profile.willing_to_relocate,
-          open_to_sponsorship: profile.open_to_sponsorship,
-          work_authorization: profile.work_authorization,
-          visa_status: profile.visa_status,
-          years_experience: profile.years_experience,
-          education_level: profile.education_level,
-          availability_date: profile.availability_date,
-          salary_min: profile.salary_min,
-          salary_max: profile.salary_max,
-          travel_willingness_percent: profile.travel_willingness_percent,
-          preferred_company_size: profile.preferred_company_size,
-          timezone: profile.timezone,
-          preferred_locations: profile.preferred_locations,
-          job_types: profile.job_types,
-          languages: profile.languages,
-          industries: profile.industries,
-          certifications: profile.certifications,
-          linkedin_url: profile.linkedin_url,
-          github_url: profile.github_url,
-          portfolio_url: profile.portfolio_url,
+          full_name: targetProfile.full_name,
+          bio: targetProfile.bio,
+          skills: targetProfile.skills,
+          experience_level: targetProfile.experience_level,
+          preferred_location: targetProfile.preferred_location,
+          desired_salary_range: targetProfile.desired_salary_range,
+          role_preferences: targetProfile.role_preferences,
+          work_preference: targetProfile.work_preference,
+          willing_to_relocate: targetProfile.willing_to_relocate,
+          open_to_sponsorship: targetProfile.open_to_sponsorship,
+          work_authorization: targetProfile.work_authorization,
+          visa_status: targetProfile.visa_status,
+          years_experience: targetProfile.years_experience,
+          education_level: targetProfile.education_level,
+          availability_date: targetProfile.availability_date,
+          salary_min: targetProfile.salary_min,
+          salary_max: targetProfile.salary_max,
+          travel_willingness_percent: targetProfile.travel_willingness_percent,
+          preferred_company_size: targetProfile.preferred_company_size,
+          timezone: targetProfile.timezone,
+          preferred_locations: targetProfile.preferred_locations,
+          job_types: targetProfile.job_types,
+          languages: targetProfile.languages,
+          industries: targetProfile.industries,
+          certifications: targetProfile.certifications,
+          linkedin_url: targetProfile.linkedin_url,
+          github_url: targetProfile.github_url,
+          portfolio_url: targetProfile.portfolio_url,
         })
         .eq('user_id', user.id);
 
@@ -380,8 +408,8 @@ const newProfile = {
     <Layout>
       <SEO title="Profile & Job Matching Preferences" description="Update your profile and job matching preferences to improve job match quality." canonical="/profile" />
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <div className="mb-8">
-          <div className="flex items-center gap-3 mb-4">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
+          <div className="flex items-center gap-3">
             <div className="p-2 bg-primary/10 rounded-lg">
               <User className="h-6 w-6 text-primary" />
             </div>
@@ -390,6 +418,10 @@ const newProfile = {
               <p className="text-muted-foreground">Manage your account and preferences</p>
             </div>
           </div>
+          <VoiceProfileFiller 
+            onDataCollected={handleVoiceDataCollected}
+            currentProfile={profile}
+          />
         </div>
 
         <div className="space-y-6">
@@ -896,7 +928,12 @@ const newProfile = {
           </Card>
 
           <div className="flex justify-end">
-            <Button onClick={saveProfile} disabled={saving} size="lg">
+            <Button 
+              onClick={() => saveProfile()} 
+              disabled={saving} 
+              size="lg"
+              className="bg-gradient-to-r from-primary to-primary-glow text-white"
+            >
               <Save className="h-4 w-4 mr-2" />
               {saving ? 'Saving...' : 'Save Profile'}
             </Button>
