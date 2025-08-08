@@ -9,7 +9,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Badge } from '@/components/ui/badge';
 import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/hooks/useAuth';
-import RealtimeVoiceProfileFiller from "@/components/RealtimeVoiceProfileFiller";
+import ElevenLabsVoiceProfileFiller from "@/components/ElevenLabsVoiceProfileFiller";
 import { supabase } from '@/integrations/supabase/client';
 import Layout from '@/components/Layout';
 import { User, Save, Plus, X } from 'lucide-react';
@@ -418,7 +418,7 @@ const newProfile = {
               <p className="text-muted-foreground">Manage your account and preferences</p>
             </div>
           </div>
-          <RealtimeVoiceProfileFiller 
+          <ElevenLabsVoiceProfileFiller 
             onDataCollected={handleVoiceDataCollected}
             currentProfile={profile}
           />
