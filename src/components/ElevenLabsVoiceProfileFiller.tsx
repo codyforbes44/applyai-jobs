@@ -60,9 +60,21 @@ export default function ElevenLabsVoiceProfileFiller({
         description: "Start speaking to fill your profile information.",
       });
     },
-    onDisconnect: () => {
-      console.log('Disconnected from ElevenLabs');
+    onDisconnect: (reason) => {
+      console.log('Disconnected from ElevenLabs. Reason:', reason);
       setCurrentTranscript('');
+      
+      // Handle specific disconnection reasons
+      if (reason && typeof reason === 'object') {
+        const reasonString = (reason as any).reason || '';
+        if (reasonString.includes('blocked') || reasonString.includes('fetch')) {
+          toast({
+            title: "Connection Issue",
+            description: "Ad blocker may be interfering. Try disabling ad blockers for this site.",
+            variant: "destructive",
+          });
+        }
+      }
     },
     onMessage: (message) => {
       console.log('Message received:', message);
@@ -75,9 +87,18 @@ export default function ElevenLabsVoiceProfileFiller({
     },
     onError: (error) => {
       console.error('ElevenLabs error:', error);
+      
+      // Check if error is related to blocked resources
+      const errorMessage = typeof error === 'string' ? error : (error as any)?.message || 'Unknown error';
+      const isBlockedError = errorMessage.includes('blocked') || 
+                            errorMessage.includes('ERR_BLOCKED_BY_CLIENT') ||
+                            errorMessage.includes('ingesteer.services');
+      
       toast({
         title: "Voice Assistant Error",
-        description: typeof error === 'string' ? error : "An error occurred with the voice assistant",
+        description: isBlockedError 
+          ? "Ad blocker is blocking required services. Please disable ad blockers for this site."
+          : errorMessage,
         variant: "destructive",
       });
     },
