@@ -122,7 +122,6 @@ IMPORTANT RULES:
 
 Start by greeting the user and asking what aspect of their profile they'd like to work on first.`
         },
-        firstMessage: "Hi! I'm here to help you complete your professional profile. I can see you have some information already filled in. What would you like to work on - your skills, experience, preferences, or something else?",
         language: "en",
       },
     },
