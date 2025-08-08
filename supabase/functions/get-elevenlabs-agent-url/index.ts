@@ -24,71 +24,15 @@ serve(async (req) => {
     // Use the specific agent ID provided by the user
     const agentId = "agent_6601k23gw4xye9vbd6n4gehvskt7";
     
-    try {
-      // Get signed URL for conversation with the specific agent
-      const signedUrlResponse = await fetch(
-        `https://api.elevenlabs.io/v1/convai/conversation/get_signed_url?agent_id=${agentId}`,
-        {
-          method: 'GET',
-          headers: {
-            'xi-api-key': ELEVENLABS_API_KEY,
-          },
-        }
-      );
+    // For ElevenLabs conversational AI, we don't need to create agents or get signed URLs
+    // We just return the agent ID for the conversation to use directly
+    console.log('Using ElevenLabs agent ID:', agentId);
+    console.log('Current profile context:', currentProfile);
 
-      if (signedUrlResponse.ok) {
-        const signedUrlData = await signedUrlResponse.json();
-        console.log('Got signed URL data:', signedUrlData);
-
-        return new Response(
-          JSON.stringify({ 
-            signed_url: signedUrlData.signed_url,
-            agent_id: agentId
-          }),
-          {
-            headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-          }
-        );
-      }
-    } catch (conversationError) {
-      console.log('Conversation API failed, falling back to TTS:', conversationError);
-    }
-
-    // Fallback: Use text-to-speech for a simple interaction
-    const welcomeMessage = `Hi! I'm here to help you complete your professional profile. I can see you have some information already filled in${currentProfile?.full_name ? ` for ${currentProfile.full_name}` : ''}. Let's work together to add more details that will help you stand out to employers. What would you like to update first?`;
-    
-    const ttsResponse = await fetch('https://api.elevenlabs.io/v1/text-to-speech/9BWtsMINqrJLrRacOk9x', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'xi-api-key': ELEVENLABS_API_KEY,
-      },
-      body: JSON.stringify({
-        text: welcomeMessage,
-        model_id: "eleven_turbo_v2_5",
-        voice_settings: {
-          stability: 0.5,
-          similarity_boost: 0.75,
-          style: 0.0,
-          use_speaker_boost: true
-        }
-      }),
-    });
-
-    if (!ttsResponse.ok) {
-      const errorText = await ttsResponse.text();
-      console.error('Failed to generate TTS:', errorText);
-      throw new Error(`TTS API failed: ${ttsResponse.status}`);
-    }
-
-    const audioBuffer = await ttsResponse.arrayBuffer();
-    const base64Audio = btoa(String.fromCharCode(...new Uint8Array(audioBuffer)));
-    
     return new Response(
       JSON.stringify({ 
-        audio_content: base64Audio,
-        message: welcomeMessage,
-        fallback: true
+        agent_id: agentId,
+        success: true
       }),
       {
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },

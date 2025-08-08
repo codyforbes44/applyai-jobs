@@ -154,12 +154,19 @@ const VoiceProfileFiller: React.FC<VoiceProfileFillerProps> = ({
     onDisconnect: () => {
       console.log('Disconnected from voice agent');
       setIsConnecting(false);
+      toast({
+        title: "Voice Session Ended",
+        description: "Voice conversation has ended. Any collected data has been saved.",
+      });
+    },
+    onMessage: (message) => {
+      console.log('Voice agent message:', message);
     },
     onError: (error) => {
       console.error('Voice agent error:', error);
       toast({
         title: "Voice Agent Error",
-        description: "There was an error with the voice agent. Please try again.",
+        description: `Error: ${typeof error === 'string' ? error : 'Unknown error occurred'}`,
         variant: "destructive",
       });
       setIsConnecting(false);
@@ -211,40 +218,19 @@ Start by asking what aspect of their profile they'd like to update or if they wa
         throw new Error('Failed to get voice agent URL');
       }
 
-      // Check if we got a fallback TTS response instead of a conversation URL
-      if (data?.fallback && data?.audio_content) {
-        // Play the welcome audio
-        const audio = new Audio(`data:audio/mp3;base64,${data.audio_content}`);
-        await audio.play();
-        
-        toast({
-          title: "Voice Assistant",
-          description: data.message || "Welcome! Please use the form below to update your profile.",
-        });
-        
-        setIsConnecting(false);
-        return;
+      if (!data?.agent_id) {
+        throw new Error('No agent ID received');
       }
 
-      if (!data?.signed_url && !data?.agent_id) {
-        throw new Error('No signed URL or agent ID received');
-      }
+      console.log('Starting conversation with agent ID:', data.agent_id);
 
       // Request microphone permission
       await navigator.mediaDevices.getUserMedia({ audio: true });
 
-      // Start conversation with either signed URL or agent ID
-      if (data.signed_url) {
-        // If we have a signed URL, we need to extract the agent ID from it
-        // For now, let's try with a default agent approach
-        await conversation.startSession({ 
-          agentId: data.agent_id || 'profile-assistant'
-        });
-      } else {
-        await conversation.startSession({ 
-          agentId: data.agent_id
-        });
-      }
+      // Start conversation with the agent ID
+      await conversation.startSession({ 
+        agentId: data.agent_id
+      });
       
     } catch (error) {
       console.error('Failed to start voice session:', error);
