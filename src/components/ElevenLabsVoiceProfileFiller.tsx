@@ -123,6 +123,27 @@ IMPORTANT RULES:
 Start by greeting the user and asking what aspect of their profile they'd like to work on first.`
         },
         language: "en",
+        tools: [
+          {
+            type: "function",
+            name: "updateProfile",
+            description: "Update the user's profile with new information collected during the conversation",
+            parameters: {
+              type: "object",
+              properties: {
+                profileData: {
+                  type: "object",
+                  description: "Profile data to update"
+                },
+                explanation: {
+                  type: "string", 
+                  description: "Explanation of what was updated"
+                }
+              },
+              required: ["profileData", "explanation"]
+            }
+          }
+        ]
       },
     },
   });
