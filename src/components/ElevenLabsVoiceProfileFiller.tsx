@@ -102,7 +102,6 @@ export default function ElevenLabsVoiceProfileFiller({
     overrides: {
       agent: {
         language: "en",
-        firstMessage: "Hi! I'm here to help you complete your professional profile. I can see you have some information already filled in. What would you like to work on today - your skills, experience, job preferences, or something else?",
         instructions: `You are a helpful AI assistant that helps users fill out their professional profile information through natural conversation.
 
 CURRENT PROFILE DATA:
@@ -150,8 +149,7 @@ NEVER generate pseudo-code or tool_code - ALWAYS call the actual updateProfile f
               required: ["profileData", "explanation"]
             }
           }
-        ],
-        tool_choice: "auto"
+        ]
       },
     },
   });
