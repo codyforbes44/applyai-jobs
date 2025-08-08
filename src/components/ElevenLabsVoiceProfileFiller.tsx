@@ -135,17 +135,16 @@ Start by greeting the user and asking what aspect of their profile they'd like t
     try {
       setIsGettingUrl(true);
       
-      // Get the signed URL from our edge function
-      const { data, error } = await supabase.functions.invoke('get-elevenlabs-agent-url');
+      console.log('Requesting microphone permission...');
+      // Request microphone permission first
+      await navigator.mediaDevices.getUserMedia({ audio: true });
       
-      if (error) throw error;
-      
-      if (!data?.agent_id) {
-        throw new Error('No agent ID received from server');
-      }
-
-      // Start the conversation with the agent ID
-      await conversation.startSession({ agentId: data.agent_id });
+      console.log('Starting conversation...');
+      // Try to start with a valid agent ID - you'll need to replace this with your own agent ID
+      // from your ElevenLabs dashboard at https://elevenlabs.io/app/conversational-ai
+      await conversation.startSession({
+        agentId: "agent_6601k23gw4xye9vbd6n4gehvskt7"
+      });
       
     } catch (error) {
       console.error('Failed to start conversation:', error);
