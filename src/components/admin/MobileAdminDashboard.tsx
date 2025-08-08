@@ -59,7 +59,7 @@ export const MobileAdminDashboard = ({ onSelectTab }: MobileAdminDashboardProps)
           <Settings className="h-3 w-3 mr-1" />
           Admin Dashboard
         </Badge>
-        <h1 className="text-2xl font-bold text-foreground mb-2">AI Apply Admin</h1>
+        <h1 className="text-2xl font-bold text-foreground mb-2">Apply AI Admin</h1>
         <p className="text-sm text-muted-foreground">
           Manage your recruitment platform
         </p>

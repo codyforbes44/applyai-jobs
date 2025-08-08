@@ -184,7 +184,7 @@ export const ContactChatbot = ({ onClose }: ContactChatbotProps) => {
 • **Company:** ${updatedInfo.company}
 • **Email:** ${updatedInfo.email}
 
-Our partnership team will reach out within 24 hours to discuss how AI Apply can help streamline your hiring process. Thank you for your interest! 🚀`;
+Our partnership team will reach out within 24 hours to discuss how Apply AI can help streamline your hiring process. Thank you for your interest! 🚀`;
     } else {
       // Ask for missing information
       if (stillNeed.length === 3) {

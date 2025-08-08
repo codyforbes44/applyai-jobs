@@ -20,7 +20,7 @@ export const MobileEmployerHeroSection = ({ onStartChat }: MobileEmployerHeroSec
           <h1 className="text-3xl md:text-4xl font-bold text-foreground mb-4 leading-tight">
             Partner with{" "}
             <span className="bg-gradient-to-r from-primary to-primary-hover bg-clip-text text-transparent">
-              AI Apply
+              Apply AI
             </span>
           </h1>
           

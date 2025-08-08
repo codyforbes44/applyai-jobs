@@ -96,7 +96,7 @@ const Admin = () => {
             <Settings className="h-4 w-4 mr-2" />
             Administrative Dashboard
           </Badge>
-          <h1 className="text-4xl font-bold text-foreground mb-4">AI Apply Admin</h1>
+          <h1 className="text-4xl font-bold text-foreground mb-4">Apply AI Admin</h1>
           <p className="text-xl text-muted-foreground max-w-2xl">
             Manage your AI-powered recruitment platform with advanced analytics, settings, and integrations
           </p>

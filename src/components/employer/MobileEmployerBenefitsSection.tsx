@@ -35,7 +35,7 @@ export const MobileEmployerBenefitsSection = () => {
       <div className="px-4">
         <div className="text-center mb-12">
           <h2 className="text-2xl md:text-3xl font-bold text-foreground mb-3">
-            Why Partner with AI Apply?
+            Why Partner with Apply AI?
           </h2>
           <p className="text-base text-muted-foreground px-4">
             Transform your recruitment process with cutting-edge AI technology and access to 

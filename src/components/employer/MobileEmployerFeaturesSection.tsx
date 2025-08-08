@@ -24,7 +24,7 @@ export const MobileEmployerFeaturesSection = ({ onStartChat }: MobileEmployerFea
             Comprehensive Partnership Benefits
           </h3>
           <p className="text-base text-muted-foreground mb-6">
-            As an AI Apply community partner, you'll gain access to exclusive features 
+            As an Apply AI community partner, you'll gain access to exclusive features 
             and services designed to streamline your hiring process.
           </p>
           
@@ -42,7 +42,7 @@ export const MobileEmployerFeaturesSection = ({ onStartChat }: MobileEmployerFea
           <CardHeader className="text-center pb-4">
             <CardTitle className="text-xl">Ready to Get Started?</CardTitle>
             <CardDescription className="text-base">
-              Let's discuss how AI Apply can transform your hiring process
+              Let's discuss how Apply AI can transform your hiring process
             </CardDescription>
           </CardHeader>
           <CardContent className="text-center">

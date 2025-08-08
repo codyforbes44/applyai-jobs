@@ -70,7 +70,7 @@ export function EmployerLeadForm() {
         <div className="flex items-start gap-2">
           <input id="consent" type="checkbox" className="mt-1 focus:ring-ring" {...register("consent")} />
           <label htmlFor="consent" className="text-sm text-muted-foreground">
-            I agree to the privacy policy and understand AI Apply processes data in accordance with GDPR and CCPA.
+            I agree to the privacy policy and understand Apply AI processes data in accordance with GDPR and CCPA.
           </label>
         </div>
         {errors.consent && <p className="text-destructive text-sm -mt-2">{errors.consent.message}</p>}
