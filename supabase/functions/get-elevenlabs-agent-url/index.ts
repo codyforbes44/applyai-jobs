@@ -21,14 +21,11 @@ serve(async (req) => {
 
     const { currentProfile } = await req.json();
 
-    // Create a simple agent ID - in production this would be a pre-configured agent
-    // For now, we'll use the correct ElevenLabs API to get a signed URL for conversation
-    
-    // Use the correct ElevenLabs endpoint for getting signed URLs
-    const agentId = "profile-assistant"; // This should be configured in ElevenLabs dashboard
+    // Use the specific agent ID provided by the user
+    const agentId = "agent_6601k23gw4xye9vbd6n4gehvskt7";
     
     try {
-      // Try to get signed URL for conversation
+      // Get signed URL for conversation with the specific agent
       const signedUrlResponse = await fetch(
         `https://api.elevenlabs.io/v1/convai/conversation/get_signed_url?agent_id=${agentId}`,
         {
