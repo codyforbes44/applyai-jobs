@@ -31,20 +31,54 @@ serve(async (req) => {
       console.log('No valid JSON body provided, using default profile');
     }
 
-    // Use the specific agent ID provided by the user
-    const agentId = "agent_6601k23gw4xye9vbd6n4gehvskt7";
+    // First, let's try to get available agents from ElevenLabs
+    console.log('Fetching available agents from ElevenLabs...');
     
-    // For ElevenLabs conversational AI, we don't need to create agents or get signed URLs
-    // We just return the agent ID for the conversation to use directly
-    console.log('Using ElevenLabs agent ID:', agentId);
-    console.log('Current profile context:', currentProfile);
+    try {
+      const agentsResponse = await fetch('https://api.elevenlabs.io/v1/convai/agents', {
+        method: 'GET',
+        headers: {
+          'xi-api-key': ELEVENLABS_API_KEY,
+          'Content-Type': 'application/json',
+        },
+      });
 
+      if (agentsResponse.ok) {
+        const agentsData = await agentsResponse.json();
+        console.log('Available agents:', agentsData);
+        
+        // Use the first available agent if any exist
+        if (agentsData.agents && agentsData.agents.length > 0) {
+          const agentId = agentsData.agents[0].agent_id;
+          console.log('Using existing agent:', agentId);
+          
+          return new Response(
+            JSON.stringify({ 
+              agent_id: agentId,
+              success: true,
+              message: 'Using existing agent'
+            }),
+            {
+              headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+            }
+          );
+        }
+      }
+    } catch (fetchError) {
+      console.log('Error fetching agents:', fetchError);
+    }
+
+    // If no agents available, return a fallback message
+    console.log('No agents available, user needs to create one');
+    
     return new Response(
       JSON.stringify({ 
-        agent_id: agentId,
-        success: true
+        error: 'No conversational AI agents found',
+        message: 'Please create a conversational AI agent at https://elevenlabs.io/app/conversational-ai',
+        success: false
       }),
       {
+        status: 400,
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       }
     );
