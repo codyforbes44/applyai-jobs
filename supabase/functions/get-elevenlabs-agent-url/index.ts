@@ -19,7 +19,17 @@ serve(async (req) => {
       throw new Error('ELEVENLABS_API_KEY is not set');
     }
 
-    const { currentProfile } = await req.json();
+    // Parse request body safely
+    let currentProfile = null;
+    try {
+      const body = await req.text();
+      if (body) {
+        const parsed = JSON.parse(body);
+        currentProfile = parsed.currentProfile;
+      }
+    } catch (parseError) {
+      console.log('No valid JSON body provided, using default profile');
+    }
 
     // Use the specific agent ID provided by the user
     const agentId = "agent_6601k23gw4xye9vbd6n4gehvskt7";
