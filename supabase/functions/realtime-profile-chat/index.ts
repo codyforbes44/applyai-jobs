@@ -19,6 +19,10 @@ serve(async (req) => {
   
   let openAISocket: WebSocket | null = null;
   let sessionCreated = false;
+  
+  // Allow model override via query param: ?model=MODEL_ID
+  const urlObj = new URL(req.url);
+  const model = urlObj.searchParams.get('model') || 'gpt-4o-realtime-preview-2024-12-17';
 
   const connectToOpenAI = () => {
     const OPENAI_API_KEY = Deno.env.get('OPENAI_API_KEY');
@@ -32,7 +36,7 @@ serve(async (req) => {
     console.log("Connecting to OpenAI Realtime API...");
     
     openAISocket = new WebSocket(
-      "wss://api.openai.com/v1/realtime?model=gpt-4o-realtime-preview-2024-12-17",
+      `wss://api.openai.com/v1/realtime?model=${model}`,
       [],
       {
         headers: {
@@ -50,6 +54,13 @@ serve(async (req) => {
     openAISocket.onmessage = (event) => {
       const data = JSON.parse(event.data);
       console.log("OpenAI message:", data.type);
+
+      // Normalize OpenAI errors for the client
+      if (data.type === 'error') {
+        const message = data?.error?.message || data?.message || 'Unknown OpenAI error';
+        socket.send(JSON.stringify({ type: 'error', message, raw: data }));
+        return;
+      }
       
       // Handle session creation
       if (data.type === 'session.created' && !sessionCreated) {

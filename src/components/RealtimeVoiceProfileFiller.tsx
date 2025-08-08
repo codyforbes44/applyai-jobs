@@ -281,10 +281,11 @@ export default function RealtimeVoiceProfileFiller({ currentProfile, onDataColle
             description: "Your profile information has been automatically filled from the voice conversation.",
           });
         } else if (data.type === 'error') {
-          console.error('Voice chat error:', data.message);
+          const msg = data.message || data?.error?.message || 'Unknown error';
+          console.error('Voice chat error:', msg, data?.raw || data);
           toast({
             title: "Voice Chat Error",
-            description: data.message,
+            description: msg,
             variant: "destructive",
           });
         }
