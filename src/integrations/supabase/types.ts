@@ -263,6 +263,42 @@ export type Database = {
         }
         Relationships: []
       }
+      interview_audit_log: {
+        Row: {
+          application_id: string | null
+          created_at: string
+          details: Json | null
+          event_type: string
+          id: string
+          interview_session_id: string | null
+          ip_address: unknown | null
+          user_agent: string | null
+          user_id: string | null
+        }
+        Insert: {
+          application_id?: string | null
+          created_at?: string
+          details?: Json | null
+          event_type: string
+          id?: string
+          interview_session_id?: string | null
+          ip_address?: unknown | null
+          user_agent?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          application_id?: string | null
+          created_at?: string
+          details?: Json | null
+          event_type?: string
+          id?: string
+          interview_session_id?: string | null
+          ip_address?: unknown | null
+          user_agent?: string | null
+          user_id?: string | null
+        }
+        Relationships: []
+      }
       interview_preparation: {
         Row: {
           completed_at: string | null

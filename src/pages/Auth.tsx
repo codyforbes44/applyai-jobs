@@ -104,10 +104,47 @@ export default function Auth() {
       return;
     }
 
-    if (password.length < 6) {
+    // Enhanced password validation
+    if (password.length < 8) {
       toast({
         title: "Error",
-        description: "Password must be at least 6 characters long",
+        description: "Password must be at least 8 characters long",
+        variant: "destructive",
+      });
+      return;
+    }
+    
+    if (!/[A-Z]/.test(password)) {
+      toast({
+        title: "Error", 
+        description: "Password must contain at least one uppercase letter",
+        variant: "destructive",
+      });
+      return;
+    }
+    
+    if (!/[a-z]/.test(password)) {
+      toast({
+        title: "Error",
+        description: "Password must contain at least one lowercase letter", 
+        variant: "destructive",
+      });
+      return;
+    }
+    
+    if (!/\d/.test(password)) {
+      toast({
+        title: "Error",
+        description: "Password must contain at least one number",
+        variant: "destructive",
+      });
+      return;
+    }
+    
+    if (!/[!@#$%^&*(),.?":{}|<>]/.test(password)) {
+      toast({
+        title: "Error",
+        description: "Password must contain at least one special character",
         variant: "destructive",
       });
       return;
@@ -187,7 +224,7 @@ export default function Auth() {
                 <User className="h-8 w-8 text-primary" />
               </div>
             </div>
-            <h1 className="text-2xl font-bold text-foreground">Welcome to AI Apply</h1>
+            <h1 className="text-2xl font-bold text-foreground">Welcome to Apply AI</h1>
             <p className="text-muted-foreground mt-2">Sign in to access your account</p>
           </div>
 
@@ -280,26 +317,48 @@ export default function Auth() {
                         <Input
                           id="signup-password"
                           type={showPassword ? "text" : "password"}
-                          placeholder="Create a password (min. 6 characters)"
+                          placeholder="Create a strong password (min. 8 characters)"
                           value={password}
                           onChange={(e) => setPassword(e.target.value)}
                           required
-                        />
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="sm"
-                          className="absolute right-0 top-0 h-full px-3 py-2 hover:bg-transparent"
-                          onClick={() => setShowPassword(!showPassword)}
-                        >
-                          {showPassword ? (
-                            <EyeOff className="h-4 w-4" />
-                          ) : (
-                            <Eye className="h-4 w-4" />
-                          )}
-                        </Button>
-                      </div>
-                    </div>
+                         />
+                         <Button
+                           type="button"
+                           variant="ghost"
+                           size="sm"
+                           className="absolute right-0 top-0 h-full px-3 py-2 hover:bg-transparent"
+                           onClick={() => setShowPassword(!showPassword)}
+                         >
+                           {showPassword ? (
+                             <EyeOff className="h-4 w-4" />
+                           ) : (
+                             <Eye className="h-4 w-4" />
+                           )}
+                         </Button>
+                       </div>
+                       {password && (
+                         <div className="text-xs text-muted-foreground space-y-1">
+                           <p className="font-medium">Password must include:</p>
+                           <ul className="space-y-1">
+                             <li className={password.length >= 8 ? "text-green-600" : "text-red-500"}>
+                               • At least 8 characters
+                             </li>
+                             <li className={/[A-Z]/.test(password) ? "text-green-600" : "text-red-500"}>
+                               • One uppercase letter
+                             </li>
+                             <li className={/[a-z]/.test(password) ? "text-green-600" : "text-red-500"}>
+                               • One lowercase letter
+                             </li>
+                             <li className={/\d/.test(password) ? "text-green-600" : "text-red-500"}>
+                               • One number
+                             </li>
+                             <li className={/[!@#$%^&*(),.?":{}|<>]/.test(password) ? "text-green-600" : "text-red-500"}>
+                               • One special character
+                             </li>
+                           </ul>
+                         </div>
+                       )}
+                     </div>
                     <Button type="submit" className="w-full" disabled={loading}>
                       {loading ? "Creating account..." : "Create Account"}
                     </Button>
