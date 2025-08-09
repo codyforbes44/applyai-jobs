@@ -176,25 +176,6 @@ const Jobs = () => {
     <Layout>
       <SEO title="Jobs - AI Apply" description="Browse AI-matched jobs and start instant AI interviews." />
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        {/* Enhanced Hero Section - Hidden on mobile */}
-        {!isMobile && (
-          <div className="text-center mb-12">
-            <Badge variant="outline" className="mb-6 px-4 py-2 text-sm font-medium">
-              <Zap className="h-4 w-4 mr-2" />
-              AI-Powered Hiring Platform
-            </Badge>
-            <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold text-foreground mb-6 leading-tight">
-              Experience the Future of
-              <span className="bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent block">
-                AI-Powered Interviews
-              </span>
-            </h1>
-            <p className="text-lg sm:text-xl text-muted-foreground max-w-3xl mx-auto px-4 leading-relaxed mb-4">
-              Skip traditional applications and connect directly with opportunities through our advanced AI interview system. 
-              Available 24/7 with instant feedback and bias-free evaluation.
-            </p>
-          </div>
-        )}
 
         {/* Mobile Header */}
         {isMobile && (
