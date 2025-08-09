@@ -35,7 +35,7 @@ interface NavigationItem {
 
 const navigationSections = {
   main: [
-    { name: "Dashboard", href: "/", icon: LayoutDashboard, description: "Overview and quick actions" },
+    { name: "Dashboard", href: "/admin", icon: LayoutDashboard, description: "Overview and quick actions" },
     { name: "Jobs", href: "/jobs", icon: FileText, description: "Browse and apply to jobs" },
     { name: "Recommendations", href: "/recommendations", icon: Target, description: "AI-powered job suggestions" },
     { name: "Interview Prep", href: "/interview-prep", icon: BookOpen, description: "Practice and prepare" },
