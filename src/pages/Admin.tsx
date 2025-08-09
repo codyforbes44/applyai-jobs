@@ -8,7 +8,6 @@ import AISettingsManager from "@/components/admin/AISettingsManager";
 import JobsManager from "@/components/admin/JobsManager";
 import AnalyticsOverview from "@/components/admin/AnalyticsOverview";
 import { ZapierWebhooksManager } from "@/components/admin/ZapierWebhooksManager";
-import InterviewManager from "@/components/admin/InterviewManager";
 import AdvancedAIControls from "@/components/admin/AdvancedAIControls"; // AI tools component
 import { AdvancedWebhookAnalytics } from "@/components/admin/AdvancedWebhookAnalytics";
 import { OnetJobImporter } from "@/components/admin/OnetJobImporter";
@@ -103,7 +102,7 @@ const Admin = () => {
         </div>
 
         <Tabs defaultValue="ai-settings" className="w-full">
-          <TabsList className="grid w-full grid-cols-8 mb-8 bg-accent/30">
+          <TabsList className="grid w-full grid-cols-7 mb-8 bg-accent/30">
             <TabsTrigger value="ai-settings" className="flex items-center gap-2 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
               <Settings className="h-4 w-4" />
               <span className="hidden sm:inline">AI Settings</span>
@@ -119,10 +118,6 @@ const Admin = () => {
             <TabsTrigger value="jobs" className="flex items-center gap-2">
               <Briefcase className="h-4 w-4" />
               <span className="hidden sm:inline">Jobs</span>
-            </TabsTrigger>
-            <TabsTrigger value="interviews" className="flex items-center gap-2">
-              <Brain className="h-4 w-4" />
-              <span className="hidden sm:inline">Interviews</span>
             </TabsTrigger>
             <TabsTrigger value="webhooks" className="flex items-center gap-2">
               <Zap className="h-4 w-4" />
@@ -152,10 +147,6 @@ const Admin = () => {
 
           <TabsContent value="jobs" className="space-y-6">
             <JobsManager />
-          </TabsContent>
-
-          <TabsContent value="interviews" className="space-y-6">
-            <InterviewManager />
           </TabsContent>
 
           <TabsContent value="webhooks" className="space-y-6">

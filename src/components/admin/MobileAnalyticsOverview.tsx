@@ -5,21 +5,21 @@ import { TrendingUp, Users, Clock, Target } from "lucide-react";
 export const MobileAnalyticsOverview = () => {
   const metrics = [
     {
-      title: "Total Interviews",
+      title: "Total Applications",
       value: "1,234",
       change: "+12%",
       icon: Users,
       positive: true
     },
     {
-      title: "Avg Duration",
-      value: "28 min",
-      change: "-3 min",
+      title: "Avg Processing Time",
+      value: "2.3 days",
+      change: "-0.5 days",
       icon: Clock,
       positive: true
     },
     {
-      title: "Success Rate",
+      title: "Review Rate",
       value: "87%",
       change: "+5%",
       icon: Target,
@@ -36,14 +36,14 @@ export const MobileAnalyticsOverview = () => {
 
   const recentActivity = [
     {
-      action: "New interview completed",
+      action: "Application reviewed",
       candidate: "John Smith",
       job: "Software Engineer",
       time: "2 min ago",
       score: 92
     },
     {
-      action: "Interview scheduled",
+      action: "New application received",
       candidate: "Sarah Johnson",
       job: "Product Manager",
       time: "5 min ago",
@@ -81,7 +81,7 @@ export const MobileAnalyticsOverview = () => {
       {/* Performance Chart Placeholder */}
       <Card>
         <CardHeader className="pb-3">
-          <CardTitle className="text-base">Interview Performance</CardTitle>
+          <CardTitle className="text-base">Application Performance</CardTitle>
         </CardHeader>
         <CardContent>
           <div className="h-32 bg-gradient-to-r from-primary/10 to-secondary/10 rounded-lg flex items-center justify-center">

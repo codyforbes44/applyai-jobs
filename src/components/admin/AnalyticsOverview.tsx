@@ -49,8 +49,8 @@ interface AnalyticsData {
   totalApplications: number;
   totalJobs: number;
   averageScore: number;
-  completionRate: number;
-  interviewsToday: number;
+  applicationProcessingRate: number;
+  applicationsToday: number;
   topPerformingJobs: Array<{
     title: string;
     company: string;
@@ -60,18 +60,18 @@ interface AnalyticsData {
   weeklyTrends: Array<{
     day: string;
     applications: number;
-    interviews: number;
-    completed: number;
+    processed: number;
+    reviewed: number;
   }>;
   monthlyTrends: Array<{
     month: string;
     applications: number;
-    interviews: number;
+    processed: number;
     hires: number;
   }>;
   performanceMetrics: {
-    applicationToInterviewRate: number;
-    interviewToHireRate: number;
+    applicationToReviewRate: number;
+    reviewToHireRate: number;
     averageTimeToHire: number;
     candidateExperience: number;
   };
@@ -135,7 +135,7 @@ const AnalyticsOverview = () => {
       // Get applications with scores
       const { data: applicationsWithScores } = await supabase
         .from('applications')
-        .select('ai_score, created_at')
+        .select('ai_score, created_at, status')
         .not('ai_score', 'is', null)
         .gte('created_at', dateRange.from.toISOString())
         .lte('created_at', dateRange.to.toISOString());
@@ -145,20 +145,20 @@ const AnalyticsOverview = () => {
         ? Math.round(applicationsWithScores.reduce((sum, app) => sum + (app.ai_score || 0), 0) / applicationsWithScores.length)
         : 0;
 
-      // Get completed interviews
-      const { count: completedInterviews } = await supabase
-        .from('interview_sessions')
+      // Get processed applications (those with AI scores or reviewed status)
+      const { count: processedApplications } = await supabase
+        .from('applications')
         .select('*', { count: 'exact', head: true })
-        .eq('status', 'completed')
+        .or('ai_score.not.is.null,status.eq.reviewed,status.eq.hired,status.eq.rejected')
         .gte('created_at', dateRange.from.toISOString())
         .lte('created_at', dateRange.to.toISOString());
 
-      const completionRate = totalApplications ? Math.round((completedInterviews || 0) / totalApplications * 100) : 0;
+      const applicationProcessingRate = totalApplications ? Math.round((processedApplications || 0) / totalApplications * 100) : 0;
 
-      // Get today's interviews
+      // Get today's applications
       const today = new Date().toISOString().split('T')[0];
-      const { count: interviewsToday } = await supabase
-        .from('interview_sessions')
+      const { count: applicationsToday } = await supabase
+        .from('applications')
         .select('*', { count: 'exact', head: true })
         .gte('created_at', today);
 
@@ -185,27 +185,27 @@ const AnalyticsOverview = () => {
 
       // Generate comprehensive mock data (in production, calculate from actual data)
       const weeklyTrends = [
-        { day: 'Mon', applications: 12, interviews: 8, completed: 6 },
-        { day: 'Tue', applications: 19, interviews: 15, completed: 12 },
-        { day: 'Wed', applications: 15, interviews: 12, completed: 9 },
-        { day: 'Thu', applications: 22, interviews: 18, completed: 14 },
-        { day: 'Fri', applications: 18, interviews: 14, completed: 11 },
-        { day: 'Sat', applications: 8, interviews: 6, completed: 4 },
-        { day: 'Sun', applications: 5, interviews: 3, completed: 2 }
+        { day: 'Mon', applications: 12, processed: 10, reviewed: 8 },
+        { day: 'Tue', applications: 19, processed: 17, reviewed: 15 },
+        { day: 'Wed', applications: 15, processed: 13, reviewed: 12 },
+        { day: 'Thu', applications: 22, processed: 20, reviewed: 18 },
+        { day: 'Fri', applications: 18, processed: 16, reviewed: 14 },
+        { day: 'Sat', applications: 8, processed: 7, reviewed: 6 },
+        { day: 'Sun', applications: 5, processed: 4, reviewed: 3 }
       ];
 
       const monthlyTrends = [
-        { month: 'Jan', applications: 234, interviews: 187, hires: 45 },
-        { month: 'Feb', applications: 198, interviews: 156, hires: 38 },
-        { month: 'Mar', applications: 267, interviews: 210, hires: 52 },
-        { month: 'Apr', applications: 289, interviews: 234, hires: 58 },
-        { month: 'May', applications: 245, interviews: 201, hires: 49 },
-        { month: 'Jun', applications: 278, interviews: 223, hires: 55 }
+        { month: 'Jan', applications: 234, processed: 210, hires: 45 },
+        { month: 'Feb', applications: 198, processed: 178, hires: 38 },
+        { month: 'Mar', applications: 267, processed: 240, hires: 52 },
+        { month: 'Apr', applications: 289, processed: 260, hires: 58 },
+        { month: 'May', applications: 245, processed: 220, hires: 49 },
+        { month: 'Jun', applications: 278, processed: 250, hires: 55 }
       ];
 
       const performanceMetrics = {
-        applicationToInterviewRate: 78,
-        interviewToHireRate: 24,
+        applicationToReviewRate: 85,
+        reviewToHireRate: 24,
         averageTimeToHire: 14,
         candidateExperience: 4.2
       };
@@ -237,8 +237,8 @@ const AnalyticsOverview = () => {
         totalApplications: totalApplications || 0,
         totalJobs: totalJobs || 0,
         averageScore,
-        completionRate,
-        interviewsToday: interviewsToday || 0,
+        applicationProcessingRate,
+        applicationsToday: applicationsToday || 0,
         topPerformingJobs,
         weeklyTrends,
         monthlyTrends,
@@ -398,8 +398,8 @@ const AnalyticsOverview = () => {
                 <Clock className="h-5 w-5 text-muted-foreground" />
               </div>
               <div className="flex-1">
-                <div className="text-2xl font-bold">{analytics.interviewsToday}</div>
-                <div className="text-xs text-muted-foreground">Today's Interviews</div>
+                <div className="text-2xl font-bold">{analytics.applicationsToday}</div>
+                <div className="text-xs text-muted-foreground">Today's Applications</div>
                 <div className="flex items-center gap-1 mt-1">
                   <ChevronDown className="h-3 w-3 text-destructive" />
                   <span className="text-xs text-destructive">-2%</span>
@@ -445,8 +445,8 @@ const AnalyticsOverview = () => {
                     />
                     <Legend />
                     <Bar dataKey="applications" fill="hsl(var(--primary))" name="Applications" />
-                    <Bar dataKey="interviews" fill="hsl(var(--secondary))" name="Interviews" />
-                    <Bar dataKey="completed" fill="hsl(var(--accent))" name="Completed" />
+                    <Bar dataKey="processed" fill="hsl(var(--secondary))" name="Processed" />
+                    <Bar dataKey="reviewed" fill="hsl(var(--accent))" name="Reviewed" />
                   </BarChart>
                 </ResponsiveContainer>
               </CardContent>
@@ -493,12 +493,12 @@ const AnalyticsOverview = () => {
             </CardHeader>
             <CardContent className="grid grid-cols-2 lg:grid-cols-4 gap-4">
               <div className="text-center p-4 bg-accent/5 rounded-lg">
-                <div className="text-2xl font-bold text-primary">{analytics.performanceMetrics.applicationToInterviewRate}%</div>
-                <div className="text-sm text-muted-foreground">Application → Interview</div>
+                <div className="text-2xl font-bold text-primary">{analytics.performanceMetrics.applicationToReviewRate}%</div>
+                <div className="text-sm text-muted-foreground">Application → Review</div>
               </div>
               <div className="text-center p-4 bg-accent/5 rounded-lg">
-                <div className="text-2xl font-bold text-secondary">{analytics.performanceMetrics.interviewToHireRate}%</div>
-                <div className="text-sm text-muted-foreground">Interview → Hire</div>
+                <div className="text-2xl font-bold text-secondary">{analytics.performanceMetrics.reviewToHireRate}%</div>
+                <div className="text-sm text-muted-foreground">Review → Hire</div>
               </div>
               <div className="text-center p-4 bg-accent/5 rounded-lg">
                 <div className="text-2xl font-bold text-accent-foreground">{analytics.performanceMetrics.averageTimeToHire} days</div>
@@ -536,7 +536,7 @@ const AnalyticsOverview = () => {
                   />
                   <Legend />
                   <Area type="monotone" dataKey="applications" stackId="1" stroke="hsl(var(--primary))" fill="hsl(var(--primary))" fillOpacity={0.6} />
-                  <Area type="monotone" dataKey="interviews" stackId="2" stroke="hsl(var(--secondary))" fill="hsl(var(--secondary))" fillOpacity={0.6} />
+                  <Area type="monotone" dataKey="processed" stackId="2" stroke="hsl(var(--secondary))" fill="hsl(var(--secondary))" fillOpacity={0.6} />
                   <Area type="monotone" dataKey="hires" stackId="3" stroke="hsl(var(--accent))" fill="hsl(var(--accent))" fillOpacity={0.6} />
                 </AreaChart>
               </ResponsiveContainer>
@@ -557,24 +557,24 @@ const AnalyticsOverview = () => {
               <CardContent className="space-y-4">
                 <div>
                   <div className="flex justify-between text-sm mb-2">
-                    <span>Application to Interview</span>
-                    <span className="font-medium">{analytics.performanceMetrics.applicationToInterviewRate}%</span>
+                    <span>Application to Review</span>
+                    <span className="font-medium">{analytics.performanceMetrics.applicationToReviewRate}%</span>
                   </div>
-                  <Progress value={analytics.performanceMetrics.applicationToInterviewRate} className="h-2" />
+                  <Progress value={analytics.performanceMetrics.applicationToReviewRate} className="h-2" />
                 </div>
                 <div>
                   <div className="flex justify-between text-sm mb-2">
-                    <span>Interview to Hire</span>
-                    <span className="font-medium">{analytics.performanceMetrics.interviewToHireRate}%</span>
+                    <span>Review to Hire</span>
+                    <span className="font-medium">{analytics.performanceMetrics.reviewToHireRate}%</span>
                   </div>
-                  <Progress value={analytics.performanceMetrics.interviewToHireRate} className="h-2" />
+                  <Progress value={analytics.performanceMetrics.reviewToHireRate} className="h-2" />
                 </div>
                 <div>
                   <div className="flex justify-between text-sm mb-2">
-                    <span>Overall Completion Rate</span>
-                    <span className="font-medium">{analytics.completionRate}%</span>
+                    <span>Overall Processing Rate</span>
+                    <span className="font-medium">{analytics.applicationProcessingRate}%</span>
                   </div>
-                  <Progress value={analytics.completionRate} className="h-2" />
+                  <Progress value={analytics.applicationProcessingRate} className="h-2" />
                 </div>
               </CardContent>
             </Card>
