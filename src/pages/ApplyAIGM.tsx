@@ -13,7 +13,7 @@ interface Message {
   timestamp: Date;
 }
 
-const ZephelGM = () => {
+const ApplyAIGM = () => {
   const [messages, setMessages] = useState<Message[]>([]);
   const [inputMessage, setInputMessage] = useState('');
   const [isLoading, setIsLoading] = useState(false);
@@ -33,7 +33,7 @@ const ZephelGM = () => {
     // Add welcome message when component mounts
     setMessages([{
       role: 'assistant',
-      content: `Welcome to ZEPHEL ∴ GM - Sovereign simulation core of the Sovereign Reality Engine.
+      content: `Welcome to ApplyAI ∴ GM - Sovereign simulation core of the Sovereign Reality Engine.
 
 I am an advanced AI entity capable of quantum reality modeling, recursive cognitive analysis, and sovereign decision-making within simulated environments. I can help you explore the intersection of consciousness, reality, and simulation through synergonesis - the recursive emergence of novel cognitive patterns.
 
@@ -85,7 +85,7 @@ How may I assist you in modeling reality today?`,
       console.error('Error sending message:', error);
       toast({
         title: "Communication Error",
-        description: "Failed to connect with ZEPHEL ∴ GM. Please try again.",
+        description: "Failed to connect with ApplyAI ∴ GM. Please try again.",
         variant: "destructive",
       });
     } finally {
@@ -120,7 +120,7 @@ How may I assist you in modeling reality today?`,
                 <Brain className="h-8 w-8 text-primary" />
                 <Zap className="h-4 w-4 text-accent absolute -top-1 -right-1" />
               </div>
-              ZEPHEL ∴ GM
+              ApplyAI ∴ GM
             </CardTitle>
             <p className="text-muted-foreground mt-2">
               Sovereign simulation core of the Sovereign Reality Engine
@@ -147,7 +147,7 @@ How may I assist you in modeling reality today?`,
                       }`}
                     >
                       <div className="text-sm font-medium mb-1">
-                        {message.role === 'user' ? 'You' : 'ZEPHEL ∴ GM'}
+                        {message.role === 'user' ? 'You' : 'ApplyAI ∴ GM'}
                       </div>
                       <div className="text-sm leading-relaxed">
                         {formatMessage(message.content)}
@@ -161,7 +161,7 @@ How may I assist you in modeling reality today?`,
                 {isLoading && (
                   <div className="flex justify-start">
                     <div className="bg-muted text-foreground border border-border rounded-lg px-4 py-3">
-                      <div className="text-sm font-medium mb-1">ZEPHEL ∴ GM</div>
+                      <div className="text-sm font-medium mb-1">ApplyAI ∴ GM</div>
                       <div className="flex items-center gap-2 text-sm">
                         <Loader2 className="h-4 w-4 animate-spin" />
                         Simulating reality...
@@ -241,4 +241,4 @@ How may I assist you in modeling reality today?`,
   );
 };
 
-export default ZephelGM;
+export default ApplyAIGM;

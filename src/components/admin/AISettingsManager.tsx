@@ -45,7 +45,7 @@ const AISettingsManager = () => {
 
   // Local state for form
   const [formData, setFormData] = useState({
-    default_ai_provider: 'openai' as 'openai' | 'anthropic' | 'zephel',
+    default_ai_provider: 'openai' as 'openai' | 'anthropic' | 'applyai',
     voice_enabled: true as boolean,
     auto_screening: true as boolean,
     interview_duration: 40
@@ -287,7 +287,7 @@ const AISettingsManager = () => {
             <CardContent className="space-y-6">
               <div className="space-y-3">
                 <Label htmlFor="provider">Default AI Provider</Label>
-                <Select value={formData.default_ai_provider} onValueChange={(value: 'openai' | 'anthropic' | 'zephel') => setFormData({
+                <Select value={formData.default_ai_provider} onValueChange={(value: 'openai' | 'anthropic' | 'applyai') => setFormData({
                 ...formData,
                 default_ai_provider: value
               })}>
@@ -305,9 +305,9 @@ const AISettingsManager = () => {
                         Anthropic <Badge variant="secondary">Claude Sonnet</Badge>
                       </div>
                     </SelectItem>
-                    <SelectItem value="zephel">
+                    <SelectItem value="applyai">
                       <div className="flex items-center gap-2">
-                        AIApply AI <Badge variant="secondary">Custom GPT</Badge>
+                        ApplyAI <Badge variant="secondary">Custom GPT</Badge>
                       </div>
                     </SelectItem>
                   </SelectContent>
