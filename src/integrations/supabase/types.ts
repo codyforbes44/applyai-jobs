@@ -182,6 +182,63 @@ export type Database = {
         }
         Relationships: []
       }
+      company_profiles: {
+        Row: {
+          benefits: string[] | null
+          company_name: string
+          company_size: string | null
+          contact_email: string | null
+          contact_phone: string | null
+          created_at: string
+          culture_description: string | null
+          description: string | null
+          founded_year: number | null
+          id: string
+          industry: string | null
+          location: string | null
+          logo_url: string | null
+          updated_at: string
+          user_id: string
+          website: string | null
+        }
+        Insert: {
+          benefits?: string[] | null
+          company_name: string
+          company_size?: string | null
+          contact_email?: string | null
+          contact_phone?: string | null
+          created_at?: string
+          culture_description?: string | null
+          description?: string | null
+          founded_year?: number | null
+          id?: string
+          industry?: string | null
+          location?: string | null
+          logo_url?: string | null
+          updated_at?: string
+          user_id: string
+          website?: string | null
+        }
+        Update: {
+          benefits?: string[] | null
+          company_name?: string
+          company_size?: string | null
+          contact_email?: string | null
+          contact_phone?: string | null
+          created_at?: string
+          culture_description?: string | null
+          description?: string | null
+          founded_year?: number | null
+          id?: string
+          industry?: string | null
+          location?: string | null
+          logo_url?: string | null
+          updated_at?: string
+          user_id?: string
+          website?: string | null
+        }
+        Relationships: []
+      }
       embed_rate_limits: {
         Row: {
           blocked_until: string | null

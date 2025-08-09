@@ -19,6 +19,7 @@ import Integrations from "./pages/Integrations";
 import Admin from "./pages/Admin";
 import InterviewComplete from "./pages/InterviewComplete";
 import EmployerPartnership from "./pages/EmployerPartnership";
+import CompanyProfile from "./pages/CompanyProfile";
 import ZephelGM from "./pages/ZephelGM";
 import AIChat from "./pages/AIChat";
 import NotFound from "./pages/NotFound";
@@ -51,6 +52,7 @@ const App = () => (
             <Route path="/integrations" element={<Integrations />} />
             <Route path="/admin" element={<Admin />} />
             <Route path="/employer-partnership" element={<EmployerPartnership />} />
+            <Route path="/company-profile" element={<CompanyProfile />} />
             <Route path="/zephel-gm" element={<ZephelGM />} />
             <Route path="/ai-chat" element={<AIChat />} />
             <Route path="/interview-complete" element={<InterviewComplete />} />

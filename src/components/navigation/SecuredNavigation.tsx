@@ -52,6 +52,7 @@ const navigationSections = {
   ],
   account: [
     { name: "Profile", href: "/profile", icon: User, description: "Personal information and settings" },
+    { name: "Company Profile", href: "/company-profile", icon: Building2, roles: ["admin", "hr"], description: "Manage company information" },
   ]
 };
 
