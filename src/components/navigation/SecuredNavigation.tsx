@@ -42,7 +42,6 @@ const navigationSections = {
   ],
   tools: [
     { name: "Integrations", href: "/integrations", icon: Puzzle, description: "Connect external tools" },
-    { name: "Interview Prep", href: "/interview-prep", icon: Calendar, description: "Practice and prepare for interviews" },
     { name: "AIApply ∴ AI", href: "/zephel-gm", icon: Shield, description: "Sovereign Reality Engine AI" },
   ],
   admin: [
