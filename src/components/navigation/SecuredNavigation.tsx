@@ -35,14 +35,14 @@ interface NavigationItem {
 
 const navigationSections = {
   main: [
-    { name: "Dashboard", href: "/dashboard", icon: LayoutDashboard, description: "Overview and quick actions" },
+    { name: "Dashboard", href: "/", icon: LayoutDashboard, description: "Overview and quick actions" },
     { name: "Jobs", href: "/jobs", icon: FileText, description: "Browse and apply to jobs" },
     { name: "Recommendations", href: "/recommendations", icon: Target, description: "AI-powered job suggestions" },
     { name: "Interview Prep", href: "/interview-prep", icon: BookOpen, description: "Practice and prepare" },
   ],
   tools: [
     { name: "Integrations", href: "/integrations", icon: Puzzle, description: "Connect external tools" },
-    { name: "Calendar", href: "/interviews", icon: Calendar, description: "Manage interviews" },
+    { name: "Interview Prep", href: "/interview-prep", icon: Calendar, description: "Practice and prepare for interviews" },
     { name: "AIApply ∴ AI", href: "/zephel-gm", icon: Shield, description: "Sovereign Reality Engine AI" },
   ],
   admin: [
