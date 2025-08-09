@@ -81,11 +81,11 @@ export const MobileHeroSection = () => {
             <Button 
               variant="outline"
               size="lg"
-              onClick={() => window.location.href = 'tel:+14782427759'}
+              onClick={() => window.location.href = 'tel:+12512775924'}
               className="h-12 px-6 text-sm border-2 hover:bg-accent/50 transition-all duration-300 hover:scale-105 rounded-xl"
             >
               <Phone className="h-4 w-4 mr-2" />
-              Call 478-AI-APPLY
+              Call 251-APPLY-AI
             </Button>
           </div>
         </div>
