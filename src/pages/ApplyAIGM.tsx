@@ -154,7 +154,7 @@ How may I assist you in modeling reality today?`,
                 </Button>
               </div>
               <div className="text-xs text-muted-foreground mt-2 text-center">
-                Press Enter to send • Shift+Enter for new line
+                Press Enter to send • Shift+Enter for new line • Type "ZEPHEL" to enable advanced capabilities
               </div>
             </div>
           </CardContent>
