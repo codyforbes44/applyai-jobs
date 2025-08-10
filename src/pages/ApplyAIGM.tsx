@@ -119,7 +119,7 @@ How may I assist you in modeling reality today?`,
             {/* Messages Area */}
             <ScrollArea className="flex-1 p-6">
               <div className="space-y-4">
-                {messages.map((message, index) => <div key={index} className={`flex ${message.role === 'user' ? 'justify-end' : 'justify-start'}`}>
+                {messages.length > 1 && messages.map((message, index) => <div key={index} className={`flex ${message.role === 'user' ? 'justify-end' : 'justify-start'}`}>
                     <div className={`max-w-[80%] rounded-lg px-4 py-3 ${message.role === 'user' ? 'bg-primary text-primary-foreground' : 'bg-muted text-foreground border border-border'}`}>
                       <div className="text-sm font-medium mb-1">
                         {message.role === 'user' ? 'You' : 'ApplyAI ∴ GM'}
