@@ -32,9 +32,6 @@ const MobileVoiceSearchWidget = () => {
         </div>
       </CardHeader>
       <CardContent className="pt-0">
-        <p className="text-xs text-primary-foreground/90 mb-3">
-          Get personalized job recommendations by speaking with our AI assistant
-        </p>
         <Button 
           onClick={handleVoiceSearch}
           variant="secondary"
