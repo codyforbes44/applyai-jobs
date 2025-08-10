@@ -388,6 +388,48 @@ export type Database = {
         }
         Relationships: []
       }
+      employer_leads: {
+        Row: {
+          company: string
+          consent: boolean
+          created_at: string
+          email: string
+          id: string
+          ip_address: unknown | null
+          name: string
+          needs: string
+          submitted_at: string
+          updated_at: string
+          user_agent: string | null
+        }
+        Insert: {
+          company: string
+          consent?: boolean
+          created_at?: string
+          email: string
+          id?: string
+          ip_address?: unknown | null
+          name: string
+          needs: string
+          submitted_at?: string
+          updated_at?: string
+          user_agent?: string | null
+        }
+        Update: {
+          company?: string
+          consent?: boolean
+          created_at?: string
+          email?: string
+          id?: string
+          ip_address?: unknown | null
+          name?: string
+          needs?: string
+          submitted_at?: string
+          updated_at?: string
+          user_agent?: string | null
+        }
+        Relationships: []
+      }
       integrations: {
         Row: {
           category: string
