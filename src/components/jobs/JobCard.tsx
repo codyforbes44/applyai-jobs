@@ -1,8 +1,11 @@
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Clock, MapPin, DollarSign, Users, ArrowRight } from "lucide-react";
+import { useState } from "react";
 import JobBookmarks from "@/components/jobs/JobBookmarks";
+import { ElevenLabsVoiceInterview } from "@/components/interview/ElevenLabsVoiceInterview";
 
 interface Job {
   id: string;
@@ -21,12 +24,36 @@ interface Job {
 
 interface JobCardProps {
   job: Job;
-  onApply: (jobId: string) => void;
+  onApply?: (jobId: string) => void;
   formatTimeAgo: (dateString: string) => string;
 }
 
 export const JobCard = ({ job, onApply, formatTimeAgo }: JobCardProps) => {
+  const [isInterviewOpen, setIsInterviewOpen] = useState(false);
+  
+  const handleStartInterview = () => {
+    setIsInterviewOpen(true);
+  };
+
+  const handleInterviewComplete = (result: any) => {
+    setIsInterviewOpen(false);
+    console.log('Interview completed:', result);
+  };
+
   return (
+    <>
+      <Dialog open={isInterviewOpen} onOpenChange={setIsInterviewOpen}>
+        <DialogContent className="max-w-4xl">
+          <DialogHeader>
+            <DialogTitle>AI Voice Interview - {job.title}</DialogTitle>
+          </DialogHeader>
+          <ElevenLabsVoiceInterview
+            jobId={job.id}
+            onComplete={handleInterviewComplete}
+            questions={[]}
+          />
+        </DialogContent>
+      </Dialog>
     <Card className="group shadow-lg hover:shadow-2xl transition-all duration-300 border-border/50 hover:border-primary/30 bg-gradient-to-br from-background to-accent/5">
       <CardHeader>
         <div className="flex flex-col lg:flex-row lg:justify-between lg:items-start gap-4">
@@ -41,7 +68,7 @@ export const JobCard = ({ job, onApply, formatTimeAgo }: JobCardProps) => {
                 {job.job_type.replace("_", " ")}
               </Badge>
             </div>
-            <Button onClick={() => onApply(job.id)} size="lg" className="w-full sm:w-auto bg-gradient-to-r from-primary to-secondary hover:from-primary/90 hover:to-secondary/90">
+            <Button onClick={handleStartInterview} size="lg" className="w-full sm:w-auto bg-gradient-to-r from-primary to-secondary hover:from-primary/90 hover:to-secondary/90">
               Start AI Interview
               <ArrowRight className="h-4 w-4 ml-1" />
             </Button>
@@ -105,11 +132,12 @@ export const JobCard = ({ job, onApply, formatTimeAgo }: JobCardProps) => {
           <div className="text-sm text-muted-foreground text-center lg:text-left">
             <span className="font-medium">AI Interview Features:</span> Voice conversation • Real-time analysis • Bias-free evaluation • Available 24/7
           </div>
-          <Button onClick={() => onApply(job.id)} size="lg" className="w-full lg:w-auto bg-gradient-to-r from-primary to-secondary hover:from-primary/90 hover:to-secondary/90">
+          <Button onClick={handleStartInterview} size="lg" className="w-full lg:w-auto bg-gradient-to-r from-primary to-secondary hover:from-primary/90 hover:to-secondary/90">
             Start Live AI Interview
           </Button>
         </div>
       </CardFooter>
     </Card>
+    </>
   );
 };

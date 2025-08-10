@@ -1,8 +1,11 @@
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { MapPin, Calendar, Users, Zap, ChevronRight } from 'lucide-react';
+import { useState } from 'react';
 import JobBookmarks from './JobBookmarks';
+import { ElevenLabsVoiceInterview } from '@/components/interview/ElevenLabsVoiceInterview';
 
 interface Job {
   id: string;
@@ -21,12 +24,36 @@ interface Job {
 
 interface MobileJobCardProps {
   job: Job;
-  onApply: (jobId: string) => void;
+  onApply?: (jobId: string) => void;
   formatTimeAgo: (dateString: string) => string;
 }
 
 export const MobileJobCard = ({ job, onApply, formatTimeAgo }: MobileJobCardProps) => {
+  const [isInterviewOpen, setIsInterviewOpen] = useState(false);
+  
+  const handleStartInterview = () => {
+    setIsInterviewOpen(true);
+  };
+
+  const handleInterviewComplete = (result: any) => {
+    setIsInterviewOpen(false);
+    console.log('Interview completed:', result);
+  };
+
   return (
+    <>
+      <Dialog open={isInterviewOpen} onOpenChange={setIsInterviewOpen}>
+        <DialogContent className="max-w-4xl">
+          <DialogHeader>
+            <DialogTitle>AI Voice Interview - {job.title}</DialogTitle>
+          </DialogHeader>
+          <ElevenLabsVoiceInterview
+            jobId={job.id}
+            onComplete={handleInterviewComplete}
+            questions={[]}
+          />
+        </DialogContent>
+      </Dialog>
     <Card className="border border-border/50 hover:shadow-md transition-all duration-200 active:scale-[0.98]">
       <CardContent className="p-4">
         {/* Header */}
@@ -100,7 +127,7 @@ export const MobileJobCard = ({ job, onApply, formatTimeAgo }: MobileJobCardProp
         {/* Action Buttons */}
         <div className="space-y-2">
           <Button 
-            onClick={() => onApply(job.id)} 
+            onClick={handleStartInterview} 
             className="w-full h-10 text-sm font-medium"
             size="sm"
           >
@@ -114,5 +141,6 @@ export const MobileJobCard = ({ job, onApply, formatTimeAgo }: MobileJobCardProp
         </div>
       </CardContent>
     </Card>
+    </>
   );
 };
