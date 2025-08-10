@@ -11,7 +11,6 @@ import { MobileIndustryStatsSection } from "@/components/home/MobileIndustryStat
 import { MobileInterviewProcessSection } from "@/components/home/MobileInterviewProcessSection";
 import { MobileCTASection } from "@/components/home/MobileCTASection";
 import { VoiceSearchWidget } from "@/components/VoiceSearchWidget";
-import MobileVoiceSearchWidget from "@/components/MobileVoiceSearchWidget";
 import { SEO } from "@/components/SEO";
 
 const Index = () => {
@@ -48,7 +47,6 @@ const Index = () => {
           </>
         )}
         <VoiceSearchWidget />
-        <MobileVoiceSearchWidget />
       </div>
     </Layout>
   );

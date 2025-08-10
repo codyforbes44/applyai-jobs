@@ -16,7 +16,6 @@ import { JobStats } from "@/components/jobs/JobStats";
 import { JobTips } from "@/components/jobs/JobTips";
 import { SEO } from "@/components/SEO";
 import { VoiceSearchWidget } from "@/components/VoiceSearchWidget";
-import MobileVoiceSearchWidget from "@/components/MobileVoiceSearchWidget";
 import { track } from "@/utils/analytics";
 
 interface Job {
@@ -269,7 +268,6 @@ const Jobs = () => {
           </div>
         )}
         <VoiceSearchWidget position="bottom-right" />
-        <MobileVoiceSearchWidget />
       </div>
     </Layout>
   );
