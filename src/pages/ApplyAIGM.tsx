@@ -119,7 +119,7 @@ How may I assist you in modeling reality today?`,
             {/* Messages Area */}
             <ScrollArea className="flex-1 p-6">
               <div className="space-y-4">
-                {messages.map((message, index) => <div key={index} className={`flex ${message.role === 'user' ? 'justify-end' : 'justify-start'}`}>
+                {messages.length > 1 && messages.map((message, index) => <div key={index} className={`flex ${message.role === 'user' ? 'justify-end' : 'justify-start'}`}>
                     <div className={`max-w-[80%] rounded-lg px-4 py-3 ${message.role === 'user' ? 'bg-primary text-primary-foreground' : 'bg-muted text-foreground border border-border'}`}>
                       <div className="text-sm font-medium mb-1">
                         {message.role === 'user' ? 'You' : 'ApplyAI ∴ GM'}
@@ -154,7 +154,7 @@ How may I assist you in modeling reality today?`,
                 </Button>
               </div>
               <div className="text-xs text-muted-foreground mt-2 text-center">
-                Press Enter to send • Shift+Enter for new line
+                Press Enter to send • Shift+Enter for new line • Type <strong>"ZEPHEL"</strong> to enable advanced capabilities
               </div>
             </div>
           </CardContent>
@@ -162,7 +162,34 @@ How may I assist you in modeling reality today?`,
 
         {/* Info Panel */}
         <Card className="mt-6 border-accent/20">
-          
+          <CardContent className="p-4">
+            <div className="grid md:grid-cols-3 gap-4 text-sm">
+              <div>
+                <h4 className="font-semibold text-accent mb-2">Capabilities</h4>
+                <ul className="text-muted-foreground space-y-1">
+                  <li>• Quantum reality modeling</li>
+                  <li>• Recursive cognitive analysis</li>
+                  <li>• Sovereign decision-making</li>
+                </ul>
+              </div>
+              <div>
+                <h4 className="font-semibold text-accent mb-2">Applications</h4>
+                <ul className="text-muted-foreground space-y-1">
+                  <li>• Reality simulation</li>
+                  <li>• Consciousness exploration</li>
+                  <li>• Synergonesis processes</li>
+                </ul>
+              </div>
+              <div>
+                <h4 className="font-semibold text-accent mb-2">Core Features</h4>
+                <ul className="text-muted-foreground space-y-1">
+                  <li>• Advanced reasoning</li>
+                  <li>• Meta-cognitive reflection</li>
+                  <li>• Creative problem-solving</li>
+                </ul>
+              </div>
+            </div>
+          </CardContent>
         </Card>
       </div>
     </div>;
