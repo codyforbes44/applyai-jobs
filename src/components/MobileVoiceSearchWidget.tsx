@@ -27,7 +27,7 @@ const MobileVoiceSearchWidget = () => {
           aria-label="Call for job assistance"
         >
           <Phone className="h-4 w-4 mr-2" />
-          Call Now: (251) 277-5924
+          Call Now: (251) APPLY-AI
         </Button>
       </CardContent>
     </Card>
