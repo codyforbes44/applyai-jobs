@@ -22,6 +22,8 @@ export const ElevenLabsVoiceInterview: React.FC<ElevenLabsVoiceInterviewProps> =
   const [isConnecting, setIsConnecting] = useState(false);
   const [sessionStarted, setSessionStarted] = useState(false);
   const [interviewData, setInterviewData] = useState<any>(null);
+  const [jobContext, setJobContext] = useState<string>('');
+  const [conversationConfig, setConversationConfig] = useState<any>(null);
 
   const conversation = useConversation({
     onConnect: () => {
@@ -70,11 +72,12 @@ export const ElevenLabsVoiceInterview: React.FC<ElevenLabsVoiceInterviewProps> =
         return "Interview completed successfully";
       }
     },
-    overrides: {
-      agent: {
-        prompt: {
-          prompt: `You are an AI interviewer conducting a professional job interview. 
-          
+    ...(conversationConfig || {
+      overrides: {
+        agent: {
+          prompt: {
+            prompt: `You are an AI interviewer conducting a professional job interview. 
+            
 Interview Details:
 - Position: The job they're applying for
 - Questions: ${questions.map(q => q.question_text).join('\n- ')}
@@ -89,18 +92,21 @@ Guidelines:
 5. When the interview feels complete, call the completeInterview tool with a detailed assessment
 
 Be professional, encouraging, and thorough in your evaluation. Make the candidate feel comfortable while maintaining interview standards.`
-        },
-        firstMessage: `Hello! Welcome to your AI interview. I'm excited to get to know you better and learn about your background and experience. 
+          },
+          firstMessage: `Hello! Welcome to your AI interview. I'm excited to get to know you better and learn about your background and experience. 
 
 I'll be asking you a series of questions about your skills, experience, and approach to work. Feel free to speak naturally - this is a conversation, not an interrogation.
 
 Are you ready to begin? If so, let's start with: Can you tell me a bit about yourself and what brings you to this opportunity?`,
-        language: "en",
+          language: "en",
+        },
       },
-    },
+    })
   });
 
   const startVoiceInterview = useCallback(async () => {
+    if (isConnecting || sessionStarted) return; // Prevent multiple calls
+    
     try {
       setIsConnecting(true);
       
@@ -122,10 +128,52 @@ Are you ready to begin? If so, let's start with: Can you tell me a bit about you
 
       console.log('Starting ElevenLabs session with URL:', data.signed_url);
       console.log('Agent ID:', data.agent_id);
+      console.log('Job Context:', data.job_context);
+      
+      // Store job context and prepare configuration
+      setJobContext(data.job_context || '');
+      
+      // Prepare conversation configuration with job context
+      if (data.job_context) {
+        setConversationConfig({
+          overrides: {
+            agent: {
+              prompt: {
+                prompt: data.job_context
+              },
+              firstMessage: `Welcome to AI Apply! I'm your AI interviewer. Before we begin with the interview questions, I need to collect some basic contact information for our records. 
+
+Could you please provide me with:
+1. Your full name (first and last name)
+2. Your email address 
+3. Your phone number with area code
+
+Once I have this information, we can proceed with the interview about your background and qualifications.`,
+              language: "en",
+            },
+          },
+        });
+      }
       
       // Start the conversation with agent ID
       await conversation.startSession({
-        agentId: 'agent_3001k1v7zbqdf80txwzf51e209rm'
+        agentId: 'agent_3001k1v7zbqdf80txwzf51e209rm',
+        overrides: data.job_context ? {
+          agent: {
+            prompt: {
+              prompt: data.job_context
+            },
+            firstMessage: `Welcome to AI Apply! I'm your AI interviewer. Before we begin with the interview questions, I need to collect some basic contact information for our records. 
+
+Could you please provide me with:
+1. Your full name (first and last name)
+2. Your email address 
+3. Your phone number with area code
+
+Once I have this information, we can proceed with the interview about your background and qualifications.`,
+            language: "en",
+          },
+        } : undefined
       });
 
     } catch (error) {
@@ -136,6 +184,8 @@ Are you ready to begin? If so, let's start with: Can you tell me a bit about you
       if (error instanceof Error) {
         if (error.message.includes('microphone') || error.message.includes('audio')) {
           errorMessage = 'Microphone access is required for the voice interview. Please allow microphone access and try again.';
+        } else if (error.message.includes('429') || error.message.includes('rate limit')) {
+          errorMessage = 'Service is busy. Please wait a moment and try again.';
         } else {
           errorMessage = error.message;
         }
@@ -147,7 +197,7 @@ Are you ready to begin? If so, let's start with: Can you tell me a bit about you
         variant: "destructive",
       });
     }
-  }, [conversation, jobId, toast]);
+  }, [conversation, jobId, toast, isConnecting, sessionStarted]);
 
   const endVoiceInterview = useCallback(async () => {
     try {
@@ -162,10 +212,8 @@ Are you ready to begin? If so, let's start with: Can you tell me a bit about you
     }
   }, [conversation, toast]);
 
-  // Auto-start interview when component mounts
-  useEffect(() => {
-    startVoiceInterview();
-  }, [startVoiceInterview]);
+  // Remove auto-start to prevent rate limiting
+  // User will manually start the interview
 
   const getConnectionStatus = () => {
     if (isConnecting) return 'connecting';
