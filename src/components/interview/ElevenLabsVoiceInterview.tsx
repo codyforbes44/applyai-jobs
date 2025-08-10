@@ -170,7 +170,6 @@ Are you ready to begin? If so, let's start with: Can you tell me a bit about you
             prompt: {
               prompt: data.job_context || `You are an AI interviewer for AI Apply. Welcome candidates and conduct professional interviews.`
             },
-            firstMessage: null, // Let the prompt handle the welcome message
             language: "en",
           },
         }
