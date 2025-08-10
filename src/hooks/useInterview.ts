@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { useParams, useLocation } from "react-router-dom";
 import { useToast } from "@/hooks/use-toast";
+import { supabase } from "@/integrations/supabase/client";
 
 export const useInterview = () => {
   const { jobId } = useParams();
@@ -30,19 +31,17 @@ export const useInterview = () => {
           setApplicationId(appId);
         }
 
-        // Load interview questions dynamically from API
-        const response = await fetch(`https://shfmhmreawwfjbaeiogp.supabase.co/functions/v1/get-interview-questions`, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({
+        // Load interview questions dynamically from API using Supabase client
+        const { data: result, error: apiError } = await supabase.functions.invoke('get-interview-questions', {
+          body: {
             jobId,
             jobCategory: 'Software Engineering'
-          })
+          }
         });
 
-        const result = await response.json();
+        if (apiError) {
+          throw new Error(apiError.message || 'Failed to load interview questions');
+        }
 
         if (result.success) {
           setQuestions(result.questions);
@@ -126,12 +125,8 @@ export const useInterview = () => {
     setIsRecording(false);
 
     try {
-      const response = await fetch(`https://shfmhmreawwfjbaeiogp.supabase.co/functions/v1/ai-interview`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
+      const { data: result, error: apiError } = await supabase.functions.invoke('ai-interview', {
+        body: {
           applicationId,
           answers,
           sessionData: {
@@ -139,10 +134,12 @@ export const useInterview = () => {
             startedAt: new Date(Date.now() - ((aiSettings?.interviewDuration * 60) - timeRemaining) * 1000).toISOString(),
             completedAt: new Date().toISOString()
           }
-        })
+        }
       });
 
-      const result = await response.json();
+      if (apiError) {
+        throw new Error(apiError.message || 'Failed to submit interview');
+      }
 
       if (result.success) {
         toast({

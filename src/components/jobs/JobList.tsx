@@ -1,3 +1,4 @@
+import React from "react";
 import { JobCard } from "./JobCard";
 import { Pagination, PaginationContent, PaginationEllipsis, PaginationItem, PaginationLink, PaginationNext, PaginationPrevious } from "@/components/ui/pagination";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -63,7 +64,7 @@ export const JobList = ({ jobs, currentPage, totalPages, onPageChange, onApply, 
                 const prev = pageList[idx - 1];
                 const needsEllipsis = idx > 0 && prev !== undefined && num - prev > 1;
                 return (
-                  <>
+                  <React.Fragment key={`group-${num}`}>
                     {needsEllipsis && (
                       <PaginationItem key={`ellipsis-${prev}`}><PaginationEllipsis /></PaginationItem>
                     )}
@@ -76,7 +77,7 @@ export const JobList = ({ jobs, currentPage, totalPages, onPageChange, onApply, 
                         {num}
                       </PaginationLink>
                     </PaginationItem>
-                  </>
+                  </React.Fragment>
                 );
               })}
 
