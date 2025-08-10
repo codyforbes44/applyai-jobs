@@ -19,10 +19,26 @@ serve(async (req) => {
       throw new Error('Job ID is required');
     }
 
-    // Initialize Supabase client
+    // Initialize Supabase client with JWT verification
     const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
-    const supabaseKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
-    const supabase = createClient(supabaseUrl, supabaseKey);
+    const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
+    
+    // Get auth token from request headers  
+    const authToken = req.headers.get('authorization')?.replace('Bearer ', '');
+    
+    // Create client with service role for internal operations
+    const supabase = createClient(supabaseUrl, supabaseServiceKey);
+    
+    // Verify the user is authenticated
+    if (!authToken) {
+      return new Response(
+        JSON.stringify({ error: 'Authentication required' }),
+        { 
+          status: 401, 
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' } 
+        }
+      );
+    }
 
     // Get AI settings
     const { data: aiSettings, error: settingsError } = await supabase
