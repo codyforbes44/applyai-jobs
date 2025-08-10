@@ -48,35 +48,40 @@ jwt_expiry = 3600
 enable_signup = true
 enable_confirmations = false
 
-[functions.ai-interview]
-verify_jwt = false
-
-[functions.ai-screening]
-verify_jwt = false
-
-[functions.get-interview-questions]
-verify_jwt = false
-
+# Secure edge functions - only public endpoints remain without JWT
 [functions.submit-application]
-verify_jwt = false
-
-[functions.ai-job-matching]
-verify_jwt = false
-
-[functions.optimize-job-description]
-verify_jwt = false
-
-[functions.ai-test-connection]
 verify_jwt = false
 
 [functions.get-elevenlabs-agent-url]
 verify_jwt = false
 
+# All other functions now require authentication
+[functions.ai-interview]
+verify_jwt = true
+
+[functions.ai-screening]
+verify_jwt = true
+
+[functions.get-interview-questions]
+verify_jwt = true
+
+[functions.ai-job-matching]
+verify_jwt = true
+
+[functions.optimize-job-description]
+verify_jwt = true
+
+[functions.ai-test-connection]
+verify_jwt = true
+
 [functions.realtime-interview]
-verify_jwt = false
+verify_jwt = true
 
 [functions.elevenlabs-interview]
-verify_jwt = false
+verify_jwt = true
 
 [functions.realtime-profile-chat]
-verify_jwt = false
+verify_jwt = true
+
+[functions.secure-ai-interview]
+verify_jwt = true

@@ -113,7 +113,7 @@ export function useAuth() {
     }
   };
 
-  // Enhanced sign in with rate limiting
+  // Enhanced sign in with rate limiting and security logging
   const signIn = async (email: string, password: string) => {
     // Security: Check rate limit before attempting sign in
     const canAttempt = await checkRateLimit(email, 'login');
@@ -129,8 +129,30 @@ export function useAuth() {
       });
 
       if (error) {
+        // Log failed login attempt to security events
+        try {
+          await supabase.from('security_events').insert({
+            event_type: 'failed_login',
+            event_details: { email, error: error.message }
+          });
+        } catch (logError) {
+          console.error('Failed to log security event:', logError);
+        }
+        
         toast.error(error.message);
         return { error };
+      }
+
+      // Log successful login
+      if (data.user) {
+        try {
+          await supabase.from('security_events').insert({
+            event_type: 'successful_login',
+            event_details: { email }
+          });
+        } catch (logError) {
+          console.error('Failed to log security event:', logError);
+        }
       }
 
       return { data, error: null };
