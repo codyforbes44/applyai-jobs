@@ -54,7 +54,7 @@ export default function InterviewManager() {
 
   const loadInterviews = async () => {
     try {
-      const { data, error } = await supabase
+      const { data: interviewsData, error } = await supabase
         .from('interviews')
         .select(`
           id,
@@ -65,15 +65,7 @@ export default function InterviewManager() {
           interview_type,
           notes,
           score,
-          created_at,
-          jobs (
-            title,
-            company
-          ),
-          profiles (
-            full_name,
-            email
-          )
+          created_at
         `)
         .order('scheduled_at', { ascending: true });
 
@@ -82,7 +74,23 @@ export default function InterviewManager() {
         throw error;
       }
 
-      setInterviews((data || []) as Interview[]);
+      // Get related job and profile data separately
+      const interviewsWithRelations = await Promise.all(
+        (interviewsData || []).map(async (interview) => {
+          const [jobResult, profileResult] = await Promise.all([
+            supabase.from('jobs').select('title, company').eq('id', interview.job_id).single(),
+            supabase.from('profiles').select('full_name, email').eq('user_id', interview.user_id).single()
+          ]);
+
+          return {
+            ...interview,
+            jobs: jobResult.data || { title: 'Unknown Job', company: 'Unknown Company' },
+            profiles: profileResult.data || { full_name: 'Unknown User', email: 'unknown@email.com' }
+          };
+        })
+      );
+
+      setInterviews(interviewsWithRelations as Interview[]);
     } catch (error) {
       console.error('Error loading interviews:', error);
       toast({

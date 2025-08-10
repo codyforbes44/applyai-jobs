@@ -110,7 +110,9 @@ const AISettingsManager = () => {
     const template: PromptTemplate = {
       id: Date.now().toString(),
       ...newTemplate,
-      isDefault: false
+      is_active: true,
+      created_at: new Date().toISOString(),
+      updated_at: new Date().toISOString()
     };
 
     setPromptTemplates(prev => [...prev, template]);
@@ -133,13 +135,40 @@ const AISettingsManager = () => {
   const setDefaultTemplate = (id: string, category: string) => {
     setPromptTemplates(prev => prev.map(t => ({
       ...t,
-      isDefault: t.id === id && t.category === category
+      is_active: t.id === id && t.category === category ? true : t.is_active
     })));
     
     toast({
       title: "Success",
       description: "Default template updated"
     });
+  };
+
+  const toggleTemplateActive = async (id: string, currentStatus: boolean) => {
+    try {
+      const { error } = await supabase
+        .from('prompt_templates')
+        .update({ is_active: !currentStatus })
+        .eq('id', id);
+
+      if (error) throw error;
+
+      setPromptTemplates(prev => prev.map(t => 
+        t.id === id ? { ...t, is_active: !currentStatus } : t
+      ));
+
+      toast({
+        title: "Success",
+        description: `Template ${!currentStatus ? 'activated' : 'deactivated'}`
+      });
+    } catch (error) {
+      console.error('Error toggling template:', error);
+      toast({
+        title: "Error",
+        description: "Failed to update template status",
+        variant: "destructive"
+      });
+    }
   };
   const handleSave = async () => {
     setSaving(true);
@@ -437,14 +466,16 @@ const AISettingsManager = () => {
                       <div className="flex items-center justify-between">
                         <div className="flex items-center gap-2">
                           <h4 className="font-medium">{template.name}</h4>
-                          {template.isDefault && <Badge variant="default" className="text-xs">Default</Badge>}
+                          {template.is_active && <Badge variant="default" className="text-xs">Active</Badge>}
                         </div>
                         <div className="flex items-center gap-2">
-                          {!template.isDefault && (
-                            <Button size="sm" variant="outline" onClick={() => setDefaultTemplate(template.id, category)}>
-                              Set Default
-                            </Button>
-                          )}
+                          <Button 
+                            size="sm" 
+                            variant="outline" 
+                            onClick={() => toggleTemplateActive(template.id, template.is_active)}
+                          >
+                            {template.is_active ? 'Deactivate' : 'Activate'}
+                          </Button>
                           <Button size="sm" variant="ghost" onClick={() => deleteTemplate(template.id)}>
                             <Trash2 className="h-4 w-4" />
                           </Button>
