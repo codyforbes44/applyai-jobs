@@ -1,44 +1,22 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Progress } from '@/components/ui/progress';
+import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Progress } from '@/components/ui/progress';
+import { Integration, UserIntegration } from '@/types/integration';
 import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@/components/ui/table';
-import { 
-  Activity,
   Settings,
-  AlertTriangle,
+  Activity,
+  TrendingUp,
+  Calendar,
   CheckCircle,
-  Clock,
+  AlertTriangle,
   BarChart3,
-  Zap,
-  Shield
+  RefreshCw,
+  Power,
+  Clock
 } from 'lucide-react';
-import { supabase } from '@/integrations/supabase/client';
-
-interface Integration {
-  id: string;
-  name: string;
-  provider_name: string;
-  category: string;
-}
-
-interface UserIntegration {
-  id: string;
-  integration_id: string;
-  config: any;
-  is_active: boolean;
-  installed_at: string;
-  integration?: Integration;
-}
 
 interface IntegrationDashboardProps {
   userIntegrations: UserIntegration[];
@@ -51,19 +29,16 @@ export default function IntegrationDashboard({
   onConfigure,
   onRefresh
 }: IntegrationDashboardProps) {
-  const [activityLogs, setActivityLogs] = useState([]);
-  const [loading, setLoading] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
+
+  const handleRefresh = async () => {
+    setRefreshing(true);
+    await onRefresh();
+    setTimeout(() => setRefreshing(false), 1000);
+  };
 
   const activeIntegrations = userIntegrations.filter(ui => ui.is_active);
   const inactiveIntegrations = userIntegrations.filter(ui => !ui.is_active);
-
-  const getStatusIcon = (isActive: boolean) => {
-    return isActive ? (
-      <CheckCircle className="h-4 w-4 text-green-500" />
-    ) : (
-      <AlertTriangle className="h-4 w-4 text-yellow-500" />
-    );
-  };
 
   const getProviderIcon = (providerName: string) => {
     const icons: { [key: string]: string } = {
@@ -76,266 +51,287 @@ export default function IntegrationDashboard({
     return icons[providerName] || '🔧';
   };
 
-  const categoryStats = userIntegrations.reduce((acc, ui) => {
-    const category = ui.integration?.category || 'Unknown';
-    acc[category] = (acc[category] || 0) + 1;
-    return acc;
-  }, {} as Record<string, number>);
-
-  // Mock activity data
-  const mockActivities = [
-    {
-      id: '1',
-      integration: 'Slack Notifications',
-      action: 'Sent notification',
-      status: 'success',
-      timestamp: new Date(Date.now() - 1000 * 60 * 30).toISOString(),
-      details: 'Interview scheduled notification sent'
-    },
-    {
-      id: '2',
-      integration: 'Google Calendar',
-      action: 'Created event',
-      status: 'success',
-      timestamp: new Date(Date.now() - 1000 * 60 * 60 * 2).toISOString(),
-      details: 'Interview slot created for candidate'
-    },
-    {
-      id: '3',
-      integration: 'Zoom Meetings',
-      action: 'Created meeting',
-      status: 'failed',
-      timestamp: new Date(Date.now() - 1000 * 60 * 60 * 4).toISOString(),
-      details: 'Failed to create meeting room'
-    },
-    {
-      id: '4',
-      integration: 'LinkedIn Integration',
-      action: 'Imported profile',
-      status: 'success',
-      timestamp: new Date(Date.now() - 1000 * 60 * 60 * 6).toISOString(),
-      details: 'Candidate profile imported successfully'
-    }
-  ];
-
-  const getActionIcon = (action: string) => {
-    switch (action) {
-      case 'Sent notification':
-        return <Zap className="h-4 w-4 text-blue-500" />;
-      case 'Created event':
-        return <Clock className="h-4 w-4 text-green-500" />;
-      case 'Created meeting':
-        return <Activity className="h-4 w-4 text-purple-500" />;
-      case 'Imported profile':
-        return <Shield className="h-4 w-4 text-orange-500" />;
-      default:
-        return <Activity className="h-4 w-4 text-gray-500" />;
-    }
+  const getHealthStatus = (userIntegration: UserIntegration) => {
+    // Mock health status based on activity
+    const daysSinceInstall = Math.floor((Date.now() - new Date(userIntegration.installed_at).getTime()) / (1000 * 60 * 60 * 24));
+    return daysSinceInstall < 30 ? 'healthy' : 'warning';
   };
 
-  const getStatusBadge = (status: string) => {
-    switch (status) {
-      case 'success':
-        return <Badge variant="secondary" className="text-green-700 bg-green-100">Success</Badge>;
-      case 'failed':
-        return <Badge variant="destructive">Failed</Badge>;
-      case 'pending':
-        return <Badge variant="outline">Pending</Badge>;
-      default:
-        return <Badge variant="outline">{status}</Badge>;
-    }
-  };
+  if (userIntegrations.length === 0) {
+    return (
+      <div className="text-center py-16">
+        <div className="mx-auto w-24 h-24 bg-muted rounded-full flex items-center justify-center mb-4">
+          <Settings className="h-12 w-12 text-muted-foreground" />
+        </div>
+        <h3 className="text-xl font-semibold mb-2">No integrations installed</h3>
+        <p className="text-muted-foreground mb-4">
+          Get started by browsing the marketplace and installing your first integration.
+        </p>
+        <Button onClick={() => window.location.reload()}>
+          Browse Marketplace
+        </Button>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6">
+      {/* Overview Stats */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
         <Card>
-          <CardContent className="pt-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm font-medium text-muted-foreground">Total Integrations</p>
-                <p className="text-2xl font-bold">{userIntegrations.length}</p>
-              </div>
-              <Activity className="h-8 w-8 text-primary" />
+          <CardContent className="p-4">
+            <div className="flex items-center gap-2">
+              <CheckCircle className="h-4 w-4 text-green-500" />
+              <span className="text-sm font-medium">Active</span>
             </div>
+            <p className="text-2xl font-bold mt-1">{activeIntegrations.length}</p>
           </CardContent>
         </Card>
-
+        
         <Card>
-          <CardContent className="pt-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm font-medium text-muted-foreground">Active</p>
-                <p className="text-2xl font-bold text-green-600">{activeIntegrations.length}</p>
-              </div>
-              <CheckCircle className="h-8 w-8 text-green-500" />
+          <CardContent className="p-4">
+            <div className="flex items-center gap-2">
+              <Power className="h-4 w-4 text-gray-500" />
+              <span className="text-sm font-medium">Inactive</span>
             </div>
+            <p className="text-2xl font-bold mt-1">{inactiveIntegrations.length}</p>
           </CardContent>
         </Card>
-
+        
         <Card>
-          <CardContent className="pt-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm font-medium text-muted-foreground">Inactive</p>
-                <p className="text-2xl font-bold text-yellow-600">{inactiveIntegrations.length}</p>
-              </div>
-              <AlertTriangle className="h-8 w-8 text-yellow-500" />
+          <CardContent className="p-4">
+            <div className="flex items-center gap-2">
+              <Activity className="h-4 w-4 text-blue-500" />
+              <span className="text-sm font-medium">This Month</span>
             </div>
+            <p className="text-2xl font-bold mt-1">1.2k</p>
+            <p className="text-xs text-muted-foreground">API calls</p>
           </CardContent>
         </Card>
-
+        
         <Card>
-          <CardContent className="pt-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm font-medium text-muted-foreground">Categories</p>
-                <p className="text-2xl font-bold">{Object.keys(categoryStats).length}</p>
-              </div>
-              <BarChart3 className="h-8 w-8 text-purple-500" />
+          <CardContent className="p-4">
+            <div className="flex items-center gap-2">
+              <TrendingUp className="h-4 w-4 text-primary" />
+              <span className="text-sm font-medium">Success Rate</span>
             </div>
+            <p className="text-2xl font-bold mt-1">99.2%</p>
           </CardContent>
         </Card>
       </div>
 
-      <Tabs defaultValue="overview" className="w-full">
-        <TabsList className="grid w-full grid-cols-3">
-          <TabsTrigger value="overview">Overview</TabsTrigger>
-          <TabsTrigger value="activity">Activity Log</TabsTrigger>
-          <TabsTrigger value="analytics">Analytics</TabsTrigger>
-        </TabsList>
+      {/* Main Dashboard */}
+      <Tabs defaultValue="active" className="space-y-4">
+        <div className="flex items-center justify-between">
+          <TabsList>
+            <TabsTrigger value="active">Active ({activeIntegrations.length})</TabsTrigger>
+            <TabsTrigger value="inactive">Inactive ({inactiveIntegrations.length})</TabsTrigger>
+            <TabsTrigger value="analytics">Analytics</TabsTrigger>
+          </TabsList>
+          
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={handleRefresh}
+            disabled={refreshing}
+          >
+            <RefreshCw className={`h-4 w-4 mr-2 ${refreshing ? 'animate-spin' : ''}`} />
+            Refresh
+          </Button>
+        </div>
 
-        <TabsContent value="overview" className="space-y-4">
-          <Card>
-            <CardHeader>
-              <CardTitle>Installed Integrations</CardTitle>
-            </CardHeader>
-            <CardContent>
-              {userIntegrations.length === 0 ? (
-                <p className="text-center text-muted-foreground py-8">
-                  No integrations installed yet. Browse the marketplace to get started!
-                </p>
-              ) : (
-                <div className="space-y-3">
-                  {userIntegrations.map((userIntegration) => (
-                    <div
-                      key={userIntegration.id}
-                      className="flex items-center justify-between p-3 border rounded-lg"
-                    >
-                      <div className="flex items-center gap-3">
-                        <div className="text-xl">
-                          {getProviderIcon(userIntegration.integration?.provider_name || 'Unknown')}
-                        </div>
-                        <div>
-                          <h4 className="font-medium">{userIntegration.integration?.name || 'Unknown Integration'}</h4>
-                          <div className="flex items-center gap-2">
-                            {getStatusIcon(userIntegration.is_active)}
-                            <span className="text-sm text-muted-foreground">
-                              {userIntegration.is_active ? 'Active' : 'Inactive'}
-                            </span>
-                            <Badge variant="outline" className="text-xs">
-                              {userIntegration.integration?.category || 'Unknown'}
-                            </Badge>
+        <TabsContent value="active" className="space-y-4">
+          {activeIntegrations.length === 0 ? (
+            <Card className="text-center py-8">
+              <CardContent>
+                <Power className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
+                <h3 className="font-semibold mb-2">No active integrations</h3>
+                <p className="text-muted-foreground">Enable some integrations to see them here.</p>
+              </CardContent>
+            </Card>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {activeIntegrations.map((userIntegration) => {
+                const integration = userIntegration.integration;
+                if (!integration) return null;
+                
+                const healthStatus = getHealthStatus(userIntegration);
+                
+                return (
+                  <Card key={userIntegration.id} className="hover:shadow-md transition-shadow">
+                    <CardHeader>
+                      <div className="flex items-start justify-between">
+                        <div className="flex items-center gap-3">
+                          <div className="text-2xl">
+                            {getProviderIcon(integration.provider_name)}
+                          </div>
+                          <div>
+                            <CardTitle className="text-base">{integration.name}</CardTitle>
+                            <p className="text-sm text-muted-foreground">{integration.provider_name}</p>
                           </div>
                         </div>
+                        <div className="flex items-center gap-2">
+                          <Badge variant="default">Active</Badge>
+                          {healthStatus === 'healthy' ? (
+                            <CheckCircle className="h-4 w-4 text-green-500" />
+                          ) : (
+                            <AlertTriangle className="h-4 w-4 text-yellow-500" />
+                          )}
+                        </div>
                       </div>
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        onClick={() => userIntegration.integration && onConfigure(userIntegration.integration, userIntegration)}
-                      >
-                        <Settings className="h-4 w-4 mr-1" />
-                        Configure
-                      </Button>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </CardContent>
-          </Card>
+                    </CardHeader>
+                    <CardContent>
+                      <div className="space-y-3">
+                        <div className="flex items-center justify-between text-sm">
+                          <span className="text-muted-foreground">Last sync</span>
+                          <span>2 hours ago</span>
+                        </div>
+                        
+                        <div className="space-y-1">
+                          <div className="flex items-center justify-between text-sm">
+                            <span className="text-muted-foreground">API Usage</span>
+                            <span>245/1000</span>
+                          </div>
+                          <Progress value={24.5} className="h-1" />
+                        </div>
+                        
+                        <div className="flex items-center gap-2 pt-2">
+                          <Button
+                            size="sm"
+                            onClick={() => onConfigure(integration, userIntegration)}
+                            className="flex-1"
+                          >
+                            <Settings className="h-3 w-3 mr-1" />
+                            Configure
+                          </Button>
+                          <Button size="sm" variant="outline">
+                            <Activity className="h-3 w-3 mr-1" />
+                            Logs
+                          </Button>
+                        </div>
+                      </div>
+                    </CardContent>
+                  </Card>
+                );
+              })}
+            </div>
+          )}
         </TabsContent>
 
-        <TabsContent value="activity" className="space-y-4">
-          <Card>
-            <CardHeader>
-              <CardTitle>Recent Activity</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Integration</TableHead>
-                    <TableHead>Action</TableHead>
-                    <TableHead>Status</TableHead>
-                    <TableHead>Time</TableHead>
-                    <TableHead>Details</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {mockActivities.map((activity) => (
-                    <TableRow key={activity.id}>
-                      <TableCell className="flex items-center gap-2">
-                        {getActionIcon(activity.action)}
-                        {activity.integration}
-                      </TableCell>
-                      <TableCell>{activity.action}</TableCell>
-                      <TableCell>{getStatusBadge(activity.status)}</TableCell>
-                      <TableCell className="text-sm text-muted-foreground">
-                        {new Date(activity.timestamp).toLocaleString()}
-                      </TableCell>
-                      <TableCell className="text-sm">{activity.details}</TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </CardContent>
-          </Card>
+        <TabsContent value="inactive" className="space-y-4">
+          {inactiveIntegrations.length === 0 ? (
+            <Card className="text-center py-8">
+              <CardContent>
+                <CheckCircle className="h-12 w-12 text-green-500 mx-auto mb-4" />
+                <h3 className="font-semibold mb-2">All integrations are active</h3>
+                <p className="text-muted-foreground">Great! All your installed integrations are currently active.</p>
+              </CardContent>
+            </Card>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {inactiveIntegrations.map((userIntegration) => {
+                const integration = userIntegration.integration;
+                if (!integration) return null;
+                
+                return (
+                  <Card key={userIntegration.id} className="hover:shadow-md transition-shadow opacity-75">
+                    <CardHeader>
+                      <div className="flex items-start justify-between">
+                        <div className="flex items-center gap-3">
+                          <div className="text-2xl grayscale">
+                            {getProviderIcon(integration.provider_name)}
+                          </div>
+                          <div>
+                            <CardTitle className="text-base">{integration.name}</CardTitle>
+                            <p className="text-sm text-muted-foreground">{integration.provider_name}</p>
+                          </div>
+                        </div>
+                        <Badge variant="secondary">Inactive</Badge>
+                      </div>
+                    </CardHeader>
+                    <CardContent>
+                      <div className="space-y-3">
+                        <div className="flex items-center justify-between text-sm">
+                          <span className="text-muted-foreground">Installed</span>
+                          <span>{new Date(userIntegration.installed_at).toLocaleDateString()}</span>
+                        </div>
+                        
+                        <Button
+                          size="sm"
+                          onClick={() => onConfigure(integration, userIntegration)}
+                          className="w-full"
+                        >
+                          <Settings className="h-3 w-3 mr-1" />
+                          Configure & Enable
+                        </Button>
+                      </div>
+                    </CardContent>
+                  </Card>
+                );
+              })}
+            </div>
+          )}
         </TabsContent>
 
         <TabsContent value="analytics" className="space-y-4">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <Card>
               <CardHeader>
-                <CardTitle>Integration Usage</CardTitle>
+                <CardTitle className="text-base flex items-center gap-2">
+                  <BarChart3 className="h-4 w-4" />
+                  Usage Overview
+                </CardTitle>
               </CardHeader>
-              <CardContent className="space-y-4">
-                {Object.entries(categoryStats).map(([category, count]) => (
-                  <div key={category} className="space-y-2">
-                    <div className="flex justify-between text-sm">
-                      <span>{category}</span>
-                      <span>{count} integration{count !== 1 ? 's' : ''}</span>
-                    </div>
-                    <Progress 
-                      value={(count / userIntegrations.length) * 100} 
-                      className="h-2"
-                    />
-                  </div>
-                ))}
+              <CardContent>
+                <div className="space-y-4">
+                  {activeIntegrations.slice(0, 3).map((userIntegration, index) => {
+                    const integration = userIntegration.integration;
+                    if (!integration) return null;
+                    
+                    const usage = [850, 650, 450][index];
+                    const maxUsage = 1000;
+                    
+                    return (
+                      <div key={userIntegration.id} className="space-y-2">
+                        <div className="flex items-center justify-between text-sm">
+                          <span className="font-medium">{integration.name}</span>
+                          <span className="text-muted-foreground">{usage}/1000</span>
+                        </div>
+                        <Progress value={(usage / maxUsage) * 100} className="h-2" />
+                      </div>
+                    );
+                  })}
+                </div>
               </CardContent>
             </Card>
 
             <Card>
               <CardHeader>
-                <CardTitle>Performance Metrics</CardTitle>
+                <CardTitle className="text-base flex items-center gap-2">
+                  <Calendar className="h-4 w-4" />
+                  Recent Activity
+                </CardTitle>
               </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="flex justify-between items-center">
-                  <span className="text-sm">Success Rate</span>
-                  <span className="font-bold text-green-600">94.2%</span>
+              <CardContent>
+                <div className="space-y-3">
+                  {[
+                    { action: 'Sync completed', integration: 'Google Calendar', time: '2 hours ago' },
+                    { action: 'Data imported', integration: 'LinkedIn', time: '4 hours ago' },
+                    { action: 'Configuration updated', integration: 'Slack', time: '1 day ago' },
+                  ].map((activity, index) => (
+                    <div key={index} className="flex items-center gap-3 text-sm">
+                      <div className="w-2 h-2 bg-primary rounded-full"></div>
+                      <div className="flex-1">
+                        <p className="font-medium">{activity.action}</p>
+                        <p className="text-muted-foreground">{activity.integration}</p>
+                      </div>
+                      <div className="flex items-center gap-1 text-muted-foreground">
+                        <Clock className="h-3 w-3" />
+                        <span>{activity.time}</span>
+                      </div>
+                    </div>
+                  ))}
                 </div>
-                <Progress value={94.2} className="h-2" />
-
-                <div className="flex justify-between items-center">
-                  <span className="text-sm">Average Response Time</span>
-                  <span className="font-bold">1.2s</span>
-                </div>
-                <Progress value={75} className="h-2" />
-
-                <div className="flex justify-between items-center">
-                  <span className="text-sm">Uptime</span>
-                  <span className="font-bold text-green-600">99.8%</span>
-                </div>
-                <Progress value={99.8} className="h-2" />
               </CardContent>
             </Card>
           </div>

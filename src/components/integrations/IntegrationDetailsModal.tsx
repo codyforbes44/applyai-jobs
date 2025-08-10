@@ -11,6 +11,7 @@ import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Integration } from '@/types/integration';
 import { 
   Star, 
   Download, 
@@ -21,22 +22,6 @@ import {
   AlertCircle,
   Info
 } from 'lucide-react';
-
-interface Integration {
-  id: string;
-  name: string;
-  description: string | null;
-  category: string;
-  icon_url: string | null;
-  provider_name: string;
-  config_schema: any;
-  is_featured: boolean;
-  pricing_model: string | null;
-  rating: number | null;
-  install_count: number;
-  created_at: string;
-  updated_at: string;
-}
 
 interface IntegrationDetailsModalProps {
   integration: Integration | null;

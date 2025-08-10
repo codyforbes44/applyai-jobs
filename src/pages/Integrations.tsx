@@ -13,6 +13,7 @@ import Layout from '@/components/Layout';
 import IntegrationDetailsModal from '@/components/integrations/IntegrationDetailsModal';
 import IntegrationConfigModal from '@/components/integrations/IntegrationConfigModal';
 import IntegrationDashboard from '@/components/integrations/IntegrationDashboard';
+import { Integration, UserIntegration } from '@/types/integration';
 import { 
   Puzzle, 
   Search, 
@@ -27,31 +28,6 @@ import {
   Zap,
   TrendingUp
 } from 'lucide-react';
-
-interface Integration {
-  id: string;
-  name: string;
-  description: string | null;
-  category: string;
-  icon_url: string | null;
-  provider_name: string;
-  config_schema: any;
-  is_featured: boolean;
-  pricing_model: string | null;
-  rating: number | null;
-  install_count: number;
-  created_at: string;
-  updated_at: string;
-}
-
-interface UserIntegration {
-  id: string;
-  integration_id: string;
-  config: any;
-  is_active: boolean;
-  installed_at: string;
-  integration?: Integration;
-}
 
 export default function Integrations() {
   const { user, loading: authLoading } = useAuth();

@@ -13,6 +13,7 @@ import { Switch } from '@/components/ui/switch';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Textarea } from '@/components/ui/textarea';
+import { Integration, UserIntegration } from '@/types/integration';
 import { 
   Settings,
   TestTube,
@@ -24,24 +25,6 @@ import {
 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
-
-interface Integration {
-  id: string;
-  name: string;
-  description: string | null;
-  category: string;
-  provider_name: string;
-  config_schema: any;
-  pricing_model: string | null;
-}
-
-interface UserIntegration {
-  id: string;
-  integration_id: string;
-  config: any;
-  is_active: boolean;
-  installed_at: string;
-}
 
 interface IntegrationConfigModalProps {
   integration: Integration | null;
