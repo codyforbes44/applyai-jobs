@@ -147,17 +147,18 @@ Are you ready to begin? If so, let's start with: Can you tell me a bit about you
         });
       }
       
-      // Start the conversation with agent ID
+      // Start the conversation with agent ID and job context
       await conversation.startSession({
         agentId: 'agent_3001k1v7zbqdf80txwzf51e209rm',
-        overrides: data.job_context ? {
+        overrides: {
           agent: {
             prompt: {
-              prompt: data.job_context
+              prompt: data.job_context || `You are an AI interviewer for AI Apply. Welcome candidates and conduct professional interviews.`
             },
+            firstMessage: null, // Let the prompt handle the welcome message
             language: "en",
           },
-        } : undefined
+        }
       });
 
     } catch (error) {
