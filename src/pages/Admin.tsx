@@ -17,7 +17,8 @@ import { MobileAISettingsManager } from "@/components/admin/MobileAISettingsMana
 import { MobileAnalyticsOverview } from "@/components/admin/MobileAnalyticsOverview";
 import ApplicationsManager from "@/components/admin/ApplicationsManager";
 import UserManager from "@/components/admin/UserManager";
-import { Settings, Briefcase, Zap, Database, BarChart3, Brain, Webhook, Cog, Users, FileCheck } from "lucide-react";
+import { AIAccessManager } from "@/components/admin/AIAccessManager";
+import { Settings, Briefcase, Zap, Database, BarChart3, Brain, Webhook, Cog, Users, FileCheck, Key } from "lucide-react";
 import { CardDescription } from "@/components/ui/card";
 
 const Admin = () => {
@@ -102,10 +103,14 @@ const Admin = () => {
         </div>
 
         <Tabs defaultValue="ai-settings" className="w-full">
-          <TabsList className="grid w-full grid-cols-7 mb-8 bg-accent/30">
+          <TabsList className="grid w-full grid-cols-4 lg:grid-cols-8 mb-8 bg-accent/30">
             <TabsTrigger value="ai-settings" className="flex items-center gap-2 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
               <Settings className="h-4 w-4" />
               <span className="hidden sm:inline">AI Settings</span>
+            </TabsTrigger>
+            <TabsTrigger value="ai-access" className="flex items-center gap-2">
+              <Key className="h-4 w-4" />
+              <span className="hidden sm:inline">AI Access</span>
             </TabsTrigger>
             <TabsTrigger value="users" className="flex items-center gap-2">
               <Users className="h-4 w-4" />
@@ -139,6 +144,10 @@ const Admin = () => {
 
           <TabsContent value="ai-settings" className="space-y-6">
             <AISettingsManager />
+          </TabsContent>
+
+          <TabsContent value="ai-access" className="space-y-6">
+            <AIAccessManager />
           </TabsContent>
 
           <TabsContent value="analytics" className="space-y-6">
