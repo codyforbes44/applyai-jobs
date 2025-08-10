@@ -20,6 +20,7 @@ export const useInterview = () => {
   const [loading, setLoading] = useState(true);
   const [aiSettings, setAiSettings] = useState<any>(null);
   const [applicationId, setApplicationId] = useState<string | null>(null);
+  const [useVoiceMode, setUseVoiceMode] = useState(false);
 
   // Load interview questions and AI settings on component mount
   useEffect(() => {
@@ -91,13 +92,16 @@ export const useInterview = () => {
     return `${minutes}:${remainingSeconds.toString().padStart(2, '0')}`;
   };
 
-  const startInterview = () => {
+  const startInterview = (voiceMode = false) => {
+    setUseVoiceMode(voiceMode);
     setInterviewStarted(true);
     setPhase('interview');
     setIsRecording(true);
     toast({
       title: "Interview Started",
-      description: "Good luck! Remember to speak clearly and take your time.",
+      description: voiceMode 
+        ? "Voice interview starting! Speak naturally with the AI interviewer."
+        : "Good luck! Remember to speak clearly and take your time.",
     });
   };
 
@@ -183,6 +187,7 @@ export const useInterview = () => {
     aiSettings,
     applicationId,
     jobId,
+    useVoiceMode,
     
     // Actions
     setVideoEnabled,

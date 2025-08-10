@@ -30,6 +30,7 @@ const Interview = () => {
     loading,
     aiSettings,
     jobId,
+    useVoiceMode,
     setVideoEnabled,
     setAudioEnabled,
     startInterview,
@@ -219,6 +220,8 @@ const Interview = () => {
                 formatTime={formatTime}
                 onNextQuestion={nextQuestion}
                 onCompleteInterview={handleCompleteInterview}
+                jobId={jobId}
+                useVoiceMode={useVoiceMode}
               />
             </div>
 

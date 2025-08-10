@@ -11,7 +11,7 @@ interface InterviewSetupProps {
   audioEnabled: boolean;
   setVideoEnabled: (enabled: boolean) => void;
   setAudioEnabled: (enabled: boolean) => void;
-  onStartInterview: () => void;
+  onStartInterview: (voiceMode?: boolean) => void;
 }
 
 export const InterviewSetup = ({
@@ -102,14 +102,22 @@ export const InterviewSetup = ({
            </div>
         </div>
 
-        <div className="text-center">
+        <div className="flex flex-col sm:flex-row gap-4 justify-center">
           <Button 
             size="lg" 
             variant="gradient"
-            onClick={() => window.location.href = 'tel:+14782427759'}
+            onClick={() => onStartInterview(true)}
             className="px-8"
           >
-            Start AI Interview
+            Start Voice Interview
+          </Button>
+          <Button 
+            size="lg" 
+            variant="outline"
+            onClick={() => onStartInterview(false)}
+            className="px-8"
+          >
+            Start Standard Interview
           </Button>
         </div>
       </CardContent>

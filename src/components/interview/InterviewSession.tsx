@@ -2,6 +2,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { CheckCircle, RotateCcw, MessageSquare } from "lucide-react";
 import { VideoArea } from "./VideoArea";
+import { ElevenLabsVoiceInterview } from "./ElevenLabsVoiceInterview";
 
 interface InterviewSessionProps {
   phase: 'interview' | 'questions' | 'complete';
@@ -14,6 +15,8 @@ interface InterviewSessionProps {
   formatTime: (seconds: number) => string;
   onNextQuestion: () => void;
   onCompleteInterview: () => void;
+  jobId?: string;
+  useVoiceMode?: boolean;
 }
 
 export const InterviewSession = ({
@@ -26,9 +29,23 @@ export const InterviewSession = ({
   setAudioEnabled,
   formatTime,
   onNextQuestion,
-  onCompleteInterview
+  onCompleteInterview,
+  jobId,
+  useVoiceMode = false
 }: InterviewSessionProps) => {
   if (phase === 'interview') {
+    // Voice mode uses ElevenLabs for the entire interview
+    if (useVoiceMode && jobId) {
+      return (
+        <ElevenLabsVoiceInterview
+          jobId={jobId}
+          questions={questions}
+          onComplete={onCompleteInterview}
+        />
+      );
+    }
+
+    // Standard interview mode
     return (
       <Card className="shadow-lg">
         <CardHeader>
