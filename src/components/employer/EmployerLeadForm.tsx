@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
+import { supabase } from "@/integrations/supabase/client";
 import { ShieldCheck, Lock } from "lucide-react";
 
 const LeadSchema = z.object({
@@ -26,14 +27,28 @@ export function EmployerLeadForm() {
 
   const onSubmit = async (values: LeadFormValues) => {
     try {
-      // Placeholder submit – could be wired to Supabase or webhook
-      await new Promise(res => setTimeout(res, 600));
+      // Submit to secure edge function
+      const { data, error } = await supabase.functions.invoke('submit-employer-lead', {
+        body: {
+          name: values.name,
+          email: values.email,
+          company: values.company,
+          needs: values.needs,
+          consent: values.consent,
+          timestamp: new Date().toISOString(),
+          userAgent: navigator.userAgent
+        }
+      });
+
+      if (error) throw error;
+
       toast({
         title: "Thanks!",
         description: "Our team will reach out within 1 business day.",
       });
       reset();
     } catch (e) {
+      console.error('Lead submission error:', e);
       toast({
         title: "Submission failed",
         description: "Please try again in a moment.",

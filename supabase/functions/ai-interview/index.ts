@@ -3,8 +3,13 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 
 const corsHeaders = {
-  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Origin': process.env.NODE_ENV === 'production' ? 'https://your-domain.com' : '*',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+  'Access-Control-Allow-Methods': 'POST, OPTIONS',
+  'Content-Security-Policy': "default-src 'self'",
+  'X-Content-Type-Options': 'nosniff',
+  'X-Frame-Options': 'DENY',
+  'X-XSS-Protection': '1; mode=block'
 };
 
 serve(async (req) => {
@@ -13,11 +18,29 @@ serve(async (req) => {
   }
 
   try {
-    const { applicationId, answers, sessionData } = await req.json();
+    // Input validation and sanitization
+    const requestData = await req.json();
+    const { applicationId, answers, sessionData } = requestData;
 
-    if (!applicationId || !answers) {
-      throw new Error('Application ID and answers are required');
+    if (!applicationId || typeof applicationId !== 'string' || applicationId.length > 36) {
+      return new Response(
+        JSON.stringify({ error: 'Invalid application ID' }),
+        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
     }
+
+    if (!answers || !Array.isArray(answers) || answers.length === 0) {
+      return new Response(
+        JSON.stringify({ error: 'Valid answers are required' }),
+        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+
+    // Sanitize answers data
+    const sanitizedAnswers = answers.slice(0, 20).map((answer: any) => ({
+      text: typeof answer.text === 'string' ? answer.text.slice(0, 5000) : '',
+      duration: typeof answer.duration === 'number' ? Math.min(answer.duration, 300) : 0
+    }));
 
     // Initialize Supabase client - JWT verification is handled by platform
     const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
@@ -75,7 +98,7 @@ Candidate: ${application.name}
 Email: ${application.email}
 
 Interview Answers:
-${answers.map((answer: any, index: number) => `
+${sanitizedAnswers.map((answer: any, index: number) => `
 Question ${index + 1}: ${questions[index]?.question_text || 'Unknown question'}
 Answer: ${answer.text}
 Duration: ${answer.duration}s
@@ -249,9 +272,10 @@ Format your response as JSON:
 
   } catch (error) {
     console.error('Error in ai-interview function:', error);
+    // Generic error message to prevent information disclosure
     return new Response(
       JSON.stringify({ 
-        error: error.message,
+        error: 'An error occurred processing your interview. Please try again.',
         success: false 
       }),
       {

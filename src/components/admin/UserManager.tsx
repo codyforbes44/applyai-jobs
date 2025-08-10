@@ -75,6 +75,14 @@ export default function UserManager() {
   };
 
   const updateUserRole = async (userId: string, newRole: string) => {
+    // Additional security confirmation for admin role changes
+    if (newRole === 'admin') {
+      const confirmed = window.confirm(
+        'Are you sure you want to grant administrator privileges? This will give the user full system access.'
+      );
+      if (!confirmed) return;
+    }
+
     try {
       const { error } = await supabase
         .from('profiles')
@@ -82,6 +90,19 @@ export default function UserManager() {
         .eq('user_id', userId);
 
       if (error) throw error;
+
+      // Log security event for role changes
+      await supabase
+        .from('security_events')
+        .insert({
+          user_id: userId,
+          event_type: 'role_change',
+          event_details: {
+            old_role: selectedUser?.role,
+            new_role: newRole,
+            changed_by: (await supabase.auth.getUser()).data.user?.id
+          }
+        });
 
       toast({
         title: "Success",
@@ -94,7 +115,7 @@ export default function UserManager() {
       console.error('Error updating user role:', error);
       toast({
         title: "Error",
-        description: "Failed to update user role",
+        description: "Failed to update user role. Please try again.",
         variant: "destructive",
       });
     }
