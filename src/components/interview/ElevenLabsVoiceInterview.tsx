@@ -141,7 +141,6 @@ Are you ready to begin? If so, let's start with: Can you tell me a bit about you
               prompt: {
                 prompt: data.job_context
               },
-              firstMessage: `Welcome to AI Apply! I'm your AI interviewer for this position. Let me briefly recap the role you're applying for, and then I'll need to collect some basic contact information before we begin the interview questions.`,
               language: "en",
             },
           },
@@ -156,7 +155,6 @@ Are you ready to begin? If so, let's start with: Can you tell me a bit about you
             prompt: {
               prompt: data.job_context
             },
-            firstMessage: `Welcome to AI Apply! I'm your AI interviewer for this position. Let me briefly recap the role you're applying for, and then I'll need to collect some basic contact information before we begin the interview questions.`,
             language: "en",
           },
         } : undefined
