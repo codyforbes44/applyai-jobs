@@ -20,7 +20,7 @@ export function WebhookPayloadPreview({ triggerEvent }: WebhookPayloadPreviewPro
             application_id: 'uuid-string-here',
             job_title: 'Senior Software Engineer',
             candidate_name: 'John Doe',
-            candidate_email: 'john.doe@example.com',
+            candidate_email: 'candidate@company.com',
             score: 85,
             feedback: 'Strong technical skills with good communication abilities.',
             interview_duration_minutes: 45,
@@ -36,7 +36,7 @@ export function WebhookPayloadPreview({ triggerEvent }: WebhookPayloadPreviewPro
             application_id: 'uuid-string-here',
             job_title: 'Marketing Manager',
             candidate_name: 'Jane Smith',
-            candidate_email: 'jane.smith@example.com',
+            candidate_email: 'candidate@company.com',
             screening_score: 78,
             ai_feedback: 'Good match for required skills. Experience aligns well.',
             status: 'approved',
@@ -52,7 +52,7 @@ export function WebhookPayloadPreview({ triggerEvent }: WebhookPayloadPreviewPro
             application_id: 'uuid-string-here',
             job_title: 'Data Analyst',
             candidate_name: 'Bob Johnson',
-            candidate_email: 'bob.johnson@example.com',
+            candidate_email: 'candidate@company.com',
             rejection_reason: 'Requirements not met - insufficient experience',
             rejected_at: '2024-01-15T11:45:00Z'
           }

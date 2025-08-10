@@ -132,7 +132,7 @@ export const useWebhooks = () => {
           application_id: 'test-application-id',
           job_title: 'Test Job Position',
           candidate_name: 'Test Candidate',
-          candidate_email: 'test@example.com',
+          candidate_email: 'test@company.com',
           score: 85,
           feedback: 'This is a test webhook from your AI recruitment system.',
           interview_duration_minutes: 30,

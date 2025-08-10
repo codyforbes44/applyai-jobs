@@ -54,46 +54,35 @@ export default function InterviewManager() {
 
   const loadInterviews = async () => {
     try {
-      // Mock data since interviews table doesn't exist yet
-      const mockInterviews: Interview[] = [
-        {
-          id: '1',
-          job_id: 'job-1',
-          user_id: 'user-1',
-          scheduled_at: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString(),
-          status: 'scheduled',
-          interview_type: 'initial',
-          created_at: new Date().toISOString(),
-          jobs: {
-            title: 'Senior Developer',
-            company: 'TechCorp'
-          },
-          profiles: {
-            full_name: 'John Doe',
-            email: 'john@example.com'
-          }
-        },
-        {
-          id: '2',
-          job_id: 'job-2',
-          user_id: 'user-2',
-          scheduled_at: new Date(Date.now() + 48 * 60 * 60 * 1000).toISOString(),
-          status: 'completed',
-          interview_type: 'technical',
-          score: 85,
-          created_at: new Date().toISOString(),
-          jobs: {
-            title: 'Product Manager',
-            company: 'StartupCo'
-          },
-          profiles: {
-            full_name: 'Jane Smith',
-            email: 'jane@example.com'
-          }
-        }
-      ];
-      
-      setInterviews(mockInterviews);
+      const { data, error } = await supabase
+        .from('interviews')
+        .select(`
+          id,
+          job_id,
+          user_id,
+          scheduled_at,
+          status,
+          interview_type,
+          notes,
+          score,
+          created_at,
+          jobs:job_id (
+            title,
+            company
+          ),
+          profiles:user_id (
+            full_name,
+            email
+          )
+        `)
+        .order('scheduled_at', { ascending: true });
+
+      if (error) {
+        console.error('Error loading interviews:', error);
+        throw error;
+      }
+
+      setInterviews(data || []);
     } catch (error) {
       console.error('Error loading interviews:', error);
       toast({
@@ -108,7 +97,17 @@ export default function InterviewManager() {
 
   const updateInterviewStatus = async (interviewId: string, status: string) => {
     try {
-      // Mock update - replace with actual database call when interviews table exists
+      const { error } = await supabase
+        .from('interviews')
+        .update({ status, updated_at: new Date().toISOString() })
+        .eq('id', interviewId);
+
+      if (error) {
+        console.error('Error updating interview:', error);
+        throw error;
+      }
+
+      // Update local state
       setInterviews(prev => 
         prev.map(interview => 
           interview.id === interviewId 
