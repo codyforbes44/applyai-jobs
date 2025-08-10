@@ -18,8 +18,10 @@ interface PromptTemplate {
   name: string;
   description: string;
   template: string;
-  category: 'screening' | 'interview' | 'evaluation';
-  isDefault: boolean;
+  category: string;
+  is_active: boolean;
+  created_at: string;
+  updated_at: string;
 }
 
 const AISettingsManager = () => {
@@ -68,35 +70,31 @@ const AISettingsManager = () => {
     loadPromptTemplates();
   }, []);
 
-  const loadPromptTemplates = () => {
-    // In a real app, this would load from database
-    const mockTemplates: PromptTemplate[] = [
-      {
-        id: '1',
-        name: 'Technical Interview',
-        description: 'Standard technical interview questions',
-        template: 'You are conducting a technical interview for a {{job_title}} position at {{company}}. Ask relevant technical questions based on: {{requirements}}',
-        category: 'interview',
-        isDefault: true
-      },
-      {
-        id: '2', 
-        name: 'Behavioral Assessment',
-        description: 'Focus on soft skills and cultural fit',
-        template: 'Conduct a behavioral interview focusing on cultural fit for {{company}}. Explore teamwork, communication, and problem-solving abilities.',
-        category: 'interview',
-        isDefault: false
-      },
-      {
-        id: '3',
-        name: 'Initial Screening',
-        description: 'Quick qualification check',
-        template: 'Perform initial screening for {{job_title}}. Verify basic qualifications: {{requirements}}. Keep it brief and focused.',
-        category: 'screening',
-        isDefault: true
+  const loadPromptTemplates = async () => {
+    try {
+      const { data: templates, error } = await supabase
+        .from('prompt_templates')
+        .select('*')
+        .order('created_at', { ascending: false });
+
+      if (error) {
+        console.error('Error loading prompt templates:', error);
+        toast({
+          title: "Error",
+          description: "Failed to load prompt templates",
+          variant: "destructive",
+        });
+      } else {
+        setPromptTemplates((templates || []) as PromptTemplate[]);
       }
-    ];
-    setPromptTemplates(mockTemplates);
+    } catch (error) {
+      console.error('Error loading prompt templates:', error);
+      toast({
+        title: "Error",
+        description: "Failed to load prompt templates",
+        variant: "destructive",
+      });
+    }
   };
 
   const saveTemplate = () => {

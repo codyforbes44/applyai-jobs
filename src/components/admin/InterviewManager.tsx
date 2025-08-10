@@ -66,11 +66,11 @@ export default function InterviewManager() {
           notes,
           score,
           created_at,
-          jobs:job_id (
+          jobs (
             title,
             company
           ),
-          profiles:user_id (
+          profiles (
             full_name,
             email
           )
@@ -82,7 +82,7 @@ export default function InterviewManager() {
         throw error;
       }
 
-      setInterviews(data || []);
+      setInterviews((data || []) as Interview[]);
     } catch (error) {
       console.error('Error loading interviews:', error);
       toast({

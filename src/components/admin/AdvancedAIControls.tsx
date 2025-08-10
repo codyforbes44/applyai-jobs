@@ -157,28 +157,29 @@ const AdvancedAIControls = () => {
   const testCandidateMatching = async () => {
     setTestingMatch(true);
     try {
-      const mockCandidate = {
-        name: "Test Candidate",
-        email: "test@example.com",
-        skills: ["JavaScript", "React", "Node.js", "TypeScript", "AWS"],
-        experience_years: 5,
-        education: "Computer Science Degree",
-        certifications: ["AWS Certified", "React Professional"]
-      };
-      
-      const mockJob = {
-        title: "Senior Full Stack Developer",
-        company: "Tech Innovators Inc",
-        requirements: ["JavaScript", "React", "Node.js", "Database", "Cloud"],
-        experience_level: "Senior",
-        industry: "Technology",
-        salary_range: "$90,000 - $120,000"
-      };
+      // Get real candidate and job data for testing
+      const { data: profiles } = await supabase
+        .from('profiles')
+        .select('*')
+        .limit(1);
+
+      const { data: jobs } = await supabase
+        .from('jobs')
+        .select('*')
+        .eq('status', 'active')
+        .limit(1);
+
+      if (!profiles?.length || !jobs?.length) {
+        throw new Error('No test data available. Please create a profile and job first.');
+      }
+
+      const testCandidate = profiles[0];
+      const testJob = jobs[0];
 
       const { data, error } = await supabase.functions.invoke('ai-job-matching', {
         body: {
-          candidateProfile: mockCandidate,
-          jobRequirements: mockJob,
+          candidateProfile: testCandidate,
+          jobRequirements: testJob,
           detailed: true
         }
       });
