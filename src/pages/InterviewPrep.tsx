@@ -12,7 +12,7 @@ import Layout from '@/components/Layout';
 import PracticeRecording from '@/components/interview/PracticeRecording';
 import MockInterviewSession from '@/components/interview/MockInterviewSession';
 import PrepProgress from '@/components/interview/PrepProgress';
-import InterviewTipsEnhanced from '@/components/interview/InterviewTipsEnhanced';
+import InterviewTipsCategories from '@/components/interview/InterviewTipsCategories';
 import { BookOpen, Target, CheckCircle, PlayCircle, Clock, Star, TrendingUp, Mic } from 'lucide-react';
 
 interface PrepModule {
@@ -275,7 +275,7 @@ export default function InterviewPrep() {
               </TabsTrigger>
               <TabsTrigger value="tips" className="flex items-center gap-2">
                 <Star className="h-4 w-4" />
-                Pro Tips
+                Interview Tips
               </TabsTrigger>
             </TabsList>
           </Tabs>
@@ -472,7 +472,7 @@ export default function InterviewPrep() {
 
         {activeTab === 'progress' && <PrepProgress />}
 
-        {activeTab === 'tips' && <InterviewTipsEnhanced />}
+        {activeTab === 'tips' && <InterviewTipsCategories />}
       </div>
     </Layout>
   );
