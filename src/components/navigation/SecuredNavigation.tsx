@@ -42,7 +42,7 @@ const navigationSections = {
   ],
   tools: [
     { name: "Integrations", href: "/integrations", icon: Puzzle, description: "Connect external tools" },
-    { name: "AIApply ∴ AI", href: "/zephel-gm", icon: Shield, description: "Sovereign Reality Engine AI" },
+    { name: "AIApply ∴ AI", href: "/applyai-gm", icon: Shield, description: "Sovereign Reality Engine AI" },
   ],
   admin: [
     { name: "Admin Panel", href: "/admin", icon: Settings, roles: ["admin", "hr"], description: "System administration" },
