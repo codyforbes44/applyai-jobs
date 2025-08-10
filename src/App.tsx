@@ -53,7 +53,7 @@ const App = () => (
             <Route path="/admin" element={<Admin />} />
             <Route path="/employer-partnership" element={<EmployerPartnership />} />
             <Route path="/company-profile" element={<CompanyProfile />} />
-            <Route path="/zephel-gm" element={<ApplyAIGM />} />
+            <Route path="/applyai-gm" element={<ApplyAIGM />} />
             <Route path="/ai-chat" element={<AIChat />} />
             <Route path="/interview-complete" element={<InterviewComplete />} />
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
