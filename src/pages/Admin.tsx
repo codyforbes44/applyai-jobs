@@ -17,8 +17,9 @@ import { MobileAISettingsManager } from "@/components/admin/MobileAISettingsMana
 import { MobileAnalyticsOverview } from "@/components/admin/MobileAnalyticsOverview";
 import ApplicationsManager from "@/components/admin/ApplicationsManager";
 import UserManager from "@/components/admin/UserManager";
+import InterviewManager from "@/components/admin/InterviewManager";
 import { AIAccessManager } from "@/components/admin/AIAccessManager";
-import { Settings, Briefcase, Zap, Database, BarChart3, Brain, Webhook, Cog, Users, FileCheck, Key } from "lucide-react";
+import { Settings, Briefcase, Zap, Database, BarChart3, Brain, Webhook, Cog, Users, FileCheck, Key, Calendar } from "lucide-react";
 import { CardDescription } from "@/components/ui/card";
 
 const Admin = () => {
@@ -103,7 +104,7 @@ const Admin = () => {
         </div>
 
         <Tabs defaultValue="ai-settings" className="w-full">
-          <TabsList className="grid w-full grid-cols-4 lg:grid-cols-8 mb-8 bg-accent/30">
+          <TabsList className="grid w-full grid-cols-4 lg:grid-cols-9 mb-8 bg-accent/30">
             <TabsTrigger value="ai-settings" className="flex items-center gap-2 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
               <Settings className="h-4 w-4" />
               <span className="hidden sm:inline">AI Settings</span>
@@ -127,6 +128,10 @@ const Admin = () => {
             <TabsTrigger value="webhooks" className="flex items-center gap-2">
               <Zap className="h-4 w-4" />
               <span className="hidden sm:inline">Webhooks</span>
+            </TabsTrigger>
+            <TabsTrigger value="interviews" className="flex items-center gap-2">
+              <Calendar className="h-4 w-4" />
+              <span className="hidden sm:inline">Interviews</span>
             </TabsTrigger>
             <TabsTrigger value="applications" className="flex items-center gap-2">
               <FileCheck className="h-4 w-4" />
@@ -160,6 +165,10 @@ const Admin = () => {
 
           <TabsContent value="webhooks" className="space-y-6">
             <ZapierWebhooksManager />
+          </TabsContent>
+
+          <TabsContent value="interviews" className="space-y-6">
+            <InterviewManager />
           </TabsContent>
 
           <TabsContent value="applications" className="space-y-6">

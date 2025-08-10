@@ -22,6 +22,7 @@ import EmployerPartnership from "./pages/EmployerPartnership";
 import CompanyProfile from "./pages/CompanyProfile";
 import ApplyAIGM from "./pages/ApplyAIGM";
 import AIChat from "./pages/AIChat";
+import Dashboard from "./pages/Dashboard";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -42,9 +43,11 @@ const App = () => (
         <ErrorBoundary>
           <Routes>
             <Route path="/" element={<Index />} />
+            <Route path="/dashboard" element={<Dashboard />} />
             <Route path="/jobs" element={<Jobs />} />
-            <Route path="/interview/:jobId" element={<LiveInterview />} />
+            <Route path="/interview/:jobId" element={<Interview />} />
             <Route path="/interview-scheduled/:jobId" element={<InterviewScheduled />} />
+            <Route path="/live-interview/:jobId" element={<LiveInterview />} />
             <Route path="/auth" element={<Auth />} />
             <Route path="/profile" element={<Profile />} />
             <Route path="/recommendations" element={<Recommendations />} />
