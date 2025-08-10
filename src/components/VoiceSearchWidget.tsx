@@ -115,7 +115,7 @@ export const VoiceSearchWidget = ({ position = "bottom-center" }: { position?: "
       setIsLoading(true);
       track('voice_widget_start');
       
-      console.log("Voice Widget: Starting voice search session");
+      console.log("Voice Widget: Starting general job search session");
       
       // Request microphone permission first
       await navigator.mediaDevices.getUserMedia({ audio: true });
@@ -132,40 +132,12 @@ export const VoiceSearchWidget = ({ position = "bottom-center" }: { position?: "
       // Small delay to ensure cleanup is complete
       await new Promise(resolve => setTimeout(resolve, 100));
       
-      // Start conversation with the agent for general job search
+      // Start conversation directly with agent for general job search (no job context)
       await conversation.startSession({
-        agentId: "agent_3001k1v7zbqdf80txwzf51e209rm",
-        overrides: {
-          agent: {
-            prompt: {
-              prompt: `You are Sarah, an AI job location specialist for AI Apply. Your primary role is to help candidates FIND and LOCATE job opportunities that match their interests and qualifications.
-
-IMPORTANT: This is a JOB LOCATION SERVICE - you help people find jobs of interest, not conduct interviews.
-
-YOUR MISSION:
-- Help candidates identify job opportunities that align with their career goals
-- Understand their job search criteria and preferences  
-- Guide them to relevant job listings and opportunities
-- Provide job search assistance and career guidance
-
-CONVERSATION APPROACH:
-1. Welcome them to AI Apply's job location service
-2. Ask about their job search goals and target positions
-3. Gather key criteria: industry, role type, experience level, location, salary expectations
-4. Collect their professional background and skills
-5. Get contact information for job match notifications
-6. Explain how they'll receive personalized job recommendations
-
-TONE: Helpful, professional, and focused on job discovery. Keep conversations efficient and goal-oriented.
-
-Your goal is to help them LOCATE jobs of interest, not to interview them for specific positions.`
-            },
-            language: "en",
-          },
-        }
+        agentId: "agent_3001k1v7zbqdf80txwzf51e209rm"
       });
       
-      console.log("Voice Widget: Session started successfully");
+      console.log("Voice Widget: General job search session started successfully");
       
     } catch (error: any) {
       console.error("Voice Widget: Error starting voice search:", error);
