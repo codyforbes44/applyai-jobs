@@ -19,7 +19,8 @@ import ApplicationsManager from "@/components/admin/ApplicationsManager";
 import UserManager from "@/components/admin/UserManager";
 import InterviewManager from "@/components/admin/InterviewManager";
 import { AIAccessManager } from "@/components/admin/AIAccessManager";
-import { Settings, Briefcase, Zap, Database, BarChart3, Brain, Webhook, Cog, Users, FileCheck, Key, Calendar } from "lucide-react";
+import { SecurityTest } from "@/components/admin/SecurityTest";
+import { Settings, Briefcase, Zap, Database, BarChart3, Brain, Webhook, Cog, Users, FileCheck, Key, Calendar, Shield } from "lucide-react";
 import { CardDescription } from "@/components/ui/card";
 
 const Admin = () => {
@@ -104,7 +105,7 @@ const Admin = () => {
         </div>
 
         <Tabs defaultValue="ai-settings" className="w-full">
-          <TabsList className="grid w-full grid-cols-4 lg:grid-cols-9 mb-8 bg-accent/30">
+          <TabsList className="grid w-full grid-cols-4 lg:grid-cols-10 mb-8 bg-accent/30">
             <TabsTrigger value="ai-settings" className="flex items-center gap-2 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
               <Settings className="h-4 w-4" />
               <span className="hidden sm:inline">AI Settings</span>
@@ -140,6 +141,10 @@ const Admin = () => {
             <TabsTrigger value="advanced" className="flex items-center gap-2">
               <Cog className="h-4 w-4" />
               <span className="hidden sm:inline">Advanced</span>
+            </TabsTrigger>
+            <TabsTrigger value="security" className="flex items-center gap-2">
+              <Shield className="h-4 w-4" />
+              <span className="hidden sm:inline">Security</span>
             </TabsTrigger>
           </TabsList>
 
@@ -177,6 +182,10 @@ const Admin = () => {
 
           <TabsContent value="advanced" className="space-y-6">
             <AdvancedAIControls />
+          </TabsContent>
+
+          <TabsContent value="security" className="space-y-6">
+            <SecurityTest />
           </TabsContent>
         </Tabs>
       </div>
