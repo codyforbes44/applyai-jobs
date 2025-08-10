@@ -17,7 +17,7 @@ const MobileVoiceSearchWidget = () => {
   };
 
   return (
-    <Card className="fixed bottom-4 right-4 z-50 w-72 bg-primary/95 text-primary-foreground shadow-xl border-primary/20 animate-in slide-in-from-bottom-2">
+    <Card className="fixed bottom-4 left-1/2 transform -translate-x-1/2 z-50 w-72 bg-primary/95 text-primary-foreground shadow-xl border-primary/20 animate-in slide-in-from-bottom-2">
       <CardHeader className="pb-3">
         <div className="flex items-center gap-2">
           <div className="bg-white/20 rounded-full p-2">
