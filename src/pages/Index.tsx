@@ -47,8 +47,6 @@ const Index = () => {
             <CTASection />
           </>
         )}
-        <VoiceSearchWidget />
-        <MobileVoiceSearchWidget />
       </div>
     </Layout>
   );
