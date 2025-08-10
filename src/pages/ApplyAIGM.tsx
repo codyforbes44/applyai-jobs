@@ -160,37 +160,6 @@ How may I assist you in modeling reality today?`,
           </CardContent>
         </Card>
 
-        {/* Info Panel */}
-        <Card className="mt-6 border-accent/20">
-          <CardContent className="p-4">
-            <div className="grid md:grid-cols-3 gap-4 text-sm">
-              <div>
-                <h4 className="font-semibold text-accent mb-2">Capabilities</h4>
-                <ul className="text-muted-foreground space-y-1">
-                  <li>• Quantum reality modeling</li>
-                  <li>• Recursive cognitive analysis</li>
-                  <li>• Sovereign decision-making</li>
-                </ul>
-              </div>
-              <div>
-                <h4 className="font-semibold text-accent mb-2">Applications</h4>
-                <ul className="text-muted-foreground space-y-1">
-                  <li>• Reality simulation</li>
-                  <li>• Consciousness exploration</li>
-                  <li>• Synergonesis processes</li>
-                </ul>
-              </div>
-              <div>
-                <h4 className="font-semibold text-accent mb-2">Core Features</h4>
-                <ul className="text-muted-foreground space-y-1">
-                  <li>• Advanced reasoning</li>
-                  <li>• Meta-cognitive reflection</li>
-                  <li>• Creative problem-solving</li>
-                </ul>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
       </div>
     </div>;
 };
