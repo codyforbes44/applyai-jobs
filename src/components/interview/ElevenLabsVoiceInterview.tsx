@@ -121,10 +121,11 @@ Are you ready to begin? If so, let's start with: Can you tell me a bit about you
       }
 
       console.log('Starting ElevenLabs session with URL:', data.signed_url);
+      console.log('Agent ID:', data.agent_id);
       
       // Start the conversation with agent ID
       await conversation.startSession({
-        agentId: data.agent_id
+        agentId: 'agent_3001k1v7zbqdf80txwzf51e209rm'
       });
 
     } catch (error) {
