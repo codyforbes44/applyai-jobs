@@ -27,7 +27,7 @@ export const ElevenLabsVoiceInterview: React.FC<ElevenLabsVoiceInterviewProps> =
 
   const conversation = useConversation({
     onConnect: () => {
-      console.log('Connected to ElevenLabs');
+      console.log('Interview: Connected to ElevenLabs');
       setIsConnecting(false);
       setSessionStarted(true);
       toast({
@@ -36,15 +36,16 @@ export const ElevenLabsVoiceInterview: React.FC<ElevenLabsVoiceInterviewProps> =
       });
     },
     onDisconnect: () => {
-      console.log('Disconnected from ElevenLabs');
+      console.log('Interview: Disconnected from ElevenLabs');
       setSessionStarted(false);
+      setIsConnecting(false);
     },
     onMessage: (message) => {
-      console.log('ElevenLabs message:', message);
+      console.log('Interview: ElevenLabs message:', message);
       // Handle interview completion data if needed
     },
     onError: (error) => {
-      console.error('ElevenLabs error:', error);
+      console.error('Interview: ElevenLabs error:', error);
       setIsConnecting(false);
       setSessionStarted(false);
       
@@ -53,8 +54,7 @@ export const ElevenLabsVoiceInterview: React.FC<ElevenLabsVoiceInterviewProps> =
         errorMessage = 'Voice service is currently at capacity. Please try again in a few minutes.';
       } else if (error.includes('busy') || error.includes('503')) {
         errorMessage = 'Voice service is busy. Retrying connection...';
-        // Auto retry after 3 seconds
-        setTimeout(() => startVoiceInterview(), 3000);
+        // Don't auto-retry to prevent loops - let user manually retry
         return;
       }
       
@@ -105,13 +105,28 @@ Are you ready to begin? If so, let's start with: Can you tell me a bit about you
   });
 
   const startVoiceInterview = useCallback(async () => {
-    if (isConnecting || sessionStarted) return; // Prevent multiple calls
+    if (isConnecting || sessionStarted) {
+      console.log('Interview: Connection already in progress or active');
+      return;
+    }
     
     try {
       setIsConnecting(true);
+      console.log('Interview: Starting voice interview session');
       
       // Request microphone permission
       await navigator.mediaDevices.getUserMedia({ audio: true });
+      
+      // Ensure any existing session is ended before starting a new one
+      try {
+        await conversation.endSession();
+        console.log('Interview: Ended any existing session');
+      } catch (e) {
+        console.log('Interview: No existing session to end');
+      }
+      
+      // Small delay to ensure cleanup is complete
+      await new Promise(resolve => setTimeout(resolve, 100));
       
       // Get the ElevenLabs agent URL from our Supabase function
       const { data, error } = await supabase.functions.invoke('elevenlabs-interview', {
@@ -126,9 +141,9 @@ Are you ready to begin? If so, let's start with: Can you tell me a bit about you
         throw new Error('No signed URL received from interview service');
       }
 
-      console.log('Starting ElevenLabs session with URL:', data.signed_url);
-      console.log('Agent ID:', data.agent_id);
-      console.log('Job Context:', data.job_context);
+      console.log('Interview: Starting ElevenLabs session with URL:', data.signed_url);
+      console.log('Interview: Agent ID:', data.agent_id);
+      console.log('Interview: Job Context:', data.job_context);
       
       // Store job context and prepare configuration
       setJobContext(data.job_context || '');
@@ -161,9 +176,12 @@ Are you ready to begin? If so, let's start with: Can you tell me a bit about you
         }
       });
 
+      console.log('Interview: Session started successfully');
+
     } catch (error) {
-      console.error('Error starting voice interview:', error);
+      console.error('Interview: Error starting voice interview:', error);
       setIsConnecting(false);
+      setSessionStarted(false);
       
       let errorMessage = 'Failed to start voice interview';
       if (error instanceof Error) {
@@ -185,17 +203,35 @@ Are you ready to begin? If so, let's start with: Can you tell me a bit about you
   }, [conversation, jobId, toast, isConnecting, sessionStarted]);
 
   const endVoiceInterview = useCallback(async () => {
+    if (!sessionStarted) {
+      console.log('Interview: No active session to end');
+      return;
+    }
+
     try {
+      console.log('Interview: Ending voice interview session');
+      setIsConnecting(true);
+      
       await conversation.endSession();
+      
+      // Force state reset
       setSessionStarted(false);
+      setIsConnecting(false);
+      
+      console.log('Interview: Session ended successfully');
+      
       toast({
         title: "Interview Ended",
         description: "Voice interview session has been ended",
       });
+      
     } catch (error) {
-      console.error('Error ending conversation:', error);
+      console.error('Interview: Error ending conversation:', error);
+      // Force state reset even if there's an error
+      setSessionStarted(false);
+      setIsConnecting(false);
     }
-  }, [conversation, toast]);
+  }, [conversation, toast, sessionStarted]);
 
   // Remove auto-start to prevent rate limiting
   // User will manually start the interview

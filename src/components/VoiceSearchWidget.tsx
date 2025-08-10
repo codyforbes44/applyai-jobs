@@ -76,7 +76,7 @@ export const VoiceSearchWidget = ({ position = "bottom-center" }: { position?: "
   };
   const conversation = useConversation({
     onConnect: () => {
-      console.log("Connected to ElevenLabs");
+      console.log("Voice Widget: Connected to ElevenLabs");
       setIsConnected(true);
       setIsLoading(false);
       toast({
@@ -85,12 +85,13 @@ export const VoiceSearchWidget = ({ position = "bottom-center" }: { position?: "
       });
     },
     onDisconnect: () => {
-      console.log("Disconnected from ElevenLabs");
+      console.log("Voice Widget: Disconnected from ElevenLabs");
       setIsConnected(false);
       setIsLoading(false);
     },
     onError: (error) => {
-      console.error("ElevenLabs error:", error);
+      console.error("Voice Widget: ElevenLabs error:", error);
+      setIsConnected(false);
       setIsLoading(false);
       toast({
         title: "Connection Error", 
@@ -99,16 +100,38 @@ export const VoiceSearchWidget = ({ position = "bottom-center" }: { position?: "
       });
     },
     onMessage: (message) => {
-      console.log("Received message:", message);
+      console.log("Voice Widget: Received message:", message);
     }
   });
 
   const startVoiceSearch = async () => {
+    // Prevent multiple simultaneous connection attempts
+    if (isLoading || isConnected) {
+      console.log("Voice Widget: Connection already in progress or active");
+      return;
+    }
+
     try {
       setIsLoading(true);
       track('voice_widget_start');
+      
+      console.log("Voice Widget: Starting voice search session");
+      
       // Request microphone permission first
       await navigator.mediaDevices.getUserMedia({ audio: true });
+      
+      // Ensure any existing session is ended before starting a new one
+      try {
+        await conversation.endSession();
+        console.log("Voice Widget: Ended any existing session");
+      } catch (e) {
+        // Ignore errors from ending non-existent sessions
+        console.log("Voice Widget: No existing session to end");
+      }
+      
+      // Small delay to ensure cleanup is complete
+      await new Promise(resolve => setTimeout(resolve, 100));
+      
       // Start conversation with the agent for general job search
       await conversation.startSession({
         agentId: "agent_3001k1v7zbqdf80txwzf51e209rm",
@@ -141,24 +164,55 @@ What kind of job or position interests you today?`,
           },
         }
       });
+      
+      console.log("Voice Widget: Session started successfully");
+      
     } catch (error: any) {
-      console.error("Error starting voice search:", error);
+      console.error("Voice Widget: Error starting voice search:", error);
       setIsLoading(false);
+      setIsConnected(false);
       track('voice_widget_error', { name: error?.name });
+      
       if (error.name === 'NotAllowedError') {
-        toast({ title: "Microphone Access Required", description: "Please allow microphone access to use voice search", variant: "destructive" });
+        toast({ 
+          title: "Microphone Access Required", 
+          description: "Please allow microphone access to use voice search", 
+          variant: "destructive" 
+        });
       } else {
-        toast({ title: "Error", description: "Failed to start voice search. Please try again.", variant: "destructive" });
+        toast({ 
+          title: "Error", 
+          description: "Failed to start voice search. Please try again.", 
+          variant: "destructive" 
+        });
       }
     }
   };
 
   const stopVoiceSearch = async () => {
+    if (!isConnected) {
+      console.log("Voice Widget: No active session to stop");
+      return;
+    }
+
     try {
+      console.log("Voice Widget: Stopping voice search session");
       track('voice_widget_stop');
+      setIsLoading(true);
+      
       await conversation.endSession();
+      
+      // Force state reset
+      setIsConnected(false);
+      setIsLoading(false);
+      
+      console.log("Voice Widget: Session stopped successfully");
+      
     } catch (error) {
-      console.error("Error stopping voice search:", error);
+      console.error("Voice Widget: Error stopping voice search:", error);
+      // Force state reset even if there's an error
+      setIsConnected(false);
+      setIsLoading(false);
     }
   };
 
