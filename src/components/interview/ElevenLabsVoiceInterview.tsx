@@ -141,14 +141,7 @@ Are you ready to begin? If so, let's start with: Can you tell me a bit about you
               prompt: {
                 prompt: data.job_context
               },
-              firstMessage: `Welcome to AI Apply! I'm your AI interviewer. Before we begin with the interview questions, I need to collect some basic contact information for our records. 
-
-Could you please provide me with:
-1. Your full name (first and last name)
-2. Your email address 
-3. Your phone number with area code
-
-Once I have this information, we can proceed with the interview about your background and qualifications.`,
+              firstMessage: `Welcome to AI Apply! I'm your AI interviewer for this position. Let me briefly recap the role you're applying for, and then I'll need to collect some basic contact information before we begin the interview questions.`,
               language: "en",
             },
           },
@@ -163,14 +156,7 @@ Once I have this information, we can proceed with the interview about your backg
             prompt: {
               prompt: data.job_context
             },
-            firstMessage: `Welcome to AI Apply! I'm your AI interviewer. Before we begin with the interview questions, I need to collect some basic contact information for our records. 
-
-Could you please provide me with:
-1. Your full name (first and last name)
-2. Your email address 
-3. Your phone number with area code
-
-Once I have this information, we can proceed with the interview about your background and qualifications.`,
+            firstMessage: `Welcome to AI Apply! I'm your AI interviewer for this position. Let me briefly recap the role you're applying for, and then I'll need to collect some basic contact information before we begin the interview questions.`,
             language: "en",
           },
         } : undefined
