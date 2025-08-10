@@ -51,8 +51,11 @@ const Footer = () => {
               </a>
             ))}
           </div>
-          <div className="text-center text-sm text-muted-foreground">
+          <div className="text-center text-sm text-muted-foreground space-y-1">
             <p>&copy; {currentYear} Apply AI. Revolutionizing hiring with AI-powered interviews.</p>
+            <p>
+              Support: <a href="mailto:support@aiapply.dev" className="text-primary hover:underline">support@aiapply.dev</a>
+            </p>
           </div>
         </div>
       </div>
