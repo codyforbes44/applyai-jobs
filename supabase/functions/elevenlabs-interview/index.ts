@@ -28,15 +28,16 @@ serve(async (req) => {
     const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
     const supabase = createClient(supabaseUrl, supabaseServiceKey);
 
-    // Check rate limiting for external embeds (not for local/same-origin requests)
-    if (origin !== supabaseUrl && !origin.includes('localhost') && !origin.includes('127.0.0.1')) {
+    // Check rate limiting for external embeds (not for authenticated users)
+    const isAuthenticated = req.headers.get('authorization')?.includes('Bearer ');
+    if (!isAuthenticated && origin !== supabaseUrl && !origin.includes('localhost') && !origin.includes('127.0.0.1')) {
       const { data: rateLimitOk, error: rateLimitError } = await supabase
         .rpc('check_embed_rate_limit', {
           p_origin: origin,
           p_ip_address: ipAddress !== 'unknown' ? ipAddress : null,
-          p_max_requests: 50, // 50 requests per hour per origin
+          p_max_requests: 200, // Increased from 50 to 200 requests per hour
           p_window_minutes: 60,
-          p_block_minutes: 30
+          p_block_minutes: 15 // Reduced from 30 to 15 minutes
         });
 
       if (rateLimitError) {
@@ -47,11 +48,11 @@ serve(async (req) => {
         return new Response(
           JSON.stringify({ 
             error: 'Rate limit exceeded. Please try again later.',
-            retry_after: 1800 // 30 minutes
+            retry_after: 900 // 15 minutes
           }),
           {
             status: 429,
-            headers: { ...corsHeaders, 'Content-Type': 'application/json', 'Retry-After': '1800' },
+            headers: { ...corsHeaders, 'Content-Type': 'application/json', 'Retry-After': '900' },
           }
         );
       }
