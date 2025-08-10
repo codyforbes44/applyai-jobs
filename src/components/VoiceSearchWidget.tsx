@@ -134,7 +134,7 @@ export const VoiceSearchWidget = ({ position = "bottom-center" }: { position?: "
       
       // Start conversation directly with agent for general job search (no job context)
       await conversation.startSession({
-        agentId: "agent_3001k1v7zbqdf80txwzf51e209rm"
+        agentId: "agent_1601k29edesvfd397t2bwesx5me1"
       });
       
       console.log("Voice Widget: General job search session started successfully");
