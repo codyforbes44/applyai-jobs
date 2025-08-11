@@ -1,3 +1,4 @@
+
 import { Phone } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -24,7 +25,7 @@ const MobileVoiceSearchWidget = () => {
           variant="secondary"
           size="sm"
           className="w-full bg-white/20 hover:bg-white/30 text-primary-foreground border-white/30"
-          aria-label="Call for job assistance"
+          aria-label="Call Now: (251) APPLY-AI"
         >
           <Phone className="h-4 w-4 mr-2" />
           Call Now: (251) APPLY-AI
