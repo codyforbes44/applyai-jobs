@@ -55,8 +55,8 @@ export default defineConfig(({ mode }) => ({
         entryFileNames: 'js/[name]-[hash].js',
       },
     },
-    // Enable CSS code splitting for faster initial loads
-    cssCodeSplit: true,
+    // Disable CSS code splitting to reduce render blocking
+    cssCodeSplit: false,
     // Optimize minification for smaller bundle sizes
     minify: mode === 'production' ? 'esbuild' : false,
     // Reduce bundle size with modern target
