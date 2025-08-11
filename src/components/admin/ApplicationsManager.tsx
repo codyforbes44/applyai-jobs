@@ -275,7 +275,7 @@ export default function ApplicationsManager() {
                     <TableCell className="text-right">
                       <DropdownMenu>
                         <DropdownMenuTrigger asChild>
-                          <Button variant="ghost" size="sm">
+                          <Button variant="ghost" size="sm" aria-label="View application actions">
                             <Eye className="h-4 w-4" />
                           </Button>
                         </DropdownMenuTrigger>

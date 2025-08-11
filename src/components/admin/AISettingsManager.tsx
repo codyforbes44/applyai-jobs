@@ -476,7 +476,7 @@ const AISettingsManager = () => {
                           >
                             {template.is_active ? 'Deactivate' : 'Activate'}
                           </Button>
-                          <Button size="sm" variant="ghost" onClick={() => deleteTemplate(template.id)}>
+                          <Button size="sm" variant="ghost" onClick={() => deleteTemplate(template.id)} aria-label="Delete template">
                             <Trash2 className="h-4 w-4" />
                           </Button>
                         </div>

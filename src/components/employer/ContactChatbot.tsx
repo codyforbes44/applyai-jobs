@@ -257,7 +257,7 @@ Our partnership team will reach out within 24 hours to discuss how Apply AI can 
               </div>
             </div>
           </div>
-          <Button variant="ghost" size="sm" onClick={onClose}>
+          <Button variant="ghost" size="sm" onClick={onClose} aria-label="Close chat">
             <X className="h-4 w-4" />
           </Button>
         </CardHeader>
