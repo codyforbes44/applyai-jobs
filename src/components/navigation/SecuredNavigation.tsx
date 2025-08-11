@@ -19,6 +19,7 @@ import {
   Shield
 } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
+import { useUserRoles, type AppRole } from "@/hooks/useUserRoles";
 
 interface SecuredNavigationProps {
   isMobile?: boolean;
@@ -29,7 +30,7 @@ interface NavigationItem {
   name: string;
   href: string;
   icon: any;
-  roles?: string[];
+  roles?: AppRole[];
   description?: string;
 }
 
@@ -45,27 +46,26 @@ const navigationSections = {
     { name: "AIApply ∴ AI", href: "/applyai-gm", icon: Shield, description: "Sovereign Reality Engine AI" },
   ],
   admin: [
-    { name: "Admin Panel", href: "/admin", icon: Settings, roles: ["admin", "hr"], description: "System administration" },
-    { name: "User Management", href: "/admin?tab=users", icon: Users, roles: ["admin"], description: "Manage user accounts" },
-    { name: "Analytics", href: "/admin?tab=analytics", icon: BarChart3, roles: ["admin", "hr"], description: "View platform analytics" },
+    { name: "Admin Panel", href: "/admin", icon: Settings, roles: ["admin", "hr"] as AppRole[], description: "System administration" },
+    { name: "User Management", href: "/admin?tab=users", icon: Users, roles: ["admin"] as AppRole[], description: "Manage user accounts" },
+    { name: "Analytics", href: "/admin?tab=analytics", icon: BarChart3, roles: ["admin", "hr"] as AppRole[], description: "View platform analytics" },
   ],
   account: [
     { name: "Profile", href: "/profile", icon: User, description: "Personal information and settings" },
-    { name: "Company Profile", href: "/company-profile", icon: Building2, roles: ["admin", "hr"], description: "Manage company information" },
+    { name: "Company Profile", href: "/company-profile", icon: Building2, roles: ["admin", "hr"] as AppRole[], description: "Manage company information" },
   ]
 };
 
 export default function SecuredNavigation({ isMobile = false, onNavigate }: SecuredNavigationProps) {
   const location = useLocation();
   const { user, signOut } = useAuth();
+  const { hasAnyRole, getPrimaryRole, loading } = useUserRoles();
 
-  // For now, we'll get the role from user metadata or default to candidate
-  // This can be enhanced later when we have proper profile loading
-  const userRole = user?.user_metadata?.role || 'candidate';
+  const userRole = getPrimaryRole() || 'candidate';
   
-  const hasRole = (roles?: string[]) => {
+  const hasRole = (roles?: AppRole[]) => {
     if (!roles) return true;
-    return roles.includes(userRole);
+    return hasAnyRole(roles);
   };
 
   const isActive = (href: string) => {
@@ -88,6 +88,7 @@ export default function SecuredNavigation({ isMobile = false, onNavigate }: Secu
     switch (role) {
       case 'admin': return 'destructive';
       case 'hr': return 'default';
+      case 'employer': return 'default';
       default: return 'secondary';
     }
   };
@@ -165,7 +166,7 @@ export default function SecuredNavigation({ isMobile = false, onNavigate }: Secu
       <div className="space-y-6">
         {renderNavigationSection("Dashboard", navigationSections.main)}
         {renderNavigationSection("Tools", navigationSections.tools)}
-        {hasRole(["admin", "hr"]) && renderNavigationSection("Administration", navigationSections.admin)}
+        {hasRole(["admin", "hr"] as AppRole[]) && renderNavigationSection("Administration", navigationSections.admin)}
         {renderNavigationSection("Account", navigationSections.account)}
       </div>
 

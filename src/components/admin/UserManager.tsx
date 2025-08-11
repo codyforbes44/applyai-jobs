@@ -9,33 +9,36 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { useToast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
-import { User, Search, Filter, UserCheck, UserX, Edit, Shield, Eye, MoreHorizontal } from 'lucide-react';
+import { User, Search, Filter, UserCheck, UserX, Edit, Shield, Eye, MoreHorizontal, Building2 } from 'lucide-react';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+import { useUserRoles, type AppRole } from '@/hooks/useUserRoles';
 
 interface UserProfile {
   id: string;
   user_id: string;
   full_name: string | null;
   email: string | null;
-  role: string | null;
   bio: string | null;
   skills: string[] | null;
   experience_level: string | null;
   preferred_location: string | null;
   created_at: string;
   updated_at: string;
+  roles: AppRole[];
 }
 
 const roleColors = {
   admin: 'destructive',
   hr: 'default',
   candidate: 'secondary',
+  employer: 'default',
 } as const;
 
 const roleLabels = {
   admin: 'Administrator',
   hr: 'HR Manager',
   candidate: 'Candidate',
+  employer: 'Employer',
 } as const;
 
 export default function UserManager() {
@@ -47,6 +50,7 @@ export default function UserManager() {
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
   const [isViewDialogOpen, setIsViewDialogOpen] = useState(false);
   const { toast } = useToast();
+  const { getAllUsersWithRoles, addUserRole, removeUserRole } = useUserRoles();
 
   useEffect(() => {
     loadUsers();
@@ -55,13 +59,8 @@ export default function UserManager() {
   const loadUsers = async () => {
     try {
       setLoading(true);
-      const { data, error } = await supabase
-        .from('profiles')
-        .select('*')
-        .order('created_at', { ascending: false });
-
-      if (error) throw error;
-      setUsers(data || []);
+      const usersWithRoles = await getAllUsersWithRoles();
+      setUsers(usersWithRoles);
     } catch (error) {
       console.error('Error loading users:', error);
       toast({
@@ -74,9 +73,9 @@ export default function UserManager() {
     }
   };
 
-  const updateUserRole = async (userId: string, newRole: string) => {
+  const handleAddRole = async (userId: string, role: AppRole) => {
     // Additional security confirmation for admin role changes
-    if (newRole === 'admin') {
+    if (role === 'admin') {
       const confirmed = window.confirm(
         'Are you sure you want to grant administrator privileges? This will give the user full system access.'
       );
@@ -84,40 +83,21 @@ export default function UserManager() {
     }
 
     try {
-      const { error } = await supabase
-        .from('profiles')
-        .update({ role: newRole })
-        .eq('user_id', userId);
-
-      if (error) throw error;
-
-      // Log security event for role changes
-      await supabase
-        .from('security_events')
-        .insert({
-          user_id: userId,
-          event_type: 'role_change',
-          event_details: {
-            old_role: selectedUser?.role,
-            new_role: newRole,
-            changed_by: (await supabase.auth.getUser()).data.user?.id
-          }
-        });
-
-      toast({
-        title: "Success",
-        description: `User role updated to ${roleLabels[newRole as keyof typeof roleLabels] || newRole}`,
-      });
-
+      await addUserRole(userId, role);
       loadUsers(); // Refresh the list
       setIsEditDialogOpen(false);
     } catch (error) {
-      console.error('Error updating user role:', error);
-      toast({
-        title: "Error",
-        description: "Failed to update user role. Please try again.",
-        variant: "destructive",
-      });
+      // Error is already handled in the hook
+    }
+  };
+
+  const handleRemoveRole = async (userId: string, role: AppRole) => {
+    try {
+      await removeUserRole(userId, role);
+      loadUsers(); // Refresh the list
+      setIsEditDialogOpen(false);
+    } catch (error) {
+      // Error is already handled in the hook
     }
   };
 
@@ -126,7 +106,7 @@ export default function UserManager() {
       user.full_name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
       user.email?.toLowerCase().includes(searchTerm.toLowerCase());
     
-    const matchesRole = roleFilter === 'all' || user.role === roleFilter;
+    const matchesRole = roleFilter === 'all' || user.roles.includes(roleFilter as AppRole);
     
     return matchesSearch && matchesRole;
   });
@@ -198,15 +178,15 @@ export default function UserManager() {
               <div className="text-sm text-muted-foreground">Total Users</div>
             </div>
             <div className="bg-accent/50 p-4 rounded-lg">
-              <div className="text-2xl font-bold">{users.filter(u => u.role === 'admin').length}</div>
+              <div className="text-2xl font-bold">{users.filter(u => u.roles.includes('admin')).length}</div>
               <div className="text-sm text-muted-foreground">Administrators</div>
             </div>
             <div className="bg-accent/50 p-4 rounded-lg">
-              <div className="text-2xl font-bold">{users.filter(u => u.role === 'hr').length}</div>
+              <div className="text-2xl font-bold">{users.filter(u => u.roles.includes('hr')).length}</div>
               <div className="text-sm text-muted-foreground">HR Managers</div>
             </div>
             <div className="bg-accent/50 p-4 rounded-lg">
-              <div className="text-2xl font-bold">{users.filter(u => u.role === 'candidate').length}</div>
+              <div className="text-2xl font-bold">{users.filter(u => u.roles.includes('candidate')).length}</div>
               <div className="text-sm text-muted-foreground">Candidates</div>
             </div>
           </div>
@@ -240,9 +220,15 @@ export default function UserManager() {
                       </div>
                     </TableCell>
                     <TableCell>
-                      <Badge variant={roleColors[user.role as keyof typeof roleColors] || 'outline'}>
-                        {roleLabels[user.role as keyof typeof roleLabels] || user.role || 'No Role'}
-                      </Badge>
+                      <div className="flex flex-wrap gap-1">
+                        {user.roles.length > 0 ? user.roles.map(role => (
+                          <Badge key={role} variant={roleColors[role as keyof typeof roleColors] || 'outline'}>
+                            {roleLabels[role as keyof typeof roleLabels] || role}
+                          </Badge>
+                        )) : (
+                          <Badge variant="outline">No Role</Badge>
+                        )}
+                      </div>
                     </TableCell>
                     <TableCell>
                       <span className="capitalize">{user.experience_level || 'Not specified'}</span>
@@ -308,9 +294,15 @@ export default function UserManager() {
                 <div>
                   <h3 className="text-xl font-semibold">{selectedUser.full_name || 'Unknown'}</h3>
                   <p className="text-muted-foreground">{selectedUser.email}</p>
-                  <Badge variant={roleColors[selectedUser.role as keyof typeof roleColors] || 'outline'}>
-                    {roleLabels[selectedUser.role as keyof typeof roleLabels] || selectedUser.role || 'No Role'}
-                  </Badge>
+                  <div className="flex flex-wrap gap-1 mt-2">
+                    {selectedUser.roles.length > 0 ? selectedUser.roles.map(role => (
+                      <Badge key={role} variant={roleColors[role as keyof typeof roleColors] || 'outline'}>
+                        {roleLabels[role as keyof typeof roleLabels] || role}
+                      </Badge>
+                    )) : (
+                      <Badge variant="outline">No Role</Badge>
+                    )}
+                  </div>
                 </div>
               </div>
 
@@ -375,19 +367,32 @@ export default function UserManager() {
               </div>
 
               <div>
-                <label className="text-sm font-medium">Current Role</label>
-                <Badge variant={roleColors[selectedUser.role as keyof typeof roleColors] || 'outline'} className="ml-2">
-                  {roleLabels[selectedUser.role as keyof typeof roleLabels] || selectedUser.role || 'No Role'}
-                </Badge>
+                <label className="text-sm font-medium">Current Roles</label>
+                <div className="flex flex-wrap gap-1 mt-2">
+                  {selectedUser.roles.length > 0 ? selectedUser.roles.map(role => (
+                    <Badge key={role} variant={roleColors[role as keyof typeof roleColors] || 'outline'}>
+                      {roleLabels[role as keyof typeof roleLabels] || role}
+                      <button
+                        onClick={() => handleRemoveRole(selectedUser.user_id, role)}
+                        className="ml-1 text-xs hover:text-destructive"
+                      >
+                        ×
+                      </button>
+                    </Badge>
+                  )) : (
+                    <Badge variant="outline">No Roles</Badge>
+                  )}
+                </div>
               </div>
 
               <div className="space-y-2">
-                <label className="text-sm font-medium">New Role</label>
+                <label className="text-sm font-medium">Add Role</label>
                 <div className="space-y-2">
                   <Button
                     variant="outline"
                     className="w-full justify-start"
-                    onClick={() => updateUserRole(selectedUser.user_id, 'candidate')}
+                    onClick={() => handleAddRole(selectedUser.user_id, 'candidate')}
+                    disabled={selectedUser.roles.includes('candidate')}
                   >
                     <UserCheck className="h-4 w-4 mr-2" />
                     Candidate
@@ -395,7 +400,17 @@ export default function UserManager() {
                   <Button
                     variant="outline"
                     className="w-full justify-start"
-                    onClick={() => updateUserRole(selectedUser.user_id, 'hr')}
+                    onClick={() => handleAddRole(selectedUser.user_id, 'employer')}
+                    disabled={selectedUser.roles.includes('employer')}
+                  >
+                    <Building2 className="h-4 w-4 mr-2" />
+                    Employer
+                  </Button>
+                  <Button
+                    variant="outline"
+                    className="w-full justify-start"
+                    onClick={() => handleAddRole(selectedUser.user_id, 'hr')}
+                    disabled={selectedUser.roles.includes('hr')}
                   >
                     <User className="h-4 w-4 mr-2" />
                     HR Manager
@@ -403,7 +418,8 @@ export default function UserManager() {
                   <Button
                     variant="outline"
                     className="w-full justify-start"
-                    onClick={() => updateUserRole(selectedUser.user_id, 'admin')}
+                    onClick={() => handleAddRole(selectedUser.user_id, 'admin')}
+                    disabled={selectedUser.roles.includes('admin')}
                   >
                     <Shield className="h-4 w-4 mr-2" />
                     Administrator
