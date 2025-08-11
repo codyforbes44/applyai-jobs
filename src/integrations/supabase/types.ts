@@ -1489,6 +1489,15 @@ export type Database = {
         }
         Returns: boolean
       }
+      check_company_profile_api_rate_limit: {
+        Args: {
+          p_identifier: string
+          p_max_requests?: number
+          p_window_minutes?: number
+          p_block_minutes?: number
+        }
+        Returns: boolean
+      }
       check_company_profile_rate_limit: {
         Args: {
           p_identifier: string
