@@ -45,9 +45,24 @@ export default defineConfig(({ mode }) => ({
     },
     // Enable CSS code splitting
     cssCodeSplit: true,
+    // Optimize build for better caching
+    target: 'esnext',
+    minify: 'terser',
+    terserOptions: {
+      compress: {
+        drop_console: mode === 'production',
+        drop_debugger: mode === 'production',
+      },
+    },
   },
   css: {
     // Enable CSS optimization
     devSourcemap: mode === 'development',
+  },
+  // Add headers for better caching
+  preview: {
+    headers: {
+      'Cache-Control': 'public, max-age=31536000, immutable',
+    },
   },
 }));
