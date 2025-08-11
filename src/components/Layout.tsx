@@ -100,7 +100,7 @@ const Layout = ({ children }: LayoutProps) => {
               {!isMobile && <ModeToggle />}
               <Sheet open={isOpen} onOpenChange={setIsOpen}>
                 <SheetTrigger asChild>
-                  <Button variant="ghost" size="sm">
+                  <Button variant="ghost" size="sm" aria-label="Open navigation menu">
                     <Menu className="h-5 w-5" />
                   </Button>
                 </SheetTrigger>
@@ -131,12 +131,10 @@ const Layout = ({ children }: LayoutProps) => {
         </div>
       </header>
 
-
       {/* Main Content */}
       <main className="flex-1">
         {children}
       </main>
-
 
       <Footer />
     </div>

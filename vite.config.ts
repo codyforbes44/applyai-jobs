@@ -45,14 +45,6 @@ export default defineConfig(({ mode }) => ({
     },
     // Enable CSS code splitting
     cssCodeSplit: true,
-    // Optimize for performance
-    minify: 'terser',
-    terserOptions: {
-      compress: {
-        drop_console: mode === 'production',
-        drop_debugger: mode === 'production',
-      },
-    },
   },
   css: {
     // Enable CSS optimization
