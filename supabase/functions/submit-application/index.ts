@@ -23,8 +23,25 @@ serve(async (req) => {
 
     console.log('Received application request:', { jobId, name, email, phone, accommodationNeeded });
 
+    // Enhanced input validation
     if (!jobId || !name || !email) {
       throw new Error('Job ID, name, and email are required');
+    }
+
+    // Validate email format
+    const emailRegex = /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/;
+    if (!emailRegex.test(email.trim())) {
+      throw new Error('Invalid email format');
+    }
+
+    // Validate name length
+    if (name.trim().length < 2 || name.trim().length > 100) {
+      throw new Error('Name must be between 2 and 100 characters');
+    }
+
+    // Validate phone if provided
+    if (phone && phone.trim().length < 10) {
+      throw new Error('Phone number must be at least 10 digits');
     }
 
     // Clean and validate job ID - remove any colon prefix and validate UUID format
@@ -35,10 +52,43 @@ serve(async (req) => {
       throw new Error('Invalid job ID format');
     }
 
+    // Get client IP and user agent for rate limiting and logging
+    const clientIP = req.headers.get('x-forwarded-for')?.split(',')[0] || 
+                    req.headers.get('x-real-ip') || 
+                    'unknown';
+    const userAgent = req.headers.get('user-agent') || 'unknown';
+
     // Initialize Supabase client
     const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
     const supabaseKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
     const supabase = createClient(supabaseUrl, supabaseKey);
+
+    // Check rate limiting using email as primary identifier
+    const { data: rateLimitCheck } = await supabase.rpc('check_application_rate_limit', {
+      p_identifier: email.trim().toLowerCase(),
+      p_job_id: cleanJobId,
+      p_max_attempts: 3,
+      p_window_minutes: 60,
+      p_block_minutes: 120
+    });
+
+    if (!rateLimitCheck) {
+      // Log rate limit violation
+      await supabase.from('application_security_log').insert({
+        event_type: 'rate_limit',
+        identifier: email.trim().toLowerCase(),
+        job_id: cleanJobId,
+        ip_address: clientIP,
+        user_agent: userAgent,
+        event_details: { 
+          reason: 'Too many applications from this email',
+          window_minutes: 60,
+          max_attempts: 3
+        }
+      });
+      
+      throw new Error('Too many application attempts. Please try again later.');
+    }
 
     // Verify job exists and is active
     console.log('Looking for job with ID:', cleanJobId);
@@ -95,6 +145,21 @@ serve(async (req) => {
     }
 
     console.log('Application created successfully:', application);
+
+    // Log successful application submission
+    await supabase.from('application_security_log').insert({
+      event_type: 'submission',
+      identifier: email.trim().toLowerCase(),
+      job_id: cleanJobId,
+      application_id: application.id,
+      ip_address: clientIP,
+      user_agent: userAgent,
+      event_details: { 
+        application_status: 'created',
+        name_length: name.trim().length,
+        has_phone: !!phone
+      }
+    });
 
     // Run AI screening if enabled
     try {

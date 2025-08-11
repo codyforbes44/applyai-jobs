@@ -208,6 +208,75 @@ export type Database = {
         }
         Relationships: []
       }
+      application_rate_limits: {
+        Row: {
+          attempts: number
+          blocked_until: string | null
+          created_at: string
+          first_attempt: string
+          id: string
+          identifier: string
+          job_id: string
+          last_attempt: string
+        }
+        Insert: {
+          attempts?: number
+          blocked_until?: string | null
+          created_at?: string
+          first_attempt?: string
+          id?: string
+          identifier: string
+          job_id: string
+          last_attempt?: string
+        }
+        Update: {
+          attempts?: number
+          blocked_until?: string | null
+          created_at?: string
+          first_attempt?: string
+          id?: string
+          identifier?: string
+          job_id?: string
+          last_attempt?: string
+        }
+        Relationships: []
+      }
+      application_security_log: {
+        Row: {
+          application_id: string | null
+          created_at: string
+          event_details: Json | null
+          event_type: string
+          id: string
+          identifier: string
+          ip_address: unknown | null
+          job_id: string | null
+          user_agent: string | null
+        }
+        Insert: {
+          application_id?: string | null
+          created_at?: string
+          event_details?: Json | null
+          event_type: string
+          id?: string
+          identifier: string
+          ip_address?: unknown | null
+          job_id?: string | null
+          user_agent?: string | null
+        }
+        Update: {
+          application_id?: string | null
+          created_at?: string
+          event_details?: Json | null
+          event_type?: string
+          id?: string
+          identifier?: string
+          ip_address?: unknown | null
+          job_id?: string | null
+          user_agent?: string | null
+        }
+        Relationships: []
+      }
       applications: {
         Row: {
           ai_feedback: string | null
@@ -1194,6 +1263,16 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      check_application_rate_limit: {
+        Args: {
+          p_identifier: string
+          p_job_id: string
+          p_max_attempts?: number
+          p_window_minutes?: number
+          p_block_minutes?: number
+        }
+        Returns: boolean
+      }
       check_embed_rate_limit: {
         Args: {
           p_origin: string
