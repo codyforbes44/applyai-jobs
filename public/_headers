@@ -3,7 +3,7 @@
 /assets/*
   Cache-Control: public, max-age=31536000, immutable
 
-# Cache CSS files for 1 year
+# Cache CSS files for 1 year  
 /css/*
   Cache-Control: public, max-age=31536000, immutable
 
@@ -26,6 +26,12 @@
 /*.html
   Cache-Control: public, max-age=3600
 
-# Root HTML
+# Root HTML with optimized caching
 /
   Cache-Control: public, max-age=3600
+
+# Preload critical resources
+/*
+  Link: </css/index-*.css>; rel=preload; as=style
+  Link: </js/vendor-*.js>; rel=preload; as=script
+  Link: </js/index-*.js>; rel=preload; as=script

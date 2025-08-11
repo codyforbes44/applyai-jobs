@@ -23,8 +23,14 @@ export default defineConfig(({ mode }) => ({
   build: {
     rollupOptions: {
       output: {
-        manualChunks: undefined,
-        // Optimize CSS extraction
+        // Optimize chunk splitting for better caching
+        manualChunks: {
+          vendor: ['react', 'react-dom'],
+          ui: ['@radix-ui/react-dialog', '@radix-ui/react-button', '@radix-ui/react-form'],
+          supabase: ['@supabase/supabase-js'],
+          query: ['@tanstack/react-query'],
+        },
+        // Optimize CSS extraction with better caching
         assetFileNames: (assetInfo) => {
           if (!assetInfo.name) {
             return `assets/[name]-[hash][extname]`;
@@ -43,14 +49,30 @@ export default defineConfig(({ mode }) => ({
         entryFileNames: 'js/[name]-[hash].js',
       },
     },
-    // Enable CSS code splitting
+    // Enable CSS code splitting for faster initial loads
     cssCodeSplit: true,
+    // Optimize minification
+    minify: 'esbuild',
+    // Reduce bundle size
+    target: 'es2020',
+    // Enable source maps only in development
+    sourcemap: mode === 'development',
   },
   css: {
     // Enable CSS optimization
     devSourcemap: mode === 'development',
   },
-  // Add headers for better caching
+  // Optimize dependencies pre-bundling
+  optimizeDeps: {
+    include: [
+      'react',
+      'react-dom',
+      '@supabase/supabase-js',
+      '@tanstack/react-query',
+      'lucide-react'
+    ],
+  },
+  // Add headers for better caching and performance
   preview: {
     headers: {
       'Cache-Control': 'public, max-age=31536000, immutable',
