@@ -1518,6 +1518,10 @@ export type Database = {
         }
         Returns: boolean
       }
+      current_user_has_admin_role: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
       generate_api_key: {
         Args: Record<PropertyKey, never>
         Returns: string
