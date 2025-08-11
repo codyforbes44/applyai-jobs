@@ -277,6 +277,39 @@ export type Database = {
         }
         Relationships: []
       }
+      application_submission_limits: {
+        Row: {
+          blocked_until: string | null
+          created_at: string | null
+          email: string
+          id: string
+          ip_address: unknown | null
+          submission_count: number | null
+          updated_at: string | null
+          window_start: string | null
+        }
+        Insert: {
+          blocked_until?: string | null
+          created_at?: string | null
+          email: string
+          id?: string
+          ip_address?: unknown | null
+          submission_count?: number | null
+          updated_at?: string | null
+          window_start?: string | null
+        }
+        Update: {
+          blocked_until?: string | null
+          created_at?: string | null
+          email?: string
+          id?: string
+          ip_address?: unknown | null
+          submission_count?: number | null
+          updated_at?: string | null
+          window_start?: string | null
+        }
+        Relationships: []
+      }
       applications: {
         Row: {
           ai_feedback: string | null
@@ -484,6 +517,45 @@ export type Database = {
           updated_at?: string
           user_id?: string
           website?: string | null
+        }
+        Relationships: []
+      }
+      data_protection_audit: {
+        Row: {
+          blocked: boolean | null
+          created_at: string | null
+          data_hash: string | null
+          id: string
+          ip_address: unknown | null
+          operation: string
+          reason: string | null
+          table_name: string
+          user_agent: string | null
+          user_id: string | null
+        }
+        Insert: {
+          blocked?: boolean | null
+          created_at?: string | null
+          data_hash?: string | null
+          id?: string
+          ip_address?: unknown | null
+          operation: string
+          reason?: string | null
+          table_name: string
+          user_agent?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          blocked?: boolean | null
+          created_at?: string | null
+          data_hash?: string | null
+          id?: string
+          ip_address?: unknown | null
+          operation?: string
+          reason?: string | null
+          table_name?: string
+          user_agent?: string | null
+          user_id?: string | null
         }
         Relationships: []
       }
@@ -1380,6 +1452,16 @@ export type Database = {
           p_max_attempts?: number
           p_window_minutes?: number
           p_block_minutes?: number
+        }
+        Returns: boolean
+      }
+      check_application_submission_rate_limit: {
+        Args: {
+          p_email: string
+          p_ip_address?: unknown
+          p_max_submissions?: number
+          p_window_hours?: number
+          p_block_hours?: number
         }
         Returns: boolean
       }

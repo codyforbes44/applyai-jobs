@@ -63,31 +63,51 @@ serve(async (req) => {
     const supabaseKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
     const supabase = createClient(supabaseUrl, supabaseKey);
 
-    // Check rate limiting using email as primary identifier
-    const { data: rateLimitCheck } = await supabase.rpc('check_application_rate_limit', {
-      p_identifier: email.trim().toLowerCase(),
-      p_job_id: cleanJobId,
-      p_max_attempts: 3,
-      p_window_minutes: 60,
-      p_block_minutes: 120
+    // Enhanced rate limiting using new submission limits system
+    const { data: rateLimitCheck } = await supabase.rpc('check_application_submission_rate_limit', {
+      p_email: email.trim().toLowerCase(),
+      p_ip_address: clientIP,
+      p_max_submissions: 3,
+      p_window_hours: 24,
+      p_block_hours: 24
     });
 
     if (!rateLimitCheck) {
-      // Log rate limit violation
-      await supabase.from('application_security_log').insert({
-        event_type: 'rate_limit',
-        identifier: email.trim().toLowerCase(),
-        job_id: cleanJobId,
+      // Log rate limit violation with enhanced audit trail
+      await supabase.from('data_protection_audit').insert({
+        table_name: 'applications',
+        operation: 'rate_limit_violation',
         ip_address: clientIP,
         user_agent: userAgent,
-        event_details: { 
-          reason: 'Too many applications from this email',
-          window_minutes: 60,
-          max_attempts: 3
-        }
+        data_hash: email.trim().toLowerCase(),
+        blocked: true,
+        reason: 'Too many application submissions from this email in 24 hours'
       });
       
-      throw new Error('Too many application attempts. Please try again later.');
+      throw new Error('Too many application attempts. Please try again in 24 hours.');
+    }
+
+    // Also check the existing rate limit for job-specific submissions
+    const { data: jobRateLimitCheck } = await supabase.rpc('check_application_rate_limit', {
+      p_identifier: email.trim().toLowerCase(),
+      p_job_id: cleanJobId,
+      p_max_attempts: 1, // Only one application per job per email
+      p_window_minutes: 1440, // 24 hours in minutes
+      p_block_minutes: 1440
+    });
+
+    if (!jobRateLimitCheck) {
+      await supabase.from('data_protection_audit').insert({
+        table_name: 'applications',
+        operation: 'duplicate_application_attempt',
+        ip_address: clientIP,
+        user_agent: userAgent,
+        data_hash: `${email.trim().toLowerCase()}_${cleanJobId}`,
+        blocked: true,
+        reason: 'Duplicate application attempt for same job'
+      });
+      
+      throw new Error('You have already applied for this position.');
     }
 
     // Verify job exists and is active
@@ -146,7 +166,17 @@ serve(async (req) => {
 
     console.log('Application created successfully:', application);
 
-    // Log successful application submission
+    // Log successful application submission with enhanced audit trail
+    await supabase.from('data_protection_audit').insert({
+      table_name: 'applications',
+      operation: 'successful_submission',
+      ip_address: clientIP,
+      user_agent: userAgent,
+      data_hash: email.trim().toLowerCase(),
+      blocked: false,
+      reason: 'Valid application submission'
+    });
+
     await supabase.from('application_security_log').insert({
       event_type: 'submission',
       identifier: email.trim().toLowerCase(),
@@ -157,7 +187,8 @@ serve(async (req) => {
       event_details: { 
         application_status: 'created',
         name_length: name.trim().length,
-        has_phone: !!phone
+        has_phone: !!phone,
+        enhanced_validation: true
       }
     });
 
