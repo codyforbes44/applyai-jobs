@@ -61,8 +61,8 @@ export default defineConfig(({ mode }) => ({
     minify: mode === 'production' ? 'esbuild' : false,
     // Reduce bundle size
     target: 'es2020',
-    // Enable source maps only in development
-    sourcemap: mode === 'development',
+    // Enable source maps for debugging and SEO optimization
+    sourcemap: true,
   },
   css: {
     // Enable CSS optimization
