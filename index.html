@@ -16,10 +16,19 @@
     <link rel="dns-prefetch" href="//api.openai.com" />
     <link rel="dns-prefetch" href="//api.anthropic.com" />
     
+    <!-- Resource hints for faster loading -->
+    <link rel="modulepreload" href="/src/main.tsx" />
+    <link rel="modulepreload" href="/src/App.tsx" />
+    <link rel="modulepreload" href="/src/pages/Index.tsx" />
+    
     <title>Apply AI - AI-Powered Job Interviews</title>
     
     <!-- Critical CSS hints -->
     <link rel="preload" href="/src/index.css" as="style" />
+    
+    <!-- Performance optimizations -->
+    <meta name="format-detection" content="telephone=no" />
+    <meta name="theme-color" content="#000000" />
   </head>
   <body>
     <div id="root"></div>

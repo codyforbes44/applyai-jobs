@@ -30,8 +30,16 @@
 /
   Cache-Control: public, max-age=3600
 
+# Performance and security headers
+/*
+  X-Frame-Options: DENY
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-XSS-Protection: 1; mode=block
+  
 # Preload critical resources
 /*
   Link: </css/index-*.css>; rel=preload; as=style
   Link: </js/vendor-*.js>; rel=preload; as=script
   Link: </js/index-*.js>; rel=preload; as=script
+  Link: </js/router-*.js>; rel=preload; as=script
