@@ -83,21 +83,51 @@ export default function UserManager() {
     }
 
     try {
-      await addUserRole(userId, role);
-      loadUsers(); // Refresh the list
-      setIsEditDialogOpen(false);
-    } catch (error) {
-      // Error is already handled in the hook
+      // Use the new secure role assignment function
+      const { data, error } = await supabase.rpc('assign_user_role', {
+        target_user_id: userId,
+        new_role: role
+      });
+      
+      if (error) throw error;
+      
+      await loadUsers(); // Refresh the list
+      toast({
+        title: "Success",
+        description: `${roleLabels[role]} role added successfully`,
+      });
+    } catch (error: any) {
+      console.error('Error adding role:', error);
+      toast({
+        title: "Error",
+        description: error.message || 'Failed to add role',
+        variant: "destructive",
+      });
     }
   };
 
   const handleRemoveRole = async (userId: string, role: AppRole) => {
     try {
-      await removeUserRole(userId, role);
-      loadUsers(); // Refresh the list
-      setIsEditDialogOpen(false);
-    } catch (error) {
-      // Error is already handled in the hook
+      // Use the new secure role removal function
+      const { data, error } = await supabase.rpc('remove_user_role', {
+        target_user_id: userId,
+        role_to_remove: role
+      });
+      
+      if (error) throw error;
+      
+      await loadUsers(); // Refresh the list
+      toast({
+        title: "Success",
+        description: `${roleLabels[role]} role removed successfully`,
+      });
+    } catch (error: any) {
+      console.error('Error removing role:', error);
+      toast({
+        title: "Error",
+        description: error.message || 'Failed to remove role',
+        variant: "destructive",
+      });
     }
   };
 

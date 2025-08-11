@@ -1469,6 +1469,13 @@ export type Database = {
       }
     }
     Functions: {
+      assign_user_role: {
+        Args: {
+          target_user_id: string
+          new_role: Database["public"]["Enums"]["app_role"]
+        }
+        Returns: boolean
+      }
       check_application_rate_limit: {
         Args: {
           p_identifier: string
@@ -1514,6 +1521,16 @@ export type Database = {
           p_max_requests?: number
           p_window_minutes?: number
           p_block_minutes?: number
+        }
+        Returns: boolean
+      }
+      check_enhanced_application_rate_limit: {
+        Args: {
+          p_email: string
+          p_ip_address?: unknown
+          p_max_submissions?: number
+          p_window_hours?: number
+          p_block_hours?: number
         }
         Returns: boolean
       }
@@ -1605,6 +1622,13 @@ export type Database = {
         Args: {
           _user_id: string
           _role: Database["public"]["Enums"]["app_role"]
+        }
+        Returns: boolean
+      }
+      remove_user_role: {
+        Args: {
+          target_user_id: string
+          role_to_remove: Database["public"]["Enums"]["app_role"]
         }
         Returns: boolean
       }
