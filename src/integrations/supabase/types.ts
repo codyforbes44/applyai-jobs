@@ -1416,8 +1416,8 @@ export type Database = {
           company_name?: string | null
           company_size?: string | null
           created_at?: string | null
-          culture_description?: never
-          description?: never
+          culture_description?: string | null
+          description?: string | null
           founded_year?: number | null
           id?: string | null
           industry?: string | null
@@ -1431,8 +1431,8 @@ export type Database = {
           company_name?: string | null
           company_size?: string | null
           created_at?: string | null
-          culture_description?: never
-          description?: never
+          culture_description?: string | null
+          description?: string | null
           founded_year?: number | null
           id?: string | null
           industry?: string | null
@@ -1554,6 +1554,24 @@ export type Database = {
       }
       get_public_company_profiles: {
         Args: Record<PropertyKey, never>
+        Returns: {
+          id: string
+          company_name: string
+          description: string
+          industry: string
+          location: string
+          website: string
+          logo_url: string
+          company_size: string
+          founded_year: number
+          culture_description: string
+          benefits: string[]
+          created_at: string
+          updated_at: string
+        }[]
+      }
+      get_public_company_profiles_secure: {
+        Args: { p_limit?: number; p_offset?: number }
         Returns: {
           id: string
           company_name: string
