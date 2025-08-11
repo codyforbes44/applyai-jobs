@@ -400,6 +400,36 @@ export type Database = {
         }
         Relationships: []
       }
+      company_profile_rate_limits: {
+        Row: {
+          access_count: number
+          blocked_until: string | null
+          created_at: string
+          id: string
+          identifier: string
+          updated_at: string
+          window_start: string
+        }
+        Insert: {
+          access_count?: number
+          blocked_until?: string | null
+          created_at?: string
+          id?: string
+          identifier: string
+          updated_at?: string
+          window_start?: string
+        }
+        Update: {
+          access_count?: number
+          blocked_until?: string | null
+          created_at?: string
+          id?: string
+          identifier?: string
+          updated_at?: string
+          window_start?: string
+        }
+        Relationships: []
+      }
       company_profiles: {
         Row: {
           benefits: string[] | null
@@ -1353,6 +1383,15 @@ export type Database = {
         }
         Returns: boolean
       }
+      check_company_profile_rate_limit: {
+        Args: {
+          p_identifier: string
+          p_max_requests?: number
+          p_window_minutes?: number
+          p_block_minutes?: number
+        }
+        Returns: boolean
+      }
       check_embed_rate_limit: {
         Args: {
           p_origin: string
@@ -1377,9 +1416,41 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: string
       }
+      get_company_public_info: {
+        Args: { company_id: string }
+        Returns: {
+          id: string
+          company_name: string
+          description: string
+          industry: string
+          location: string
+          website: string
+          logo_url: string
+          company_size: string
+          founded_year: number
+          culture_description: string
+          benefits: string[]
+        }[]
+      }
       get_current_user_role_secure: {
         Args: Record<PropertyKey, never>
         Returns: string
+      }
+      get_public_company_listings: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          id: string
+          company_name: string
+          description: string
+          industry: string
+          location: string
+          website: string
+          logo_url: string
+          company_size: string
+          founded_year: number
+          culture_description: string
+          benefits: string[]
+        }[]
       }
       get_public_company_profiles: {
         Args: Record<PropertyKey, never>
