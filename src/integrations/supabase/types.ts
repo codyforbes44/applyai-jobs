@@ -1516,44 +1516,12 @@ export type Database = {
           updated_at: string
         }[]
       }
-      get_company_public_info: {
-        Args: { company_id: string }
-        Returns: {
-          id: string
-          company_name: string
-          description: string
-          industry: string
-          location: string
-          website: string
-          logo_url: string
-          company_size: string
-          founded_year: number
-          culture_description: string
-          benefits: string[]
-        }[]
-      }
       get_current_user_role_secure: {
         Args: Record<PropertyKey, never>
         Returns: string
       }
-      get_public_company_listings: {
-        Args: Record<PropertyKey, never>
-        Returns: {
-          id: string
-          company_name: string
-          description: string
-          industry: string
-          location: string
-          website: string
-          logo_url: string
-          company_size: string
-          founded_year: number
-          culture_description: string
-          benefits: string[]
-        }[]
-      }
-      get_public_company_profiles: {
-        Args: Record<PropertyKey, never>
+      get_public_company_profiles_safe: {
+        Args: { p_limit?: number; p_offset?: number }
         Returns: {
           id: string
           company_name: string
