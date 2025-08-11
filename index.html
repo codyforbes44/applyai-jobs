@@ -26,6 +26,27 @@
     <!-- Critical CSS hints -->
     <link rel="preload" href="/src/index.css" as="style" />
     
+    <!-- Inline critical CSS for faster FCP -->
+    <style>
+      /* Critical above-the-fold styles */
+      *, ::before, ::after { box-sizing: border-box; border-width: 0; border-style: solid; border-color: #e5e7eb; }
+      html { line-height: 1.5; -webkit-text-size-adjust: 100%; tab-size: 4; font-feature-settings: normal; font-variation-settings: normal; }
+      body { margin: 0; line-height: inherit; }
+      #root { min-height: 100vh; }
+      .min-h-screen { min-height: 100vh; }
+      .flex { display: flex; }
+      .items-center { align-items: center; }
+      .justify-center { justify-content: center; }
+      .animate-spin { animation: spin 1s linear infinite; }
+      .rounded-full { border-radius: 9999px; }
+      .h-32 { height: 8rem; }
+      .w-32 { width: 8rem; }
+      .border-b-2 { border-bottom-width: 2px; }
+      .border-primary { border-color: hsl(var(--primary)); }
+      @keyframes spin { to { transform: rotate(360deg); } }
+      :root { --primary: 222.2 84% 4.9%; }
+    </style>
+    
     <!-- Performance optimizations -->
     <meta name="format-detection" content="telephone=no" />
     <meta name="theme-color" content="#000000" />

@@ -33,10 +33,12 @@ const AIChat = lazy(() => import("./pages/AIChat"));
 
 const queryClient = new QueryClient();
 
-// Loading component for lazy routes
+// Loading component for lazy routes - optimized for FCP
 const PageLoader = () => (
   <div className="flex items-center justify-center min-h-screen">
-    <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-primary"></div>
+    <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-primary" role="status" aria-label="Loading">
+      <span className="sr-only">Loading...</span>
+    </div>
   </div>
 );
 

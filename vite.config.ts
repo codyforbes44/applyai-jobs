@@ -59,10 +59,12 @@ export default defineConfig(({ mode }) => ({
     cssCodeSplit: true,
     // Optimize minification for smaller bundle sizes
     minify: mode === 'production' ? 'esbuild' : false,
-    // Reduce bundle size
+    // Reduce bundle size with modern target
     target: 'es2020',
     // Enable source maps for debugging and SEO optimization
     sourcemap: true,
+    // Optimize chunk size warnings
+    chunkSizeWarningLimit: 1000,
   },
   css: {
     // Enable CSS optimization
