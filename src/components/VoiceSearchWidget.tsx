@@ -74,6 +74,7 @@ export const VoiceSearchWidget = ({ position = "bottom-center" }: { position?: "
     setCustomPosition(null);
     try { if (typeof window !== 'undefined') window.localStorage.removeItem('voiceWidgetPosition'); } catch {}
   };
+
   const conversation = useConversation({
     onConnect: () => {
       console.log("Voice Widget: Connected to ElevenLabs");
@@ -216,7 +217,12 @@ export const VoiceSearchWidget = ({ position = "bottom-center" }: { position?: "
     >
       <div className="bg-background/95 backdrop-blur-sm rounded-full shadow-lg border border-border/50 p-2 flex items-center gap-3 min-w-[180px] select-none">
         {/* Drag handle */}
-        <div className="p-1 hover:bg-accent/50 rounded cursor-grab active:cursor-grabbing transition-colors" aria-label="Drag to move voice widget">
+        <div 
+          className="p-1 hover:bg-accent/50 rounded cursor-grab active:cursor-grabbing transition-colors" 
+          role="button"
+          aria-label="Drag to move voice widget"
+          tabIndex={0}
+        >
           <Move className="h-3 w-3 text-muted-foreground" />
         </div>
         
