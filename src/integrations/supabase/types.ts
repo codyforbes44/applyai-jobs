@@ -367,6 +367,39 @@ export type Database = {
         }
         Relationships: []
       }
+      company_profile_access_log: {
+        Row: {
+          access_type: string
+          accessed_fields: string[] | null
+          accessor_user_id: string | null
+          company_profile_id: string
+          created_at: string
+          id: string
+          ip_address: unknown | null
+          user_agent: string | null
+        }
+        Insert: {
+          access_type: string
+          accessed_fields?: string[] | null
+          accessor_user_id?: string | null
+          company_profile_id: string
+          created_at?: string
+          id?: string
+          ip_address?: unknown | null
+          user_agent?: string | null
+        }
+        Update: {
+          access_type?: string
+          accessed_fields?: string[] | null
+          accessor_user_id?: string | null
+          company_profile_id?: string
+          created_at?: string
+          id?: string
+          ip_address?: unknown | null
+          user_agent?: string | null
+        }
+        Relationships: []
+      }
       company_profiles: {
         Row: {
           benefits: string[] | null
@@ -1260,7 +1293,54 @@ export type Database = {
       }
     }
     Views: {
-      [_ in never]: never
+      company_profiles_public: {
+        Row: {
+          benefits: string[] | null
+          company_name: string | null
+          company_size: string | null
+          created_at: string | null
+          culture_description: string | null
+          description: string | null
+          founded_year: number | null
+          id: string | null
+          industry: string | null
+          location: string | null
+          logo_url: string | null
+          updated_at: string | null
+          website: string | null
+        }
+        Insert: {
+          benefits?: string[] | null
+          company_name?: string | null
+          company_size?: string | null
+          created_at?: string | null
+          culture_description?: string | null
+          description?: string | null
+          founded_year?: number | null
+          id?: string | null
+          industry?: string | null
+          location?: string | null
+          logo_url?: string | null
+          updated_at?: string | null
+          website?: string | null
+        }
+        Update: {
+          benefits?: string[] | null
+          company_name?: string | null
+          company_size?: string | null
+          created_at?: string | null
+          culture_description?: string | null
+          description?: string | null
+          founded_year?: number | null
+          id?: string | null
+          industry?: string | null
+          location?: string | null
+          logo_url?: string | null
+          updated_at?: string | null
+          website?: string | null
+        }
+        Relationships: []
+      }
     }
     Functions: {
       check_application_rate_limit: {
@@ -1300,6 +1380,24 @@ export type Database = {
       get_current_user_role_secure: {
         Args: Record<PropertyKey, never>
         Returns: string
+      }
+      get_public_company_profiles: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          id: string
+          company_name: string
+          description: string
+          industry: string
+          location: string
+          website: string
+          logo_url: string
+          company_size: string
+          founded_year: number
+          culture_description: string
+          benefits: string[]
+          created_at: string
+          updated_at: string
+        }[]
       }
       get_user_role: {
         Args: { user_id: string }
