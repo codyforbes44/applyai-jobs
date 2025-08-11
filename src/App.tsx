@@ -1,3 +1,4 @@
+
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -6,26 +7,38 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { ThemeProvider } from "@/components/theme-provider";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import ScrollToTop from "./components/ScrollToTop";
+import { lazy, Suspense } from "react";
+
+// Critical routes - loaded immediately
 import Index from "./pages/Index";
-import Jobs from "./pages/Jobs";
-import LiveInterview from "./pages/LiveInterview";
-import InterviewScheduled from "./pages/InterviewScheduled";
-import Interview from "./pages/Interview";
-import Auth from "./pages/Auth";
-import Profile from "./pages/Profile";
-import Recommendations from "./pages/Recommendations";
-import InterviewPrep from "./pages/InterviewPrep";
-import Integrations from "./pages/Integrations";
-import Admin from "./pages/Admin";
-import InterviewComplete from "./pages/InterviewComplete";
-import EmployerPartnership from "./pages/EmployerPartnership";
-import CompanyProfile from "./pages/CompanyProfile";
-import ApplyAIGM from "./pages/ApplyAIGM";
-import AIChat from "./pages/AIChat";
 import Dashboard from "./pages/Dashboard";
 import NotFound from "./pages/NotFound";
 
+// Lazy load non-critical routes to reduce initial bundle size
+const Jobs = lazy(() => import("./pages/Jobs"));
+const LiveInterview = lazy(() => import("./pages/LiveInterview"));
+const InterviewScheduled = lazy(() => import("./pages/InterviewScheduled"));
+const Interview = lazy(() => import("./pages/Interview"));
+const Auth = lazy(() => import("./pages/Auth"));
+const Profile = lazy(() => import("./pages/Profile"));
+const Recommendations = lazy(() => import("./pages/Recommendations"));
+const InterviewPrep = lazy(() => import("./pages/InterviewPrep"));
+const Integrations = lazy(() => import("./pages/Integrations"));
+const Admin = lazy(() => import("./pages/Admin"));
+const InterviewComplete = lazy(() => import("./pages/InterviewComplete"));
+const EmployerPartnership = lazy(() => import("./pages/EmployerPartnership"));
+const CompanyProfile = lazy(() => import("./pages/CompanyProfile"));
+const ApplyAIGM = lazy(() => import("./pages/ApplyAIGM"));
+const AIChat = lazy(() => import("./pages/AIChat"));
+
 const queryClient = new QueryClient();
+
+// Loading component for lazy routes
+const PageLoader = () => (
+  <div className="flex items-center justify-center min-h-screen">
+    <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-primary"></div>
+  </div>
+);
 
 const App = () => (
   <QueryClientProvider client={queryClient}>
@@ -41,27 +54,29 @@ const App = () => (
       <BrowserRouter>
         <ScrollToTop />
         <ErrorBoundary>
-          <Routes>
-            <Route path="/" element={<Index />} />
-            <Route path="/dashboard" element={<Dashboard />} />
-            <Route path="/jobs" element={<Jobs />} />
-            <Route path="/interview/:jobId" element={<Interview />} />
-            <Route path="/interview-scheduled/:jobId" element={<InterviewScheduled />} />
-            <Route path="/live-interview/:jobId" element={<LiveInterview />} />
-            <Route path="/auth" element={<Auth />} />
-            <Route path="/profile" element={<Profile />} />
-            <Route path="/recommendations" element={<Recommendations />} />
-            <Route path="/interview-prep" element={<InterviewPrep />} />
-            <Route path="/integrations" element={<Integrations />} />
-            <Route path="/admin" element={<Admin />} />
-            <Route path="/employer-partnership" element={<EmployerPartnership />} />
-            <Route path="/company-profile" element={<CompanyProfile />} />
-            <Route path="/applyai-gm" element={<ApplyAIGM />} />
-            <Route path="/ai-chat" element={<AIChat />} />
-            <Route path="/interview-complete" element={<InterviewComplete />} />
-            {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
-            <Route path="*" element={<NotFound />} />
-          </Routes>
+          <Suspense fallback={<PageLoader />}>
+            <Routes>
+              <Route path="/" element={<Index />} />
+              <Route path="/dashboard" element={<Dashboard />} />
+              <Route path="/jobs" element={<Jobs />} />
+              <Route path="/interview/:jobId" element={<Interview />} />
+              <Route path="/interview-scheduled/:jobId" element={<InterviewScheduled />} />
+              <Route path="/live-interview/:jobId" element={<LiveInterview />} />
+              <Route path="/auth" element={<Auth />} />
+              <Route path="/profile" element={<Profile />} />
+              <Route path="/recommendations" element={<Recommendations />} />
+              <Route path="/interview-prep" element={<InterviewPrep />} />
+              <Route path="/integrations" element={<Integrations />} />
+              <Route path="/admin" element={<Admin />} />
+              <Route path="/employer-partnership" element={<EmployerPartnership />} />
+              <Route path="/company-profile" element={<CompanyProfile />} />
+              <Route path="/applyai-gm" element={<ApplyAIGM />} />
+              <Route path="/ai-chat" element={<AIChat />} />
+              <Route path="/interview-complete" element={<InterviewComplete />} />
+              {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
+              <Route path="*" element={<NotFound />} />
+            </Routes>
+          </Suspense>
         </ErrorBoundary>
       </BrowserRouter>
     </TooltipProvider>

@@ -23,12 +23,18 @@ export default defineConfig(({ mode }) => ({
   build: {
     rollupOptions: {
       output: {
-        // Optimize chunk splitting for better caching
+        // Optimize chunk splitting for better caching and reduced unused JS
         manualChunks: {
           vendor: ['react', 'react-dom'],
-          ui: ['@radix-ui/react-dialog', '@radix-ui/react-button', '@radix-ui/react-form'],
+          router: ['react-router-dom'],
+          ui: ['@radix-ui/react-dialog', '@radix-ui/react-dropdown-menu', '@radix-ui/react-select'],
           supabase: ['@supabase/supabase-js'],
           query: ['@tanstack/react-query'],
+          icons: ['lucide-react'],
+          charts: ['recharts'],
+          forms: ['react-hook-form', '@hookform/resolvers', 'zod'],
+          audio: ['@11labs/react'],
+          ai: ['openai']
         },
         // Optimize CSS extraction with better caching
         assetFileNames: (assetInfo) => {
@@ -51,8 +57,8 @@ export default defineConfig(({ mode }) => ({
     },
     // Enable CSS code splitting for faster initial loads
     cssCodeSplit: true,
-    // Optimize minification
-    minify: 'esbuild',
+    // Optimize minification for smaller bundle sizes
+    minify: mode === 'production' ? 'esbuild' : false,
     // Reduce bundle size
     target: 'es2020',
     // Enable source maps only in development
@@ -67,15 +73,16 @@ export default defineConfig(({ mode }) => ({
     include: [
       'react',
       'react-dom',
+      'react-router-dom',
       '@supabase/supabase-js',
       '@tanstack/react-query',
       'lucide-react'
     ],
-  },
-  // Add headers for better caching and performance
-  preview: {
-    headers: {
-      'Cache-Control': 'public, max-age=31536000, immutable',
-    },
+    exclude: [
+      // Exclude heavy libraries that are conditionally loaded
+      'recharts',
+      '@11labs/react',
+      'openai'
+    ]
   },
 }));
