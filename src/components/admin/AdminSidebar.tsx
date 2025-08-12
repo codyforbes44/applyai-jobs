@@ -142,30 +142,30 @@ export default function AdminSidebar({ activeTab, onTabChange }: AdminSidebarPro
     <Sidebar className={collapsed ? "w-14" : "w-64"} collapsible="icon">
       <SidebarTrigger className="m-2 self-end" />
       
-      <SidebarHeader className="border-b border-sidebar-border">
-        <div className="flex items-center gap-2 px-2 py-1">
-          <div className="flex items-center gap-2">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10">
-              <Settings className="h-4 w-4 text-primary" />
-            </div>
-            {!collapsed && (
-              <div>
-                <h2 className="font-semibold text-sm tracking-tight">Apply AI Admin</h2>
-                <p className="text-xs text-muted-foreground">Platform Management</p>
-              </div>
-            )}
+      <SidebarHeader className="border-b border-sidebar-border bg-sidebar">
+        <div className="flex items-center gap-3 px-3 py-2">
+          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
+            <Settings className="h-4 w-4" />
           </div>
+          {!collapsed && (
+            <div className="min-w-0 flex-1">
+              <h2 className="font-semibold text-sm tracking-tight truncate">Apply AI Admin</h2>
+              <p className="text-xs text-muted-foreground truncate">Platform Management</p>
+            </div>
+          )}
         </div>
         
         {!collapsed && (
-          <div className="relative px-2">
-            <Search className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-            <Input
-              placeholder="Search admin tools..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="pl-10 h-8"
-            />
+          <div className="px-3 pb-2">
+            <div className="relative">
+              <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+              <Input
+                placeholder="Search tools..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="pl-9 h-8 bg-sidebar-accent/50 border-sidebar-border focus:bg-background"
+              />
+            </div>
           </div>
         )}
       </SidebarHeader>
