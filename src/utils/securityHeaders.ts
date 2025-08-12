@@ -6,7 +6,7 @@ export const getSecurityHeaders = (origin?: string) => {
   const allowedOrigins = [
     'http://localhost:3000',
     'http://127.0.0.1:3000',
-    'https://shfmhmreawwfjbaeiogp.supabase.co',
+    'https://shfmhmreawwfjbaeiogp.supabase.co'
     // Add your production domain here when deployed
   ];
 
@@ -20,7 +20,7 @@ export const getSecurityHeaders = (origin?: string) => {
     'Content-Security-Policy': [
       "default-src 'self'",
       "script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net",
-      "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+      "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com", 
       "img-src 'self' data: https: blob:",
       "font-src 'self' data: https://fonts.gstatic.com",
       "connect-src 'self' https://api.openai.com https://api.anthropic.com https://api.elevenlabs.io https://*.supabase.co",
@@ -28,6 +28,7 @@ export const getSecurityHeaders = (origin?: string) => {
       "frame-ancestors 'none'",
       "base-uri 'self'",
       "form-action 'self'",
+      "upgrade-insecure-requests"
     ].join('; '),
     'X-Content-Type-Options': 'nosniff',
     'X-Frame-Options': 'DENY',
@@ -38,6 +39,9 @@ export const getSecurityHeaders = (origin?: string) => {
     'X-DNS-Prefetch-Control': 'off',
     'X-Download-Options': 'noopen',
     'X-Permitted-Cross-Domain-Policies': 'none',
+    'Cross-Origin-Embedder-Policy': 'require-corp',
+    'Cross-Origin-Opener-Policy': 'same-origin',
+    'Cross-Origin-Resource-Policy': 'same-origin'
   };
 };
 

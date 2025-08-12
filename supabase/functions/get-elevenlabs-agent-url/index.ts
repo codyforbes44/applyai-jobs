@@ -1,99 +1,119 @@
-import "https://deno.land/x/xhr@0.1.0/mod.ts";
-import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { serve } from "https://deno.land/std@0.168.0/http/server.ts"
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 
-const corsHeaders = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+// Secure origin allowlist
+const allowedOrigins = [
+  'http://localhost:3000',
+  'http://127.0.0.1:3000',
+  'https://shfmhmreawwfjbaeiogp.supabase.co'
+];
+
+const getSecureHeaders = (origin?: string) => {
+  const isAllowedOrigin = origin && allowedOrigins.includes(origin);
+  return {
+    'Access-Control-Allow-Origin': isAllowedOrigin ? origin : 'null',
+    'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+    'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+    'Content-Security-Policy': "default-src 'self'",
+    'X-Content-Type-Options': 'nosniff',
+    'X-Frame-Options': 'DENY'
+  };
 };
 
 serve(async (req) => {
-  // Handle CORS preflight requests
+  const origin = req.headers.get('origin');
+  const secureHeaders = getSecureHeaders(origin);
+  
   if (req.method === 'OPTIONS') {
-    return new Response(null, { headers: corsHeaders });
+    return new Response(null, { headers: secureHeaders });
+  }
+
+  // Rate limiting check
+  const clientIP = req.headers.get('x-forwarded-for') || 
+                   req.headers.get('x-real-ip') || 
+                   '127.0.0.1';
+  
+  const supabase = createClient(
+    Deno.env.get('SUPABASE_URL') ?? '',
+    Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
+  );
+
+  // Check rate limit for this endpoint
+  const { data: rateLimitOk } = await supabase.rpc('check_public_api_rate_limit', {
+    p_ip_address: clientIP,
+    p_endpoint: 'get-elevenlabs-agent-url',
+    p_max_requests: 5, // Allow 5 requests per hour
+    p_window_minutes: 60
+  });
+
+  if (!rateLimitOk) {
+    return new Response(JSON.stringify({ 
+      error: 'Rate limit exceeded. Please try again later.' 
+    }), {
+      status: 429,
+      headers: { ...secureHeaders, 'Content-Type': 'application/json' }
+    });
   }
 
   try {
-    const ELEVENLABS_API_KEY = Deno.env.get('ELEVENLABS_API_KEY');
+    const elevenLabsApiKey = Deno.env.get('ELEVENLABS_API_KEY');
     
-    if (!ELEVENLABS_API_KEY) {
-      throw new Error('ELEVENLABS_API_KEY is not set');
-    }
-
-    // Parse request body safely
-    let currentProfile = null;
-    try {
-      const body = await req.text();
-      if (body) {
-        const parsed = JSON.parse(body);
-        currentProfile = parsed.currentProfile;
-      }
-    } catch (parseError) {
-      console.log('No valid JSON body provided, using default profile');
-    }
-
-    // First, let's try to get available agents from ElevenLabs
-    console.log('Fetching available agents from ElevenLabs...');
-    
-    try {
-      const agentsResponse = await fetch('https://api.elevenlabs.io/v1/convai/agents', {
-        method: 'GET',
-        headers: {
-          'xi-api-key': ELEVENLABS_API_KEY,
-          'Content-Type': 'application/json',
-        },
+    if (!elevenLabsApiKey) {
+      return new Response(JSON.stringify({ 
+        error: 'ElevenLabs API key not configured' 
+      }), {
+        status: 500,
+        headers: { ...secureHeaders, 'Content-Type': 'application/json' }
       });
-
-      if (agentsResponse.ok) {
-        const agentsData = await agentsResponse.json();
-        console.log('Available agents:', agentsData);
-        
-        // Use the first available agent if any exist
-        if (agentsData.agents && agentsData.agents.length > 0) {
-          const agentId = agentsData.agents[0].agent_id;
-          console.log('Using existing agent:', agentId);
-          
-          return new Response(
-            JSON.stringify({ 
-              agent_id: agentId,
-              success: true,
-              message: 'Using existing agent'
-            }),
-            {
-              headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-            }
-          );
-        }
-      }
-    } catch (fetchError) {
-      console.log('Error fetching agents:', fetchError);
     }
 
-    // If no agents available, return a fallback message
-    console.log('No agents available, user needs to create one');
+    const { currentProfile } = await req.json().catch(() => ({}));
     
-    return new Response(
-      JSON.stringify({ 
-        error: 'No conversational AI agents found',
-        message: 'Please create a conversational AI agent at https://elevenlabs.io/app/conversational-ai',
-        success: false
-      }),
-      {
-        status: 400,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      }
-    );
+    console.log('Fetching ElevenLabs conversational agents...');
+    
+    const response = await fetch('https://api.elevenlabs.io/v1/convai/agents', {
+      method: 'GET',
+      headers: {
+        'xi-api-key': elevenLabsApiKey,
+        'Content-Type': 'application/json',
+      },
+    });
+
+    if (!response.ok) {
+      const errorText = await response.text();
+      console.error('ElevenLabs API error:', response.status, errorText);
+      return new Response(JSON.stringify({ 
+        error: 'Failed to fetch agents from ElevenLabs API',
+        details: response.status === 401 ? 'Invalid API key' : 'API request failed'
+      }), {
+        status: response.status,
+        headers: { ...secureHeaders, 'Content-Type': 'application/json' }
+      });
+    }
+
+    const data = await response.json();
+    console.log('ElevenLabs API response:', data);
+
+    if (data.agents && data.agents.length > 0) {
+      return new Response(JSON.stringify({ agent_id: data.agents[0].agent_id }), {
+        headers: { ...secureHeaders, 'Content-Type': 'application/json' },
+      });
+    } else {
+      return new Response(JSON.stringify({
+        error: "No conversational AI agents found. Please create an agent first at https://elevenlabs.io/app/conversational-ai"
+      }), {
+        status: 404,
+        headers: { ...secureHeaders, 'Content-Type': 'application/json' },
+      });
+    }
 
   } catch (error) {
-    console.error('Error in get-elevenlabs-agent-url function:', error);
-    return new Response(
-      JSON.stringify({ 
-        error: error.message,
-        details: 'Failed to create ElevenLabs agent or get signed URL'
-      }),
-      {
-        status: 500,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      }
-    );
+    console.error('Error fetching ElevenLabs agents:', error);
+    return new Response(JSON.stringify({ 
+      error: 'Failed to fetch conversational agents' 
+    }), {
+      status: 500,
+      headers: { ...secureHeaders, 'Content-Type': 'application/json' },
+    });
   }
 });

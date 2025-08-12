@@ -3,6 +3,34 @@ import "https://deno.land/x/xhr@0.1.0/mod.ts";
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 
+// Secure origin allowlist  
+const allowedOrigins = [
+  'http://localhost:3000',
+  'http://127.0.0.1:3000',
+  'https://shfmhmreawwfjbaeiogp.supabase.co'
+];
+
+// Hash PII for secure logging
+const hashPII = async (data: string): Promise<string> => {
+  const encoder = new TextEncoder();
+  const dataBuffer = encoder.encode(data);
+  const hashBuffer = await crypto.subtle.digest('SHA-256', dataBuffer);
+  const hashArray = Array.from(new Uint8Array(hashBuffer));
+  return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+};
+
+const getSecureHeaders = (origin?: string) => {
+  const isAllowedOrigin = origin && allowedOrigins.includes(origin);
+  return {
+    'Access-Control-Allow-Origin': isAllowedOrigin ? origin : 'null',
+    'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+    'Access-Control-Allow-Methods': 'POST, OPTIONS',
+    'Content-Security-Policy': "default-src 'self'",
+    'X-Content-Type-Options': 'nosniff',
+    'X-Frame-Options': 'DENY'
+  };
+};
+
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
@@ -14,8 +42,11 @@ const isValidUUID = (uuid: string): boolean => {
 };
 
 serve(async (req) => {
+  const origin = req.headers.get('origin');
+  const secureHeaders = getSecureHeaders(origin);
+  
   if (req.method === 'OPTIONS') {
-    return new Response('ok', { headers: corsHeaders });
+    return new Response(null, { headers: secureHeaders });
   }
 
   try {
@@ -73,16 +104,17 @@ serve(async (req) => {
     });
 
     if (!rateLimitCheck) {
-      // Log rate limit violation with enhanced audit trail
-      await supabase.from('data_protection_audit').insert({
-        table_name: 'applications',
-        operation: 'rate_limit_violation',
-        ip_address: clientIP,
-        user_agent: userAgent,
-        data_hash: email.trim().toLowerCase(),
-        blocked: true,
-        reason: 'Too many application submissions from this email in 24 hours'
-      });
+    // Log rate limit violation with enhanced audit trail (hash email for privacy)
+    const emailHash = await hashPII(email.trim().toLowerCase());
+    await supabase.from('data_protection_audit').insert({
+      table_name: 'applications',
+      operation: 'rate_limit_violation',
+      ip_address: clientIP,
+      user_agent: userAgent,
+      data_hash: emailHash,
+      blocked: true,
+      reason: 'Too many application submissions from this email in 24 hours'
+    });
       
       throw new Error('Too many application attempts. Please try again in 24 hours.');
     }
@@ -97,12 +129,13 @@ serve(async (req) => {
     });
 
     if (!jobRateLimitCheck) {
+      const emailJobHash = await hashPII(`${email.trim().toLowerCase()}_${cleanJobId}`);
       await supabase.from('data_protection_audit').insert({
         table_name: 'applications',
         operation: 'duplicate_application_attempt',
         ip_address: clientIP,
         user_agent: userAgent,
-        data_hash: `${email.trim().toLowerCase()}_${cleanJobId}`,
+        data_hash: emailJobHash,
         blocked: true,
         reason: 'Duplicate application attempt for same job'
       });
@@ -166,20 +199,22 @@ serve(async (req) => {
 
     console.log('Application created successfully:', application);
 
-    // Log successful application submission with enhanced audit trail
+    // Log successful application submission with enhanced audit trail (hash email for privacy)
+    const successEmailHash = await hashPII(email.trim().toLowerCase());
     await supabase.from('data_protection_audit').insert({
       table_name: 'applications',
       operation: 'successful_submission',
       ip_address: clientIP,
       user_agent: userAgent,
-      data_hash: email.trim().toLowerCase(),
+      data_hash: successEmailHash,
       blocked: false,
       reason: 'Valid application submission'
     });
 
+    const logEmailHash = await hashPII(email.trim().toLowerCase());
     await supabase.from('application_security_log').insert({
       event_type: 'submission',
-      identifier: email.trim().toLowerCase(),
+      identifier: logEmailHash,
       job_id: cleanJobId,
       application_id: application.id,
       ip_address: clientIP,
@@ -276,7 +311,7 @@ serve(async (req) => {
       }),
       {
         status: 500,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        headers: { ...secureHeaders, 'Content-Type': 'application/json' },
       }
     );
   }
