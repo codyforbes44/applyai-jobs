@@ -15,7 +15,12 @@ import {
   Accessibility,
   Lock,
   ChevronDown,
-  ChevronRight
+  ChevronRight,
+  Brain,
+  Database,
+  Building2,
+  Plug,
+  Search
 } from "lucide-react";
 import {
   Sidebar,
@@ -27,53 +32,62 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
   SidebarTrigger,
+  SidebarHeader,
   useSidebar,
 } from "@/components/ui/sidebar";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 
 const adminSections = [
   {
-    title: "AI Management",
+    title: "Core AI",
+    icon: Brain,
     items: [
-      { id: "ai-settings", title: "AI Settings", icon: Settings },
-      { id: "ai-access", title: "AI Access", icon: Key },
-      { id: "advanced", title: "Advanced AI", icon: Cog },
+      { id: "ai-settings", title: "AI Configuration", icon: Settings, description: "Configure AI models and parameters" },
+      { id: "ai-access", title: "API Keys & Access", icon: Key, description: "Manage AI service credentials" },
+      { id: "advanced", title: "Advanced Controls", icon: Cog, description: "Fine-tune AI behavior" },
     ]
   },
   {
-    title: "User Management", 
+    title: "User & Analytics", 
+    icon: Users,
     items: [
-      { id: "users", title: "Users", icon: Users },
-      { id: "analytics", title: "Analytics", icon: BarChart3 },
+      { id: "users", title: "User Management", icon: Users, description: "Manage user accounts and permissions" },
+      { id: "analytics", title: "Analytics Dashboard", icon: BarChart3, description: "View usage statistics and insights" },
     ]
   },
   {
     title: "Job Management",
+    icon: Building2,
     items: [
-      { id: "jobs", title: "Jobs", icon: Briefcase },
-      { id: "interviews", title: "Interviews", icon: Calendar },
-      { id: "applications", title: "Applications", icon: FileCheck },
+      { id: "jobs", title: "Job Postings", icon: Briefcase, description: "Manage job listings and requirements" },
+      { id: "interviews", title: "Interview System", icon: Calendar, description: "Schedule and manage interviews" },
+      { id: "applications", title: "Applications", icon: FileCheck, description: "Review candidate applications" },
     ]
   },
   {
     title: "Integrations",
+    icon: Plug,
     items: [
-      { id: "webhooks", title: "Webhooks", icon: Zap },
+      { id: "webhooks", title: "Webhooks & APIs", icon: Zap, description: "Configure external integrations" },
     ]
   },
   {
-    title: "Specialized",
+    title: "Specialized Tools",
+    icon: Target,
     items: [
-      { id: "taxonomy", title: "Taxonomy", icon: Target },
-      { id: "accessibility", title: "Accessibility", icon: Accessibility },
-      { id: "cybersecurity", title: "Cybersecurity", icon: Lock },
+      { id: "taxonomy", title: "Job Taxonomy", icon: Target, description: "Manage cybersecurity position categories" },
+      { id: "accessibility", title: "Accessibility", icon: Accessibility, description: "Accessibility management tools" },
+      { id: "cybersecurity", title: "Cybersecurity Hub", icon: Lock, description: "Specialized cybersecurity features" },
     ]
   },
   {
-    title: "Security",
+    title: "Security & Compliance",
+    icon: Shield,
     items: [
-      { id: "security", title: "Security Test", icon: Shield },
+      { id: "security", title: "Security Testing", icon: Shield, description: "Run security scans and tests" },
     ]
   }
 ];
@@ -86,6 +100,7 @@ interface AdminSidebarProps {
 export default function AdminSidebar({ activeTab, onTabChange }: AdminSidebarProps) {
   const { state } = useSidebar();
   const collapsed = state === "collapsed";
+  const [searchQuery, setSearchQuery] = useState("");
   const [expandedGroups, setExpandedGroups] = useState<string[]>(
     // Auto-expand the group containing the active tab
     adminSections
@@ -107,6 +122,16 @@ export default function AdminSidebar({ activeTab, onTabChange }: AdminSidebarPro
     return !collapsed && expandedGroups.includes(groupTitle);
   };
 
+  // Filter sections based on search query
+  const filteredSections = adminSections.map(section => ({
+    ...section,
+    items: section.items.filter(item => 
+      searchQuery === "" || 
+      item.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      item.description?.toLowerCase().includes(searchQuery.toLowerCase())
+    )
+  })).filter(section => section.items.length > 0);
+
   const getNavClassName = (itemId: string) => {
     return itemId === activeTab 
       ? "bg-primary text-primary-foreground font-medium" 
@@ -117,22 +142,52 @@ export default function AdminSidebar({ activeTab, onTabChange }: AdminSidebarPro
     <Sidebar className={collapsed ? "w-14" : "w-64"} collapsible="icon">
       <SidebarTrigger className="m-2 self-end" />
       
+      <SidebarHeader className="border-b border-sidebar-border">
+        <div className="flex items-center gap-2 px-2">
+          <div className="flex items-center gap-2">
+            <Settings className="h-5 w-5 text-primary" />
+            {!collapsed && (
+              <div>
+                <h2 className="font-semibold text-sm">Admin Panel</h2>
+                <p className="text-xs text-muted-foreground">System Management</p>
+              </div>
+            )}
+          </div>
+        </div>
+        
+        {!collapsed && (
+          <div className="relative px-2">
+            <Search className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+            <Input
+              placeholder="Search admin tools..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="pl-10 h-8"
+            />
+          </div>
+        )}
+      </SidebarHeader>
+      
       <SidebarContent>
-        {adminSections.map((section) => {
+        {filteredSections.map((section) => {
           const isExpanded = isGroupExpanded(section.title);
           const hasActiveItem = section.items.some(item => item.id === activeTab);
+          const SectionIcon = section.icon;
           
           return (
             <SidebarGroup key={section.title}>
               <div className="flex items-center justify-between">
-                <SidebarGroupLabel className="flex-1">
-                  {!collapsed && section.title}
+                <SidebarGroupLabel className="flex items-center gap-2 flex-1">
+                  <SectionIcon className="h-4 w-4 text-muted-foreground" />
+                  {!collapsed && (
+                    <span className="font-medium">{section.title}</span>
+                  )}
                 </SidebarGroupLabel>
-                {!collapsed && (
+                {!collapsed && section.items.length > 1 && (
                   <Button
                     variant="ghost"
                     size="sm"
-                    className="h-auto p-1"
+                    className="h-auto p-1 hover:bg-sidebar-accent"
                     onClick={() => toggleGroup(section.title)}
                   >
                     {isExpanded ? (
@@ -144,31 +199,67 @@ export default function AdminSidebar({ activeTab, onTabChange }: AdminSidebarPro
                 )}
               </div>
 
-              {(isExpanded || collapsed || hasActiveItem) && (
+              {(isExpanded || collapsed || hasActiveItem || searchQuery) && (
                 <SidebarGroupContent>
                   <SidebarMenu>
-                    {section.items.map((item) => (
-                      <SidebarMenuItem key={item.id}>
-                        <SidebarMenuButton asChild>
-                          <button
-                            onClick={() => onTabChange(item.id)}
-                            className={cn(
-                              "w-full flex items-center gap-2 px-3 py-2 text-sm rounded-md transition-colors",
-                              getNavClassName(item.id)
-                            )}
-                          >
-                            <item.icon className="h-4 w-4 flex-shrink-0" />
-                            {!collapsed && <span>{item.title}</span>}
-                          </button>
-                        </SidebarMenuButton>
-                      </SidebarMenuItem>
-                    ))}
+                    {section.items.map((item) => {
+                      const isActive = item.id === activeTab;
+                      return (
+                        <SidebarMenuItem key={item.id}>
+                          <SidebarMenuButton asChild>
+                            <button
+                              onClick={() => onTabChange(item.id)}
+                              className={cn(
+                                "w-full flex items-start gap-3 px-3 py-2.5 text-sm rounded-md transition-all duration-200 hover:bg-sidebar-accent",
+                                isActive 
+                                  ? "bg-primary text-primary-foreground font-medium shadow-sm" 
+                                  : "hover:bg-sidebar-accent/80"
+                              )}
+                            >
+                              <item.icon className={cn(
+                                "h-4 w-4 flex-shrink-0 mt-0.5",
+                                isActive ? "text-primary-foreground" : "text-muted-foreground"
+                              )} />
+                              {!collapsed && (
+                                <div className="flex flex-col items-start min-w-0">
+                                  <span className={cn(
+                                    "truncate",
+                                    isActive ? "text-primary-foreground" : "text-sidebar-foreground"
+                                  )}>
+                                    {item.title}
+                                  </span>
+                                  {item.description && !isActive && (
+                                    <span className="text-xs text-muted-foreground truncate">
+                                      {item.description}
+                                    </span>
+                                  )}
+                                </div>
+                              )}
+                              {isActive && !collapsed && (
+                                <Badge variant="secondary" className="ml-auto">
+                                  Active
+                                </Badge>
+                              )}
+                            </button>
+                          </SidebarMenuButton>
+                        </SidebarMenuItem>
+                      );
+                    })}
                   </SidebarMenu>
                 </SidebarGroupContent>
               )}
             </SidebarGroup>
           );
         })}
+        
+        {/* No results state */}
+        {searchQuery && filteredSections.length === 0 && !collapsed && (
+          <div className="p-4 text-center">
+            <p className="text-sm text-muted-foreground">
+              No admin tools found for "{searchQuery}"
+            </p>
+          </div>
+        )}
       </SidebarContent>
     </Sidebar>
   );
