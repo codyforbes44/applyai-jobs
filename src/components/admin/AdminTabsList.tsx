@@ -10,12 +10,14 @@ import {
   FileCheck, 
   Cog, 
   Shield,
-  Target
+  Target,
+  Accessibility,
+  Lock
 } from "lucide-react";
 
 export default function AdminTabsList() {
   return (
-    <TabsList className="grid w-full grid-cols-4 lg:grid-cols-11 mb-8 bg-accent/30">
+    <TabsList className="grid w-full grid-cols-4 lg:grid-cols-13 mb-8 bg-accent/30">
       <TabsTrigger value="ai-settings" className="flex items-center gap-2 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
         <Settings className="h-4 w-4" />
         <span className="hidden sm:inline">AI Settings</span>
@@ -59,6 +61,14 @@ export default function AdminTabsList() {
       <TabsTrigger value="security" className="flex items-center gap-2">
         <Shield className="h-4 w-4" />
         <span className="hidden sm:inline">Security</span>
+      </TabsTrigger>
+      <TabsTrigger value="accessibility" className="flex items-center gap-2">
+        <Accessibility className="h-4 w-4" />
+        <span className="hidden sm:inline">Accessibility</span>
+      </TabsTrigger>
+      <TabsTrigger value="cybersecurity" className="flex items-center gap-2">
+        <Lock className="h-4 w-4" />
+        <span className="hidden sm:inline">Cybersecurity</span>
       </TabsTrigger>
     </TabsList>
   );

@@ -10,6 +10,8 @@ import InterviewManager from "./InterviewManager";
 import { AIAccessManager } from "./AIAccessManager";
 import { SecurityTest } from "./SecurityTest";
 import CybersecurityTaxonomyManager from "./CybersecurityTaxonomyManager";
+import AccessibilityManager from "../accessibility/AccessibilityManager";
+import CybersecurityJobsHub from "../cybersecurity/CybersecurityJobsHub";
 
 export default function AdminTabsContent() {
   return (
@@ -56,6 +58,14 @@ export default function AdminTabsContent() {
 
       <TabsContent value="security" className="space-y-6">
         <SecurityTest />
+      </TabsContent>
+
+      <TabsContent value="accessibility" className="space-y-6">
+        <AccessibilityManager />
+      </TabsContent>
+
+      <TabsContent value="cybersecurity" className="space-y-6">
+        <CybersecurityJobsHub />
       </TabsContent>
     </>
   );
