@@ -83,10 +83,15 @@ export default function UserManager() {
     }
 
     try {
+      // Skip unauthorized role since it's not in DB types yet
+      if (role === 'unauthorized') {
+        throw new Error('Unauthorized role cannot be manually assigned');
+      }
+      
       // Use the new secure role assignment function
       const { data, error } = await supabase.rpc('assign_user_role', {
         target_user_id: userId,
-        new_role: role
+        new_role: role as any
       });
       
       if (error) throw error;
@@ -108,10 +113,15 @@ export default function UserManager() {
 
   const handleRemoveRole = async (userId: string, role: AppRole) => {
     try {
+      // Skip unauthorized role since it's not in DB types yet
+      if (role === 'unauthorized') {
+        throw new Error('Unauthorized role cannot be manually removed');
+      }
+      
       // Use the new secure role removal function
       const { data, error } = await supabase.rpc('remove_user_role', {
         target_user_id: userId,
-        role_to_remove: role
+        role_to_remove: role as any
       });
       
       if (error) throw error;

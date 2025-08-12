@@ -2,12 +2,14 @@ import { useState, useEffect } from "react";
 import { useConversation } from "@11labs/react";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
+import { useAnonymousUser } from "@/hooks/useAnonymousUser";
 
 export const useDemo = () => {
   const [activeDemo, setActiveDemo] = useState<string | null>(null);
   const [demoJobData, setDemoJobData] = useState<any>(null);
   const [demoMessages, setDemoMessages] = useState<any[]>([]);
   const { toast } = useToast();
+  const { trackInteraction, addJobSearch, inferSkillsFromInteractions } = useAnonymousUser();
 
   const conversation = useConversation({
     onConnect: () => {
@@ -174,6 +176,13 @@ Start by welcoming them to the demo and briefly explaining what they'll experien
         console.log('✅ ElevenLabs conversation started with ID:', conversationId);
         setActiveDemo(conversationId);
         
+        // Track voice search interaction for anonymous users
+        await trackInteraction('voice_search', { 
+          jobId: demoJobData.id, 
+          jobTitle: demoJobData.title, 
+          company: demoJobData.company 
+        });
+        
         // The agent should send its first message automatically based on its ElevenLabs configuration
         
       } catch (sessionError) {
@@ -216,6 +225,17 @@ Start by welcoming them to the demo and briefly explaining what they'll experien
         content: message,
         timestamp: Date.now()
       }]);
+
+      // Track text chat interaction and potentially infer skills
+      await trackInteraction('text_chat', { 
+        message: message,
+        jobId: demoJobData?.id,
+        messageType: 'user_input'
+      });
+      
+      // Try to extract job search terms and update anonymous profile
+      await addJobSearch(message);
+      await inferSkillsFromInteractions();
       
       // Send message to ElevenLabs text-based agent via our edge function
       const { data, error } = await supabase.functions.invoke('elevenlabs-text-chat', {

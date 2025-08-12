@@ -3,7 +3,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
 import { toast } from 'sonner';
 
-export type AppRole = 'admin' | 'hr' | 'candidate' | 'employer';
+export type AppRole = 'admin' | 'hr' | 'candidate' | 'employer' | 'unauthorized';
 
 interface UserRole {
   id: string;
@@ -73,10 +73,16 @@ export function useUserRoles() {
 
   // Add a role to a user (admin only)
   const addUserRole = async (userId: string, role: AppRole) => {
+    // Skip unauthorized role for now since it's not in DB types yet
+    if (role === 'unauthorized') {
+      toast.error('Unauthorized role cannot be manually assigned');
+      return;
+    }
+    
     try {
       const { error } = await supabase
         .from('user_roles')
-        .insert({ user_id: userId, role });
+        .insert({ user_id: userId, role: role as any });
 
       if (error) throw error;
 
@@ -107,12 +113,18 @@ export function useUserRoles() {
 
   // Remove a role from a user (admin only)
   const removeUserRole = async (userId: string, role: AppRole) => {
+    // Skip unauthorized role for now since it's not in DB types yet
+    if (role === 'unauthorized') {
+      toast.error('Unauthorized role cannot be manually removed');
+      return;
+    }
+    
     try {
       const { error } = await supabase
         .from('user_roles')
         .delete()
         .eq('user_id', userId)
-        .eq('role', role);
+        .eq('role', role as any);
 
       if (error) throw error;
 
@@ -183,5 +195,6 @@ export function useUserRoles() {
     isHR: hasRole('hr'),
     isEmployer: hasRole('employer'),
     isCandidate: hasRole('candidate'),
+    isUnauthorized: hasRole('unauthorized'),
   };
 }

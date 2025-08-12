@@ -6,6 +6,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { ThemeProvider } from "@/components/theme-provider";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
+import { AnonymousUserProvider } from "./components/AnonymousUserProvider";
 import ScrollToTop from "./components/ScrollToTop";
 import { lazy, Suspense } from "react";
 
@@ -51,9 +52,10 @@ const App = () => (
       <TooltipProvider>
       <Toaster />
       <Sonner />
-      <BrowserRouter>
-        <ScrollToTop />
-        <ErrorBoundary>
+      <AnonymousUserProvider>
+        <BrowserRouter>
+          <ScrollToTop />
+          <ErrorBoundary>
           <Suspense fallback={<PageLoader />}>
             <Routes>
               <Route path="/" element={<Index />} />
@@ -80,8 +82,9 @@ const App = () => (
 <Route path="*" element={<NotFound />} />
             </Routes>
           </Suspense>
-        </ErrorBoundary>
-      </BrowserRouter>
+          </ErrorBoundary>
+        </BrowserRouter>
+      </AnonymousUserProvider>
     </TooltipProvider>
     </ThemeProvider>
   </QueryClientProvider>
