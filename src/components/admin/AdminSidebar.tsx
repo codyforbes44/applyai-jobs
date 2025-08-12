@@ -112,7 +112,11 @@ export default function AdminSidebar({ activeTab, onTabChange }: AdminSidebarPro
   };
 
   const isGroupExpanded = (groupTitle: string) => {
-    return !collapsed && expandedGroups.includes(groupTitle);
+    // When collapsed, show items if group contains active item
+    if (collapsed) {
+      return adminSections.find(s => s.title === groupTitle)?.items.some(item => item.id === activeTab);
+    }
+    return expandedGroups.includes(groupTitle);
   };
 
   // Filter sections based on search query
