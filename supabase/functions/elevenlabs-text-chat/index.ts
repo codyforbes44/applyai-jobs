@@ -36,14 +36,15 @@ serve(async (req) => {
     console.log(`Sending text message to ElevenLabs agent ${agentId}:`, message);
 
     // Send message to ElevenLabs Conversational AI endpoint
-    const response = await fetch(`https://api.elevenlabs.io/v1/convai/agents/${agentId}/conversation`, {
+    const response = await fetch(`https://api.elevenlabs.io/v1/convai/conversations`, {
       method: 'POST',
       headers: {
         'xi-api-key': ELEVENLABS_API_KEY,
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        text: message,
+        agent_id: agentId,
+        message: message,
         conversation_id: conversationId || undefined,
       }),
     });
@@ -87,11 +88,21 @@ serve(async (req) => {
       user_agent: req.headers.get('user-agent') || 'unknown'
     };
 
-    // Insert interaction history
-    await supabase.from('candidate_interaction_history').insert(interactionData);
+    // Store interaction history (with error handling)
+    try {
+      await supabase.from('candidate_interaction_history').insert(interactionData);
+    } catch (dbError) {
+      console.error('Failed to store interaction history:', dbError);
+      // Continue processing even if database storage fails
+    }
 
-    // Update or create conversation transcript
-    await updateConversationTranscript(supabase, conversationId, agentId, message, aiResponseText, userId, anonymousUserId);
+    // Update or create conversation transcript (with error handling)
+    try {
+      await updateConversationTranscript(supabase, conversationId, agentId, message, aiResponseText, userId, anonymousUserId);
+    } catch (dbError) {
+      console.error('Failed to store conversation transcript:', dbError);
+      // Continue processing even if transcript storage fails
+    }
 
     return new Response(JSON.stringify({
       success: true,
