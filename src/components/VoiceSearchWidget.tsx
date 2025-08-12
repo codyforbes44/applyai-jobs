@@ -4,6 +4,7 @@ import { Phone, Mic, Square, Move } from "lucide-react";
 import { useConversation } from "@11labs/react";
 import { useToast } from "@/components/ui/use-toast";
 import { track } from "@/utils/analytics";
+import { supabase } from "@/integrations/supabase/client";
 
 export const VoiceSearchWidget = ({ position = "bottom-center" }: { position?: "bottom-center" | "bottom-right" }) => {
   const [isConnected, setIsConnected] = useState(false);
@@ -85,10 +86,28 @@ export const VoiceSearchWidget = ({ position = "bottom-center" }: { position?: "
         description: "You can now speak to start your job search",
       });
     },
-    onDisconnect: () => {
-      console.log("Voice Widget: Disconnected from ElevenLabs");
+    onDisconnect: (reason) => {
+      console.log("Voice Widget: Disconnected from ElevenLabs. Reason:", reason);
       setIsConnected(false);
       setIsLoading(false);
+      
+      // Handle specific disconnection reasons
+      if (reason && typeof reason === 'object') {
+        const reasonString = (reason as any).reason || '';
+        if (reasonString.includes('network') || reasonString.includes('timeout')) {
+          toast({
+            title: "Connection Lost",
+            description: "Network connection was lost. Please try again.",
+            variant: "destructive",
+          });
+        } else if (reasonString.includes('quota') || reasonString.includes('limit')) {
+          toast({
+            title: "Usage Limit Reached",
+            description: "Voice service usage limit reached. Please try again later.",
+            variant: "destructive",
+          });
+        }
+      }
     },
     onError: (error) => {
       console.error("Voice Widget: ElevenLabs error:", error);
@@ -133,9 +152,24 @@ export const VoiceSearchWidget = ({ position = "bottom-center" }: { position?: "
       // Small delay to ensure cleanup is complete
       await new Promise(resolve => setTimeout(resolve, 100));
       
-      // Start conversation directly with agent for general job search (no job context)
+      // Get a signed URL for the general job search agent
+      const { data: urlData, error: urlError } = await supabase.functions.invoke('elevenlabs-interview', {
+        body: { 
+          jobId: "general-search",
+          isDemo: false 
+        }
+      });
+
+      if (urlError || !urlData?.signed_url) {
+        throw new Error('Failed to get signed URL for voice search');
+      }
+
+      // Start conversation with signed URL by extracting agent ID
+      const url = new URL(urlData.signed_url);
+      const agentId = url.searchParams.get('agent_id') || "agent_3001k1v7zbqdf80txwzf51e209rm";
+      
       await conversation.startSession({
-        agentId: "agent_1601k29edesvfd397t2bwesx5me1"
+        agentId: agentId
       });
       
       console.log("Voice Widget: General job search session started successfully");

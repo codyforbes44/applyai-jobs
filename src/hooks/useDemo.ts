@@ -17,10 +17,22 @@ export const useDemo = () => {
         description: "You're now connected to our AI interviewer. Try asking about the Product Manager role!",
       });
     },
-    onDisconnect: () => {
-      console.log('📞 Disconnected from ElevenLabs Demo');
+    onDisconnect: (reason) => {
+      console.log('📞 Disconnected from ElevenLabs Demo. Reason:', reason);
       setActiveDemo(null);
       setDemoMessages([]);
+      
+      // Add better error handling for disconnections
+      if (reason && typeof reason === 'object') {
+        const reasonString = (reason as any).reason || '';
+        if (reasonString.includes('network') || reasonString.includes('timeout')) {
+          toast({
+            title: "Connection Lost",
+            description: "Network connection was lost. Please check your internet and try again.",
+            variant: "destructive"
+          });
+        }
+      }
     },
     onMessage: (message) => {
       console.log('📝 Demo message received:', JSON.stringify(message, null, 2));
@@ -223,7 +235,7 @@ Start by welcoming them to the demo and briefly explaining what they'll experien
 
       // Start conversation with enhanced error handling
       try {
-        // Extract agent ID from the signed URL for the correct API
+        // Use signed URL by extracting agent ID
         const url = new URL(urlData.signed_url);
         const agentId = url.searchParams.get('agent_id') || "agent_3001k1v7zbqdf80txwzf51e209rm";
         

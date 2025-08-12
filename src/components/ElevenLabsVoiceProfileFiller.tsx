@@ -196,7 +196,8 @@ NEVER generate pseudo-code or tool_code - ALWAYS call the actual updateProfile f
       }
       
       console.log('Starting conversation with agent:', data.agent_id);
-      // Start the conversation with the retrieved agent ID
+      
+      // Start the conversation with the agent ID directly
       await conversation.startSession({
         agentId: data.agent_id
       });

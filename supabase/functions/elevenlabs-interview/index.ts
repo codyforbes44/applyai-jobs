@@ -58,9 +58,63 @@ serve(async (req) => {
       }
     }
 
-    const { jobId } = await req.json();
+    const { jobId, isDemo } = await req.json();
 
-    // Get job details
+    // Handle general search case
+    if (jobId === "general-search") {
+      // Return a pre-configured agent for general job search
+      const agentId = "agent_3001k1v7zbqdf80txwzf51e209rm";
+      console.log('Requesting signed URL for general search agent:', agentId);
+      
+      const elevenLabsApiKey = Deno.env.get('ELEVENLABS_API_KEY');
+      if (!elevenLabsApiKey) {
+        throw new Error('ElevenLabs API key not found');
+      }
+      
+      const response = await fetch(
+        `https://api.elevenlabs.io/v1/convai/conversation/get_signed_url?agent_id=${agentId}`,
+        {
+          method: "GET",
+          headers: {
+            "xi-api-key": elevenLabsApiKey,
+          },
+        }
+      );
+
+      if (!response.ok) {
+        const errorText = await response.text();
+        console.error('ElevenLabs API error for general search:', {
+          status: response.status,
+          statusText: response.statusText,
+          error: errorText
+        });
+        throw new Error(`ElevenLabs API error: ${response.status} - ${errorText}`);
+      }
+
+      const data = await response.json();
+      console.log('ElevenLabs response received for general search:', {
+        hasSignedUrl: !!data.signed_url,
+        signedUrlLength: data.signed_url?.length || 0
+      });
+      
+      if (!data.signed_url) {
+        throw new Error('No signed URL received from ElevenLabs for general search');
+      }
+      
+      return new Response(
+        JSON.stringify({ 
+          signed_url: data.signed_url,
+          job_context: "General job search assistance",
+          interview_duration: 10,
+          agent_id: agentId
+        }),
+        {
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        }
+      );
+    }
+
+    // Get job details for specific job interviews
     const { data: jobData, error: jobError } = await supabase
       .from('jobs')
       .select('*')
