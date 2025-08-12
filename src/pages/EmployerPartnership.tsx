@@ -1,7 +1,7 @@
-import EmployerPartnershipPage from '@/components/employer/EmployerPartnershipPage';
+import RefactoredEmployerPartnershipPage from '@/components/employer/RefactoredEmployerPartnershipPage';
 
 const EmployerPartnership = () => {
-  return <EmployerPartnershipPage />;
+  return <RefactoredEmployerPartnershipPage />;
 };
 
 export default EmployerPartnership;
