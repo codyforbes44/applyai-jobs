@@ -152,77 +152,17 @@ export const useDemo = () => {
         return;
       }
       
-      // Get signed URL for demo with enhanced error handling and retry logic
-      let urlData;
-      let retryCount = 0;
-      const maxRetries = 3;
       
-      while (retryCount < maxRetries) {
-        try {
-          const { data, error: urlError } = await supabase.functions.invoke('elevenlabs-interview', {
-            body: { 
-              jobId: demoJobData.id,
-              isDemo: true 
-            }
-          });
-
-          if (urlError) {
-            throw new Error(urlError.message || 'Failed to get demo interview URL');
-          }
-
-          if (!data?.signed_url) {
-            throw new Error('No signed URL received from server');
-          }
-
-          urlData = data;
-          break; // Success, exit retry loop
-          
-        } catch (apiError: any) {
-          retryCount++;
-          console.error(`API call failed (attempt ${retryCount}/${maxRetries}):`, apiError);
-          
-          const errorMessage = apiError?.message || apiError?.toString() || '';
-          
-          // Check if it's a 429 or system busy error
-          if (errorMessage.includes('429') || errorMessage.includes('system_busy') || errorMessage.includes('heavy traffic')) {
-            if (retryCount < maxRetries) {
-              const delay = Math.pow(2, retryCount) * 2000; // Exponential backoff: 2s, 4s, 8s
-              toast({
-                title: "Service Busy - Retrying",
-                description: `ElevenLabs is busy. Retrying in ${delay/1000} seconds... (${retryCount}/${maxRetries})`,
-              });
-              await new Promise(resolve => setTimeout(resolve, delay));
-              continue;
-            }
-          }
-          
-          // If we've exhausted retries or it's not a retryable error
-          if (retryCount >= maxRetries) {
-            if (errorMessage.includes('429') || errorMessage.includes('system_busy')) {
-              toast({
-                title: "Service Overloaded",
-                description: "ElevenLabs is experiencing heavy traffic. Please try again later or upgrade your subscription for priority access.",
-                variant: "destructive"
-              });
-            } else {
-              toast({
-                title: "Demo Service Error",
-                description: "Our demo service is temporarily unavailable. Please try again in a few moments.",
-                variant: "destructive"
-              });
-            }
-            return;
-          }
-        }
-      }
-
-      console.log('Starting demo with job context:', urlData.job_context);
+      console.log('Starting demo with specific ElevenLabs agent:', 'agent_2001k2em8dc4e0kbezxmffs7eygt');
+      
       
       // Create demo prompt with Product Manager job details
       const demoPrompt = `You are conducting a DEMO of our AI interviewing system for the Product Manager position at ${demoJobData.company}.
 
 Job Details:
-${urlData.job_context}
+- Position: ${demoJobData.title}
+- Company: ${demoJobData.company}
+- Requirements: ${demoJobData.requirements || 'Product management experience, leadership skills, strategic thinking'}
 
 This is a DEMONSTRATION, so:
 1. Keep responses concise and engaging (30-45 seconds max)
@@ -233,14 +173,10 @@ This is a DEMONSTRATION, so:
 
 Start by welcoming them to the demo and briefly explaining what they'll experience.`;
 
-      // Start conversation with enhanced error handling
+      // Start conversation with specific ElevenLabs agent
       try {
-        // Use signed URL by extracting agent ID
-        const url = new URL(urlData.signed_url);
-        const agentId = url.searchParams.get('agent_id') || "agent_3001k1v7zbqdf80txwzf51e209rm";
-        
         const conversationId = await conversation.startSession({
-          agentId: agentId,
+          agentId: "agent_2001k2em8dc4e0kbezxmffs7eygt",
           overrides: {
             agent: {
               prompt: {
