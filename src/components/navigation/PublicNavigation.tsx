@@ -10,7 +10,6 @@ interface PublicNavigationProps {
 const publicNavigation = [
   { name: "Home", href: "/", icon: Home },
   { name: "Jobs", href: "/jobs", icon: FileText },
-  { name: "Chat Search", href: "/ai-chat", icon: MessageCircle, hidden: true },
   { name: "Cybersecurity", href: "/cybersecurity", icon: Shield, hiddenOnMobile: true },
   { name: "Accessibility", href: "/accessibility", icon: Users, hiddenOnMobile: true },
   { name: "Employment Partners", href: "/employer-partnership", icon: Building2 },
@@ -23,7 +22,7 @@ export default function PublicNavigation({ isMobile = false, onNavigate }: Publi
     <div className="space-y-4">
       {/* Public Navigation Links */}
       <div className="space-y-2">
-        {publicNavigation.filter(item => !item.hidden && !(isMobile && item.hiddenOnMobile)).map((item) => {
+        {publicNavigation.filter(item => !(isMobile && item.hiddenOnMobile)).map((item) => {
           const Icon = item.icon;
           const isActive = location.pathname === item.href;
           
