@@ -9,7 +9,7 @@ export const useDemo = () => {
   const [demoJobData, setDemoJobData] = useState<any>(null);
   const [demoMessages, setDemoMessages] = useState<any[]>([]);
   const { toast } = useToast();
-  const { trackInteraction, addJobSearch, inferSkillsFromInteractions } = useAnonymousUser();
+  const { trackInteraction, addJobSearch, inferSkillsFromInteractions, anonymousUser } = useAnonymousUser();
 
   const conversation = useConversation({
     onConnect: () => {
@@ -242,7 +242,9 @@ Start by welcoming them to the demo and briefly explaining what they'll experien
         body: {
           agentId: "agent_2001k2em8dc4e0kbezxmffs7eygt",
           message: message,
-          conversationId: activeDemo
+          conversationId: activeDemo,
+          userId: null, // Not authenticated user
+          anonymousUserId: anonymousUser?.id // Pass anonymous user ID for tracking
         }
       });
 
