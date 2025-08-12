@@ -1,12 +1,5 @@
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import AdminTabsList from "./AdminTabsList";
-import AdminTabsContent from "./AdminTabsContent";
+import AdminLayout from "./AdminLayout";
 
 export default function AdminDesktopView() {
-  return (
-    <Tabs defaultValue="ai-settings" className="w-full">
-      <AdminTabsList />
-      <AdminTabsContent />
-    </Tabs>
-  );
+  return <AdminLayout />;
 }
