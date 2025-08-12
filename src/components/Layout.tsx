@@ -25,7 +25,7 @@ const Layout = ({ children }: LayoutProps) => {
   const publicNavigation = [
     { name: "Home", href: "/", icon: Home },
     { name: "Jobs", href: "/jobs", icon: FileText },
-    { name: "AI Chat", href: "/ai-chat", icon: MessageCircle },
+    { name: "Chat Search", href: "/ai-chat", icon: MessageCircle },
     { name: "Employment Partners", href: "/employer-partnership", icon: Building2 },
   ];
 
@@ -75,7 +75,7 @@ const Layout = ({ children }: LayoutProps) => {
                   [
                     { name: "Home", href: "/", icon: Home },
                     { name: "Jobs", href: "/jobs", icon: FileText },
-                    { name: "AI Chat", href: "/ai-chat", icon: MessageCircle },
+                    { name: "Chat Search", href: "/ai-chat", icon: MessageCircle },
                     { name: "Employment Partners", href: "/employer-partnership", icon: Building2 },
                   ].map((item) => {
                     const Icon = item.icon;
