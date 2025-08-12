@@ -1,12 +1,12 @@
 import { useState, useEffect } from "react";
 
-interface UseEmployerModalsReturn {
+interface UseEmployerChatReturn {
   showChatbot: boolean;
   handleStartChat: () => void;
   handleCloseChatbot: () => void;
 }
 
-export const useEmployerModals = (): UseEmployerModalsReturn => {
+export const useEmployerChat = (): UseEmployerChatReturn => {
   const [showChatbot, setShowChatbot] = useState(false);
 
   // Auto-open chatbot on page load

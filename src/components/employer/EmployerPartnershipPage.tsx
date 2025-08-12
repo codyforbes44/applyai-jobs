@@ -2,17 +2,17 @@ import Layout from "@/components/Layout";
 import { SEO } from "@/components/SEO";
 import { ContactChatbot } from "./ContactChatbot";
 import { VoiceSearchWidget } from "@/components/VoiceSearchWidget";
-import { useEmployerModals } from "@/hooks/useEmployerModals";
-import EmployerHeroSectionResponsive from "./sections/EmployerHeroSectionResponsive";
-import EmployerBenefitsSectionResponsive from "./sections/EmployerBenefitsSectionResponsive";
+import { useEmployerChat } from "@/hooks/useEmployerChat";
+import EmployerHeroSection from "./sections/EmployerHeroSection";
+import EmployerBenefitsSection from "./sections/EmployerBenefitsSection";
 import EmployerProofSection from "./EmployerProofSection";
 
-export default function RefactoredEmployerPartnershipPage() {
+export default function EmployerPartnershipPage() {
   const {
     showChatbot,
     handleStartChat,
     handleCloseChatbot,
-  } = useEmployerModals();
+  } = useEmployerChat();
 
   return (
     <Layout>
@@ -22,8 +22,8 @@ export default function RefactoredEmployerPartnershipPage() {
       />
       
       <div className="min-h-screen">
-        <EmployerHeroSectionResponsive onStartChat={handleStartChat} />
-        <EmployerBenefitsSectionResponsive />
+        <EmployerHeroSection onStartChat={handleStartChat} />
+        <EmployerBenefitsSection />
         <EmployerProofSection />
         
         {/* Modals */}
