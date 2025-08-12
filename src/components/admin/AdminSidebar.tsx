@@ -67,13 +67,6 @@ const adminSections = [
     ]
   },
   {
-    title: "Integrations",
-    icon: Plug,
-    items: [
-      { id: "webhooks", title: "Webhooks & APIs", icon: Zap, description: "Configure external integrations" },
-    ]
-  },
-  {
     title: "Specialized Tools",
     icon: Target,
     items: [
