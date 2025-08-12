@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Layout from "@/components/Layout";
 import { useIsMobile } from "@/hooks/use-mobile";
 import EmployerHeroSection from "./EmployerHeroSection";
@@ -12,10 +12,21 @@ import { MobileEmployerBenefitsSection } from "./MobileEmployerBenefitsSection";
 import { MobileEmployerFeaturesSection } from "./MobileEmployerFeaturesSection";
 import { VoiceSearchWidget } from "@/components/VoiceSearchWidget";
 import { SEO } from "@/components/SEO";
+import { OpenAIEmployerModal } from "./OpenAIEmployerModal";
 
 export default function EmployerPartnershipPage() {
   const [showChatbot, setShowChatbot] = useState(false);
+  const [showOpenAIModal, setShowOpenAIModal] = useState(false);
   const isMobile = useIsMobile();
+
+  // Auto-open OpenAI modal on page load
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setShowOpenAIModal(true);
+    }, 1000); // Delay 1 second for better UX
+
+    return () => clearTimeout(timer);
+  }, []);
 
   return (
     <Layout>
@@ -42,6 +53,13 @@ export default function EmployerPartnershipPage() {
         {showChatbot && (
           <ContactChatbot onClose={() => setShowChatbot(false)} />
         )}
+
+        {/* OpenAI Modal */}
+        <OpenAIEmployerModal 
+          isOpen={showOpenAIModal} 
+          onClose={() => setShowOpenAIModal(false)} 
+        />
+        
         <VoiceSearchWidget position="bottom-right" />
       </div>
     </Layout>

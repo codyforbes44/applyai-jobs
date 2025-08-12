@@ -28,14 +28,6 @@ export default function EmployerHeroSection({ onStartChat }: EmployerHeroSection
             AI-powered candidate matching and screening.
           </p>
           
-          <Button 
-            size="lg" 
-            onClick={onStartChat}
-            className="bg-gradient-to-r from-primary to-primary-hover hover:from-primary-hover hover:to-primary transform hover:scale-105 transition-all duration-300 shadow-lg"
-          >
-            <MessageSquare className="h-5 w-5 mr-2" />
-            Reduce Time-to-Hire by 70% — Talk to Us
-          </Button>
         </div>
       </div>
     </section>
