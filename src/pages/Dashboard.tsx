@@ -173,7 +173,7 @@ export default function Dashboard() {
             </div>
             <div>
               <h1 className="text-3xl font-bold text-foreground">
-                Welcome back{user?.user_metadata?.full_name?.split(' ')[0] ? `, ${user.user_metadata.full_name.split(' ')[0]}` : ''}!
+                Welcome back, Cody!
               </h1>
               <p className="text-muted-foreground">Here's your job search overview</p>
             </div>
