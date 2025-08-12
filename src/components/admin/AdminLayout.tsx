@@ -1,16 +1,23 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
+import { useSearchParams } from "react-router-dom";
 import AdminSidebar from "./AdminSidebar";
 import AdminContentRenderer from "./AdminContentRenderer";
 import AdminHeader from "./AdminHeader";
 
 export default function AdminLayout() {
-  const [activeTab, setActiveTab] = useState("ai-settings");
+  const [searchParams, setSearchParams] = useSearchParams();
+  const [activeTab, setActiveTab] = useState<string>(searchParams.get("tab") || "ai-settings");
+
+  useEffect(() => {
+    const tab = searchParams.get("tab") || "ai-settings";
+    setActiveTab((prev) => (prev !== tab ? tab : prev));
+  }, [searchParams]);
 
   return (
     <SidebarProvider defaultOpen={true}>
       <div className="min-h-screen flex w-full">
-        <AdminSidebar activeTab={activeTab} onTabChange={setActiveTab} />
+        <AdminSidebar activeTab={activeTab} onTabChange={(tab) => { setActiveTab(tab); setSearchParams({ tab }); }} />
         
         <div className="flex-1 flex flex-col bg-background">
           {/* Header with global trigger */}
