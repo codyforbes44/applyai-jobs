@@ -93,19 +93,21 @@ export function SecurityDashboard() {
     try {
       toast({
         title: "Security Scan",
-        description: "Running comprehensive security scan...",
+        description: "Running comprehensive security scan including contact data protection...",
       });
 
-      // Test various security aspects
+      // Test various security aspects including company profile protection
       const tests = [
-        // Test RLS policies
-        supabase.from('company_profiles').select('*').limit(1),
+        // Test RLS policies on main table (should be restricted for non-owners)
+        supabase.from('company_profiles').select('contact_email, contact_phone').limit(1),
         // Test rate limiting
         supabase.rpc('check_rate_limit', { 
           p_identifier: 'security_test', 
           p_attempt_type: 'scan',
           p_max_attempts: 1
         }),
+        // Test secure company profiles function (no contact data exposure)
+        supabase.rpc('get_public_company_profiles_secure', { p_limit: 1 }),
         // Test auth state
         supabase.auth.getSession()
       ];
