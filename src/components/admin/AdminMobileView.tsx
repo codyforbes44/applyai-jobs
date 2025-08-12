@@ -9,13 +9,22 @@ interface AdminMobileViewProps {
 }
 
 export default function AdminMobileView({ activeSection, onSelectTab, onBack }: AdminMobileViewProps) {
+  // Use the same section config as the desktop admin
   const getSectionTitle = (section: string) => {
     const titles: { [key: string]: string } = {
-      'ai-settings': 'AI Settings',
-      'analytics': 'Analytics',
-      'jobs': 'Jobs Manager',
-      'zapier': 'Zapier Integration',
-      'onet': 'O*NET Import'
+      'ai-settings': 'AI Configuration',
+      'ai-access': 'API Keys & Access', 
+      'advanced': 'Advanced Controls',
+      'users': 'User Management',
+      'analytics': 'Analytics Dashboard',
+      'jobs': 'Job Management',
+      'interviews': 'Interview System',
+      'applications': 'Applications',
+      'taxonomy': 'Job Taxonomy',
+      'accessibility': 'Accessibility',
+      'cybersecurity': 'Cybersecurity Hub',
+      'security': 'Security Testing',
+      'sigint': 'SIGINT'
     };
     return titles[section] || section;
   };

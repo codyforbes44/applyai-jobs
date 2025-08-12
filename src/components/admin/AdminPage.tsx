@@ -2,7 +2,7 @@ import { useState } from "react";
 import Layout from "@/components/Layout";
 import { useIsMobile } from "@/hooks/use-mobile";
 import AdminHeader from "./AdminHeader";
-import AdminDesktopView from "./AdminDesktopView";
+import AdminLayout from "./AdminLayout";
 import AdminMobileView from "./AdminMobileView";
 
 export default function AdminPage() {
@@ -17,21 +17,18 @@ export default function AdminPage() {
     setActiveSection(null);
   };
 
-  return (
-    <Layout>
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        {!isMobile && <AdminHeader />}
-        
-        {isMobile ? (
-          <AdminMobileView
-            activeSection={activeSection}
-            onSelectTab={handleSelectTab}
-            onBack={handleBack}
-          />
-        ) : (
-          <AdminDesktopView />
-        )}
-      </div>
-    </Layout>
-  );
+  if (isMobile) {
+    return (
+      <Layout>
+        <AdminMobileView
+          activeSection={activeSection}
+          onSelectTab={handleSelectTab}
+          onBack={handleBack}
+        />
+      </Layout>
+    );
+  }
+
+  // Desktop view - use AdminLayout directly without wrapper
+  return <AdminLayout />;
 }
