@@ -13,6 +13,10 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
   componentDidCatch(error: any, errorInfo: any) {
     // eslint-disable-next-line no-console
     console.error("App error boundary:", error, errorInfo);
+    console.error("Error name:", error?.name);
+    console.error("Error message:", error?.message);
+    console.error("Error stack:", error?.stack);
+    console.error("Component stack:", errorInfo?.componentStack);
   }
 
   render() {
