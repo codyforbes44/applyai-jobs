@@ -6,7 +6,6 @@ import { useEmployerModals } from "@/hooks/useEmployerModals";
 import EmployerHeroSectionResponsive from "./sections/EmployerHeroSectionResponsive";
 import EmployerBenefitsSectionResponsive from "./sections/EmployerBenefitsSectionResponsive";
 import EmployerProofSection from "./EmployerProofSection";
-import EmployerLeadSection from "./EmployerLeadSection";
 
 export default function RefactoredEmployerPartnershipPage() {
   const {
@@ -26,7 +25,6 @@ export default function RefactoredEmployerPartnershipPage() {
         <EmployerHeroSectionResponsive onStartChat={handleStartChat} />
         <EmployerBenefitsSectionResponsive />
         <EmployerProofSection />
-        <EmployerLeadSection />
         
         {/* Modals */}
         {showChatbot && (
