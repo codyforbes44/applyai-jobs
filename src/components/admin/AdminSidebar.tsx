@@ -143,13 +143,15 @@ export default function AdminSidebar({ activeTab, onTabChange }: AdminSidebarPro
       <SidebarTrigger className="m-2 self-end" />
       
       <SidebarHeader className="border-b border-sidebar-border">
-        <div className="flex items-center gap-2 px-2">
+        <div className="flex items-center gap-2 px-2 py-1">
           <div className="flex items-center gap-2">
-            <Settings className="h-5 w-5 text-primary" />
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10">
+              <Settings className="h-4 w-4 text-primary" />
+            </div>
             {!collapsed && (
               <div>
-                <h2 className="font-semibold text-sm">Admin Panel</h2>
-                <p className="text-xs text-muted-foreground">System Management</p>
+                <h2 className="font-semibold text-sm tracking-tight">Apply AI Admin</h2>
+                <p className="text-xs text-muted-foreground">Platform Management</p>
               </div>
             )}
           </div>
