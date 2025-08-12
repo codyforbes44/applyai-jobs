@@ -1,6 +1,6 @@
 import { Link, useLocation } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { Building2, User, FileText, Shield, Users } from "lucide-react";
+import { Building2, User, FileText, Shield, Users, Home } from "lucide-react";
 
 interface PublicNavigationProps {
   isMobile?: boolean;
@@ -8,10 +8,11 @@ interface PublicNavigationProps {
 }
 
 const publicNavigation = [
+  { name: "Home", href: "/", icon: Home },
   { name: "Jobs", href: "/jobs", icon: FileText },
   { name: "Cybersecurity", href: "/cybersecurity", icon: Shield },
   { name: "Accessibility", href: "/accessibility", icon: Users },
-  { name: "For Employers", href: "/employer-partnership", icon: Building2 },
+  { name: "Employers", href: "/employer_partnership", icon: Building2 },
 ];
 
 export default function PublicNavigation({ isMobile = false, onNavigate }: PublicNavigationProps) {

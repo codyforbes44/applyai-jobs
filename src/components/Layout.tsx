@@ -2,7 +2,7 @@ import { ReactNode, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
-import { BrainCircuit, Menu, Building2, FileText, User, MessageCircle } from "lucide-react";
+import { BrainCircuit, Menu, Building2, FileText, User, MessageCircle, Home } from "lucide-react";
 import { useIsMobile } from "@/hooks/use-mobile";
 
 import { useAuth } from "@/hooks/useAuth";
@@ -23,8 +23,9 @@ const Layout = ({ children }: LayoutProps) => {
 
   // Simplified public navigation for desktop header
   const publicNavigation = [
+    { name: "Home", href: "/", icon: Home },
     { name: "Jobs", href: "/jobs", icon: FileText },
-    { name: "For Employers", href: "/employer-partnership", icon: Building2 },
+    { name: "Employers", href: "/employer_partnership", icon: Building2 },
   ];
 
   const pathnames = location.pathname.split("/").filter(Boolean);
@@ -71,8 +72,9 @@ const Layout = ({ children }: LayoutProps) => {
                 ) : (
                   // Secured navigation for authenticated users
                   [
+                    { name: "Home", href: "/", icon: Home },
                     { name: "Jobs", href: "/jobs", icon: FileText },
-                    { name: "Profile", href: "/profile", icon: User },
+                    { name: "Employers", href: "/employer_partnership", icon: Building2 },
                   ].map((item) => {
                     const Icon = item.icon;
                     const isActive = location.pathname === item.href;
