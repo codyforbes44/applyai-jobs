@@ -14,6 +14,54 @@ export type Database = {
   }
   public: {
     Tables: {
+      accessibility_accommodations: {
+        Row: {
+          accommodation_type: string
+          created_at: string
+          description: string | null
+          extended_time_minutes: number | null
+          id: string
+          is_active: boolean
+          updated_at: string
+          user_id: string
+          verification_document_url: string | null
+          verification_status: string
+          verification_type: string | null
+          verified_at: string | null
+          verified_by: string | null
+        }
+        Insert: {
+          accommodation_type: string
+          created_at?: string
+          description?: string | null
+          extended_time_minutes?: number | null
+          id?: string
+          is_active?: boolean
+          updated_at?: string
+          user_id: string
+          verification_document_url?: string | null
+          verification_status?: string
+          verification_type?: string | null
+          verified_at?: string | null
+          verified_by?: string | null
+        }
+        Update: {
+          accommodation_type?: string
+          created_at?: string
+          description?: string | null
+          extended_time_minutes?: number | null
+          id?: string
+          is_active?: boolean
+          updated_at?: string
+          user_id?: string
+          verification_document_url?: string | null
+          verification_status?: string
+          verification_type?: string | null
+          verified_at?: string | null
+          verified_by?: string | null
+        }
+        Relationships: []
+      }
       ai_analysis_results: {
         Row: {
           ai_provider: string
@@ -88,6 +136,50 @@ export type Database = {
           permission_name?: string
         }
         Relationships: []
+      }
+      ai_employer_applications: {
+        Row: {
+          ai_generated_criteria: string | null
+          application_status: string
+          created_at: string
+          employer_id: string
+          id: string
+          job_id: string
+          role_validation: Json | null
+          taxonomy_validation: Json | null
+          updated_at: string
+        }
+        Insert: {
+          ai_generated_criteria?: string | null
+          application_status?: string
+          created_at?: string
+          employer_id: string
+          id?: string
+          job_id: string
+          role_validation?: Json | null
+          taxonomy_validation?: Json | null
+          updated_at?: string
+        }
+        Update: {
+          ai_generated_criteria?: string | null
+          application_status?: string
+          created_at?: string
+          employer_id?: string
+          id?: string
+          job_id?: string
+          role_validation?: Json | null
+          taxonomy_validation?: Json | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ai_employer_applications_job_id_fkey"
+            columns: ["job_id"]
+            isOneToOne: false
+            referencedRelation: "jobs"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       ai_settings: {
         Row: {
@@ -519,6 +611,143 @@ export type Database = {
           website?: string | null
         }
         Relationships: []
+      }
+      company_role_customizations: {
+        Row: {
+          company_id: string
+          created_at: string
+          custom_requirements: string[] | null
+          duty_weights: Json | null
+          id: string
+          job_id: string
+          primary_duties: string[]
+          taxonomy_id: string
+          updated_at: string
+        }
+        Insert: {
+          company_id: string
+          created_at?: string
+          custom_requirements?: string[] | null
+          duty_weights?: Json | null
+          id?: string
+          job_id: string
+          primary_duties?: string[]
+          taxonomy_id: string
+          updated_at?: string
+        }
+        Update: {
+          company_id?: string
+          created_at?: string
+          custom_requirements?: string[] | null
+          duty_weights?: Json | null
+          id?: string
+          job_id?: string
+          primary_duties?: string[]
+          taxonomy_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "company_role_customizations_job_id_fkey"
+            columns: ["job_id"]
+            isOneToOne: false
+            referencedRelation: "jobs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "company_role_customizations_taxonomy_id_fkey"
+            columns: ["taxonomy_id"]
+            isOneToOne: false
+            referencedRelation: "cybersecurity_taxonomy"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      cybersecurity_taxonomy: {
+        Row: {
+          category: string
+          certifications: string[] | null
+          core_duties: string[]
+          created_at: string
+          experience_level: string
+          id: string
+          position_title: string
+          primary_skills: string[]
+          secondary_skills: string[]
+          soft_skills: string[]
+          tools_technologies: string[] | null
+          updated_at: string
+        }
+        Insert: {
+          category: string
+          certifications?: string[] | null
+          core_duties?: string[]
+          created_at?: string
+          experience_level?: string
+          id?: string
+          position_title: string
+          primary_skills?: string[]
+          secondary_skills?: string[]
+          soft_skills?: string[]
+          tools_technologies?: string[] | null
+          updated_at?: string
+        }
+        Update: {
+          category?: string
+          certifications?: string[] | null
+          core_duties?: string[]
+          created_at?: string
+          experience_level?: string
+          id?: string
+          position_title?: string
+          primary_skills?: string[]
+          secondary_skills?: string[]
+          soft_skills?: string[]
+          tools_technologies?: string[] | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      data_normalization_log: {
+        Row: {
+          ai_model_used: string | null
+          application_id: string | null
+          created_at: string
+          id: string
+          normalization_type: string
+          normalized_content: string | null
+          original_content: string | null
+          removed_elements: Json | null
+        }
+        Insert: {
+          ai_model_used?: string | null
+          application_id?: string | null
+          created_at?: string
+          id?: string
+          normalization_type: string
+          normalized_content?: string | null
+          original_content?: string | null
+          removed_elements?: Json | null
+        }
+        Update: {
+          ai_model_used?: string | null
+          application_id?: string | null
+          created_at?: string
+          id?: string
+          normalization_type?: string
+          normalized_content?: string | null
+          original_content?: string | null
+          removed_elements?: Json | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "data_normalization_log_application_id_fkey"
+            columns: ["application_id"]
+            isOneToOne: false
+            referencedRelation: "applications"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       data_protection_audit: {
         Row: {
@@ -1044,6 +1273,60 @@ export type Database = {
           updated_at?: string
         }
         Relationships: []
+      }
+      matching_analysis: {
+        Row: {
+          application_id: string
+          auc_score: number | null
+          created_at: string
+          feature_importance: Json | null
+          id: string
+          job_id: string
+          match_score: number
+          model_type: string
+          model_version: string | null
+          prediction_confidence: number | null
+        }
+        Insert: {
+          application_id: string
+          auc_score?: number | null
+          created_at?: string
+          feature_importance?: Json | null
+          id?: string
+          job_id: string
+          match_score: number
+          model_type: string
+          model_version?: string | null
+          prediction_confidence?: number | null
+        }
+        Update: {
+          application_id?: string
+          auc_score?: number | null
+          created_at?: string
+          feature_importance?: Json | null
+          id?: string
+          job_id?: string
+          match_score?: number
+          model_type?: string
+          model_version?: string | null
+          prediction_confidence?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "matching_analysis_application_id_fkey"
+            columns: ["application_id"]
+            isOneToOne: false
+            referencedRelation: "applications"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "matching_analysis_job_id_fkey"
+            columns: ["job_id"]
+            isOneToOne: false
+            referencedRelation: "jobs"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       profiles: {
         Row: {
