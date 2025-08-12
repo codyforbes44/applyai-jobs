@@ -35,8 +35,8 @@ serve(async (req) => {
 
     console.log(`Sending text message to ElevenLabs agent ${agentId}:`, message);
 
-    // Send message to ElevenLabs conversation API
-    const response = await fetch(`https://api.elevenlabs.io/v1/convai/conversation`, {
+    // Send message to ElevenLabs conversation API - using the correct endpoint
+    const response = await fetch(`https://api.elevenlabs.io/v1/convai/conversations`, {
       method: 'POST',
       headers: {
         'xi-api-key': ELEVENLABS_API_KEY,
