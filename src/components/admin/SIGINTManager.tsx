@@ -12,137 +12,149 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { ShieldAlert, Upload, ListFilter, AlertTriangle } from "lucide-react";
-
 function extractEntities(text: string) {
-  const entities: Array<{ type: string; value: string; confidence: number }> = [];
+  const entities: Array<{
+    type: string;
+    value: string;
+    confidence: number;
+  }> = [];
   const ipRegex = /\b(?:(?:2[0-4]\d|25[0-5]|1?\d?\d)\.){3}(?:2[0-4]\d|25[0-5]|1?\d?\d)\b/g;
   const emailRegex = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g;
-
   const ips = text.match(ipRegex) || [];
   const emails = text.match(emailRegex) || [];
-
-  ips.forEach(ip => entities.push({ type: 'ip', value: ip, confidence: 0.9 }));
-  emails.forEach(e => entities.push({ type: 'email', value: e, confidence: 0.85 }));
+  ips.forEach(ip => entities.push({
+    type: 'ip',
+    value: ip,
+    confidence: 0.9
+  }));
+  emails.forEach(e => entities.push({
+    type: 'email',
+    value: e,
+    confidence: 0.85
+  }));
   return entities;
 }
-
 function scoreRisk(severity: string, entityCount: number) {
-  const base = { info: 20, low: 35, medium: 60, high: 85, critical: 95 } as Record<string, number>;
+  const base = {
+    info: 20,
+    low: 35,
+    medium: 60,
+    high: 85,
+    critical: 95
+  } as Record<string, number>;
   const b = base[severity] ?? 20;
   return Math.min(100, b + Math.min(15, entityCount * 5));
 }
-
 export default function SIGINTManager() {
-  const { user } = useAuth();
-  const { hasAnyRole } = useUserRoles();
+  const {
+    user
+  } = useAuth();
+  const {
+    hasAnyRole
+  } = useUserRoles();
   const isAdmin = hasAnyRole(['admin', 'hr']);
   const qc = useQueryClient();
-
   const [sourceName, setSourceName] = useState("Manual Uploads");
   const [sourceType, setSourceType] = useState("manual_upload");
   const [severity, setSeverity] = useState("medium");
   const [category, setCategory] = useState("general");
   const [tags, setTags] = useState("");
   const [payloadText, setPayloadText] = useState("");
-
-  const { data: events } = useQuery({
+  const {
+    data: events
+  } = useQuery({
     queryKey: ['sigint_events'],
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from('sigint_events')
-        .select('*')
-        .order('captured_at', { ascending: false })
-        .limit(25);
+      const {
+        data,
+        error
+      } = await supabase.from('sigint_events').select('*').order('captured_at', {
+        ascending: false
+      }).limit(25);
       if (error) throw error;
       return data || [];
     },
-    enabled: !!user && isAdmin,
+    enabled: !!user && isAdmin
   });
-
   const ingest = useMutation({
     mutationFn: async () => {
       if (!user) throw new Error('You must be signed in.');
       // Ensure source exists or create
-      const { data: existingSource } = await supabase
-        .from('sigint_sources')
-        .select('id')
-        .eq('name', sourceName)
-        .eq('created_by', user.id)
-        .maybeSingle();
-
+      const {
+        data: existingSource
+      } = await supabase.from('sigint_sources').select('id').eq('name', sourceName).eq('created_by', user.id).maybeSingle();
       let sourceId = existingSource?.id as string | undefined;
       if (!sourceId) {
-        const { data: created, error: createErr } = await supabase
-          .from('sigint_sources')
-          .insert({ name: sourceName, source_type: sourceType, created_by: user.id, description: 'Local uploads' })
-          .select('id')
-          .single();
+        const {
+          data: created,
+          error: createErr
+        } = await supabase.from('sigint_sources').insert({
+          name: sourceName,
+          source_type: sourceType,
+          created_by: user.id,
+          description: 'Local uploads'
+        }).select('id').single();
         if (createErr) throw createErr;
         sourceId = created.id;
       }
-
       let raw: any;
       try {
         raw = JSON.parse(payloadText);
       } catch {
-        raw = { raw: payloadText };
+        raw = {
+          raw: payloadText
+        };
       }
       const textForExtraction = typeof raw === 'string' ? raw : JSON.stringify(raw);
       const found = extractEntities(textForExtraction);
       const risk = scoreRisk(severity, found.length);
-
-      const { data: ev, error: evErr } = await supabase
-        .from('sigint_events')
-        .insert({
-          source_id: sourceId,
-          severity,
-          category,
-          tags: tags ? tags.split(',').map(t => t.trim()).filter(Boolean) : null,
-          raw_payload: raw,
-          normalized: textForExtraction.slice(0, 5000),
-          entities: found,
-          created_by: user.id,
-        })
-        .select('id')
-        .single();
+      const {
+        data: ev,
+        error: evErr
+      } = await supabase.from('sigint_events').insert({
+        source_id: sourceId,
+        severity,
+        category,
+        tags: tags ? tags.split(',').map(t => t.trim()).filter(Boolean) : null,
+        raw_payload: raw,
+        normalized: textForExtraction.slice(0, 5000),
+        entities: found,
+        created_by: user.id
+      }).select('id').single();
       if (evErr) throw evErr;
-
-      const { error: aErr } = await supabase
-        .from('sigint_analysis')
-        .insert({
-          event_id: ev.id,
-          risk_score: risk,
-          summary: `Auto-analysis: ${found.length} entities extracted, severity ${severity}`,
-          findings: found,
-          status: 'completed'
-        });
+      const {
+        error: aErr
+      } = await supabase.from('sigint_analysis').insert({
+        event_id: ev.id,
+        risk_score: risk,
+        summary: `Auto-analysis: ${found.length} entities extracted, severity ${severity}`,
+        findings: found,
+        status: 'completed'
+      });
       if (aErr) throw aErr;
     },
     onSuccess: () => {
       toast.success('SIGINT event ingested and analyzed');
       setPayloadText('');
-      qc.invalidateQueries({ queryKey: ['sigint_events'] });
+      qc.invalidateQueries({
+        queryKey: ['sigint_events']
+      });
     },
     onError: (e: any) => {
       toast.error(e?.message || 'Failed to ingest event');
     }
   });
-
   if (!isAdmin) {
-    return (
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    return <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2"><ShieldAlert className="h-5 w-5" /> Restricted</CardTitle>
             <CardDescription>Only admins or HR can access SIGINT.</CardDescription>
           </CardHeader>
         </Card>
-      </div>
-    );
+      </div>;
   }
-
-  return (
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+  return <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
       <div className="mb-6">
         <h1 className="text-3xl font-bold">SIGINT Collection & Analysis</h1>
         <p className="text-muted-foreground">Ingest signals, auto-extract entities, and compute risk.</p>
@@ -158,7 +170,7 @@ export default function SIGINTManager() {
         <TabsContent value="ingest">
           <Card>
             <CardHeader>
-              <CardTitle className="flex items-center gap-2"><Upload className="h-5 w-5"/> Ingest Event</CardTitle>
+              <CardTitle className="flex items-center gap-2"><Upload className="h-5 w-5" /> Ingest Event</CardTitle>
               <CardDescription>Paste JSON or text. We will parse, extract entities, and score risk.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
@@ -200,16 +212,12 @@ export default function SIGINTManager() {
         <TabsContent value="events">
           <Card>
             <CardHeader>
-              <CardTitle className="flex items-center gap-2"><ListFilter className="h-5 w-5"/> Recent Events</CardTitle>
+              <CardTitle className="flex items-center gap-2"><ListFilter className="h-5 w-5" /> Recent Events</CardTitle>
               <CardDescription>Last 25 ingested events</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
-              {!events || events.length === 0 ? (
-                <div className="text-sm text-muted-foreground">No events yet.</div>
-              ) : (
-                <div className="space-y-3">
-                  {events.map((ev: any) => (
-                    <div key={ev.id} className="p-3 border rounded-md">
+              {!events || events.length === 0 ? <div className="text-sm text-muted-foreground">No events yet.</div> : <div className="space-y-3">
+                  {events.map((ev: any) => <div key={ev.id} className="p-3 border rounded-md">
                       <div className="flex items-center justify-between">
                         <div className="flex items-center gap-2">
                           <Badge variant="secondary">{ev.severity}</Badge>
@@ -221,17 +229,11 @@ export default function SIGINTManager() {
                       <div className="text-sm line-clamp-3 break-words">
                         {ev.normalized || JSON.stringify(ev.raw_payload).slice(0, 300)}
                       </div>
-                      {Array.isArray(ev.entities) && ev.entities.length > 0 && (
-                        <div className="flex flex-wrap gap-1 mt-2">
-                          {ev.entities.slice(0,6).map((en: any, idx: number) => (
-                            <Badge key={idx} variant="outline">{en.type}:{en.value}</Badge>
-                          ))}
-                        </div>
-                      )}
-                    </div>
-                  ))}
-                </div>
-              )}
+                      {Array.isArray(ev.entities) && ev.entities.length > 0 && <div className="flex flex-wrap gap-1 mt-2">
+                          {ev.entities.slice(0, 6).map((en: any, idx: number) => <Badge key={idx} variant="outline">{en.type}:{en.value}</Badge>)}
+                        </div>}
+                    </div>)}
+                </div>}
             </CardContent>
           </Card>
         </TabsContent>
@@ -239,12 +241,11 @@ export default function SIGINTManager() {
         <TabsContent value="notes">
           <Card>
             <CardHeader>
-              <CardTitle className="flex items-center gap-2"><AlertTriangle className="h-5 w-5"/> Usage</CardTitle>
+              <CardTitle className="flex items-center gap-2"><AlertTriangle className="h-5 w-5" /> Usage</CardTitle>
               <CardDescription>Paste logs, emails, or IOC lists. We’ll extract IPs and emails and compute a risk score.</CardDescription>
             </CardHeader>
           </Card>
         </TabsContent>
       </Tabs>
-    </div>
-  );
+    </div>;
 }
