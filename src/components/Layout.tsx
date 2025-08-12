@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { BrainCircuit, Menu, Building2, FileText, User, MessageCircle } from "lucide-react";
 import { useIsMobile } from "@/hooks/use-mobile";
-import { ModeToggle } from "@/components/ui/mode-toggle";
+
 import { useAuth } from "@/hooks/useAuth";
 import SecuredNavigation from "@/components/navigation/SecuredNavigation";
 import PublicNavigation from "@/components/navigation/PublicNavigation";
@@ -97,7 +97,7 @@ const Layout = ({ children }: LayoutProps) => {
 
             {/* Mobile Navigation */}
             <div className="flex items-center space-x-2">
-              {!isMobile && <ModeToggle />}
+              
               <Sheet open={isOpen} onOpenChange={setIsOpen}>
                 <SheetTrigger asChild>
                   <Button variant="ghost" size="sm" aria-label="Open navigation menu">
@@ -125,7 +125,7 @@ const Layout = ({ children }: LayoutProps) => {
                   </div>
                 </SheetContent>
               </Sheet>
-              {isMobile && <ModeToggle />}
+              
             </div>
           </div>
         </div>
