@@ -62,6 +62,111 @@ export type Database = {
         }
         Relationships: []
       }
+      accessibility_user_behavior: {
+        Row: {
+          context: Json | null
+          difficulty_indicators: Json | null
+          element_type: string | null
+          id: string
+          interaction_type: string
+          timestamp: string
+          user_id: string
+        }
+        Insert: {
+          context?: Json | null
+          difficulty_indicators?: Json | null
+          element_type?: string | null
+          id?: string
+          interaction_type: string
+          timestamp?: string
+          user_id: string
+        }
+        Update: {
+          context?: Json | null
+          difficulty_indicators?: Json | null
+          element_type?: string | null
+          id?: string
+          interaction_type?: string
+          timestamp?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      accommodation_sessions: {
+        Row: {
+          accommodations_applied: Json
+          effectiveness_rating: number | null
+          id: string
+          notes: string | null
+          session_end: string | null
+          session_start: string
+          session_type: string
+          user_id: string
+        }
+        Insert: {
+          accommodations_applied?: Json
+          effectiveness_rating?: number | null
+          id?: string
+          notes?: string | null
+          session_end?: string | null
+          session_start?: string
+          session_type: string
+          user_id: string
+        }
+        Update: {
+          accommodations_applied?: Json
+          effectiveness_rating?: number | null
+          id?: string
+          notes?: string | null
+          session_end?: string | null
+          session_start?: string
+          session_type?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      accommodation_templates: {
+        Row: {
+          accommodation_type: string
+          assistive_technologies: Json | null
+          compliance_standards: string[] | null
+          created_at: string
+          description: string | null
+          extended_time_minutes: number | null
+          id: string
+          implementation_notes: string | null
+          industry: string | null
+          name: string
+          role_type: string | null
+        }
+        Insert: {
+          accommodation_type: string
+          assistive_technologies?: Json | null
+          compliance_standards?: string[] | null
+          created_at?: string
+          description?: string | null
+          extended_time_minutes?: number | null
+          id?: string
+          implementation_notes?: string | null
+          industry?: string | null
+          name: string
+          role_type?: string | null
+        }
+        Update: {
+          accommodation_type?: string
+          assistive_technologies?: Json | null
+          compliance_standards?: string[] | null
+          created_at?: string
+          description?: string | null
+          extended_time_minutes?: number | null
+          id?: string
+          implementation_notes?: string | null
+          industry?: string | null
+          name?: string
+          role_type?: string | null
+        }
+        Relationships: []
+      }
       ai_analysis_results: {
         Row: {
           ai_provider: string
@@ -492,6 +597,105 @@ export type Database = {
         }
         Relationships: []
       }
+      career_paths: {
+        Row: {
+          created_at: string
+          description: string | null
+          difficulty_level: number
+          estimated_duration_months: number | null
+          id: string
+          name: string
+          required_certifications: string[] | null
+          skill_progression: Json
+          starting_position: string | null
+          target_position: string | null
+        }
+        Insert: {
+          created_at?: string
+          description?: string | null
+          difficulty_level?: number
+          estimated_duration_months?: number | null
+          id?: string
+          name: string
+          required_certifications?: string[] | null
+          skill_progression?: Json
+          starting_position?: string | null
+          target_position?: string | null
+        }
+        Update: {
+          created_at?: string
+          description?: string | null
+          difficulty_level?: number
+          estimated_duration_months?: number | null
+          id?: string
+          name?: string
+          required_certifications?: string[] | null
+          skill_progression?: Json
+          starting_position?: string | null
+          target_position?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "career_paths_starting_position_fkey"
+            columns: ["starting_position"]
+            isOneToOne: false
+            referencedRelation: "cybersecurity_taxonomy"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "career_paths_target_position_fkey"
+            columns: ["target_position"]
+            isOneToOne: false
+            referencedRelation: "cybersecurity_taxonomy"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      certification_roadmaps: {
+        Row: {
+          career_impact_score: number | null
+          cost_estimate: number | null
+          created_at: string
+          description: string | null
+          difficulty_level: number
+          estimated_study_hours: number | null
+          exam_format: string | null
+          id: string
+          name: string
+          prerequisites: string[] | null
+          provider: string
+          validity_years: number | null
+        }
+        Insert: {
+          career_impact_score?: number | null
+          cost_estimate?: number | null
+          created_at?: string
+          description?: string | null
+          difficulty_level?: number
+          estimated_study_hours?: number | null
+          exam_format?: string | null
+          id?: string
+          name: string
+          prerequisites?: string[] | null
+          provider: string
+          validity_years?: number | null
+        }
+        Update: {
+          career_impact_score?: number | null
+          cost_estimate?: number | null
+          created_at?: string
+          description?: string | null
+          difficulty_level?: number
+          estimated_study_hours?: number | null
+          exam_format?: string | null
+          id?: string
+          name?: string
+          prerequisites?: string[] | null
+          provider?: string
+          validity_years?: number | null
+        }
+        Relationships: []
+      }
       company_profile_access_log: {
         Row: {
           access_type: string
@@ -662,6 +866,39 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      compliance_reports: {
+        Row: {
+          compliance_score: number | null
+          generated_at: string
+          generated_by: string | null
+          id: string
+          organization_id: string | null
+          recommendations: Json | null
+          report_type: string
+          violations: Json | null
+        }
+        Insert: {
+          compliance_score?: number | null
+          generated_at?: string
+          generated_by?: string | null
+          id?: string
+          organization_id?: string | null
+          recommendations?: Json | null
+          report_type: string
+          violations?: Json | null
+        }
+        Update: {
+          compliance_score?: number | null
+          generated_at?: string
+          generated_by?: string | null
+          id?: string
+          organization_id?: string | null
+          recommendations?: Json | null
+          report_type?: string
+          violations?: Json | null
+        }
+        Relationships: []
       }
       cybersecurity_taxonomy: {
         Row: {
@@ -1274,6 +1511,48 @@ export type Database = {
         }
         Relationships: []
       }
+      learning_paths: {
+        Row: {
+          created_at: string
+          description: string | null
+          difficulty_level: number | null
+          estimated_duration_weeks: number | null
+          id: string
+          learning_modules: Json | null
+          progress_percentage: number | null
+          target_skills: Json | null
+          title: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          description?: string | null
+          difficulty_level?: number | null
+          estimated_duration_weeks?: number | null
+          id?: string
+          learning_modules?: Json | null
+          progress_percentage?: number | null
+          target_skills?: Json | null
+          title: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          description?: string | null
+          difficulty_level?: number | null
+          estimated_duration_weeks?: number | null
+          id?: string
+          learning_modules?: Json | null
+          progress_percentage?: number | null
+          target_skills?: Json | null
+          title?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       matching_analysis: {
         Row: {
           application_id: string
@@ -1324,6 +1603,119 @@ export type Database = {
             columns: ["job_id"]
             isOneToOne: false
             referencedRelation: "jobs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      mentorship_matches: {
+        Row: {
+          completed_at: string | null
+          created_at: string
+          duration_weeks: number | null
+          goals: string | null
+          id: string
+          matching_score: number | null
+          mentee_id: string
+          mentor_id: string
+          started_at: string | null
+          status: string
+        }
+        Insert: {
+          completed_at?: string | null
+          created_at?: string
+          duration_weeks?: number | null
+          goals?: string | null
+          id?: string
+          matching_score?: number | null
+          mentee_id: string
+          mentor_id: string
+          started_at?: string | null
+          status?: string
+        }
+        Update: {
+          completed_at?: string | null
+          created_at?: string
+          duration_weeks?: number | null
+          goals?: string | null
+          id?: string
+          matching_score?: number | null
+          mentee_id?: string
+          mentor_id?: string
+          started_at?: string | null
+          status?: string
+        }
+        Relationships: []
+      }
+      mentorship_profiles: {
+        Row: {
+          availability_hours: number | null
+          bio: string | null
+          created_at: string
+          experience_years: number | null
+          expertise_areas: string[] | null
+          id: string
+          is_mentor: boolean
+          linkedin_url: string | null
+          mentorship_style: string | null
+          user_id: string
+        }
+        Insert: {
+          availability_hours?: number | null
+          bio?: string | null
+          created_at?: string
+          experience_years?: number | null
+          expertise_areas?: string[] | null
+          id?: string
+          is_mentor?: boolean
+          linkedin_url?: string | null
+          mentorship_style?: string | null
+          user_id: string
+        }
+        Update: {
+          availability_hours?: number | null
+          bio?: string | null
+          created_at?: string
+          experience_years?: number | null
+          expertise_areas?: string[] | null
+          id?: string
+          is_mentor?: boolean
+          linkedin_url?: string | null
+          mentorship_style?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
+      nist_framework_mapping: {
+        Row: {
+          created_at: string
+          id: string
+          mapping_strength: number
+          nist_category: string
+          nist_subcategory: string
+          taxonomy_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          mapping_strength?: number
+          nist_category: string
+          nist_subcategory: string
+          taxonomy_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          mapping_strength?: number
+          nist_category?: string
+          nist_subcategory?: string
+          taxonomy_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "nist_framework_mapping_taxonomy_id_fkey"
+            columns: ["taxonomy_id"]
+            isOneToOne: false
+            referencedRelation: "cybersecurity_taxonomy"
             referencedColumns: ["id"]
           },
         ]
@@ -1511,6 +1903,48 @@ export type Database = {
         }
         Relationships: []
       }
+      salary_benchmarks: {
+        Row: {
+          collected_at: string
+          company_size: string | null
+          data_source: string | null
+          experience_level: string
+          id: string
+          industry: string | null
+          location: string
+          max_salary: number | null
+          median_salary: number | null
+          min_salary: number | null
+          position_title: string
+        }
+        Insert: {
+          collected_at?: string
+          company_size?: string | null
+          data_source?: string | null
+          experience_level: string
+          id?: string
+          industry?: string | null
+          location: string
+          max_salary?: number | null
+          median_salary?: number | null
+          min_salary?: number | null
+          position_title: string
+        }
+        Update: {
+          collected_at?: string
+          company_size?: string | null
+          data_source?: string | null
+          experience_level?: string
+          id?: string
+          industry?: string | null
+          location?: string
+          max_salary?: number | null
+          median_salary?: number | null
+          min_salary?: number | null
+          position_title?: string
+        }
+        Relationships: []
+      }
       security_events: {
         Row: {
           created_at: string
@@ -1540,6 +1974,202 @@ export type Database = {
           user_id?: string | null
         }
         Relationships: []
+      }
+      skills_market_data: {
+        Row: {
+          average_salary: number | null
+          collected_at: string
+          data_source: string | null
+          demand_score: number
+          growth_rate: number | null
+          id: string
+          region: string | null
+          skill_name: string
+        }
+        Insert: {
+          average_salary?: number | null
+          collected_at?: string
+          data_source?: string | null
+          demand_score?: number
+          growth_rate?: number | null
+          id?: string
+          region?: string | null
+          skill_name: string
+        }
+        Update: {
+          average_salary?: number | null
+          collected_at?: string
+          data_source?: string | null
+          demand_score?: number
+          growth_rate?: number | null
+          id?: string
+          region?: string | null
+          skill_name?: string
+        }
+        Relationships: []
+      }
+      taxonomy_templates: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          description: string | null
+          id: string
+          is_public: boolean
+          name: string
+          organization_type: string
+          template_data: Json
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          id?: string
+          is_public?: boolean
+          name: string
+          organization_type: string
+          template_data: Json
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          id?: string
+          is_public?: boolean
+          name?: string
+          organization_type?: string
+          template_data?: Json
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      taxonomy_versions: {
+        Row: {
+          change_reason: string | null
+          changes: Json
+          created_at: string
+          created_by: string | null
+          id: string
+          taxonomy_id: string
+          version_number: number
+        }
+        Insert: {
+          change_reason?: string | null
+          changes?: Json
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          taxonomy_id: string
+          version_number: number
+        }
+        Update: {
+          change_reason?: string | null
+          changes?: Json
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          taxonomy_id?: string
+          version_number?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "taxonomy_versions_taxonomy_id_fkey"
+            columns: ["taxonomy_id"]
+            isOneToOne: false
+            referencedRelation: "cybersecurity_taxonomy"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      training_modules: {
+        Row: {
+          category: string
+          content_type: string
+          content_url: string | null
+          created_at: string
+          description: string | null
+          difficulty_level: number | null
+          estimated_duration_minutes: number | null
+          id: string
+          is_active: boolean | null
+          learning_objectives: Json | null
+          prerequisites: Json | null
+          tags: string[] | null
+          title: string
+        }
+        Insert: {
+          category: string
+          content_type: string
+          content_url?: string | null
+          created_at?: string
+          description?: string | null
+          difficulty_level?: number | null
+          estimated_duration_minutes?: number | null
+          id?: string
+          is_active?: boolean | null
+          learning_objectives?: Json | null
+          prerequisites?: Json | null
+          tags?: string[] | null
+          title: string
+        }
+        Update: {
+          category?: string
+          content_type?: string
+          content_url?: string | null
+          created_at?: string
+          description?: string | null
+          difficulty_level?: number | null
+          estimated_duration_minutes?: number | null
+          id?: string
+          is_active?: boolean | null
+          learning_objectives?: Json | null
+          prerequisites?: Json | null
+          tags?: string[] | null
+          title?: string
+        }
+        Relationships: []
+      }
+      user_career_progress: {
+        Row: {
+          career_path_id: string | null
+          completed_certifications: string[] | null
+          current_skills: Json | null
+          estimated_completion_date: string | null
+          id: string
+          last_updated: string
+          progress_percentage: number | null
+          user_id: string
+        }
+        Insert: {
+          career_path_id?: string | null
+          completed_certifications?: string[] | null
+          current_skills?: Json | null
+          estimated_completion_date?: string | null
+          id?: string
+          last_updated?: string
+          progress_percentage?: number | null
+          user_id: string
+        }
+        Update: {
+          career_path_id?: string | null
+          completed_certifications?: string[] | null
+          current_skills?: Json | null
+          estimated_completion_date?: string | null
+          id?: string
+          last_updated?: string
+          progress_percentage?: number | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "user_career_progress_career_path_id_fkey"
+            columns: ["career_path_id"]
+            isOneToOne: false
+            referencedRelation: "career_paths"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       user_integrations: {
         Row: {
@@ -1591,6 +2221,50 @@ export type Database = {
           user_id?: string
         }
         Relationships: []
+      }
+      user_training_progress: {
+        Row: {
+          completed_at: string | null
+          id: string
+          last_accessed: string | null
+          module_id: string
+          progress_percentage: number | null
+          quiz_score: number | null
+          status: string
+          time_spent_minutes: number | null
+          user_id: string
+        }
+        Insert: {
+          completed_at?: string | null
+          id?: string
+          last_accessed?: string | null
+          module_id: string
+          progress_percentage?: number | null
+          quiz_score?: number | null
+          status?: string
+          time_spent_minutes?: number | null
+          user_id: string
+        }
+        Update: {
+          completed_at?: string | null
+          id?: string
+          last_accessed?: string | null
+          module_id?: string
+          progress_percentage?: number | null
+          quiz_score?: number | null
+          status?: string
+          time_spent_minutes?: number | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "user_training_progress_module_id_fkey"
+            columns: ["module_id"]
+            isOneToOne: false
+            referencedRelation: "training_modules"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       voice_agent_interactions: {
         Row: {
