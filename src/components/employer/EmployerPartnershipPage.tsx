@@ -60,24 +60,26 @@ export default function EmployerPartnershipPage() {
 
         <EmployerProofSection />
         <EmployerLeadSection />
+        
+        {/* Continue Conversation Button */}
+        {modalWasClosed && !showOpenAIModal && (
+          <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pb-16">
+            <div className="text-center">
+              <Button 
+                onClick={handleContinueConversation}
+                className="bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg"
+                size="lg"
+              >
+                <MessageCircle className="h-5 w-5 mr-2" />
+                Continue Conversation
+              </Button>
+            </div>
+          </div>
+        )}
 
         {/* Chatbot Modal */}
         {showChatbot && (
           <ContactChatbot onClose={() => setShowChatbot(false)} />
-        )}
-
-        {/* Continue Conversation Button */}
-        {modalWasClosed && !showOpenAIModal && (
-          <div className="fixed bottom-6 right-6 z-50">
-            <Button 
-              onClick={handleContinueConversation}
-              className="bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg"
-              size="lg"
-            >
-              <MessageCircle className="h-5 w-5 mr-2" />
-              Continue Conversation
-            </Button>
-          </div>
         )}
 
         {/* OpenAI Modal */}
