@@ -79,26 +79,65 @@ export default function CybersecurityJobsHub() {
     try {
       setLoading(true);
 
-      // Fetch cybersecurity taxonomy
-      const { data: taxonomy, error: taxonomyError } = await supabase
-        .from('cybersecurity_taxonomy')
-        .select('*')
-        .order('position_title');
+      // Check if user is authenticated
+      const { data: { session } } = await supabase.auth.getSession();
+      
+      if (session?.user) {
+        // Authenticated users get full data
+        const { data: taxonomy, error: taxonomyError } = await supabase
+          .from('cybersecurity_taxonomy')
+          .select('*')
+          .order('position_title');
 
-      if (taxonomyError) throw taxonomyError;
+        if (taxonomyError) throw taxonomyError;
 
-      // Fetch active job listings (cybersecurity focused)
-      const { data: jobs, error: jobsError } = await supabase
-        .from('jobs')
-        .select('*')
-        .eq('status', 'active')
-        .ilike('title', '%security%')
-        .order('created_at', { ascending: false });
+        // Fetch active job listings (cybersecurity focused)
+        const { data: jobs, error: jobsError } = await supabase
+          .from('jobs')
+          .select('*')
+          .eq('status', 'active')
+          .ilike('title', '%security%')
+          .order('created_at', { ascending: false });
 
-      if (jobsError) throw jobsError;
+        if (jobsError) throw jobsError;
 
-      setTaxonomyData(taxonomy || []);
-      setJobListings(jobs || []);
+        setTaxonomyData(taxonomy || []);
+        setJobListings(jobs || []);
+      } else {
+        // Unauthenticated users get limited preview data
+        const { data: taxonomyPreviews, error: taxonomyError } = await supabase.rpc('get_public_taxonomy_previews', {
+          p_limit: 10
+        });
+
+        const { data: jobPreviews, error: jobError } = await supabase.rpc('get_public_job_previews', {
+          p_limit: 5
+        });
+
+        if (taxonomyError) throw taxonomyError;
+        if (jobError) throw jobError;
+
+        // Transform preview data to match expected structure
+        const limitedTaxonomy = (taxonomyPreviews || []).map((item: any) => ({
+          ...item,
+          core_duties: ['Sign in to view full details'],
+          primary_skills: ['Sign in to view skills'],
+          secondary_skills: [],
+          soft_skills: [],
+          certifications: ['Sign in to view certifications'],
+          tools_technologies: []
+        }));
+
+        const limitedJobs = (jobPreviews || []).map((job: any) => ({
+          ...job,
+          description: 'Sign in to view full job description',
+          requirements: ['Sign in to view requirements'],
+          benefits: ['Sign in to view benefits'],
+          salary_range: 'Sign in to view salary'
+        }));
+
+        setTaxonomyData(limitedTaxonomy);
+        setJobListings(limitedJobs);
+      }
     } catch (error) {
       console.error('Error fetching data:', error);
       toast.error('Failed to load cybersecurity data');

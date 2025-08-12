@@ -1770,6 +1770,15 @@ export type Database = {
         }
         Returns: boolean
       }
+      check_public_api_rate_limit: {
+        Args: {
+          p_ip_address: unknown
+          p_endpoint: string
+          p_max_requests?: number
+          p_window_minutes?: number
+        }
+        Returns: boolean
+      }
       check_rate_limit: {
         Args: {
           p_identifier: string
@@ -1862,6 +1871,36 @@ export type Database = {
           benefits: string[]
           created_at: string
           updated_at: string
+        }[]
+      }
+      get_public_integration_showcase: {
+        Args: { p_limit?: number }
+        Returns: {
+          id: string
+          name: string
+          category: string
+          provider_name: string
+          is_featured: boolean
+        }[]
+      }
+      get_public_job_previews: {
+        Args: { p_limit?: number }
+        Returns: {
+          id: string
+          title: string
+          company: string
+          location: string
+          job_type: string
+          created_at: string
+        }[]
+      }
+      get_public_taxonomy_previews: {
+        Args: { p_limit?: number }
+        Returns: {
+          id: string
+          position_title: string
+          category: string
+          experience_level: string
         }[]
       }
       get_user_role: {

@@ -26,46 +26,74 @@ export const useJobs = () => {
     try {
       console.log('Loading active jobs from Supabase...');
 
-      // Force fresh data by disabling cache
-      const { data: jobsData, error: jobsError } = await supabase
-        .from("jobs")
-        .select("*")
-        .eq("status", "active")
-        .order("created_at", { ascending: false });
+      // Check if user is authenticated
+      const { data: { session } } = await supabase.auth.getSession();
+      
+      if (session?.user) {
+        // Authenticated users get full job data
+        const { data: jobsData, error: jobsError } = await supabase
+          .from("jobs")
+          .select("*")
+          .eq("status", "active")
+          .order("created_at", { ascending: false });
 
-      console.log('Jobs query result:', { jobsData, jobsError });
+        console.log('Jobs query result:', { jobsData, jobsError });
 
-      if (jobsError) {
-        console.error('Error loading jobs:', jobsError);
-        throw jobsError;
+        if (jobsError) {
+          console.error('Error loading jobs:', jobsError);
+          throw jobsError;
+        }
+
+        // Get application counts for each job
+        const { data: applicationsData, error: appsError } = await supabase
+          .from("applications")
+          .select("job_id");
+
+        console.log('Applications query result:', { applicationsData, appsError });
+
+        if (appsError) {
+          console.error('Error loading applications:', appsError);
+          // Don't throw, continue without application counts
+        }
+
+        // Count applications per job
+        const applicationCounts = applicationsData?.reduce((acc, app) => {
+          acc[app.job_id] = (acc[app.job_id] || 0) + 1;
+          return acc;
+        }, {} as Record<string, number>) || {};
+
+        // Combine jobs with their application counts
+        const jobsWithCounts = jobsData?.map(job => ({
+          ...job,
+          application_count: applicationCounts[job.id] || 0
+        })) as Job[];
+
+        console.log('Final jobs with application counts:', jobsWithCounts);
+        setJobs(jobsWithCounts || []);
+      } else {
+        // Unauthenticated users get limited job previews
+        const { data: jobPreviews, error: jobsError } = await supabase.rpc('get_public_job_previews', {
+          p_limit: 10
+        });
+
+        if (jobsError) {
+          console.error('Error loading job previews:', jobsError);
+          throw jobsError;
+        }
+
+        // Transform preview data to match expected job structure
+        const previewJobs = (jobPreviews || []).map((job: any) => ({
+          ...job,
+          description: 'Sign in to view full job description and requirements',
+          requirements: ['Sign in to view requirements'],
+          benefits: ['Sign in to view benefits'],
+          salary_range: 'Sign in to view salary',
+          application_count: 0
+        })) as Job[];
+
+        console.log('Job previews for unauthenticated user:', previewJobs);
+        setJobs(previewJobs);
       }
-
-      // Get application counts for each job
-      const { data: applicationsData, error: appsError } = await supabase
-        .from("applications")
-        .select("job_id");
-
-      console.log('Applications query result:', { applicationsData, appsError });
-
-      if (appsError) {
-        console.error('Error loading applications:', appsError);
-        // Don't throw, continue without application counts
-      }
-
-      // Count applications per job
-      const applicationCounts = applicationsData?.reduce((acc, app) => {
-        acc[app.job_id] = (acc[app.job_id] || 0) + 1;
-        return acc;
-      }, {} as Record<string, number>) || {};
-
-      // Combine jobs with their application counts
-      const jobsWithCounts = jobsData?.map(job => ({
-        ...job,
-        application_count: applicationCounts[job.id] || 0
-      })) as Job[];
-
-      console.log('Final jobs with application counts:', jobsWithCounts);
-      setJobs(jobsWithCounts || []);
     } catch (error) {
       console.error("Error in loadJobs:", error);
       toast({

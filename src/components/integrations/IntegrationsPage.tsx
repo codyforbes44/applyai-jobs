@@ -42,31 +42,54 @@ export default function IntegrationsPage() {
 
   const loadData = async () => {
     try {
-      // Load integrations with proper sorting
-      let integrationsQuery = supabase
-        .from('integrations')
-        .select('*');
+      // Check if user is authenticated
+      const { data: { session } } = await supabase.auth.getSession();
+      
+      let integrationsData;
 
-      // Apply sorting
-      switch (sortBy) {
-        case 'name':
-          integrationsQuery = integrationsQuery.order('name');
-          break;
-        case 'rating':
-          integrationsQuery = integrationsQuery.order('rating', { ascending: false, nullsFirst: false });
-          break;
-        case 'newest':
-          integrationsQuery = integrationsQuery.order('created_at', { ascending: false });
-          break;
-        default: // popular
-          integrationsQuery = integrationsQuery
-            .order('is_featured', { ascending: false })
-            .order('install_count', { ascending: false });
+      if (session?.user) {
+        // Authenticated users get full integration data
+        let integrationsQuery = supabase
+          .from('integrations')
+          .select('*');
+
+        // Apply sorting
+        switch (sortBy) {
+          case 'name':
+            integrationsQuery = integrationsQuery.order('name');
+            break;
+          case 'rating':
+            integrationsQuery = integrationsQuery.order('rating', { ascending: false, nullsFirst: false });
+            break;
+          case 'newest':
+            integrationsQuery = integrationsQuery.order('created_at', { ascending: false });
+            break;
+          default: // popular
+            integrationsQuery = integrationsQuery
+              .order('is_featured', { ascending: false })
+              .order('install_count', { ascending: false });
+        }
+
+        const { data, error: integrationsError } = await integrationsQuery;
+        if (integrationsError) throw integrationsError;
+        integrationsData = data;
+      } else {
+        // Unauthenticated users get limited showcase data
+        const { data, error: integrationsError } = await supabase.rpc('get_public_integration_showcase', {
+          p_limit: 6
+        });
+        if (integrationsError) throw integrationsError;
+        
+        // Transform showcase data to match expected structure
+        integrationsData = (data || []).map((item: any) => ({
+          ...item,
+          description: 'Sign in to view full integration details',
+          pricing_model: 'Sign in to view pricing',
+          rating: null,
+          install_count: null,
+          config_schema: null
+        }));
       }
-
-      const { data: integrationsData, error: integrationsError } = await integrationsQuery;
-
-      if (integrationsError) throw integrationsError;
 
       setIntegrations(integrationsData || []);
 
