@@ -79,7 +79,7 @@ Instructions:
               'Content-Type': 'application/json',
             },
             body: JSON.stringify({
-              model: 'gpt-4o-mini',
+              model: 'gpt-4.1-2025-04-14',
               messages: [{ role: 'user', content: prompt }],
               temperature: 0.3,
             }),
@@ -96,7 +96,7 @@ Instructions:
               normalized_content: normalizedContent,
               removed_elements: { [category]: matches },
               normalization_type: category,
-              ai_model_used: 'gpt-4o-mini'
+              ai_model_used: 'gpt-4.1-2025-04-14'
             });
 
             normalizationResults.push({

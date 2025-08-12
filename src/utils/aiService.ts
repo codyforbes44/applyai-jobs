@@ -89,4 +89,32 @@ export class AIService {
       throw new Error('Failed to optimize job description');
     }
   }
+
+  static async normalizeApplicationData(applicationContent: string, applicationId: string): Promise<any> {
+    try {
+      const { data, error } = await supabase.functions.invoke('data-normalization', {
+        body: { applicationContent, applicationId }
+      });
+
+      if (error) throw error;
+      return data;
+    } catch (error) {
+      console.error('Data normalization failed:', error);
+      throw new Error('Failed to normalize application data');
+    }
+  }
+
+  static async runStatisticalMatching(applicationId: string, jobId: string, candidateProfile: any, jobRequirements: any): Promise<any> {
+    try {
+      const { data, error } = await supabase.functions.invoke('statistical-matching', {
+        body: { applicationId, jobId, candidateProfile, jobRequirements }
+      });
+
+      if (error) throw error;
+      return data;
+    } catch (error) {
+      console.error('Statistical matching failed:', error);
+      throw new Error('Failed to run statistical matching');
+    }
+  }
 }

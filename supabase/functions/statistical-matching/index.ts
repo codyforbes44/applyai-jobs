@@ -180,7 +180,7 @@ Focus on leadership, communication, problem-solving, teamwork, and adaptability.
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        model: 'gpt-4o-mini',
+        model: 'gpt-4.1-2025-04-14',
         messages: [{ role: 'user', content: prompt }],
         temperature: 0.3,
       }),

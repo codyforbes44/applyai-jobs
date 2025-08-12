@@ -9,12 +9,13 @@ import {
   Calendar, 
   FileCheck, 
   Cog, 
-  Shield 
+  Shield,
+  Target
 } from "lucide-react";
 
 export default function AdminTabsList() {
   return (
-    <TabsList className="grid w-full grid-cols-4 lg:grid-cols-10 mb-8 bg-accent/30">
+    <TabsList className="grid w-full grid-cols-4 lg:grid-cols-11 mb-8 bg-accent/30">
       <TabsTrigger value="ai-settings" className="flex items-center gap-2 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
         <Settings className="h-4 w-4" />
         <span className="hidden sm:inline">AI Settings</span>
@@ -50,6 +51,10 @@ export default function AdminTabsList() {
       <TabsTrigger value="advanced" className="flex items-center gap-2">
         <Cog className="h-4 w-4" />
         <span className="hidden sm:inline">Advanced</span>
+      </TabsTrigger>
+      <TabsTrigger value="taxonomy" className="flex items-center gap-2">
+        <Target className="h-4 w-4" />
+        <span className="hidden sm:inline">Taxonomy</span>
       </TabsTrigger>
       <TabsTrigger value="security" className="flex items-center gap-2">
         <Shield className="h-4 w-4" />

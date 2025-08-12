@@ -9,6 +9,7 @@ import UserManager from "./UserManager";
 import InterviewManager from "./InterviewManager";
 import { AIAccessManager } from "./AIAccessManager";
 import { SecurityTest } from "./SecurityTest";
+import CybersecurityTaxonomyManager from "./CybersecurityTaxonomyManager";
 
 export default function AdminTabsContent() {
   return (
@@ -47,6 +48,10 @@ export default function AdminTabsContent() {
 
       <TabsContent value="advanced" className="space-y-6">
         <AdvancedAIControls />
+      </TabsContent>
+
+      <TabsContent value="taxonomy" className="space-y-6">
+        <CybersecurityTaxonomyManager />
       </TabsContent>
 
       <TabsContent value="security" className="space-y-6">
