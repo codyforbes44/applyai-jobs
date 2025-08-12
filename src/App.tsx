@@ -32,6 +32,7 @@ const ApplyAIGM = lazy(() => import("./pages/ApplyAIGM"));
 const AIChat = lazy(() => import("./pages/AIChat"));
 const AccessibilityManager = lazy(() => import("./components/accessibility/AccessibilityManager"));
 const CybersecurityJobsHub = lazy(() => import("./components/cybersecurity/CybersecurityJobsHub"));
+const SIGINT = lazy(() => import("./pages/SIGINT"));
 
 const queryClient = new QueryClient();
 
@@ -77,10 +78,11 @@ const App = () => (
               <Route path="/applyai-gm" element={<ApplyAIGM />} />
               <Route path="/ai-chat" element={<AIChat />} />
               <Route path="/accessibility" element={<AccessibilityManager />} />
-              <Route path="/cybersecurity" element={<CybersecurityJobsHub />} />
-              <Route path="/interview-complete" element={<InterviewComplete />} />
-              {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
-              <Route path="*" element={<NotFound />} />
+<Route path="/cybersecurity" element={<CybersecurityJobsHub />} />
+<Route path="/interview-complete" element={<InterviewComplete />} />
+<Route path="/sigint" element={<SIGINT />} />
+{/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
+<Route path="*" element={<NotFound />} />
             </Routes>
           </Suspense>
         </ErrorBoundary>

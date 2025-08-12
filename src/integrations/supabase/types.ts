@@ -1975,6 +1975,255 @@ export type Database = {
         }
         Relationships: []
       }
+      sigint_alerts: {
+        Row: {
+          acknowledged_at: string | null
+          acknowledged_by: string | null
+          created_at: string
+          event_id: string | null
+          id: string
+          level: string
+          message: string
+          rule_id: string | null
+        }
+        Insert: {
+          acknowledged_at?: string | null
+          acknowledged_by?: string | null
+          created_at?: string
+          event_id?: string | null
+          id?: string
+          level?: string
+          message: string
+          rule_id?: string | null
+        }
+        Update: {
+          acknowledged_at?: string | null
+          acknowledged_by?: string | null
+          created_at?: string
+          event_id?: string | null
+          id?: string
+          level?: string
+          message?: string
+          rule_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sigint_alerts_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "sigint_events"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "sigint_alerts_rule_id_fkey"
+            columns: ["rule_id"]
+            isOneToOne: false
+            referencedRelation: "sigint_rules"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      sigint_analysis: {
+        Row: {
+          created_at: string
+          event_id: string | null
+          findings: Json
+          id: string
+          risk_score: number | null
+          status: string
+          summary: string | null
+        }
+        Insert: {
+          created_at?: string
+          event_id?: string | null
+          findings?: Json
+          id?: string
+          risk_score?: number | null
+          status?: string
+          summary?: string | null
+        }
+        Update: {
+          created_at?: string
+          event_id?: string | null
+          findings?: Json
+          id?: string
+          risk_score?: number | null
+          status?: string
+          summary?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sigint_analysis_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "sigint_events"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      sigint_entities: {
+        Row: {
+          confidence: number | null
+          created_at: string
+          entity_type: string
+          entity_value: string
+          event_id: string
+          id: string
+          metadata: Json
+        }
+        Insert: {
+          confidence?: number | null
+          created_at?: string
+          entity_type: string
+          entity_value: string
+          event_id: string
+          id?: string
+          metadata?: Json
+        }
+        Update: {
+          confidence?: number | null
+          created_at?: string
+          entity_type?: string
+          entity_value?: string
+          event_id?: string
+          id?: string
+          metadata?: Json
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sigint_entities_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "sigint_events"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      sigint_events: {
+        Row: {
+          captured_at: string
+          category: string | null
+          created_at: string
+          created_by: string | null
+          entities: Json
+          id: string
+          normalized: string | null
+          raw_payload: Json
+          severity: string
+          source_id: string | null
+          tags: string[] | null
+          updated_at: string
+        }
+        Insert: {
+          captured_at?: string
+          category?: string | null
+          created_at?: string
+          created_by?: string | null
+          entities?: Json
+          id?: string
+          normalized?: string | null
+          raw_payload?: Json
+          severity?: string
+          source_id?: string | null
+          tags?: string[] | null
+          updated_at?: string
+        }
+        Update: {
+          captured_at?: string
+          category?: string | null
+          created_at?: string
+          created_by?: string | null
+          entities?: Json
+          id?: string
+          normalized?: string | null
+          raw_payload?: Json
+          severity?: string
+          source_id?: string | null
+          tags?: string[] | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sigint_events_source_id_fkey"
+            columns: ["source_id"]
+            isOneToOne: false
+            referencedRelation: "sigint_sources"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      sigint_rules: {
+        Row: {
+          created_at: string
+          created_by: string
+          description: string | null
+          id: string
+          is_active: boolean
+          name: string
+          pattern: Json
+          severity: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          created_by: string
+          description?: string | null
+          id?: string
+          is_active?: boolean
+          name: string
+          pattern?: Json
+          severity?: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string
+          description?: string | null
+          id?: string
+          is_active?: boolean
+          name?: string
+          pattern?: Json
+          severity?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      sigint_sources: {
+        Row: {
+          created_at: string
+          created_by: string
+          description: string | null
+          id: string
+          is_active: boolean
+          name: string
+          settings: Json
+          source_type: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          created_by: string
+          description?: string | null
+          id?: string
+          is_active?: boolean
+          name: string
+          settings?: Json
+          source_type: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string
+          description?: string | null
+          id?: string
+          is_active?: boolean
+          name?: string
+          settings?: Json
+          source_type?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       skills_market_data: {
         Row: {
           average_salary: number | null
