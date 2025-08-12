@@ -10,7 +10,6 @@ interface PublicNavigationProps {
 const publicNavigation = [
   { name: "Home", href: "/", icon: Home },
   { name: "Jobs", href: "/jobs", icon: FileText },
-  { name: "Chat Search", href: "/ai-chat", icon: MessageCircle },
   { name: "Cybersecurity", href: "/cybersecurity", icon: Shield },
   { name: "Accessibility", href: "/accessibility", icon: Users },
   { name: "Employment Partners", href: "/employer-partnership", icon: Building2 },
