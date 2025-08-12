@@ -72,13 +72,10 @@ export const OpenAIEmployerModal = ({ isOpen, onClose }: OpenAIEmployerModalProp
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent className="max-w-md h-[600px] flex flex-col">
-        <DialogHeader className="flex flex-row items-center justify-between">
+        <DialogHeader>
           <DialogTitle className="text-lg font-semibold">
             Employer Partnership Chat
           </DialogTitle>
-          <Button variant="ghost" size="sm" onClick={onClose}>
-            <X className="h-4 w-4" />
-          </Button>
         </DialogHeader>
         
         <ScrollArea className="flex-1 pr-4">
