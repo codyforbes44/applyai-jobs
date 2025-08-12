@@ -7,6 +7,8 @@ import { X, Send, Bot, User, Loader2 } from "lucide-react";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { toast } from "sonner";
 import { useIsMobile } from "@/hooks/use-mobile";
+import { supabase } from "@/integrations/supabase/client";
+import { useAnonymousUser } from "@/hooks/useAnonymousUser";
 
 interface Message {
   id: string;
@@ -21,6 +23,7 @@ interface ContactChatbotProps {
 
 export const ContactChatbot = ({ onClose }: ContactChatbotProps) => {
   const isMobile = useIsMobile();
+  const { anonymousUser } = useAnonymousUser();
   const [messages, setMessages] = useState<Message[]>([
     {
       id: '1',
@@ -36,7 +39,31 @@ export const ContactChatbot = ({ onClose }: ContactChatbotProps) => {
     company: "",
     email: ""
   });
+  const [sessionId] = useState(() => `partnership_chat_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`);
   const messagesEndRef = useRef<HTMLDivElement>(null);
+
+  // Store chat response function
+  const storeChatResponse = async (userMessage: string, aiResponse?: string, messageType: 'user' | 'ai' = 'user') => {
+    try {
+      await supabase.functions.invoke('store-partnership-chat', {
+        body: {
+          sessionId,
+          userMessage,
+          aiResponse,
+          messageType,
+          userContext: {
+            contactInfo,
+            timestamp: new Date().toISOString(),
+            userAgent: navigator.userAgent,
+          },
+          anonymousUserId: anonymousUser?.id,
+        }
+      });
+    } catch (error) {
+      console.error('Error storing chat response:', error);
+      // Don't show error to user, just log it
+    }
+  };
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -50,6 +77,7 @@ export const ContactChatbot = ({ onClose }: ContactChatbotProps) => {
       timestamp: new Date()
     };
     setMessages(prev => [...prev, newMessage]);
+    return newMessage;
   };
 
   // Security: Input sanitization and validation
@@ -218,18 +246,25 @@ Our partnership team will reach out within 24 hours to discuss how Apply AI can 
     // Add user message (using sanitized version)
     addMessage('user', userMessage);
 
+    // Store user message
+    await storeChatResponse(userMessage, undefined, 'user');
+
     try {
       // Simulate API call with our conversation logic
       const response = await generateResponse(userMessage);
       
       // Add assistant response after a short delay
-      setTimeout(() => {
+      setTimeout(async () => {
         addMessage('assistant', response);
+        // Store AI response
+        await storeChatResponse(userMessage, response, 'ai');
         setIsLoading(false);
       }, 1000);
     } catch (error) {
       console.error('Error generating response:', error);
-      addMessage('assistant', "I apologize, but I'm having trouble right now. Please try again or contact us directly at partnerships@aiapply.com");
+      const errorResponse = "I apologize, but I'm having trouble right now. Please try again or contact us directly at partnerships@aiapply.com";
+      addMessage('assistant', errorResponse);
+      await storeChatResponse(userMessage, errorResponse, 'ai');
       setIsLoading(false);
     }
   };

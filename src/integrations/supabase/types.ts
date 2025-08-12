@@ -316,6 +316,95 @@ export type Database = {
         }
         Relationships: []
       }
+      anonymous_profiles: {
+        Row: {
+          anonymous_user_id: string | null
+          applied_jobs: string[] | null
+          bio: string | null
+          created_at: string
+          experience_level: string | null
+          id: string
+          interaction_count: number | null
+          job_searches: string[] | null
+          preferred_location: string | null
+          role_preferences: string[] | null
+          skills: string[] | null
+          updated_at: string
+          viewed_jobs: string[] | null
+        }
+        Insert: {
+          anonymous_user_id?: string | null
+          applied_jobs?: string[] | null
+          bio?: string | null
+          created_at?: string
+          experience_level?: string | null
+          id?: string
+          interaction_count?: number | null
+          job_searches?: string[] | null
+          preferred_location?: string | null
+          role_preferences?: string[] | null
+          skills?: string[] | null
+          updated_at?: string
+          viewed_jobs?: string[] | null
+        }
+        Update: {
+          anonymous_user_id?: string | null
+          applied_jobs?: string[] | null
+          bio?: string | null
+          created_at?: string
+          experience_level?: string | null
+          id?: string
+          interaction_count?: number | null
+          job_searches?: string[] | null
+          preferred_location?: string | null
+          role_preferences?: string[] | null
+          skills?: string[] | null
+          updated_at?: string
+          viewed_jobs?: string[] | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "anonymous_profiles_anonymous_user_id_fkey"
+            columns: ["anonymous_user_id"]
+            isOneToOne: false
+            referencedRelation: "anonymous_users"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      anonymous_users: {
+        Row: {
+          browser_fingerprint: string | null
+          created_at: string
+          id: string
+          ip_address: unknown | null
+          last_activity: string | null
+          session_id: string | null
+          updated_at: string
+          user_agent: string | null
+        }
+        Insert: {
+          browser_fingerprint?: string | null
+          created_at?: string
+          id?: string
+          ip_address?: unknown | null
+          last_activity?: string | null
+          session_id?: string | null
+          updated_at?: string
+          user_agent?: string | null
+        }
+        Update: {
+          browser_fingerprint?: string | null
+          created_at?: string
+          id?: string
+          ip_address?: unknown | null
+          last_activity?: string | null
+          session_id?: string | null
+          updated_at?: string
+          user_agent?: string | null
+        }
+        Relationships: []
+      }
       api_access_logs: {
         Row: {
           api_key_id: string | null
@@ -596,6 +685,83 @@ export type Database = {
           last_attempt?: string
         }
         Relationships: []
+      }
+      candidate_interaction_history: {
+        Row: {
+          ai_response: string | null
+          anonymous_user_id: string | null
+          created_at: string
+          duration_seconds: number | null
+          engagement_score: number | null
+          extracted_entities: Json | null
+          id: string
+          interaction_category: string
+          interaction_outcome: string | null
+          interaction_payload: Json
+          interaction_sequence: number
+          interaction_subcategory: string | null
+          ip_address: unknown | null
+          session_id: string | null
+          source_page: string | null
+          target_entity_id: string | null
+          target_entity_type: string | null
+          user_agent: string | null
+          user_id: string | null
+          user_input: string | null
+        }
+        Insert: {
+          ai_response?: string | null
+          anonymous_user_id?: string | null
+          created_at?: string
+          duration_seconds?: number | null
+          engagement_score?: number | null
+          extracted_entities?: Json | null
+          id?: string
+          interaction_category: string
+          interaction_outcome?: string | null
+          interaction_payload?: Json
+          interaction_sequence?: number
+          interaction_subcategory?: string | null
+          ip_address?: unknown | null
+          session_id?: string | null
+          source_page?: string | null
+          target_entity_id?: string | null
+          target_entity_type?: string | null
+          user_agent?: string | null
+          user_id?: string | null
+          user_input?: string | null
+        }
+        Update: {
+          ai_response?: string | null
+          anonymous_user_id?: string | null
+          created_at?: string
+          duration_seconds?: number | null
+          engagement_score?: number | null
+          extracted_entities?: Json | null
+          id?: string
+          interaction_category?: string
+          interaction_outcome?: string | null
+          interaction_payload?: Json
+          interaction_sequence?: number
+          interaction_subcategory?: string | null
+          ip_address?: unknown | null
+          session_id?: string | null
+          source_page?: string | null
+          target_entity_id?: string | null
+          target_entity_type?: string | null
+          user_agent?: string | null
+          user_id?: string | null
+          user_input?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "candidate_interaction_history_anonymous_user_id_fkey"
+            columns: ["anonymous_user_id"]
+            isOneToOne: false
+            referencedRelation: "anonymous_users"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       career_paths: {
         Row: {
@@ -899,6 +1065,71 @@ export type Database = {
           violations?: Json | null
         }
         Relationships: []
+      }
+      conversation_transcripts: {
+        Row: {
+          agent_id: string | null
+          agent_type: string
+          anonymous_user_id: string | null
+          conversation_id: string
+          created_at: string
+          full_transcript: Json
+          id: string
+          job_interests: string[] | null
+          message_count: number | null
+          sentiment_analysis: Json | null
+          skills_mentioned: string[] | null
+          summary: string | null
+          topics_discussed: string[] | null
+          total_duration_seconds: number | null
+          updated_at: string
+          user_id: string | null
+        }
+        Insert: {
+          agent_id?: string | null
+          agent_type?: string
+          anonymous_user_id?: string | null
+          conversation_id: string
+          created_at?: string
+          full_transcript?: Json
+          id?: string
+          job_interests?: string[] | null
+          message_count?: number | null
+          sentiment_analysis?: Json | null
+          skills_mentioned?: string[] | null
+          summary?: string | null
+          topics_discussed?: string[] | null
+          total_duration_seconds?: number | null
+          updated_at?: string
+          user_id?: string | null
+        }
+        Update: {
+          agent_id?: string | null
+          agent_type?: string
+          anonymous_user_id?: string | null
+          conversation_id?: string
+          created_at?: string
+          full_transcript?: Json
+          id?: string
+          job_interests?: string[] | null
+          message_count?: number | null
+          sentiment_analysis?: Json | null
+          skills_mentioned?: string[] | null
+          summary?: string | null
+          topics_discussed?: string[] | null
+          total_duration_seconds?: number | null
+          updated_at?: string
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "conversation_transcripts_anonymous_user_id_fkey"
+            columns: ["anonymous_user_id"]
+            isOneToOne: false
+            referencedRelation: "anonymous_users"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       cybersecurity_taxonomy: {
         Row: {
@@ -1720,6 +1951,62 @@ export type Database = {
           },
         ]
       }
+      partnership_chat_responses: {
+        Row: {
+          ai_response: string | null
+          anonymous_user_id: string | null
+          created_at: string
+          id: string
+          ip_address: unknown | null
+          message_type: string
+          session_id: string
+          timestamp: string
+          updated_at: string
+          user_agent: string | null
+          user_context: Json | null
+          user_id: string | null
+          user_message: string
+        }
+        Insert: {
+          ai_response?: string | null
+          anonymous_user_id?: string | null
+          created_at?: string
+          id?: string
+          ip_address?: unknown | null
+          message_type?: string
+          session_id: string
+          timestamp?: string
+          updated_at?: string
+          user_agent?: string | null
+          user_context?: Json | null
+          user_id?: string | null
+          user_message: string
+        }
+        Update: {
+          ai_response?: string | null
+          anonymous_user_id?: string | null
+          created_at?: string
+          id?: string
+          ip_address?: unknown | null
+          message_type?: string
+          session_id?: string
+          timestamp?: string
+          updated_at?: string
+          user_agent?: string | null
+          user_context?: Json | null
+          user_id?: string | null
+          user_message?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "partnership_chat_responses_anonymous_user_id_fkey"
+            columns: ["anonymous_user_id"]
+            isOneToOne: false
+            referencedRelation: "anonymous_users"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           availability_date: string | null
@@ -2447,6 +2734,53 @@ export type Database = {
         }
         Relationships: []
       }
+      user_interactions: {
+        Row: {
+          anonymous_user_id: string | null
+          created_at: string
+          id: string
+          interaction_data: Json | null
+          interaction_type: string
+          ip_address: unknown | null
+          page_url: string | null
+          session_duration: number | null
+          user_agent: string | null
+          user_id: string | null
+        }
+        Insert: {
+          anonymous_user_id?: string | null
+          created_at?: string
+          id?: string
+          interaction_data?: Json | null
+          interaction_type: string
+          ip_address?: unknown | null
+          page_url?: string | null
+          session_duration?: number | null
+          user_agent?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          anonymous_user_id?: string | null
+          created_at?: string
+          id?: string
+          interaction_data?: Json | null
+          interaction_type?: string
+          ip_address?: unknown | null
+          page_url?: string | null
+          session_duration?: number | null
+          user_agent?: string | null
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "user_interactions_anonymous_user_id_fkey"
+            columns: ["anonymous_user_id"]
+            isOneToOne: false
+            referencedRelation: "anonymous_users"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       user_roles: {
         Row: {
           created_at: string
@@ -2625,7 +2959,54 @@ export type Database = {
       }
     }
     Views: {
-      [_ in never]: never
+      company_profiles_public: {
+        Row: {
+          benefits: string[] | null
+          company_name: string | null
+          company_size: string | null
+          created_at: string | null
+          culture_description: string | null
+          description: string | null
+          founded_year: number | null
+          id: string | null
+          industry: string | null
+          location: string | null
+          logo_url: string | null
+          updated_at: string | null
+          website: string | null
+        }
+        Insert: {
+          benefits?: string[] | null
+          company_name?: string | null
+          company_size?: string | null
+          created_at?: string | null
+          culture_description?: string | null
+          description?: string | null
+          founded_year?: number | null
+          id?: string | null
+          industry?: string | null
+          location?: string | null
+          logo_url?: string | null
+          updated_at?: string | null
+          website?: string | null
+        }
+        Update: {
+          benefits?: string[] | null
+          company_name?: string | null
+          company_size?: string | null
+          created_at?: string | null
+          culture_description?: string | null
+          description?: string | null
+          founded_year?: number | null
+          id?: string | null
+          industry?: string | null
+          location?: string | null
+          logo_url?: string | null
+          updated_at?: string | null
+          website?: string | null
+        }
+        Relationships: []
+      }
     }
     Functions: {
       assign_user_role: {
@@ -2779,7 +3160,9 @@ export type Database = {
         }[]
       }
       get_public_company_profiles_secure: {
-        Args: { p_limit?: number; p_offset?: number }
+        Args:
+          | { p_limit?: number; p_offset?: number }
+          | { p_limit?: number; p_offset?: number; p_ip_address?: unknown }
         Returns: {
           id: string
           company_name: string
@@ -2863,7 +3246,7 @@ export type Database = {
       }
     }
     Enums: {
-      app_role: "admin" | "hr" | "candidate" | "employer"
+      app_role: "admin" | "hr" | "candidate" | "employer" | "unauthorized"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -2991,7 +3374,7 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
-      app_role: ["admin", "hr", "candidate", "employer"],
+      app_role: ["admin", "hr", "candidate", "employer", "unauthorized"],
     },
   },
 } as const

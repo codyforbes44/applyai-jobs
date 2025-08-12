@@ -13,6 +13,7 @@ import AccessibilityManager from "../accessibility/AccessibilityManager";
 import CybersecurityJobsHub from "../cybersecurity/CybersecurityJobsHub";
 import AdminContentHeader from "./AdminContentHeader";
 import SIGINTManager from "./SIGINTManager";
+import PartnershipChatManager from "./PartnershipChatManager";
 import { 
   Settings, 
   Key, 
@@ -26,7 +27,8 @@ import {
   Shield, 
   Target, 
   Accessibility, 
-  Lock 
+  Lock,
+  MessageCircle 
 } from "lucide-react";
 
 const sectionConfig = {
@@ -99,6 +101,11 @@ const sectionConfig = {
     title: "Cybersecurity Hub",
     description: "Specialized tools and features for cybersecurity roles",
     icon: Lock
+  },
+  "partnership-chat": {
+    title: "Partnership Chat Responses",
+    description: "View and manage partnership team chat conversations",
+    icon: MessageCircle
   }
 };
 
@@ -147,6 +154,8 @@ export default function AdminContentRenderer({ activeTab }: AdminContentRenderer
         return <AccessibilityManager />;
       case "cybersecurity":
         return <CybersecurityJobsHub />;
+      case "partnership-chat":
+        return <PartnershipChatManager />;
       default:
         return <AISettingsManager />;
     }
