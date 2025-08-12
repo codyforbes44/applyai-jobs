@@ -139,18 +139,8 @@ export const useDemo = () => {
     }
 
     try {
-      // Request microphone permission with enhanced error handling
-      try {
-        await navigator.mediaDevices.getUserMedia({ audio: true });
-      } catch (micError) {
-        console.error('Microphone access denied:', micError);
-        toast({
-          title: "Microphone Access Required",
-          description: "Please allow microphone access to start the demo. Check your browser settings and try again.",
-          variant: "destructive"
-        });
-        return;
-      }
+      // For text-based ElevenLabs agents, we don't need microphone access
+      console.log('Starting text-based ElevenLabs agent - no microphone needed');
       
       
       console.log('Starting demo with specific ElevenLabs agent:', 'agent_2001k2em8dc4e0kbezxmffs7eygt');
@@ -175,21 +165,17 @@ Start by welcoming them to the demo and briefly explaining what they'll experien
 
       // Start conversation with specific ElevenLabs agent
       try {
+        console.log('Connecting to ElevenLabs agent:', "agent_2001k2em8dc4e0kbezxmffs7eygt");
+        
         const conversationId = await conversation.startSession({
-          agentId: "agent_2001k2em8dc4e0kbezxmffs7eygt",
-          overrides: {
-            agent: {
-              prompt: {
-                prompt: demoPrompt
-              },
-              firstMessage: `Welcome to our AI Interview Demo! I'm here to give you a quick preview of how our AI conducts interviews for the ${demoJobData.title} position at ${demoJobData.company}. 
-
-This demo will show you our conversational AI in action - you can ask me about the role, and I'll ask you a sample question to demonstrate our interview process. Ready to experience the future of hiring?`
-            }
-          }
+          agentId: "agent_2001k2em8dc4e0kbezxmffs7eygt"
         });
         
+        console.log('✅ ElevenLabs conversation started with ID:', conversationId);
         setActiveDemo(conversationId);
+        
+        // The agent should send its first message automatically based on its ElevenLabs configuration
+        
       } catch (sessionError) {
         console.error('Session start failed:', sessionError);
         toast({
@@ -215,18 +201,53 @@ This demo will show you our conversational AI in action - you can ask me about t
     setDemoMessages([]);
   };
 
-  const sendMessage = (message: string) => {
-    if (activeDemo && conversation) {
-      // Add user message to local state immediately
+  const sendMessage = async (message: string) => {
+    if (!activeDemo) {
+      console.warn('Cannot send message: no active demo session');
+      return;
+    }
+
+    try {
+      console.log('Sending text message to ElevenLabs agent:', message);
+      
+      // Add user message to local state immediately for better UX
       setDemoMessages(prev => [...prev, {
         type: 'user',
         content: message,
         timestamp: Date.now()
       }]);
       
-      // Send message to ElevenLabs - for text-based agents
-      console.log('Sending text message to ElevenLabs:', message);
-      // ElevenLabs text chat agents typically receive messages through their conversation API
+      // Send message to ElevenLabs text-based agent via our edge function
+      const { data, error } = await supabase.functions.invoke('elevenlabs-text-chat', {
+        body: {
+          agentId: "agent_2001k2em8dc4e0kbezxmffs7eygt",
+          message: message,
+          conversationId: activeDemo
+        }
+      });
+
+      if (error) {
+        throw new Error(error.message || 'Failed to send message to ElevenLabs');
+      }
+
+      console.log('✅ Message sent to ElevenLabs, response:', data);
+      
+      // Add AI response to messages if we get one
+      if (data?.response?.message) {
+        setDemoMessages(prev => [...prev, {
+          type: 'assistant',
+          content: data.response.message,
+          timestamp: Date.now()
+        }]);
+      }
+      
+    } catch (error) {
+      console.error('Error sending message:', error);
+      toast({
+        title: "Message Error",
+        description: "Failed to send message to ElevenLabs agent. Please try again.",
+        variant: "destructive"
+      });
     }
   };
 
