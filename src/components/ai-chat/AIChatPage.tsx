@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import Layout from "@/components/Layout";
+import { SEO } from "@/components/SEO";
 import { useDemo } from "@/hooks/useDemo";
 import AIChatInterface from "./AIChatInterface";
 import AIChatEmbedded from "./AIChatEmbedded";
@@ -57,7 +58,18 @@ export default function AIChatPage() {
   // Full layout for non-embedded usage
   return (
     <Layout>
-      <div className="min-h-screen bg-gradient-to-br from-background via-background to-muted/20">
+      <SEO 
+        title="AI Chat - AI Apply" 
+        description="Experience our AI-powered conversation assistant. Start a voice conversation to see how our advanced AI interview technology works in real-time." 
+        structuredData={{
+          '@type': 'WebPage',
+          name: 'AI Chat - AI Apply',
+          description: 'AI-powered conversation assistant for interviews and job matching',
+          url: typeof window !== 'undefined' ? `${window.location.origin}/ai-chat` : 'https://ai-apply.example/ai-chat'
+        }}
+      />
+      
+      <main className="min-h-screen bg-gradient-to-br from-background via-background to-muted/20">
         <div className="container mx-auto px-4 py-8">
           <AIChatHeader />
 
@@ -81,7 +93,7 @@ export default function AIChatPage() {
             <AIChatInfoPanel demoJobData={demoJobData} />
           </div>
         </div>
-      </div>
+      </main>
     </Layout>
   );
 }
