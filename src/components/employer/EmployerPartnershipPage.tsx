@@ -13,10 +13,13 @@ import { MobileEmployerFeaturesSection } from "./MobileEmployerFeaturesSection";
 import { VoiceSearchWidget } from "@/components/VoiceSearchWidget";
 import { SEO } from "@/components/SEO";
 import { OpenAIEmployerModal } from "./OpenAIEmployerModal";
+import { Button } from "@/components/ui/button";
+import { MessageCircle } from "lucide-react";
 
 export default function EmployerPartnershipPage() {
   const [showChatbot, setShowChatbot] = useState(false);
   const [showOpenAIModal, setShowOpenAIModal] = useState(false);
+  const [modalWasClosed, setModalWasClosed] = useState(false);
   const isMobile = useIsMobile();
 
   // Auto-open OpenAI modal on page load
@@ -27,6 +30,15 @@ export default function EmployerPartnershipPage() {
 
     return () => clearTimeout(timer);
   }, []);
+
+  const handleModalClose = () => {
+    setShowOpenAIModal(false);
+    setModalWasClosed(true);
+  };
+
+  const handleContinueConversation = () => {
+    setShowOpenAIModal(true);
+  };
 
   return (
     <Layout>
@@ -54,10 +66,24 @@ export default function EmployerPartnershipPage() {
           <ContactChatbot onClose={() => setShowChatbot(false)} />
         )}
 
+        {/* Continue Conversation Button */}
+        {modalWasClosed && !showOpenAIModal && (
+          <div className="fixed bottom-6 right-6 z-50">
+            <Button 
+              onClick={handleContinueConversation}
+              className="bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg"
+              size="lg"
+            >
+              <MessageCircle className="h-5 w-5 mr-2" />
+              Continue Conversation
+            </Button>
+          </div>
+        )}
+
         {/* OpenAI Modal */}
         <OpenAIEmployerModal 
           isOpen={showOpenAIModal} 
-          onClose={() => setShowOpenAIModal(false)} 
+          onClose={handleModalClose} 
         />
         
         <VoiceSearchWidget position="bottom-right" />
