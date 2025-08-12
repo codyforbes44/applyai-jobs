@@ -42,21 +42,11 @@ export default function EmployerFeaturesSection({ onStartChat }: EmployerFeature
           <div className="relative">
             <Card className="p-8 bg-gradient-to-br from-primary/5 to-accent/10 border-primary/20">
               <CardHeader className="text-center pb-6">
-                <CardTitle className="text-2xl">Ready to Get Started?</CardTitle>
+                <CardTitle className="text-2xl">Partnership Benefits</CardTitle>
                 <CardDescription className="text-lg">
-                  Let's discuss how AI Apply can transform your hiring process
+                  Exclusive features and services to streamline your hiring process
                 </CardDescription>
               </CardHeader>
-              <CardContent className="text-center">
-                <Button 
-                  size="lg" 
-                  onClick={onStartChat}
-                  className="w-full bg-gradient-to-r from-primary to-primary-hover hover:from-primary-hover hover:to-primary"
-                >
-                  <MessageSquare className="h-5 w-5 mr-2" />
-                  Chat with Our Partnership Team
-                </Button>
-              </CardContent>
             </Card>
           </div>
         </div>

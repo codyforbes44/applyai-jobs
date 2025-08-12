@@ -40,21 +40,11 @@ export const MobileEmployerFeaturesSection = ({ onStartChat }: MobileEmployerFea
         
         <Card className="p-6 bg-gradient-to-br from-primary/5 to-accent/10 border-primary/20">
           <CardHeader className="text-center pb-4">
-            <CardTitle className="text-xl">Ready to Get Started?</CardTitle>
+            <CardTitle className="text-xl">Partnership Benefits</CardTitle>
             <CardDescription className="text-base">
-              Let's discuss how Apply AI can transform your hiring process
+              Exclusive features and services to streamline your hiring process
             </CardDescription>
           </CardHeader>
-          <CardContent className="text-center">
-            <Button 
-              size="lg" 
-              onClick={onStartChat}
-              className="w-full bg-gradient-to-r from-primary to-primary-hover hover:from-primary-hover hover:to-primary"
-            >
-              <MessageSquare className="h-5 w-5 mr-2" />
-              Chat with Our Partnership Team
-            </Button>
-          </CardContent>
         </Card>
       </div>
     </section>
