@@ -22,27 +22,16 @@ export const HeroSection = () => {
       <div className="absolute inset-0 bg-grid-pattern opacity-5"></div>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
         <div className="text-center mb-12">
-          <Badge variant="outline" className="mb-6 px-4 py-2 text-sm font-medium">
-            <Sparkles className="h-4 w-4 mr-2" />
-            Powered by Advanced AI Technology
-          </Badge>
           <h1 className="text-4xl sm:text-5xl md:text-6xl font-bold text-foreground mb-6 leading-tight">
             The Future of Hiring is
             <span className="bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent block">
               AI-Powered by Apply AI
             </span>
           </h1>
-          <p className="text-xl text-muted-foreground max-w-3xl mx-auto mb-4">
+          <p className="text-xl text-muted-foreground max-w-3xl mx-auto mb-8">
             Experience instant AI interviews with voice technology, real-time analysis, and bias-free evaluation. 
             Skip traditional applications and connect directly with opportunities.
           </p>
-          <div className="bg-accent/20 rounded-lg p-4 max-w-2xl mx-auto mb-8">
-            <p className="text-sm text-muted-foreground">
-              <strong>How it works:</strong> When you apply to a job listed on Apply AI, job details are automatically provided to our recruiting agent. 
-              Choose "search by voice" to be instantly matched with relevant available positions based on your conversation.
-            </p>
-          </div>
-          
         </div>
 
         {/* Enhanced Search Bar */}
@@ -99,6 +88,14 @@ export const HeroSection = () => {
               </div>
             </CardContent>
           </Card>
+          
+          {/* How it works section */}
+          <div className="bg-accent/20 rounded-lg p-4 max-w-2xl mx-auto mt-6">
+            <p className="text-sm text-muted-foreground">
+              <strong>How it works:</strong> When you apply to a job listed on Apply AI, job details are automatically provided to our recruiting agent. 
+              Choose "search by voice" to be instantly matched with relevant available positions based on your conversation.
+            </p>
+          </div>
         </div>
       </div>
     </section>
