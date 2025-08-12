@@ -88,6 +88,7 @@ const adminSections = [
     icon: Shield,
     items: [
       { id: "security", title: "Security Testing", icon: Shield, description: "Run security scans and tests" },
+      { id: "sigint", title: "SIGINT", icon: Shield, description: "Signals collection & analysis" },
     ]
   }
 ];

@@ -12,6 +12,7 @@ import CybersecurityTaxonomyManager from "./CybersecurityTaxonomyManager";
 import AccessibilityManager from "../accessibility/AccessibilityManager";
 import CybersecurityJobsHub from "../cybersecurity/CybersecurityJobsHub";
 import AdminContentHeader from "./AdminContentHeader";
+import SIGINTManager from "./SIGINTManager";
 import { 
   Settings, 
   Key, 
@@ -84,6 +85,11 @@ const sectionConfig = {
     description: "Run security scans and vulnerability assessments",
     icon: Shield
   },
+  "sigint": {
+    title: "SIGINT",
+    description: "Signals collection and analysis",
+    icon: Shield
+  },
   "accessibility": {
     title: "Accessibility Management",
     description: "Configure accessibility features and compliance tools",
@@ -135,6 +141,8 @@ export default function AdminContentRenderer({ activeTab }: AdminContentRenderer
         return <CybersecurityTaxonomyManager />;
       case "security":
         return <SecurityTest />;
+      case "sigint":
+        return <SIGINTManager />;
       case "accessibility":
         return <AccessibilityManager />;
       case "cybersecurity":

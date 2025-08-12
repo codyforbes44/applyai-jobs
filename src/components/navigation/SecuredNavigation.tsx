@@ -46,10 +46,7 @@ const navigationSections = {
     { name: "AIApply ∴ AI", href: "/applyai-gm", icon: Shield, description: "Sovereign Reality Engine AI" },
   ],
   admin: [
-    { name: "Admin Panel", href: "/admin", icon: Settings, roles: ["admin", "hr"] as AppRole[], description: "System administration" },
-    { name: "User Management", href: "/admin?tab=users", icon: Users, roles: ["admin"] as AppRole[], description: "Manage user accounts" },
-    { name: "Analytics", href: "/admin?tab=analytics", icon: BarChart3, roles: ["admin", "hr"] as AppRole[], description: "View platform analytics" },
-    { name: "SIGINT", href: "/sigint", icon: Shield, roles: ["admin", "hr"] as AppRole[], description: "Signals collection & analysis" },
+    
   ],
   account: [
     { name: "Profile", href: "/profile", icon: User, description: "Personal information and settings" },
