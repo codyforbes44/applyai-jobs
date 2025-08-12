@@ -32,7 +32,6 @@ export default function RefactoredEmployerPartnershipPage() {
       <div className="min-h-screen">
         <EmployerHeroSectionResponsive onStartChat={handleStartChat} />
         <EmployerBenefitsSectionResponsive />
-        <EmployerFeaturesSectionResponsive onStartChat={handleStartChat} />
         <EmployerProofSection />
         <EmployerLeadSection />
         
