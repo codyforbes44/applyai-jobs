@@ -12,7 +12,7 @@ const publicNavigation = [
   { name: "Jobs", href: "/jobs", icon: FileText },
   { name: "Cybersecurity", href: "/cybersecurity", icon: Shield },
   { name: "Accessibility", href: "/accessibility", icon: Users },
-  { name: "Employers", href: "/employer-partnership", icon: Building2 },
+  { name: "Employment Partners", href: "/employer-partnership", icon: Building2 },
 ];
 
 export default function PublicNavigation({ isMobile = false, onNavigate }: PublicNavigationProps) {

@@ -25,7 +25,7 @@ const Layout = ({ children }: LayoutProps) => {
   const publicNavigation = [
     { name: "Home", href: "/", icon: Home },
     { name: "Jobs", href: "/jobs", icon: FileText },
-    { name: "Employers", href: "/employer-partnership", icon: Building2 },
+    { name: "Employment Partners", href: "/employer-partnership", icon: Building2 },
   ];
 
   const pathnames = location.pathname.split("/").filter(Boolean);
@@ -74,7 +74,7 @@ const Layout = ({ children }: LayoutProps) => {
                   [
                     { name: "Home", href: "/", icon: Home },
                     { name: "Jobs", href: "/jobs", icon: FileText },
-                    { name: "Employers", href: "/employer-partnership", icon: Building2 },
+                    { name: "Employment Partners", href: "/employer-partnership", icon: Building2 },
                   ].map((item) => {
                     const Icon = item.icon;
                     const isActive = location.pathname === item.href;
