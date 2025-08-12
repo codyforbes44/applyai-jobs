@@ -1,52 +1,54 @@
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Badge } from "@/components/ui/badge";
-import { Mic, MicOff, Bot, User, Volume2, VolumeX, MessageSquare } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { Bot, User, MessageSquare, Send, MessageCircle } from "lucide-react";
 
 interface AIChatInterfaceProps {
   activeDemo: boolean;
   demoMessages: any[];
   demoJobData: any;
-  isMuted: boolean;
-  onVolumeToggle: () => void;
   onStartDemo: () => void;
   onEndDemo: () => void;
+  onSendMessage: (message: string) => void;
 }
 
 export default function AIChatInterface({
   activeDemo,
   demoMessages,
   demoJobData,
-  isMuted,
-  onVolumeToggle,
   onStartDemo,
-  onEndDemo
+  onEndDemo,
+  onSendMessage
 }: AIChatInterfaceProps) {
+  const [currentMessage, setCurrentMessage] = useState("");
+
+  const handleSendMessage = () => {
+    if (currentMessage.trim() && activeDemo) {
+      onSendMessage(currentMessage.trim());
+      setCurrentMessage("");
+    }
+  };
+
+  const handleKeyPress = (e: React.KeyboardEvent) => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      handleSendMessage();
+    }
+  };
   return (
     <Card className="h-[600px] flex flex-col">
       <CardHeader className="flex-shrink-0">
         <div className="flex items-center justify-between">
           <CardTitle className="flex items-center gap-2">
-            <Bot className="h-5 w-5 text-primary" />
-            AI Conversation
+            <MessageCircle className="h-5 w-5 text-primary" />
+            AI Text Chat
           </CardTitle>
-          <div className="flex items-center gap-2">
-            {activeDemo && (
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={onVolumeToggle}
-                className="gap-2"
-              >
-                {isMuted ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
-                {isMuted ? 'Unmute' : 'Mute'}
-              </Button>
-            )}
-            <Badge variant={activeDemo ? "default" : "secondary"}>
-              {activeDemo ? "Connected" : "Disconnected"}
-            </Badge>
-          </div>
+          <Badge variant={activeDemo ? "default" : "secondary"}>
+            {activeDemo ? "Connected" : "Disconnected"}
+          </Badge>
         </div>
       </CardHeader>
       
@@ -104,30 +106,53 @@ export default function AIChatInterface({
           )}
         </ScrollArea>
 
-        {/* Controls */}
-        <div className="flex justify-center">
-          {!activeDemo ? (
+        {/* Text Input Area */}
+        {activeDemo ? (
+          <div className="flex gap-2">
+            <Input
+              value={currentMessage}
+              onChange={(e) => setCurrentMessage(e.target.value)}
+              onKeyPress={handleKeyPress}
+              placeholder="Type your message..."
+              className="flex-1"
+            />
+            <Button 
+              onClick={handleSendMessage}
+              disabled={!currentMessage.trim()}
+              size="sm"
+              className="gap-2"
+            >
+              <Send className="h-4 w-4" />
+              Send
+            </Button>
+          </div>
+        ) : (
+          <div className="flex justify-center">
             <Button
               onClick={onStartDemo}
               size="lg"
               className="gap-2"
               disabled={!demoJobData}
             >
-              <Mic className="h-5 w-5" />
-              Start AI Conversation
+              <MessageCircle className="h-5 w-5" />
+              Start AI Text Chat
             </Button>
-          ) : (
+          </div>
+        )}
+
+        {/* End Chat Button */}
+        {activeDemo && (
+          <div className="flex justify-center mt-4">
             <Button
               onClick={onEndDemo}
-              variant="destructive"
-              size="lg"
+              variant="outline"
+              size="sm"
               className="gap-2"
             >
-              <MicOff className="h-5 w-5" />
-              End Conversation
+              End Chat
             </Button>
-          )}
-        </div>
+          </div>
+        )}
       </CardContent>
     </Card>
   );

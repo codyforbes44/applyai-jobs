@@ -15,10 +15,10 @@ export default function AIChatPage() {
     demoMessages, 
     conversation, 
     startDemo, 
-    endDemo 
+    endDemo,
+    sendMessage
   } = useDemo();
   
-  const [isMuted, setIsMuted] = useState(false);
   const [isEmbedded, setIsEmbedded] = useState(false);
 
   // Detect if running in an iframe (embedded mode)
@@ -34,10 +34,8 @@ export default function AIChatPage() {
     setIsEmbedded(checkIfEmbedded());
   }, []);
 
-  const handleVolumeToggle = () => {
-    const newVolume = isMuted ? 1 : 0;
-    conversation.setVolume({ volume: newVolume });
-    setIsMuted(!isMuted);
+  const handleSendMessage = (message: string) => {
+    sendMessage(message);
   };
 
   // Embedded layout for iframe usage
@@ -47,8 +45,6 @@ export default function AIChatPage() {
           activeDemo={!!activeDemo}
           demoMessages={demoMessages}
           demoJobData={demoJobData}
-          isMuted={isMuted}
-          onVolumeToggle={handleVolumeToggle}
           onStartDemo={startDemo}
           onEndDemo={endDemo}
         />
@@ -80,10 +76,9 @@ export default function AIChatPage() {
                 activeDemo={!!activeDemo}
                 demoMessages={demoMessages}
                 demoJobData={demoJobData}
-                isMuted={isMuted}
-                onVolumeToggle={handleVolumeToggle}
                 onStartDemo={startDemo}
                 onEndDemo={endDemo}
+                onSendMessage={handleSendMessage}
               />
 
               <AIChatEmbedSection />

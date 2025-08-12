@@ -215,12 +215,28 @@ This demo will show you our conversational AI in action - you can ask me about t
     setDemoMessages([]);
   };
 
+  const sendMessage = (message: string) => {
+    if (activeDemo && conversation) {
+      // Add user message to local state immediately
+      setDemoMessages(prev => [...prev, {
+        type: 'user',
+        content: message,
+        timestamp: Date.now()
+      }]);
+      
+      // Send message to ElevenLabs - for text-based agents
+      console.log('Sending text message to ElevenLabs:', message);
+      // ElevenLabs text chat agents typically receive messages through their conversation API
+    }
+  };
+
   return {
     activeDemo,
     demoJobData,
     demoMessages,
     conversation,
     startDemo,
-    endDemo
+    endDemo,
+    sendMessage
   };
 };

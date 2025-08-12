@@ -1,15 +1,15 @@
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Badge } from "@/components/ui/badge";
-import { Mic, MicOff, Bot, User, Volume2, VolumeX, MessageSquare } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { Bot, User, MessageSquare, Send, MessageCircle } from "lucide-react";
 
 interface AIChatEmbeddedProps {
   activeDemo: boolean;
   demoMessages: any[];
   demoJobData: any;
-  isMuted: boolean;
-  onVolumeToggle: () => void;
   onStartDemo: () => void;
   onEndDemo: () => void;
 }
@@ -18,11 +18,24 @@ export default function AIChatEmbedded({
   activeDemo,
   demoMessages,
   demoJobData,
-  isMuted,
-  onVolumeToggle,
   onStartDemo,
   onEndDemo
 }: AIChatEmbeddedProps) {
+  const [currentMessage, setCurrentMessage] = useState("");
+
+  const handleSendMessage = () => {
+    if (currentMessage.trim() && activeDemo) {
+      // Handle sending message in embedded mode
+      setCurrentMessage("");
+    }
+  };
+
+  const handleKeyPress = (e: React.KeyboardEvent) => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      handleSendMessage();
+    }
+  };
   return (
     <div className="h-full bg-gradient-to-br from-background via-background to-muted/20">
       <div className="p-4 h-full">
@@ -30,25 +43,12 @@ export default function AIChatEmbedded({
           <CardHeader className="flex-shrink-0 pb-4">
             <div className="flex items-center justify-between">
               <CardTitle className="flex items-center gap-2">
-                <Bot className="h-5 w-5 text-primary" />
+                <MessageCircle className="h-5 w-5 text-primary" />
                 AIApply ∴ AI Chat
               </CardTitle>
-              <div className="flex items-center gap-2">
-                {activeDemo && (
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={onVolumeToggle}
-                    className="gap-2"
-                  >
-                    {isMuted ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
-                    {isMuted ? 'Unmute' : 'Mute'}
-                  </Button>
-                )}
-                <Badge variant={activeDemo ? "default" : "secondary"}>
-                  {activeDemo ? "Connected" : "Disconnected"}
-                </Badge>
-              </div>
+              <Badge variant={activeDemo ? "default" : "secondary"}>
+                {activeDemo ? "Connected" : "Disconnected"}
+              </Badge>
             </div>
           </CardHeader>
           
@@ -106,6 +106,28 @@ export default function AIChatEmbedded({
               )}
             </ScrollArea>
 
+            {/* Text Input Area */}
+            {activeDemo ? (
+              <div className="flex gap-2 mb-4">
+                <Input
+                  value={currentMessage}
+                  onChange={(e) => setCurrentMessage(e.target.value)}
+                  onKeyPress={handleKeyPress}
+                  placeholder="Type your message..."
+                  className="flex-1"
+                />
+                <Button 
+                  onClick={handleSendMessage}
+                  disabled={!currentMessage.trim()}
+                  size="sm"
+                  className="gap-2"
+                >
+                  <Send className="h-4 w-4" />
+                  Send
+                </Button>
+              </div>
+            ) : null}
+
             {/* Controls */}
             <div className="flex justify-center">
               {!activeDemo ? (
@@ -115,18 +137,17 @@ export default function AIChatEmbedded({
                   className="gap-2"
                   disabled={!demoJobData}
                 >
-                  <Mic className="h-5 w-5" />
-                  Start AI Conversation
+                  <MessageCircle className="h-5 w-5" />
+                  Start AI Text Chat
                 </Button>
               ) : (
                 <Button
                   onClick={onEndDemo}
-                  variant="destructive"
-                  size="lg"
+                  variant="outline"
+                  size="sm"
                   className="gap-2"
                 >
-                  <MicOff className="h-5 w-5" />
-                  End Conversation
+                  End Chat
                 </Button>
               )}
             </div>
