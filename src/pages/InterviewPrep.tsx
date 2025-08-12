@@ -1,21 +1,12 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
-import { Progress } from '@/components/ui/progress';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/integrations/supabase/client';
 import Layout from '@/components/Layout';
-import PracticeRecording from '@/components/interview/PracticeRecording';
-import MockInterviewSession from '@/components/interview/MockInterviewSession';
-import PrepProgress from '@/components/interview/PrepProgress';
-import InterviewTipsCategories from '@/components/interview/InterviewTipsCategories';
-import { BookOpen, Target, CheckCircle, PlayCircle, Clock, Star, TrendingUp, Mic } from 'lucide-react';
+import { InterviewPrepPage } from '@/components/interview-prep/InterviewPrepPage';
 
-interface PrepModule {
+export interface PrepModule {
   id: string;
   preparation_type: string;
   content: any;
@@ -24,7 +15,7 @@ interface PrepModule {
   created_at: string;
 }
 
-const PREP_MODULES = [
+export const PREP_MODULES = [
   {
     type: 'behavioral',
     title: 'Behavioral Questions',
@@ -121,9 +112,6 @@ export default function InterviewPrep() {
   const { toast } = useToast();
   const [loading, setLoading] = useState(true);
   const [modules, setModules] = useState<PrepModule[]>([]);
-  const [activeModule, setActiveModule] = useState<string>('behavioral');
-  const [activeTab, setActiveTab] = useState<string>('modules');
-  const [showMockInterview, setShowMockInterview] = useState(false);
 
   useEffect(() => {
     if (!authLoading && !user) {
@@ -171,7 +159,6 @@ export default function InterviewPrep() {
       const existingModule = modules.find(m => m.preparation_type === type);
 
       if (existingModule) {
-        // Update progress
         const newProgress = Math.min(existingModule.progress + 20, 100);
         const { error } = await supabase
           .from('interview_preparation')
@@ -183,7 +170,6 @@ export default function InterviewPrep() {
 
         if (error) throw error;
       } else {
-        // Create new module
         const { error } = await supabase
           .from('interview_preparation')
           .insert([{
@@ -247,233 +233,14 @@ export default function InterviewPrep() {
 
   return (
     <Layout>
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <div className="mb-8">
-          <div className="flex items-center gap-3 mb-4">
-            <div className="p-2 bg-primary/10 rounded-lg">
-              <BookOpen className="h-6 w-6 text-primary" />
-            </div>
-            <div>
-              <h1 className="text-3xl font-bold text-foreground">Interview Preparation</h1>
-              <p className="text-muted-foreground">Master your interview skills with AI-powered guidance</p>
-            </div>
-          </div>
-
-          <Tabs value={activeTab} onValueChange={setActiveTab} className="mb-8">
-            <TabsList className="grid w-full grid-cols-4">
-              <TabsTrigger value="modules" className="flex items-center gap-2">
-                <BookOpen className="h-4 w-4" />
-                Study Modules
-              </TabsTrigger>
-              <TabsTrigger value="practice" className="flex items-center gap-2">
-                <Mic className="h-4 w-4" />
-                Mock Interviews
-              </TabsTrigger>
-              <TabsTrigger value="progress" className="flex items-center gap-2">
-                <TrendingUp className="h-4 w-4" />
-                My Progress
-              </TabsTrigger>
-              <TabsTrigger value="tips" className="flex items-center gap-2">
-                <Star className="h-4 w-4" />
-                Interview Tips
-              </TabsTrigger>
-            </TabsList>
-          </Tabs>
-
-          {activeTab === 'modules' && (
-            <Card className="mb-8">
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <Target className="h-5 w-5" />
-                  Overall Progress
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="space-y-2">
-                  <div className="flex justify-between text-sm">
-                    <span>Interview Readiness</span>
-                    <span>{getOverallProgress()}%</span>
-                  </div>
-                  <Progress value={getOverallProgress()} className="h-2" />
-                  <p className="text-xs text-muted-foreground">
-                    Complete all modules to maximize your interview success rate
-                  </p>
-                </div>
-              </CardContent>
-            </Card>
-          )}
-        </div>
-
-        {activeTab === 'modules' && (
-          <>
-            <div className="grid grid-cols-1 lg:grid-cols-4 gap-6 mb-8">
-              {PREP_MODULES.map((module) => {
-                const progress = getModuleProgress(module.type);
-                const completed = isModuleCompleted(module.type);
-                
-                return (
-                  <Card
-                    key={module.type}
-                    className={`cursor-pointer transition-all hover:shadow-md ${
-                      activeModule === module.type ? 'ring-2 ring-primary' : ''
-                    }`}
-                    onClick={() => setActiveModule(module.type)}
-                  >
-                    <CardHeader className="text-center pb-2">
-                      <div className="text-3xl mb-2">{module.icon}</div>
-                      <CardTitle className="text-sm">{module.title}</CardTitle>
-                      <div className="flex items-center justify-center gap-1">
-                        {completed ? (
-                          <CheckCircle className="h-4 w-4 text-green-600" />
-                        ) : (
-                          <Clock className="h-4 w-4 text-muted-foreground" />
-                        )}
-                        <span className="text-xs text-muted-foreground">
-                          {progress}% Complete
-                        </span>
-                      </div>
-                    </CardHeader>
-                    <CardContent className="pt-0">
-                      <Progress value={progress} className="h-1" />
-                    </CardContent>
-                  </Card>
-                );
-              })}
-            </div>
-
-            <Card>
-              <CardHeader>
-                <CardTitle>
-                  {PREP_MODULES.find(m => m.type === activeModule)?.title}
-                </CardTitle>
-                <p className="text-muted-foreground">
-                  {PREP_MODULES.find(m => m.type === activeModule)?.description}
-                </p>
-              </CardHeader>
-              <CardContent>
-                <Tabs defaultValue="questions" className="w-full">
-                  <TabsList className="grid w-full grid-cols-2">
-                    <TabsTrigger value="questions">Practice Questions</TabsTrigger>
-                    <TabsTrigger value="tips">Expert Tips</TabsTrigger>
-                  </TabsList>
-                  
-                  <TabsContent value="questions" className="space-y-4 mt-6">
-                    <div className="space-y-4">
-                      {PREP_MODULES.find(m => m.type === activeModule)?.content.questions?.map((question, index) => (
-                        <Card key={index} className="p-4">
-                          <div className="flex items-start gap-3">
-                            <div className="p-2 bg-primary/10 rounded-full">
-                              <span className="text-xs font-bold text-primary">{index + 1}</span>
-                            </div>
-                            <div className="flex-1">
-                              <p className="font-medium mb-2">{question}</p>
-                              <Button size="sm" variant="outline">
-                                <PlayCircle className="h-4 w-4 mr-2" />
-                                Practice Answer
-                              </Button>
-                            </div>
-                          </div>
-                        </Card>
-                      )) || []}
-                    </div>
-                  </TabsContent>
-                  
-                  <TabsContent value="tips" className="space-y-4 mt-6">
-                    <div className="space-y-3">
-                      {PREP_MODULES.find(m => m.type === activeModule)?.content.tips?.map((tip, index) => (
-                        <div key={index} className="flex items-start gap-3 p-4 bg-accent/50 rounded-lg">
-                          <Star className="h-5 w-5 text-yellow-500 mt-0.5 flex-shrink-0" />
-                          <p className="text-sm">{tip}</p>
-                        </div>
-                      )) || []}
-                    </div>
-                  </TabsContent>
-                </Tabs>
-
-                <div className="mt-6 pt-6 border-t">
-                  <Button 
-                    onClick={() => createOrUpdateModule(activeModule)}
-                    className="w-full"
-                    size="lg"
-                  >
-                    {getModuleProgress(activeModule) === 0 ? 'Start Module' : 'Continue Practice'}
-                  </Button>
-                </div>
-              </CardContent>
-            </Card>
-          </>
-        )}
-
-        {activeTab === 'practice' && (
-          <div className="space-y-6">
-            {!showMockInterview ? (
-              <Card>
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-2">
-                    <Mic className="h-5 w-5" />
-                    Mock Interview Sessions
-                  </CardTitle>
-                  <p className="text-muted-foreground">
-                    Practice with AI-powered mock interviews for each preparation module
-                  </p>
-                </CardHeader>
-                <CardContent>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    {PREP_MODULES.map((module) => (
-                      <Card key={module.type} className="p-4 hover:shadow-md transition-all cursor-pointer">
-                        <div className="flex items-center gap-3 mb-3">
-                          <div className="text-2xl">{module.icon}</div>
-                          <div>
-                            <h3 className="font-semibold">{module.title}</h3>
-                            <p className="text-sm text-muted-foreground">{module.description}</p>
-                          </div>
-                        </div>
-                        <div className="space-y-2">
-                          <div className="flex justify-between text-sm">
-                            <span>{module.content.questions?.length || 0} questions</span>
-                            <span>~{(module.content.questions?.length || 0) * 3} minutes</span>
-                          </div>
-                          <Button 
-                            className="w-full" 
-                            onClick={() => {
-                              setActiveModule(module.type);
-                              setShowMockInterview(true);
-                            }}
-                          >
-                            Start Mock Interview
-                          </Button>
-                        </div>
-                      </Card>
-                    ))}
-                  </div>
-                </CardContent>
-              </Card>
-            ) : (
-              <div className="space-y-4">
-                <Button 
-                  variant="outline" 
-                  onClick={() => setShowMockInterview(false)}
-                  className="mb-4"
-                >
-                  ← Back to Sessions
-                </Button>
-                <MockInterviewSession
-                  moduleType={activeModule}
-                  questions={PREP_MODULES.find(m => m.type === activeModule)?.content.questions || []}
-                  onComplete={(score) => {
-                    setShowMockInterview(false);
-                    loadPrepModules();
-                  }}
-                />
-              </div>
-            )}
-          </div>
-        )}
-
-        {activeTab === 'progress' && <PrepProgress />}
-
-        {activeTab === 'tips' && <InterviewTipsCategories />}
-      </div>
+      <InterviewPrepPage
+        modules={modules}
+        onUpdateModule={createOrUpdateModule}
+        onRefreshModules={loadPrepModules}
+        getModuleProgress={getModuleProgress}
+        isModuleCompleted={isModuleCompleted}
+        getOverallProgress={getOverallProgress}
+      />
     </Layout>
   );
 }
