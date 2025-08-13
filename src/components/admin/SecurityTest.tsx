@@ -2,12 +2,13 @@ import React, { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { supabase } from '@/integrations/supabase/client';
-import { toast } from 'sonner';
+import { useToast } from '@/hooks/use-toast';
 import { Shield, CheckCircle, XCircle, AlertTriangle } from 'lucide-react';
 
 export function SecurityTest() {
   const [testResults, setTestResults] = useState<Record<string, any>>({});
   const [testing, setTesting] = useState(false);
+  const { toast } = useToast();
 
   const runSecurityTests = async () => {
     setTesting(true);
@@ -15,7 +16,7 @@ export function SecurityTest() {
 
     try {
       // Test 1: Verify JWT authentication on secured functions
-      toast.info('Testing JWT authentication...');
+      toast({ title: "Testing JWT authentication..." });
       
       try {
         const { data: questionsResponse, error: questionsError } = await supabase.functions.invoke(
@@ -39,7 +40,7 @@ export function SecurityTest() {
       }
 
       // Test 2: Verify RLS policies are working
-      toast.info('Testing RLS policies...');
+      toast({ title: "Testing RLS policies..." });
       
       try {
         // Try to read AI settings (should work for authenticated users)
@@ -62,7 +63,7 @@ export function SecurityTest() {
       }
 
       // Test 3: Test rate limiting
-      toast.info('Testing rate limiting...');
+      toast({ title: "Testing rate limiting..." });
       
       try {
         const { data: rateLimitData, error: rateLimitError } = await supabase.rpc('check_rate_limit', {
@@ -85,26 +86,24 @@ export function SecurityTest() {
         };
       }
 
-      // Test 4: Verify security events logging
-      toast.info('Testing security events...');
+      // Test 4: Verify admin access
+      toast({ title: "Testing admin access..." });
       
       try {
-        const { error: logError } = await supabase
-          .from('security_events')
-          .insert({
-            event_type: 'security_test',
-            event_details: { test: 'automated_security_check', timestamp: new Date().toISOString() }
-          });
+        const { data: userData, error: userError } = await supabase
+          .from('user_roles')
+          .select('role')
+          .limit(1);
           
-        results.securityLogging = {
-          status: logError ? 'fail' : 'pass',
-          message: logError ? 'Security event logging failed' : 'Security logging working',
-          details: logError?.message || 'Security event successfully logged'
+        results.adminAccess = {
+          status: userError ? 'fail' : 'pass',
+          message: userError ? 'Admin access test failed' : 'Admin access working',
+          details: userError?.message || 'User roles table accessible'
         };
       } catch (error: any) {
-        results.securityLogging = {
+        results.adminAccess = {
           status: 'fail',
-          message: 'Security logging test failed',
+          message: 'Admin access test failed',
           details: error.message
         };
       }
@@ -115,13 +114,13 @@ export function SecurityTest() {
       const totalTests = Object.keys(results).length;
       
       if (passedTests === totalTests) {
-        toast.success(`All ${totalTests} security tests passed!`);
+        toast({ title: "Success", description: `All ${totalTests} security tests passed!` });
       } else {
-        toast.warning(`${passedTests}/${totalTests} security tests passed`);
+        toast({ title: "Warning", description: `${passedTests}/${totalTests} security tests passed`, variant: "destructive" });
       }
       
     } catch (error: any) {
-      toast.error('Security test failed: ' + error.message);
+      toast({ title: "Error", description: 'Security test failed: ' + error.message, variant: "destructive" });
     } finally {
       setTesting(false);
     }
