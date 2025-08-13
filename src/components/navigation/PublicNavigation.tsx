@@ -20,7 +20,7 @@ export default function PublicNavigation({ isMobile = false, onNavigate }: Publi
     <div className="space-y-4">
       {/* Public Navigation Links */}
       <div className="space-y-2">
-        {publicNavigation.filter(item => !(isMobile && item.hiddenOnMobile)).map((item) => {
+        {publicNavigation.map((item) => {
           const Icon = item.icon;
           const isActive = location.pathname === item.href;
           
