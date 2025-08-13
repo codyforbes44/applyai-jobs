@@ -238,6 +238,14 @@ Start by welcoming them to the demo and briefly explaining what they'll experien
       await inferSkillsFromInteractions();
       
       // Send message to ElevenLabs text-based agent via our edge function
+      console.log('📤 Sending to edge function with payload:', {
+        agentId: "agent_2001k2em8dc4e0kbezxmffs7eygt",
+        message: message,
+        conversationId: activeDemo,
+        userId: null,
+        anonymousUserId: anonymousUser?.id
+      });
+      
       const { data, error } = await supabase.functions.invoke('elevenlabs-text-chat', {
         body: {
           agentId: "agent_2001k2em8dc4e0kbezxmffs7eygt",
@@ -248,7 +256,10 @@ Start by welcoming them to the demo and briefly explaining what they'll experien
         }
       });
 
+      console.log('📨 Edge function response:', { data, error });
+
       if (error) {
+        console.error('💥 Edge function error details:', error);
         throw new Error(error.message || 'Failed to send message to ElevenLabs');
       }
 
@@ -264,10 +275,16 @@ Start by welcoming them to the demo and briefly explaining what they'll experien
       }
       
     } catch (error) {
-      console.error('Error sending message:', error);
+      console.error('💥 Error sending message:', error);
+      console.error('💥 Error details:', {
+        name: error?.name,
+        message: error?.message,
+        stack: error?.stack
+      });
+      
       toast({
         title: "Message Error",
-        description: "Failed to send message to ElevenLabs agent. Please try again.",
+        description: `Failed to send message: ${error?.message || 'Unknown error'}. Please check the console for details.`,
         variant: "destructive"
       });
     }

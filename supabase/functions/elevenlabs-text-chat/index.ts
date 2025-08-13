@@ -13,41 +13,66 @@ serve(async (req) => {
   }
 
   try {
-    const { agentId, message, conversationId, userId, anonymousUserId } = await req.json();
+    console.log('📥 Received request body');
+    const requestBody = await req.json();
+    console.log('📋 Request body parsed:', JSON.stringify(requestBody, null, 2));
+    
+    const { agentId, message, conversationId, userId, anonymousUserId } = requestBody;
 
+    console.log('🔑 Checking agent ID:', agentId);
     if (!agentId) {
+      console.error('❌ Agent ID is missing');
       throw new Error('Agent ID is required');
     }
 
+    console.log('📝 Checking message:', message);
     if (!message) {
+      console.error('❌ Message is missing');
       throw new Error('Message is required');
     }
 
+    console.log('🔐 Checking ElevenLabs API key...');
     const ELEVENLABS_API_KEY = Deno.env.get('ELEVENLABS_API_KEY');
     if (!ELEVENLABS_API_KEY) {
+      console.error('❌ ElevenLabs API key not configured');
       throw new Error('ElevenLabs API key not configured');
     }
+    console.log('✅ ElevenLabs API key found');
 
     // Initialize Supabase client for transcript and interaction storage
+    console.log('🗄️ Initializing Supabase client...');
     const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
     const supabaseKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
+    
+    if (!supabaseUrl || !supabaseKey) {
+      console.error('❌ Supabase configuration missing');
+      throw new Error('Supabase configuration not found');
+    }
+    
     const supabase = createClient(supabaseUrl, supabaseKey);
+    console.log('✅ Supabase client initialized');
 
-    console.log(`Sending text message to ElevenLabs agent ${agentId}:`, message);
+    console.log(`🚀 Sending text message to ElevenLabs agent ${agentId}:`, message);
 
     // Send message to ElevenLabs Conversational AI endpoint
+    const requestPayload = {
+      agent_id: agentId,
+      message: message,
+      conversation_id: conversationId || undefined,
+    };
+    
+    console.log('📤 ElevenLabs request payload:', JSON.stringify(requestPayload, null, 2));
+    
     const response = await fetch(`https://api.elevenlabs.io/v1/convai/conversations`, {
       method: 'POST',
       headers: {
         'xi-api-key': ELEVENLABS_API_KEY,
         'Content-Type': 'application/json',
       },
-      body: JSON.stringify({
-        agent_id: agentId,
-        message: message,
-        conversation_id: conversationId || undefined,
-      }),
+      body: JSON.stringify(requestPayload),
     });
+    
+    console.log('📨 ElevenLabs response status:', response.status);
 
     if (!response.ok) {
       const errorText = await response.text();
@@ -115,10 +140,12 @@ serve(async (req) => {
     });
 
   } catch (error) {
-    console.error('Error in elevenlabs-text-chat:', error);
+    console.error('💥 Error in elevenlabs-text-chat:', error);
+    console.error('💥 Error stack:', error.stack);
     return new Response(JSON.stringify({ 
       error: error.message,
-      success: false 
+      success: false,
+      timestamp: new Date().toISOString()
     }), {
       status: 500,
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
