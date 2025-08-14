@@ -22,37 +22,40 @@ export const HeroSection = () => {
               AI-Powered by Apply AI
             </span>
           </h1>
+          
+          {/* Enhanced Search Bar */}
+          <div className="max-w-4xl mx-auto mb-8">
+            <Card className="shadow-2xl border-0 bg-background/95 backdrop-blur-sm">
+              <CardContent className="p-6">
+                <div className="flex flex-col lg:flex-row gap-4">
+                  <div className="flex-1 relative">
+                    <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+                    <Input placeholder="Job title, keywords, or company" value={jobTitle} onChange={e => setJobTitle(e.target.value)} className="pl-10 h-14 text-base border-border/50 focus:border-primary" onKeyDown={e => e.key === 'Enter' && handleSearch()} />
+                  </div>
+                  <div className="flex-1 relative">
+                    <MapPin className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+                    <Input placeholder="City, state, or remote" value={location} onChange={e => setLocation(e.target.value)} className="pl-10 h-14 text-base border-border/50 focus:border-primary" onKeyDown={e => e.key === 'Enter' && handleSearch()} />
+                  </div>
+                  <Button onClick={handleSearch} size="lg" className="h-14 px-8 text-base font-medium bg-gradient-to-r from-primary to-secondary hover:from-primary/90 hover:to-secondary/90">
+                    Start AI Interview
+                    <ArrowRight className="h-5 w-5 ml-2" />
+                  </Button>
+                </div>
+                
+                {/* Voice Alternative */}
+                
+              </CardContent>
+            </Card>
+          </div>
+          
           <p className="text-xl text-muted-foreground max-w-3xl mx-auto mb-8">
             Experience instant AI interviews with voice technology, real-time analysis, and bias-free evaluation. 
             Skip traditional applications and connect directly with opportunities.
           </p>
         </div>
 
-        {/* Enhanced Search Bar */}
+        {/* How it works section */}
         <div className="max-w-4xl mx-auto">
-          <Card className="shadow-2xl border-0 bg-background/95 backdrop-blur-sm">
-            <CardContent className="p-6">
-              <div className="flex flex-col lg:flex-row gap-4">
-                <div className="flex-1 relative">
-                  <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-muted-foreground" />
-                  <Input placeholder="Job title, keywords, or company" value={jobTitle} onChange={e => setJobTitle(e.target.value)} className="pl-10 h-14 text-base border-border/50 focus:border-primary" onKeyDown={e => e.key === 'Enter' && handleSearch()} />
-                </div>
-                <div className="flex-1 relative">
-                  <MapPin className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-muted-foreground" />
-                  <Input placeholder="City, state, or remote" value={location} onChange={e => setLocation(e.target.value)} className="pl-10 h-14 text-base border-border/50 focus:border-primary" onKeyDown={e => e.key === 'Enter' && handleSearch()} />
-                </div>
-                <Button onClick={handleSearch} size="lg" className="h-14 px-8 text-base font-medium bg-gradient-to-r from-primary to-secondary hover:from-primary/90 hover:to-secondary/90">
-                  Start AI Interview
-                  <ArrowRight className="h-5 w-5 ml-2" />
-                </Button>
-              </div>
-              
-              {/* Voice Alternative */}
-              
-            </CardContent>
-          </Card>
-          
-          {/* How it works section */}
           <div className="bg-accent/20 rounded-lg p-4 max-w-2xl mx-auto mt-6">
             <p className="text-sm text-muted-foreground">
               <strong>How it works:</strong> When you apply to a job listed on Apply AI, job details are automatically provided to our recruiting agent. 

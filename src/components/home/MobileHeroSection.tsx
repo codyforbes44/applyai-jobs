@@ -32,6 +32,24 @@ export const MobileHeroSection = () => {
               Start AI Interviews
             </span>
           </h1>
+          
+          {/* Quick Actions */}
+          <div className="space-y-4 mb-6 animate-fade-in-up">
+            <Button onClick={handleQuickApply} size="lg" className="w-full h-14 text-lg font-medium bg-gradient-to-r from-primary to-primary-hover hover:from-primary-hover hover:to-primary transform hover:scale-105 transition-all duration-300 shadow-lg rounded-xl">
+              <Briefcase className="h-5 w-5 mr-2" />
+              Find AI Interview Jobs
+            </Button>
+            
+            {/* Quick Search */}
+            <div className="relative">
+              <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+              <Input placeholder="Search by job title..." value={jobTitle} onChange={e => setJobTitle(e.target.value)} className="pl-12 h-14 text-base border-2 focus:border-primary transition-colors rounded-xl" onKeyDown={e => e.key === 'Enter' && handleSearch()} />
+            </div>
+            
+            {/* Voice Alternative */}
+            
+          </div>
+          
           <p className="text-base text-muted-foreground mb-6 px-2 leading-relaxed animate-slide-in-left">
             Experience instant voice interviews with AI. Available 24/7 with real-time feedback.
           </p>
@@ -41,23 +59,6 @@ export const MobileHeroSection = () => {
               Use "search by voice" for instant matching to relevant positions.
             </p>
           </div>
-        </div>
-
-        {/* Quick Actions */}
-        <div className="space-y-4 mb-10 animate-fade-in-up">
-          <Button onClick={handleQuickApply} size="lg" className="w-full h-14 text-lg font-medium bg-gradient-to-r from-primary to-primary-hover hover:from-primary-hover hover:to-primary transform hover:scale-105 transition-all duration-300 shadow-lg rounded-xl">
-            <Briefcase className="h-5 w-5 mr-2" />
-            Find AI Interview Jobs
-          </Button>
-          
-          {/* Quick Search */}
-          <div className="relative">
-            <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 h-5 w-5 text-muted-foreground" />
-            <Input placeholder="Search by job title..." value={jobTitle} onChange={e => setJobTitle(e.target.value)} className="pl-12 h-14 text-base border-2 focus:border-primary transition-colors rounded-xl" onKeyDown={e => e.key === 'Enter' && handleSearch()} />
-          </div>
-          
-          {/* Voice Alternative */}
-          
         </div>
 
 
