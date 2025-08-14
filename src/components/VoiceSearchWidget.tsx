@@ -237,10 +237,9 @@ export const VoiceSearchWidget = ({ position = "bottom-center" }: { position?: "
       };
     }
     
-    // Default position: below "How it works" content (approximately 580px from top on desktop)
     return position === "bottom-right" 
       ? { position: 'fixed' as const, bottom: '2rem', right: '2rem', zIndex: 50 }
-      : { position: 'fixed' as const, top: '580px', left: '50%', transform: 'translateX(-50%)', zIndex: 50 };
+      : { position: 'fixed' as const, bottom: '3rem', left: '50%', transform: 'translateX(-50%)', zIndex: 50 };
   };
 
   return (
