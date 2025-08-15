@@ -3,56 +3,17 @@ import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
-import { 
-  LayoutDashboard, 
-  Target, 
-  BookOpen, 
-  Puzzle, 
-  Settings, 
-  User, 
-  LogOut, 
-  FileText,
-  Users,
-  Calendar,
-  BarChart3,
-  Building2,
-  Shield
-} from "lucide-react";
+import { LogOut, Shield, Building2 } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { useUserRoles, type AppRole } from "@/hooks/useUserRoles";
+import { navigationSections } from '@/config/navigation';
+import NavigationLink from './NavigationLink';
+import { type NavigationItem } from '@/types/common';
 
 interface SecuredNavigationProps {
   isMobile?: boolean;
   onNavigate?: () => void;
 }
-
-interface NavigationItem {
-  name: string;
-  href: string;
-  icon: any;
-  roles?: AppRole[];
-  description?: string;
-}
-
-const navigationSections = {
-  main: [
-    { name: "Dashboard", href: "/dashboard", icon: LayoutDashboard, description: "Overview and quick actions" },
-    { name: "Jobs", href: "/jobs", icon: FileText, description: "Browse and apply to jobs" },
-    { name: "Recommendations", href: "/recommendations", icon: Target, description: "AI-powered job suggestions" },
-    { name: "Interview Prep", href: "/interview-prep", icon: BookOpen, description: "Practice and prepare" },
-  ],
-  tools: [
-    { name: "Integrations", href: "/integrations", icon: Puzzle, description: "Connect external tools" },
-    { name: "AIApply ∴ AI", href: "/applyai-gm", icon: Shield, description: "Sovereign Reality Engine AI" },
-  ],
-  admin: [
-    
-  ],
-  account: [
-    { name: "Profile", href: "/profile", icon: User, description: "Personal information and settings" },
-    { name: "Company Profile", href: "/company-profile", icon: Building2, roles: ["admin", "hr"] as AppRole[], description: "Manage company information" },
-  ]
-};
 
 export default function SecuredNavigation({ isMobile = false, onNavigate }: SecuredNavigationProps) {
   const location = useLocation();
@@ -101,35 +62,15 @@ export default function SecuredNavigation({ isMobile = false, onNavigate }: Secu
         <div className="px-2 text-xs font-semibold text-muted-foreground uppercase tracking-wider">
           {title}
         </div>
-        {filteredItems.map((item) => {
-          const Icon = item.icon;
-          const active = isActive(item.href);
-          
-          return (
-            <Button
-              key={item.name}
-              variant={active ? "default" : "ghost"}
-              size="sm"
-              asChild
-              className={`w-full justify-start transition-all duration-200 ${
-                isMobile ? 'h-auto py-3' : ''
-              }`}
-              onClick={onNavigate}
-            >
-              <Link to={item.href} className="flex items-center space-x-3">
-                <Icon className="h-4 w-4 flex-shrink-0" />
-                <div className="flex-1 text-left">
-                  <div className="font-medium">{item.name}</div>
-                  {isMobile && item.description && (
-                    <div className="text-xs text-muted-foreground mt-0.5">
-                      {item.description}
-                    </div>
-                  )}
-                </div>
-              </Link>
-            </Button>
-          );
-        })}
+        {filteredItems.map((item) => (
+          <NavigationLink
+            key={item.name}
+            item={item}
+            isMobile={isMobile}
+            variant="sidebar"
+            onNavigate={onNavigate}
+          />
+        ))}
       </div>
     );
   };

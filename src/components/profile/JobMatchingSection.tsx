@@ -1,5 +1,5 @@
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Profile } from '@/pages/Profile';
+import { type Profile } from '@/types/common';
 import { WorkPreferencesFields } from './WorkPreferencesFields';
 import { PersonalDetailsFields } from './PersonalDetailsFields';
 import { PreferenceTagsFields } from './PreferenceTagsFields';

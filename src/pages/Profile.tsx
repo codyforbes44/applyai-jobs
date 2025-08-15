@@ -1,49 +1,14 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useToast } from '@/hooks/use-toast';
-import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/integrations/supabase/client';
-import Layout from '@/components/Layout';
-import { SEO } from '@/components/SEO';
 import { ProfilePage } from '@/components/profile/ProfilePage';
-
-export interface Profile {
-  id: string;
-  user_id: string;
-  full_name: string | null;
-  email: string | null;
-  bio: string | null;
-  skills: string[] | null;
-  experience_level: string;
-  preferred_location: string | null;
-  desired_salary_range: string | null;
-  role_preferences: string[] | null;
-  // Job-matching fields
-  work_preference: string | null;
-  willing_to_relocate: boolean | null;
-  open_to_sponsorship: boolean | null;
-  work_authorization: string | null;
-  visa_status: string | null;
-  years_experience: number | null;
-  education_level: string | null;
-  availability_date: string | null;
-  salary_min: number | null;
-  salary_max: number | null;
-  travel_willingness_percent: number | null;
-  preferred_company_size: string | null;
-  timezone: string | null;
-  preferred_locations: string[] | null;
-  job_types: string[] | null;
-  languages: string[] | null;
-  industries: string[] | null;
-  certifications: string[] | null;
-  linkedin_url: string | null;
-  github_url: string | null;
-  portfolio_url: string | null;
-}
+import PageContainer from '@/components/layout/PageContainer';
+import { usePageAuth } from '@/hooks/usePageAuth';
+import { type Profile } from '@/types/common';
 
 export default function Profile() {
-  const { user, loading: authLoading } = useAuth();
+  const { user, loading: authLoading } = usePageAuth({ requireAuth: true });
   const navigate = useNavigate();
   const { toast } = useToast();
   const [loading, setLoading] = useState(true);
@@ -51,15 +16,10 @@ export default function Profile() {
   const [profile, setProfile] = useState<Profile | null>(null);
 
   useEffect(() => {
-    if (!authLoading && !user) {
-      navigate('/auth');
-      return;
-    }
-
     if (user) {
       loadProfile();
     }
-  }, [user, authLoading, navigate]);
+  }, [user]);
 
   const loadProfile = async () => {
     if (!user) return;
@@ -198,44 +158,27 @@ export default function Profile() {
     return updateData;
   };
 
-  if (authLoading || loading) {
-    return (
-      <Layout>
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-          <div className="flex items-center justify-center min-h-[400px]">
-            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
-          </div>
-        </div>
-      </Layout>
-    );
-  }
-
-  if (!profile) {
-    return (
-      <Layout>
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-          <div className="text-center py-8">
-            <p>Failed to load profile. Please try again.</p>
-          </div>
-        </div>
-      </Layout>
-    );
-  }
-
   return (
-    <Layout>
-      <SEO 
-        title="Profile & Job Matching Preferences" 
-        description="Update your profile and job matching preferences to improve job match quality." 
-        canonical="/profile" 
-      />
-      <ProfilePage
-        profile={profile}
-        setProfile={setProfile}
-        onVoiceDataCollected={handleVoiceDataCollected}
-        onSaveProfile={() => saveProfile()}
-        saving={saving}
-      />
-    </Layout>
+    <PageContainer
+      title="Profile & Job Matching Preferences"
+      description="Update your profile and job matching preferences to improve job match quality."
+      requireAuth={true}
+      loading={authLoading || loading}
+      maxWidth="4xl"
+    >
+      {profile ? (
+        <ProfilePage
+          profile={profile}
+          setProfile={setProfile}
+          onVoiceDataCollected={handleVoiceDataCollected}
+          onSaveProfile={() => saveProfile()}
+          saving={saving}
+        />
+      ) : (
+        <div className="text-center py-8">
+          <p>Failed to load profile. Please try again.</p>
+        </div>
+      )}
+    </PageContainer>
   );
 }

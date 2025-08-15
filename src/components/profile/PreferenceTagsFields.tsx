@@ -1,5 +1,5 @@
 import { Label } from '@/components/ui/label';
-import { Profile } from '@/pages/Profile';
+import { type Profile } from '@/types/common';
 import { TagInput } from './TagInput';
 
 interface PreferenceTagsFieldsProps {

@@ -2,14 +2,14 @@ import { ReactNode, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
-import { BrainCircuit, Menu, Building2, FileText, User, MessageCircle, Home } from "lucide-react";
+import { BrainCircuit, Menu } from "lucide-react";
 import { useIsMobile } from "@/hooks/use-mobile";
-
 import { useAuth } from "@/hooks/useAuth";
 import SecuredNavigation from "@/components/navigation/SecuredNavigation";
 import PublicNavigation from "@/components/navigation/PublicNavigation";
+import NavigationLink from "@/components/navigation/NavigationLink";
 import Footer from "@/components/Footer";
-
+import { publicNavigation } from "@/config/navigation";
 
 interface LayoutProps {
   children: ReactNode;
@@ -21,18 +21,14 @@ const Layout = ({ children }: LayoutProps) => {
   const [isOpen, setIsOpen] = useState(false);
   const { isAuthenticated } = useAuth();
 
-  // Simplified public navigation for desktop header
-  const publicNavigation = [
-    { name: "Home", href: "/", icon: Home },
-    { name: "Jobs", href: "/jobs", icon: FileText },
-    { name: "Employment Partners", href: "/employer-partnership", icon: Building2 },
-  ];
-
   const pathnames = location.pathname.split("/").filter(Boolean);
   const formatSegment = (seg: string) => {
     if (/^[0-9a-fA-F-]{10,}$/.test(seg)) return "Details";
     return seg.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
   };
+
+  // Show only first 3 items in desktop header for cleaner look
+  const desktopNavItems = publicNavigation.slice(0, 3);
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-background via-accent/20 to-background">
@@ -47,69 +43,29 @@ const Layout = ({ children }: LayoutProps) => {
             
             {/* Desktop Navigation */}
             <div className="hidden md:flex items-center space-x-4">
-              {/* Desktop Navigation - Show relevant links based on auth status */}
               <nav className="flex space-x-1">
-                {!isAuthenticated ? (
-                  // Public navigation for non-authenticated users
-                  publicNavigation.map((item) => {
-                    const Icon = item.icon;
-                    const isActive = location.pathname === item.href;
-                    return (
-                      <Button
-                        key={item.name}
-                        variant={isActive ? "default" : "ghost"}
-                        size="sm"
-                        asChild
-                        className="transition-all duration-200"
-                      >
-                        <Link to={item.href} className="flex items-center space-x-2">
-                          <Icon className="h-4 w-4" />
-                          <span>{item.name}</span>
-                        </Link>
-                      </Button>
-                    );
-                  })
-                ) : (
-                  // Secured navigation for authenticated users
-                  [
-                    { name: "Home", href: "/", icon: Home },
-                    { name: "Jobs", href: "/jobs", icon: FileText },
-                    { name: "Employment Partners", href: "/employer-partnership", icon: Building2 },
-                  ].map((item) => {
-                    const Icon = item.icon;
-                    const isActive = location.pathname === item.href;
-                    return (
-                      <Button
-                        key={item.name}
-                        variant={isActive ? "default" : "ghost"}
-                        size="sm"
-                        asChild
-                        className="transition-all duration-200"
-                      >
-                        <Link to={item.href} className="flex items-center space-x-2">
-                          <Icon className="h-4 w-4" />
-                          <span>{item.name}</span>
-                        </Link>
-                      </Button>
-                    );
-                  })
-                )}
+                {desktopNavItems.map((item) => (
+                  <NavigationLink 
+                    key={item.name} 
+                    item={item} 
+                    variant="default"
+                  />
+                ))}
               </nav>
             </div>
 
             {/* Mobile Navigation */}
             <div className="flex items-center space-x-2">
-              
               <Sheet open={isOpen} onOpenChange={setIsOpen}>
                 <SheetTrigger asChild>
                   <Button variant="ghost" size="sm" aria-label="Open navigation menu">
                     <Menu className="h-5 w-5" />
                   </Button>
                 </SheetTrigger>
-                <SheetContent side="right" className="w-80 p-0">
-                  <div className="flex flex-col h-full">
+                <SheetContent side="right" className="w-80 p-0 z-[100]">
+                  <div className="flex flex-col h-full bg-background">
                     {/* Header */}
-                    <div className="flex items-center justify-between p-6 border-b">
+                    <div className="flex items-center justify-between p-6 border-b bg-background">
                       <div className="flex items-center space-x-2">
                         <BrainCircuit className="h-6 w-6 text-primary" />
                         <span className="text-lg font-bold text-foreground">Apply AI</span>
@@ -117,7 +73,7 @@ const Layout = ({ children }: LayoutProps) => {
                     </div>
                     
                     {/* Navigation Content */}
-                    <div className="flex-1 overflow-y-auto p-6">
+                    <div className="flex-1 overflow-y-auto p-6 bg-background">
                       {isAuthenticated ? (
                         <SecuredNavigation isMobile={isMobile} onNavigate={() => setIsOpen(false)} />
                       ) : (
@@ -127,7 +83,6 @@ const Layout = ({ children }: LayoutProps) => {
                   </div>
                 </SheetContent>
               </Sheet>
-              
             </div>
           </div>
         </div>
