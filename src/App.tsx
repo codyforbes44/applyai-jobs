@@ -32,7 +32,7 @@ const CompanyProfile = lazy(() => import("./pages/CompanyProfile"));
 const ApplyAIGM = lazy(() => import("./pages/ApplyAIGM"));
 const AIChat = lazy(() => import("./pages/AIChat"));
 const AccessibilityManager = lazy(() => import("./components/accessibility/AccessibilityManager"));
-const CybersecurityJobsHub = lazy(() => import("./components/cybersecurity/CybersecurityJobsHub"));
+const Cybersecurity = lazy(() => import("./pages/Cybersecurity"));
 const SIGINT = lazy(() => import("./pages/SIGINT"));
 const Guide = lazy(() => import("./pages/Guide"));
 const Security = lazy(() => import("./pages/Security"));
@@ -77,7 +77,7 @@ const App = () => (
               <Route path="/applyai-gm" element={<ApplyAIGM />} />
               <Route path="/ai-chat" element={<AIChat />} />
               <Route path="/accessibility" element={<AccessibilityManager />} />
-<Route path="/cybersecurity" element={<CybersecurityJobsHub />} />
+<Route path="/cybersecurity" element={<Cybersecurity />} />
 <Route path="/interview-complete" element={<InterviewComplete />} />
 <Route path="/sigint" element={<SIGINT />} />
 <Route path="/guide" element={<Guide />} />
