@@ -475,8 +475,8 @@ export default function CybersecurityJobsHub() {
                     <TrendingUp className="h-6 w-6 text-green-600" />
                   </div>
                   <div>
-                    <p className="text-2xl font-bold">23%</p>
-                    <p className="text-sm text-muted-foreground">Job Growth Rate</p>
+                    <p className="text-2xl font-bold">33%</p>
+                    <p className="text-sm text-muted-foreground">Job Growth Rate (2023-2033)</p>
                   </div>
                 </div>
               </CardContent>
@@ -489,8 +489,8 @@ export default function CybersecurityJobsHub() {
                     <Users className="h-6 w-6 text-blue-600" />
                   </div>
                   <div>
-                    <p className="text-2xl font-bold">3.5M</p>
-                    <p className="text-sm text-muted-foreground">Open Positions</p>
+                    <p className="text-2xl font-bold">180K</p>
+                    <p className="text-sm text-muted-foreground">Current Jobs (2023)</p>
                   </div>
                 </div>
               </CardContent>
@@ -503,8 +503,8 @@ export default function CybersecurityJobsHub() {
                     <DollarSign className="h-6 w-6 text-purple-600" />
                   </div>
                   <div>
-                    <p className="text-2xl font-bold">$103K</p>
-                    <p className="text-sm text-muted-foreground">Avg. Salary</p>
+                    <p className="text-2xl font-bold">$125K</p>
+                    <p className="text-sm text-muted-foreground">Median Salary (2024)</p>
                   </div>
                 </div>
               </CardContent>
@@ -517,8 +517,8 @@ export default function CybersecurityJobsHub() {
                     <AlertTriangle className="h-6 w-6 text-orange-600" />
                   </div>
                   <div>
-                    <p className="text-2xl font-bold">68%</p>
-                    <p className="text-sm text-muted-foreground">Skills Gap</p>
+                    <p className="text-2xl font-bold">59K</p>
+                    <p className="text-sm text-muted-foreground">New Jobs by 2033</p>
                   </div>
                 </div>
               </CardContent>
@@ -675,36 +675,36 @@ export default function CybersecurityJobsHub() {
                 <div className="space-y-4">
                   <div className="space-y-2">
                     <div className="flex justify-between text-sm">
-                      <span>Remote</span>
-                      <span className="font-medium">42%</span>
+                      <span>Hybrid</span>
+                      <span className="font-medium">63%</span>
                     </div>
                     <div className="w-full bg-accent/20 rounded-full h-2">
-                      <div className="bg-blue-600 h-2 rounded-full" style={{ width: '42%' }}></div>
+                      <div className="bg-blue-600 h-2 rounded-full" style={{ width: '63%' }}></div>
                     </div>
                   </div>
                   <div className="space-y-2">
                     <div className="flex justify-between text-sm">
-                      <span>Hybrid</span>
-                      <span className="font-medium">35%</span>
+                      <span>Remote</span>
+                      <span className="font-medium">19%</span>
                     </div>
                     <div className="w-full bg-accent/20 rounded-full h-2">
-                      <div className="bg-green-600 h-2 rounded-full" style={{ width: '35%' }}></div>
+                      <div className="bg-green-600 h-2 rounded-full" style={{ width: '19%' }}></div>
                     </div>
                   </div>
                   <div className="space-y-2">
                     <div className="flex justify-between text-sm">
                       <span>On-site</span>
-                      <span className="font-medium">23%</span>
+                      <span className="font-medium">18%</span>
                     </div>
                     <div className="w-full bg-accent/20 rounded-full h-2">
-                      <div className="bg-purple-600 h-2 rounded-full" style={{ width: '23%' }}></div>
+                      <div className="bg-purple-600 h-2 rounded-full" style={{ width: '18%' }}></div>
                     </div>
                   </div>
                 </div>
                 <div className="mt-4 p-3 bg-blue-50 rounded-lg">
                   <p className="text-sm text-blue-800">
                     <ArrowUpRight className="h-4 w-4 inline mr-1" />
-                    Remote cybersecurity jobs increased by 150% since 2020
+                    Most cybersecurity professionals work in hybrid arrangements
                   </p>
                 </div>
               </CardContent>
