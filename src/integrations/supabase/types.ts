@@ -7,7 +7,7 @@ export type Json =
   | Json[]
 
 export type Database = {
-  // Allows to automatically instanciate createClient with right options
+  // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
     PostgrestVersion: "12.2.12 (cd3cf9e)"
@@ -3011,73 +3011,73 @@ export type Database = {
     Functions: {
       assign_user_role: {
         Args: {
-          target_user_id: string
           new_role: Database["public"]["Enums"]["app_role"]
+          target_user_id: string
         }
         Returns: boolean
       }
       check_application_rate_limit: {
         Args: {
+          p_block_minutes?: number
           p_identifier: string
           p_job_id: string
           p_max_attempts?: number
           p_window_minutes?: number
-          p_block_minutes?: number
         }
         Returns: boolean
       }
       check_application_submission_rate_limit: {
         Args: {
+          p_block_hours?: number
           p_email: string
           p_ip_address?: unknown
           p_max_submissions?: number
           p_window_hours?: number
-          p_block_hours?: number
         }
         Returns: boolean
       }
       check_company_profile_api_rate_limit: {
         Args: {
+          p_block_minutes?: number
           p_identifier: string
           p_max_requests?: number
           p_window_minutes?: number
-          p_block_minutes?: number
         }
         Returns: boolean
       }
       check_company_profile_rate_limit: {
         Args: {
+          p_block_minutes?: number
           p_identifier: string
           p_max_requests?: number
           p_window_minutes?: number
-          p_block_minutes?: number
         }
         Returns: boolean
       }
       check_embed_rate_limit: {
         Args: {
-          p_origin: string
+          p_block_minutes?: number
           p_ip_address?: unknown
           p_max_requests?: number
+          p_origin: string
           p_window_minutes?: number
-          p_block_minutes?: number
         }
         Returns: boolean
       }
       check_enhanced_application_rate_limit: {
         Args: {
+          p_block_hours?: number
           p_email: string
           p_ip_address?: unknown
           p_max_submissions?: number
           p_window_hours?: number
-          p_block_hours?: number
         }
         Returns: boolean
       }
       check_public_api_rate_limit: {
         Args: {
-          p_ip_address: unknown
           p_endpoint: string
+          p_ip_address: unknown
           p_max_requests?: number
           p_window_minutes?: number
         }
@@ -3085,11 +3085,11 @@ export type Database = {
       }
       check_rate_limit: {
         Args: {
-          p_identifier: string
           p_attempt_type: string
+          p_block_minutes?: number
+          p_identifier: string
           p_max_attempts?: number
           p_window_minutes?: number
-          p_block_minutes?: number
         }
         Returns: boolean
       }
@@ -3104,37 +3104,37 @@ export type Database = {
       get_company_profiles_authenticated: {
         Args: { p_limit?: number; p_offset?: number }
         Returns: {
-          id: string
+          benefits: string[]
           company_name: string
+          company_size: string
+          created_at: string
+          culture_description: string
           description: string
+          founded_year: number
+          id: string
           industry: string
           location: string
-          website: string
           logo_url: string
-          company_size: string
-          founded_year: number
-          culture_description: string
-          benefits: string[]
-          created_at: string
           updated_at: string
+          website: string
         }[]
       }
       get_company_profiles_public_safe: {
         Args: { p_limit?: number; p_offset?: number }
         Returns: {
-          id: string
+          benefits: string[]
           company_name: string
+          company_size: string
+          created_at: string
+          culture_description: string
           description: string
+          founded_year: number
+          id: string
           industry: string
           location: string
-          website: string
           logo_url: string
-          company_size: string
-          founded_year: number
-          culture_description: string
-          benefits: string[]
-          created_at: string
           updated_at: string
+          website: string
         }[]
       }
       get_current_user_role_secure: {
@@ -3144,69 +3144,69 @@ export type Database = {
       get_public_company_profiles_safe: {
         Args: { p_limit?: number; p_offset?: number }
         Returns: {
-          id: string
+          benefits: string[]
           company_name: string
+          company_size: string
+          created_at: string
+          culture_description: string
           description: string
+          founded_year: number
+          id: string
           industry: string
           location: string
-          website: string
           logo_url: string
-          company_size: string
-          founded_year: number
-          culture_description: string
-          benefits: string[]
-          created_at: string
           updated_at: string
+          website: string
         }[]
       }
       get_public_company_profiles_secure: {
         Args:
+          | { p_ip_address?: unknown; p_limit?: number; p_offset?: number }
           | { p_limit?: number; p_offset?: number }
-          | { p_limit?: number; p_offset?: number; p_ip_address?: unknown }
         Returns: {
-          id: string
+          benefits: string[]
           company_name: string
+          company_size: string
+          created_at: string
+          culture_description: string
           description: string
+          founded_year: number
+          id: string
           industry: string
           location: string
-          website: string
           logo_url: string
-          company_size: string
-          founded_year: number
-          culture_description: string
-          benefits: string[]
-          created_at: string
           updated_at: string
+          website: string
         }[]
       }
       get_public_integration_showcase: {
         Args: { p_limit?: number }
         Returns: {
-          id: string
-          name: string
           category: string
-          provider_name: string
+          id: string
           is_featured: boolean
+          name: string
+          provider_name: string
         }[]
       }
       get_public_job_previews: {
         Args: { p_limit?: number }
         Returns: {
-          id: string
-          title: string
           company: string
-          location: string
-          job_type: string
           created_at: string
+          id: string
+          job_type: string
+          location: string
+          title: string
         }[]
       }
       get_public_taxonomy_previews: {
         Args: { p_limit?: number }
         Returns: {
-          id: string
-          position_title: string
           category: string
           experience_level: string
+          id: string
+          position_title: string
         }[]
       }
       get_user_role: {
@@ -3219,15 +3219,15 @@ export type Database = {
       }
       has_role_new: {
         Args: {
-          _user_id: string
           _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
         }
         Returns: boolean
       }
       remove_user_role: {
         Args: {
-          target_user_id: string
           role_to_remove: Database["public"]["Enums"]["app_role"]
+          target_user_id: string
         }
         Returns: boolean
       }
@@ -3238,10 +3238,10 @@ export type Database = {
       validate_api_key: {
         Args: { p_api_key: string }
         Returns: {
-          key_id: string
-          user_id: string
-          permissions: Json
           is_valid: boolean
+          key_id: string
+          permissions: Json
+          user_id: string
         }[]
       }
     }
