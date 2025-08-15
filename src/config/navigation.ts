@@ -34,7 +34,7 @@ export const navigationSections = {
   
   tools: [
     { name: "Integrations", href: "/integrations", icon: Puzzle, description: "Connect external tools" },
-    { name: "AIApply ∴ AI", href: "/applyai-gm", icon: Shield, description: "Sovereign Reality Engine AI" },
+    { name: "AIApply ∴ AI", href: "/applyai-gm", icon: Shield, roles: ["admin"] as AppRole[], description: "Sovereign Reality Engine AI" },
   ] as NavigationItem[],
   
   admin: [
