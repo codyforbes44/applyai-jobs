@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -75,6 +76,7 @@ export default function CybersecurityJobsHub() {
   const [selectedLevel, setSelectedLevel] = useState<string>('all');
   const [searchTerm, setSearchTerm] = useState('');
   
+  const navigate = useNavigate();
   const { user } = useAuth();
   const { isConnecting, activeInterview, conversation, startInterview, endInterview } = useCybersecurityInterview();
 
@@ -357,7 +359,7 @@ export default function CybersecurityJobsHub() {
                 <p className="text-muted-foreground mb-4">
                   Please sign in to access cybersecurity job listings and apply with AI-powered interviews.
                 </p>
-                <Button onClick={() => toast.error('Please sign in to view job listings')}>
+                <Button onClick={() => navigate('/auth')}>
                   Sign In to View Jobs
                 </Button>
               </CardContent>
