@@ -7,6 +7,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
+import { useCybersecurityInterview } from '@/hooks/useCybersecurityInterview';
+import { useAuth } from '@/hooks/useAuth';
 import { 
   Shield, 
   Search, 
@@ -19,7 +21,9 @@ import {
   ChevronRight,
   TrendingUp,
   Users,
-  Zap
+  Zap,
+  Mic,
+  MicOff
 } from 'lucide-react';
 
 interface CybersecurityPosition {
@@ -70,6 +74,9 @@ export default function CybersecurityJobsHub() {
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [selectedLevel, setSelectedLevel] = useState<string>('all');
   const [searchTerm, setSearchTerm] = useState('');
+  
+  const { user } = useAuth();
+  const { isConnecting, activeInterview, conversation, startInterview, endInterview } = useCybersecurityInterview();
 
   useEffect(() => {
     fetchData();
@@ -368,9 +375,44 @@ export default function CybersecurityJobsHub() {
                       {job.salary_range && (
                         <p className="font-semibold text-primary">{job.salary_range}</p>
                       )}
-                      <Button size="sm" className="mt-2">
-                        Apply with AI
-                      </Button>
+                      {user ? (
+                        activeInterview === job.id ? (
+                          <div className="flex flex-col gap-2 mt-2">
+                            <div className="flex items-center gap-2 text-green-600">
+                              <Mic className="h-4 w-4" />
+                              <span className="text-sm font-medium">Interview Active</span>
+                            </div>
+                            <Button size="sm" variant="destructive" onClick={endInterview}>
+                              End Interview
+                            </Button>
+                          </div>
+                        ) : (
+                          <Button 
+                            size="sm" 
+                            className="mt-2"
+                            onClick={() => startInterview(job)}
+                            disabled={isConnecting || activeInterview !== null}
+                          >
+                            {isConnecting ? (
+                              <>
+                                <div className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent mr-2" />
+                                Connecting...
+                              </>
+                            ) : (
+                              <>
+                                <Mic className="h-4 w-4 mr-2" />
+                                Apply with AI
+                              </>
+                            )}
+                          </Button>
+                        )
+                      ) : (
+                        <Button size="sm" className="mt-2" onClick={() => {
+                          toast.error('Please sign in to apply with AI');
+                        }}>
+                          Sign in to Apply
+                        </Button>
+                      )}
                     </div>
                   </div>
                 </CardHeader>
