@@ -125,16 +125,6 @@ export const HeroSection = () => {
           </div>
         </div>
 
-        {/* How it works section */}
-        <div className="max-w-4xl mx-auto">
-          <div className="bg-accent/20 md:bg-accent/30 backdrop-blur-sm rounded-2xl md:rounded-lg p-4 max-w-2xl mx-auto border border-accent/50 md:border-0 animate-scale-in md:animate-none">
-            <p className="text-sm text-muted-foreground leading-relaxed">
-              <strong className="text-foreground md:text-muted-foreground">How it works:</strong> Apply to a job listed on Apply AI and details are shared with our recruiting agent. 
-              Use "search by voice" for instant matching to relevant positions.
-              <span className="hidden md:inline"> Choose "search by voice" to be instantly matched with relevant available positions based on your conversation.</span>
-            </p>
-          </div>
-        </div>
       </div>
     </section>
   );
