@@ -117,9 +117,14 @@ export default function CybersecurityJobsHub() {
           p_limit: 10
         });
 
-        const { data: jobPreviews, error: jobError } = await supabase.rpc('get_public_job_previews', {
-          p_limit: 5
-        });
+        // Fetch cybersecurity job previews only
+        const { data: jobPreviews, error: jobError } = await supabase
+          .from('jobs')
+          .select('id, title, company, location, job_type, created_at')
+          .eq('status', 'active')
+          .ilike('title', '%security%')
+          .order('created_at', { ascending: false })
+          .limit(5);
 
         if (taxonomyError) throw taxonomyError;
         if (jobError) throw jobError;
