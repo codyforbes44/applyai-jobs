@@ -116,7 +116,7 @@ CYBERSECURITY-SPECIFIC ASSESSMENT AREAS:
 Please conduct a thorough but friendly interview, asking relevant questions based on the job requirements above.
       `;
 
-      // Start the conversation with the signed URL and job context
+      // Start the conversation with the signed URL and overrides
       await conversation.startSession({
         signedUrl: data.signed_url,
         overrides: {
@@ -124,6 +124,7 @@ Please conduct a thorough but friendly interview, asking relevant questions base
             prompt: {
               prompt: jobContext,
             },
+            firstMessage: `Welcome to your cybersecurity interview for the ${jobData.title} position at ${jobData.company}! I'm your AI interviewer. Let's begin by having you tell me a bit about your background in cybersecurity and what interests you about this role.`,
             language: "en",
           },
         },

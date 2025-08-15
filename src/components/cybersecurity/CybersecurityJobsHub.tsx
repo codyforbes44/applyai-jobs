@@ -74,7 +74,6 @@ export default function CybersecurityJobsHub() {
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [selectedLevel, setSelectedLevel] = useState<string>('all');
   const [searchTerm, setSearchTerm] = useState('');
-  const [clickedJobId, setClickedJobId] = useState<string | null>(null);
   
   const { user } = useAuth();
   const { isConnecting, activeInterview, conversation, startInterview, endInterview } = useCybersecurityInterview();
@@ -99,13 +98,12 @@ export default function CybersecurityJobsHub() {
 
         if (taxonomyError) throw taxonomyError;
 
-        // Fetch active job listings (specific cybersecurity roles with certifications)
+        // Fetch active job listings (cybersecurity focused)
         const { data: jobs, error: jobsError } = await supabase
           .from('jobs')
           .select('*')
           .eq('status', 'active')
-          .or('title.ilike.%Cybersecurity Analyst%,title.ilike.%Security Engineer%,title.ilike.%Threat Hunter%')
-          .not('certifications', 'is', null)
+          .ilike('title', '%security%')
           .order('created_at', { ascending: false });
 
         if (jobsError) throw jobsError;
@@ -118,7 +116,12 @@ export default function CybersecurityJobsHub() {
           p_limit: 10
         });
 
+        const { data: jobPreviews, error: jobError } = await supabase.rpc('get_public_job_previews', {
+          p_limit: 5
+        });
+
         if (taxonomyError) throw taxonomyError;
+        if (jobError) throw jobError;
 
         // Transform preview data to match expected structure
         const limitedTaxonomy = (taxonomyPreviews || []).map((item: any) => ({
@@ -131,8 +134,16 @@ export default function CybersecurityJobsHub() {
           tools_technologies: []
         }));
 
+        const limitedJobs = (jobPreviews || []).map((job: any) => ({
+          ...job,
+          description: 'Sign in to view full job description',
+          requirements: ['Sign in to view requirements'],
+          benefits: ['Sign in to view benefits'],
+          salary_range: 'Sign in to view salary'
+        }));
+
         setTaxonomyData(limitedTaxonomy);
-        setJobListings([]); // No job listings for unauthenticated users
+        setJobListings(limitedJobs);
       }
     } catch (error) {
       console.error('Error fetching data:', error);
@@ -214,7 +225,7 @@ export default function CybersecurityJobsHub() {
         </CardContent>
       </Card>
 
-      <Tabs defaultValue="jobs" className="w-full">
+      <Tabs defaultValue="taxonomy" className="w-full">
         <TabsList className="grid w-full grid-cols-3">
           <TabsTrigger value="taxonomy">Career Taxonomy</TabsTrigger>
           <TabsTrigger value="jobs">Available Jobs</TabsTrigger>
@@ -338,107 +349,98 @@ export default function CybersecurityJobsHub() {
         </TabsContent>
 
         <TabsContent value="jobs" className="space-y-6">
-          {!user ? (
+          <div className="grid gap-6">
+            {filteredJobs.map((job) => (
+              <Card key={job.id} className="hover:shadow-lg transition-shadow">
+                <CardHeader>
+                  <div className="flex items-start justify-between">
+                    <div>
+                      <CardTitle className="text-xl">{job.title}</CardTitle>
+                      <CardDescription className="flex items-center gap-4 mt-1">
+                        <span className="flex items-center gap-1">
+                          <Building className="h-3 w-3" />
+                          {job.company}
+                        </span>
+                        <span className="flex items-center gap-1">
+                          <MapPin className="h-3 w-3" />
+                          {job.location}
+                        </span>
+                        <span className="flex items-center gap-1">
+                          <Clock className="h-3 w-3" />
+                          {job.job_type}
+                        </span>
+                      </CardDescription>
+                    </div>
+                    <div className="text-right">
+                      {job.salary_range && (
+                        <p className="font-semibold text-primary">{job.salary_range}</p>
+                      )}
+                      {user ? (
+                        activeInterview === job.id ? (
+                          <div className="flex flex-col gap-2 mt-2">
+                            <div className="flex items-center gap-2 text-green-600">
+                              <Mic className="h-4 w-4" />
+                              <span className="text-sm font-medium">Interview Active</span>
+                            </div>
+                            <Button size="sm" variant="destructive" onClick={endInterview}>
+                              End Interview
+                            </Button>
+                          </div>
+                        ) : (
+                          <Button 
+                            size="sm" 
+                            className="mt-2"
+                            onClick={() => startInterview(job)}
+                            disabled={isConnecting || activeInterview !== null}
+                          >
+                            {isConnecting ? (
+                              <>
+                                <div className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent mr-2" />
+                                Connecting...
+                              </>
+                            ) : (
+                              <>
+                                <Mic className="h-4 w-4 mr-2" />
+                                Apply with AI
+                              </>
+                            )}
+                          </Button>
+                        )
+                      ) : (
+                        <Button size="sm" className="mt-2" onClick={() => {
+                          toast.error('Please sign in to apply with AI');
+                        }}>
+                          Sign in to Apply
+                        </Button>
+                      )}
+                    </div>
+                  </div>
+                </CardHeader>
+                <CardContent>
+                  <p className="text-muted-foreground mb-4 line-clamp-3">
+                    {job.description}
+                  </p>
+                  <div className="flex flex-wrap gap-1">
+                    {job.requirements.slice(0, 6).map((req, index) => (
+                      <Badge key={index} variant="outline" className="text-xs">
+                        {req}
+                      </Badge>
+                    ))}
+                  </div>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+
+          {filteredJobs.length === 0 && (
             <Card>
-              <CardContent className="text-center py-12">
-                <Shield className="h-16 w-16 text-muted-foreground mx-auto mb-4" />
-                <h3 className="text-xl font-semibold mb-2">Authentication Required</h3>
-                <p className="text-muted-foreground mb-4">
-                  Please sign in to view cybersecurity job listings and apply with AI.
-                </p>
-                <Button onClick={() => window.location.href = '/auth'}>
-                  Sign In to View Jobs
+              <CardContent className="text-center py-8">
+                <p className="text-muted-foreground">No cybersecurity jobs found matching your search.</p>
+                <Button variant="outline" className="mt-4" onClick={() => setSearchTerm('')}>
+                  Clear Search
                 </Button>
               </CardContent>
             </Card>
-          ) : (
-            <>
-              <div className="grid gap-6">
-                {filteredJobs.map((job) => (
-                  <Card key={job.id} className="hover:shadow-lg transition-shadow">
-                    <CardHeader>
-                      <div className="flex items-start justify-between">
-                        <div>
-                          <CardTitle className="text-xl">{job.title}</CardTitle>
-                          <CardDescription className="flex items-center gap-4 mt-1">
-                            <span className="flex items-center gap-1">
-                              <Building className="h-3 w-3" />
-                              {job.company}
-                            </span>
-                            <span className="flex items-center gap-1">
-                              <MapPin className="h-3 w-3" />
-                              {job.location}
-                            </span>
-                            <span className="flex items-center gap-1">
-                              <Clock className="h-3 w-3" />
-                              {job.job_type}
-                            </span>
-                          </CardDescription>
-                        </div>
-                        <div className="text-right">
-                          {job.salary_range && (
-                            <p className="font-semibold text-primary">{job.salary_range}</p>
-                          )}
-                          {activeInterview === job.id ? (
-                            <div className="flex flex-col gap-2 mt-2">
-                              <div className="flex items-center gap-2 text-green-600">
-                                <Mic className="h-4 w-4" />
-                                <span className="text-sm font-medium">Interview Active</span>
-                              </div>
-                              <Button size="sm" variant="destructive" onClick={endInterview}>
-                                End Interview
-                              </Button>
-                            </div>
-                          ) : (
-                            <Button 
-                              size="sm" 
-                              className="mt-2"
-                              onClick={() => startInterview(job)}
-                              disabled={isConnecting || activeInterview !== null}
-                            >
-                              {isConnecting ? (
-                                <>
-                                  <div className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent mr-2" />
-                                  Connecting...
-                                </>
-                              ) : (
-                                <>
-                                  <Mic className="h-4 w-4 mr-2" />
-                                  Apply with AI
-                                </>
-                              )}
-                            </Button>
-                          )}
-                        </div>
-                      </div>
-                    </CardHeader>
-                    <CardContent>
-                      <p className="text-muted-foreground mb-4 line-clamp-3">
-                        {job.description}
-                      </p>
-                      <div className="flex flex-wrap gap-1">
-                        {job.requirements.slice(0, 6).map((req, index) => (
-                          <Badge key={index} variant="outline" className="text-xs">
-                            {req}
-                          </Badge>
-                        ))}
-                      </div>
-                    </CardContent>
-                  </Card>
-                ))}
-              </div>
-
-              {filteredJobs.length === 0 && (
-                <Card>
-                  <CardContent className="text-center py-8">
-                    <p className="text-muted-foreground">No cybersecurity jobs found matching your search.</p>
-                    <Button variant="outline" className="mt-4" onClick={() => setSearchTerm('')}>
-                      Clear Search
-                    </Button>
-                  </CardContent>
-                </Card>
-              )}
-            </>
           )}
         </TabsContent>
 
