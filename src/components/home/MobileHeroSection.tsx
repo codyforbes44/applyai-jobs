@@ -18,7 +18,7 @@ export const MobileHeroSection = () => {
   };
 
   return (
-    <section className="relative bg-gradient-to-br from-primary/10 via-background to-secondary/10 pt-2 pb-4 overflow-hidden min-h-[90vh] flex items-center">
+    <section className="relative bg-gradient-to-br from-primary/10 via-background to-secondary/10 py-8 overflow-hidden min-h-[90vh] flex items-center">
       <div className="absolute inset-0 bg-grid-pattern opacity-5"></div>
       <div className="absolute inset-0 bg-gradient-to-br from-primary/5 to-transparent"></div>
       
