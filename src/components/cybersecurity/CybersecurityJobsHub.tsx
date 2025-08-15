@@ -99,12 +99,12 @@ export default function CybersecurityJobsHub() {
 
         if (taxonomyError) throw taxonomyError;
 
-        // Fetch active job listings (cybersecurity focused)
+        // Fetch active job listings (specific cybersecurity roles only)
         const { data: jobs, error: jobsError } = await supabase
           .from('jobs')
           .select('*')
           .eq('status', 'active')
-          .ilike('title', '%security%')
+          .or('title.ilike.%Cybersecurity Analyst%,title.ilike.%Security Engineer%,title.ilike.%Threat Hunter%')
           .order('created_at', { ascending: false });
 
         if (jobsError) throw jobsError;
