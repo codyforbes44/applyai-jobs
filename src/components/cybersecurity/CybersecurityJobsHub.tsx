@@ -24,7 +24,17 @@ import {
   Users,
   Zap,
   Mic,
-  MicOff
+  MicOff,
+  DollarSign,
+  Globe,
+  BarChart3,
+  PieChart,
+  ArrowUpRight,
+  Briefcase,
+  GraduationCap,
+  AlertTriangle,
+  Home,
+  Star
 } from 'lucide-react';
 
 interface CybersecurityPosition {
@@ -456,7 +466,8 @@ export default function CybersecurityJobsHub() {
         </TabsContent>
 
         <TabsContent value="analytics" className="space-y-6">
-          <div className="grid md:grid-cols-3 gap-6">
+          {/* Key Statistics */}
+          <div className="grid md:grid-cols-4 gap-6">
             <Card>
               <CardContent className="p-6">
                 <div className="flex items-center gap-3">
@@ -489,7 +500,7 @@ export default function CybersecurityJobsHub() {
               <CardContent className="p-6">
                 <div className="flex items-center gap-3">
                   <div className="p-2 bg-purple-100 rounded-lg">
-                    <Zap className="h-6 w-6 text-purple-600" />
+                    <DollarSign className="h-6 w-6 text-purple-600" />
                   </div>
                   <div>
                     <p className="text-2xl font-bold">$103K</p>
@@ -498,32 +509,423 @@ export default function CybersecurityJobsHub() {
                 </div>
               </CardContent>
             </Card>
+
+            <Card>
+              <CardContent className="p-6">
+                <div className="flex items-center gap-3">
+                  <div className="p-2 bg-orange-100 rounded-lg">
+                    <AlertTriangle className="h-6 w-6 text-orange-600" />
+                  </div>
+                  <div>
+                    <p className="text-2xl font-bold">68%</p>
+                    <p className="text-sm text-muted-foreground">Skills Gap</p>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
           </div>
 
+          {/* Salary Insights by Role */}
           <Card>
             <CardHeader>
-              <CardTitle>Industry Insights</CardTitle>
+              <CardTitle className="flex items-center gap-2">
+                <BarChart3 className="h-5 w-5" />
+                Salary Ranges by Role & Experience
+              </CardTitle>
               <CardDescription>
-                Key trends and demands in cybersecurity
+                Average annual compensation in USD
               </CardDescription>
             </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="space-y-3">
-                <div className="flex items-center justify-between p-3 bg-accent/20 rounded-lg">
-                  <span className="font-medium">Cloud Security</span>
-                  <Badge className="bg-green-100 text-green-800">High Demand</Badge>
+            <CardContent>
+              <div className="space-y-4">
+                <div className="grid md:grid-cols-2 gap-6">
+                  <div>
+                    <h4 className="font-semibold mb-3 text-sm text-muted-foreground uppercase tracking-wide">Security Analyst</h4>
+                    <div className="space-y-2">
+                      <div className="flex justify-between items-center p-2 bg-accent/10 rounded">
+                        <span className="text-sm">Entry Level</span>
+                        <span className="font-medium">$65K - $85K</span>
+                      </div>
+                      <div className="flex justify-between items-center p-2 bg-accent/10 rounded">
+                        <span className="text-sm">Mid Level</span>
+                        <span className="font-medium">$85K - $110K</span>
+                      </div>
+                      <div className="flex justify-between items-center p-2 bg-accent/10 rounded">
+                        <span className="text-sm">Senior Level</span>
+                        <span className="font-medium">$110K - $140K</span>
+                      </div>
+                    </div>
+                  </div>
+                  <div>
+                    <h4 className="font-semibold mb-3 text-sm text-muted-foreground uppercase tracking-wide">Security Engineer</h4>
+                    <div className="space-y-2">
+                      <div className="flex justify-between items-center p-2 bg-accent/10 rounded">
+                        <span className="text-sm">Entry Level</span>
+                        <span className="font-medium">$85K - $105K</span>
+                      </div>
+                      <div className="flex justify-between items-center p-2 bg-accent/10 rounded">
+                        <span className="text-sm">Mid Level</span>
+                        <span className="font-medium">$105K - $135K</span>
+                      </div>
+                      <div className="flex justify-between items-center p-2 bg-accent/10 rounded">
+                        <span className="text-sm">Senior Level</span>
+                        <span className="font-medium">$135K - $175K</span>
+                      </div>
+                    </div>
+                  </div>
                 </div>
-                <div className="flex items-center justify-between p-3 bg-accent/20 rounded-lg">
-                  <span className="font-medium">Zero Trust Architecture</span>
-                  <Badge className="bg-green-100 text-green-800">High Demand</Badge>
+                <div className="grid md:grid-cols-2 gap-6 mt-6">
+                  <div>
+                    <h4 className="font-semibold mb-3 text-sm text-muted-foreground uppercase tracking-wide">Security Architect</h4>
+                    <div className="space-y-2">
+                      <div className="flex justify-between items-center p-2 bg-accent/10 rounded">
+                        <span className="text-sm">Mid Level</span>
+                        <span className="font-medium">$125K - $155K</span>
+                      </div>
+                      <div className="flex justify-between items-center p-2 bg-accent/10 rounded">
+                        <span className="text-sm">Senior Level</span>
+                        <span className="font-medium">$155K - $200K</span>
+                      </div>
+                      <div className="flex justify-between items-center p-2 bg-accent/10 rounded">
+                        <span className="text-sm">Expert Level</span>
+                        <span className="font-medium">$200K - $250K+</span>
+                      </div>
+                    </div>
+                  </div>
+                  <div>
+                    <h4 className="font-semibold mb-3 text-sm text-muted-foreground uppercase tracking-wide">Security Manager</h4>
+                    <div className="space-y-2">
+                      <div className="flex justify-between items-center p-2 bg-accent/10 rounded">
+                        <span className="text-sm">Mid Level</span>
+                        <span className="font-medium">$115K - $145K</span>
+                      </div>
+                      <div className="flex justify-between items-center p-2 bg-accent/10 rounded">
+                        <span className="text-sm">Senior Level</span>
+                        <span className="font-medium">$145K - $185K</span>
+                      </div>
+                      <div className="flex justify-between items-center p-2 bg-accent/10 rounded">
+                        <span className="text-sm">Executive</span>
+                        <span className="font-medium">$185K - $300K+</span>
+                      </div>
+                    </div>
+                  </div>
                 </div>
-                <div className="flex items-center justify-between p-3 bg-accent/20 rounded-lg">
-                  <span className="font-medium">Threat Hunting</span>
-                  <Badge className="bg-yellow-100 text-yellow-800">Growing</Badge>
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Geographic Insights */}
+          <div className="grid md:grid-cols-2 gap-6">
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <Globe className="h-5 w-5" />
+                  Top Hiring Locations
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between p-3 bg-accent/10 rounded-lg">
+                    <div className="flex items-center gap-2">
+                      <Building className="h-4 w-4 text-blue-600" />
+                      <span className="font-medium">San Francisco Bay Area</span>
+                    </div>
+                    <Badge variant="outline">$120K - $180K</Badge>
+                  </div>
+                  <div className="flex items-center justify-between p-3 bg-accent/10 rounded-lg">
+                    <div className="flex items-center gap-2">
+                      <Building className="h-4 w-4 text-green-600" />
+                      <span className="font-medium">Washington DC Metro</span>
+                    </div>
+                    <Badge variant="outline">$110K - $165K</Badge>
+                  </div>
+                  <div className="flex items-center justify-between p-3 bg-accent/10 rounded-lg">
+                    <div className="flex items-center gap-2">
+                      <Building className="h-4 w-4 text-purple-600" />
+                      <span className="font-medium">New York City</span>
+                    </div>
+                    <Badge variant="outline">$115K - $170K</Badge>
+                  </div>
+                  <div className="flex items-center justify-between p-3 bg-accent/10 rounded-lg">
+                    <div className="flex items-center gap-2">
+                      <Building className="h-4 w-4 text-orange-600" />
+                      <span className="font-medium">Austin, TX</span>
+                    </div>
+                    <Badge variant="outline">$95K - $145K</Badge>
+                  </div>
+                  <div className="flex items-center justify-between p-3 bg-accent/10 rounded-lg">
+                    <div className="flex items-center gap-2">
+                      <Home className="h-4 w-4 text-teal-600" />
+                      <span className="font-medium">Remote</span>
+                    </div>
+                    <Badge className="bg-green-100 text-green-800">+35% Growth</Badge>
+                  </div>
                 </div>
-                <div className="flex items-center justify-between p-3 bg-accent/20 rounded-lg">
-                  <span className="font-medium">DevSecOps</span>
-                  <Badge className="bg-green-100 text-green-800">High Demand</Badge>
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <PieChart className="h-5 w-5" />
+                  Work Arrangements
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-4">
+                  <div className="space-y-2">
+                    <div className="flex justify-between text-sm">
+                      <span>Remote</span>
+                      <span className="font-medium">42%</span>
+                    </div>
+                    <div className="w-full bg-accent/20 rounded-full h-2">
+                      <div className="bg-blue-600 h-2 rounded-full" style={{ width: '42%' }}></div>
+                    </div>
+                  </div>
+                  <div className="space-y-2">
+                    <div className="flex justify-between text-sm">
+                      <span>Hybrid</span>
+                      <span className="font-medium">35%</span>
+                    </div>
+                    <div className="w-full bg-accent/20 rounded-full h-2">
+                      <div className="bg-green-600 h-2 rounded-full" style={{ width: '35%' }}></div>
+                    </div>
+                  </div>
+                  <div className="space-y-2">
+                    <div className="flex justify-between text-sm">
+                      <span>On-site</span>
+                      <span className="font-medium">23%</span>
+                    </div>
+                    <div className="w-full bg-accent/20 rounded-full h-2">
+                      <div className="bg-purple-600 h-2 rounded-full" style={{ width: '23%' }}></div>
+                    </div>
+                  </div>
+                </div>
+                <div className="mt-4 p-3 bg-blue-50 rounded-lg">
+                  <p className="text-sm text-blue-800">
+                    <ArrowUpRight className="h-4 w-4 inline mr-1" />
+                    Remote cybersecurity jobs increased by 150% since 2020
+                  </p>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+
+          {/* Skills & Certifications */}
+          <div className="grid md:grid-cols-2 gap-6">
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <Target className="h-5 w-5" />
+                  Most In-Demand Skills
+                </CardTitle>
+                <CardDescription>Skills with highest job posting frequency</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between p-3 bg-accent/10 rounded-lg">
+                    <span className="font-medium">Cloud Security (AWS/Azure/GCP)</span>
+                    <Badge className="bg-red-100 text-red-800">Critical</Badge>
+                  </div>
+                  <div className="flex items-center justify-between p-3 bg-accent/10 rounded-lg">
+                    <span className="font-medium">SIEM/SOAR Platforms</span>
+                    <Badge className="bg-orange-100 text-orange-800">High</Badge>
+                  </div>
+                  <div className="flex items-center justify-between p-3 bg-accent/10 rounded-lg">
+                    <span className="font-medium">Threat Intelligence</span>
+                    <Badge className="bg-yellow-100 text-yellow-800">Growing</Badge>
+                  </div>
+                  <div className="flex items-center justify-between p-3 bg-accent/10 rounded-lg">
+                    <span className="font-medium">Incident Response</span>
+                    <Badge className="bg-red-100 text-red-800">Critical</Badge>
+                  </div>
+                  <div className="flex items-center justify-between p-3 bg-accent/10 rounded-lg">
+                    <span className="font-medium">Penetration Testing</span>
+                    <Badge className="bg-orange-100 text-orange-800">High</Badge>
+                  </div>
+                  <div className="flex items-center justify-between p-3 bg-accent/10 rounded-lg">
+                    <span className="font-medium">Zero Trust Architecture</span>
+                    <Badge className="bg-green-100 text-green-800">Emerging</Badge>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <GraduationCap className="h-5 w-5" />
+                  Top Valued Certifications
+                </CardTitle>
+                <CardDescription>Certifications with highest salary impact</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between p-3 bg-accent/10 rounded-lg">
+                    <div>
+                      <span className="font-medium">CISSP</span>
+                      <div className="text-xs text-muted-foreground">+$15K salary boost</div>
+                    </div>
+                    <Star className="h-4 w-4 text-yellow-500" />
+                  </div>
+                  <div className="flex items-center justify-between p-3 bg-accent/10 rounded-lg">
+                    <div>
+                      <span className="font-medium">CISM</span>
+                      <div className="text-xs text-muted-foreground">+$12K salary boost</div>
+                    </div>
+                    <Star className="h-4 w-4 text-yellow-500" />
+                  </div>
+                  <div className="flex items-center justify-between p-3 bg-accent/10 rounded-lg">
+                    <div>
+                      <span className="font-medium">AWS Security</span>
+                      <div className="text-xs text-muted-foreground">+$18K salary boost</div>
+                    </div>
+                    <Star className="h-4 w-4 text-yellow-500" />
+                  </div>
+                  <div className="flex items-center justify-between p-3 bg-accent/10 rounded-lg">
+                    <div>
+                      <span className="font-medium">CEH</span>
+                      <div className="text-xs text-muted-foreground">+$8K salary boost</div>
+                    </div>
+                    <Star className="h-4 w-4 text-yellow-500" />
+                  </div>
+                  <div className="flex items-center justify-between p-3 bg-accent/10 rounded-lg">
+                    <div>
+                      <span className="font-medium">GSEC</span>
+                      <div className="text-xs text-muted-foreground">+$10K salary boost</div>
+                    </div>
+                    <Star className="h-4 w-4 text-yellow-500" />
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+
+          {/* Industry Trends */}
+          <Card>
+            <CardHeader>
+              <CardTitle>Emerging Trends & Technologies</CardTitle>
+              <CardDescription>
+                Key developments shaping the cybersecurity landscape
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="grid md:grid-cols-2 gap-6">
+                <div className="space-y-3">
+                  <h4 className="font-semibold text-sm text-muted-foreground uppercase tracking-wide">High Demand Areas</h4>
+                  <div className="flex items-center justify-between p-3 bg-accent/20 rounded-lg">
+                    <span className="font-medium">AI/ML Security</span>
+                    <Badge className="bg-red-100 text-red-800">Critical Need</Badge>
+                  </div>
+                  <div className="flex items-center justify-between p-3 bg-accent/20 rounded-lg">
+                    <span className="font-medium">Cloud Security</span>
+                    <Badge className="bg-red-100 text-red-800">Critical Need</Badge>
+                  </div>
+                  <div className="flex items-center justify-between p-3 bg-accent/20 rounded-lg">
+                    <span className="font-medium">Zero Trust Architecture</span>
+                    <Badge className="bg-orange-100 text-orange-800">High Demand</Badge>
+                  </div>
+                  <div className="flex items-center justify-between p-3 bg-accent/20 rounded-lg">
+                    <span className="font-medium">IoT Security</span>
+                    <Badge className="bg-yellow-100 text-yellow-800">Growing</Badge>
+                  </div>
+                </div>
+                <div className="space-y-3">
+                  <h4 className="font-semibold text-sm text-muted-foreground uppercase tracking-wide">Emerging Technologies</h4>
+                  <div className="flex items-center justify-between p-3 bg-accent/20 rounded-lg">
+                    <span className="font-medium">Quantum Cryptography</span>
+                    <Badge className="bg-blue-100 text-blue-800">Future Critical</Badge>
+                  </div>
+                  <div className="flex items-center justify-between p-3 bg-accent/20 rounded-lg">
+                    <span className="font-medium">DevSecOps</span>
+                    <Badge className="bg-green-100 text-green-800">High Demand</Badge>
+                  </div>
+                  <div className="flex items-center justify-between p-3 bg-accent/20 rounded-lg">
+                    <span className="font-medium">Threat Hunting</span>
+                    <Badge className="bg-yellow-100 text-yellow-800">Growing</Badge>
+                  </div>
+                  <div className="flex items-center justify-between p-3 bg-accent/20 rounded-lg">
+                    <span className="font-medium">Security Automation</span>
+                    <Badge className="bg-green-100 text-green-800">High Demand</Badge>
+                  </div>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Top Employers */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Briefcase className="h-5 w-5" />
+                Top Cybersecurity Employers
+              </CardTitle>
+              <CardDescription>Companies actively hiring cybersecurity professionals</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="grid md:grid-cols-3 gap-4">
+                <div className="space-y-3">
+                  <h4 className="font-semibold text-sm text-muted-foreground uppercase tracking-wide">Technology</h4>
+                  <div className="space-y-2">
+                    <div className="p-2 bg-accent/10 rounded flex justify-between items-center">
+                      <span className="text-sm">Microsoft</span>
+                      <Badge variant="outline" className="text-xs">500+ openings</Badge>
+                    </div>
+                    <div className="p-2 bg-accent/10 rounded flex justify-between items-center">
+                      <span className="text-sm">Amazon</span>
+                      <Badge variant="outline" className="text-xs">400+ openings</Badge>
+                    </div>
+                    <div className="p-2 bg-accent/10 rounded flex justify-between items-center">
+                      <span className="text-sm">Google</span>
+                      <Badge variant="outline" className="text-xs">350+ openings</Badge>
+                    </div>
+                    <div className="p-2 bg-accent/10 rounded flex justify-between items-center">
+                      <span className="text-sm">Cisco</span>
+                      <Badge variant="outline" className="text-xs">300+ openings</Badge>
+                    </div>
+                  </div>
+                </div>
+                <div className="space-y-3">
+                  <h4 className="font-semibold text-sm text-muted-foreground uppercase tracking-wide">Financial</h4>
+                  <div className="space-y-2">
+                    <div className="p-2 bg-accent/10 rounded flex justify-between items-center">
+                      <span className="text-sm">JPMorgan Chase</span>
+                      <Badge variant="outline" className="text-xs">250+ openings</Badge>
+                    </div>
+                    <div className="p-2 bg-accent/10 rounded flex justify-between items-center">
+                      <span className="text-sm">Bank of America</span>
+                      <Badge variant="outline" className="text-xs">200+ openings</Badge>
+                    </div>
+                    <div className="p-2 bg-accent/10 rounded flex justify-between items-center">
+                      <span className="text-sm">Wells Fargo</span>
+                      <Badge variant="outline" className="text-xs">180+ openings</Badge>
+                    </div>
+                    <div className="p-2 bg-accent/10 rounded flex justify-between items-center">
+                      <span className="text-sm">Capital One</span>
+                      <Badge variant="outline" className="text-xs">150+ openings</Badge>
+                    </div>
+                  </div>
+                </div>
+                <div className="space-y-3">
+                  <h4 className="font-semibold text-sm text-muted-foreground uppercase tracking-wide">Government/Defense</h4>
+                  <div className="space-y-2">
+                    <div className="p-2 bg-accent/10 rounded flex justify-between items-center">
+                      <span className="text-sm">Lockheed Martin</span>
+                      <Badge variant="outline" className="text-xs">300+ openings</Badge>
+                    </div>
+                    <div className="p-2 bg-accent/10 rounded flex justify-between items-center">
+                      <span className="text-sm">Raytheon</span>
+                      <Badge variant="outline" className="text-xs">250+ openings</Badge>
+                    </div>
+                    <div className="p-2 bg-accent/10 rounded flex justify-between items-center">
+                      <span className="text-sm">Booz Allen</span>
+                      <Badge variant="outline" className="text-xs">400+ openings</Badge>
+                    </div>
+                    <div className="p-2 bg-accent/10 rounded flex justify-between items-center">
+                      <span className="text-sm">CISA</span>
+                      <Badge variant="outline" className="text-xs">100+ openings</Badge>
+                    </div>
+                  </div>
                 </div>
               </div>
             </CardContent>
