@@ -225,7 +225,7 @@ export default function CybersecurityJobsHub() {
         </CardContent>
       </Card>
 
-      <Tabs defaultValue="taxonomy" className="w-full">
+      <Tabs defaultValue="jobs" className="w-full">
         <TabsList className="grid w-full grid-cols-3">
           <TabsTrigger value="taxonomy">Career Taxonomy</TabsTrigger>
           <TabsTrigger value="jobs">Available Jobs</TabsTrigger>
