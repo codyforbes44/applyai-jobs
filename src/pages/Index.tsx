@@ -1,5 +1,5 @@
 import Layout from "@/components/Layout";
-import { HomePage } from "@/components/home/HomePage";
+import { ResponsiveHomePage } from "@/components/home/ResponsiveHomePage";
 import { SEO } from "@/components/SEO";
 
 const Index = () => {
@@ -15,7 +15,7 @@ const Index = () => {
           logo: '/ai-recruit-logo-square.png'
         }}
       />
-      <HomePage />
+      <ResponsiveHomePage />
     </Layout>
   );
 };

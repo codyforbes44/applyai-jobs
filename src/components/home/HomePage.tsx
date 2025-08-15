@@ -4,7 +4,6 @@ import { IndustryStatsSection } from "./IndustryStatsSection";
 import { InterviewProcessSection } from "./InterviewProcessSection";
 import { CTASection } from "./CTASection";
 import { VoiceSearchWidget } from "@/components/VoiceSearchWidget";
-import MobileVoiceSearchWidget from "@/components/MobileVoiceSearchWidget";
 import UserTypeSelection from "@/components/onboarding/UserTypeSelection";
 
 export const HomePage = () => {
@@ -17,7 +16,6 @@ export const HomePage = () => {
       <InterviewProcessSection />
       <CTASection />
       <VoiceSearchWidget />
-      <MobileVoiceSearchWidget />
     </div>
   );
 };
