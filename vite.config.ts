@@ -51,8 +51,10 @@ export default defineConfig(({ mode }) => ({
           }
           return `assets/[name]-[hash][extname]`;
         },
-        chunkFileNames: '[name]-[hash].js',
-        entryFileNames: '[name]-[hash].js',
+        chunkFileNames: (chunkInfo) => {
+          return `[name]-[hash].js`;
+        },
+        entryFileNames: `[name]-[hash].js`,
       },
     },
     // Disable CSS code splitting to reduce render blocking
