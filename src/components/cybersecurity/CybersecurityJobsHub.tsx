@@ -74,6 +74,7 @@ export default function CybersecurityJobsHub() {
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [selectedLevel, setSelectedLevel] = useState<string>('all');
   const [searchTerm, setSearchTerm] = useState('');
+  const [clickedJobId, setClickedJobId] = useState<string | null>(null);
   
   const { user } = useAuth();
   const { isConnecting, activeInterview, conversation, startInterview, endInterview } = useCybersecurityInterview();
@@ -407,10 +408,15 @@ export default function CybersecurityJobsHub() {
                           </Button>
                         )
                       ) : (
-                        <Button size="sm" className="mt-2" onClick={() => {
-                          toast.error('Please sign in to apply with AI');
-                        }}>
-                          Sign in to Apply
+                        <Button 
+                          size="sm" 
+                          className="mt-2" 
+                          onClick={() => {
+                            setClickedJobId(job.id);
+                            toast.error('Please sign in to apply with AI');
+                          }}
+                        >
+                          {clickedJobId === job.id ? 'Sign in to Apply' : 'Apply with AI'}
                         </Button>
                       )}
                     </div>
