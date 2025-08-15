@@ -20,7 +20,7 @@ export const HeroSection = () => {
   };
 
   return (
-    <section className="relative bg-gradient-to-br from-primary/10 via-background to-secondary/10 py-8 md:py-16 lg:py-24 overflow-hidden min-h-[90vh] md:min-h-0 flex items-center md:block">
+    <section className="relative bg-gradient-to-br from-primary/10 via-background to-secondary/10 pt-8 md:pt-16 lg:pt-24 pb-4 md:pb-8 overflow-hidden min-h-[90vh] md:min-h-0 flex items-center md:block">
       <div className="absolute inset-0 bg-grid-pattern opacity-5"></div>
       <div className="absolute inset-0 bg-gradient-to-br from-primary/5 to-transparent md:hidden"></div>
       
