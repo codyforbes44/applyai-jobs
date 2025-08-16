@@ -43,22 +43,25 @@ serve(async (req) => {
     Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
   );
 
-  // Check rate limit for this endpoint with increased limit
-  const { data: rateLimitOk } = await supabase.rpc('check_public_api_rate_limit', {
-    p_ip_address: clientIP,
-    p_endpoint: 'get-elevenlabs-agent-url',
-    p_max_requests: 20, // Increased from 5 to 20 requests per hour
-    p_window_minutes: 60
-  });
+  // Temporarily disable rate limiting for testing
+  console.log('Rate limiting disabled for testing - IP:', clientIP);
+  
+  // TODO: Re-enable rate limiting after testing
+  // const { data: rateLimitOk } = await supabase.rpc('check_public_api_rate_limit', {
+  //   p_ip_address: clientIP,
+  //   p_endpoint: 'get-elevenlabs-agent-url',
+  //   p_max_requests: 20, // Increased from 5 to 20 requests per hour
+  //   p_window_minutes: 60
+  // });
 
-  if (!rateLimitOk) {
-    return new Response(JSON.stringify({ 
-      error: 'Rate limit exceeded. Please try again later.' 
-    }), {
-      status: 429,
-      headers: { ...secureHeaders, 'Content-Type': 'application/json' }
-    });
-  }
+  // if (!rateLimitOk) {
+  //   return new Response(JSON.stringify({ 
+  //     error: 'Rate limit exceeded. Please try again later.' 
+  //   }), {
+  //     status: 429,
+  //     headers: { ...secureHeaders, 'Content-Type': 'application/json' }
+  //   });
+  // }
 
   try {
     const elevenLabsApiKey = Deno.env.get('ELEVENLABS_API_KEY');
