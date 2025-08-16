@@ -34,7 +34,6 @@ export const useJobs = () => {
         const { data: jobsData, error: jobsError } = await supabase
           .from("jobs")
           .select("*")
-          .eq("status", "active")
           .order("created_at", { ascending: false });
 
         console.log('Jobs query result:', { jobsData, jobsError });
@@ -75,7 +74,6 @@ export const useJobs = () => {
         const { data: jobsData, error: jobsError } = await supabase
           .from("jobs")
           .select("*")
-          .eq("status", "active")
           .order("created_at", { ascending: false });
 
         console.log('Jobs query result for unauthenticated user:', { jobsData, jobsError });
