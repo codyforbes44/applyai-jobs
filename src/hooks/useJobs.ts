@@ -71,28 +71,28 @@ export const useJobs = () => {
         console.log('Final jobs with application counts:', jobsWithCounts);
         setJobs(jobsWithCounts || []);
       } else {
-        // Unauthenticated users get limited job previews
-        const { data: jobPreviews, error: jobsError } = await supabase.rpc('get_public_job_previews', {
-          p_limit: 10
-        });
+        // Unauthenticated users get full job data without application counts
+        const { data: jobsData, error: jobsError } = await supabase
+          .from("jobs")
+          .select("*")
+          .eq("status", "active")
+          .order("created_at", { ascending: false });
+
+        console.log('Jobs query result for unauthenticated user:', { jobsData, jobsError });
 
         if (jobsError) {
-          console.error('Error loading job previews:', jobsError);
+          console.error('Error loading jobs:', jobsError);
           throw jobsError;
         }
 
-        // Transform preview data to match expected job structure
-        const previewJobs = (jobPreviews || []).map((job: any) => ({
+        // Add application_count as 0 for unauthenticated users (they don't need to see counts)
+        const jobsWithoutCounts = jobsData?.map(job => ({
           ...job,
-          description: 'Sign in to view full job description and requirements',
-          requirements: ['Sign in to view requirements'],
-          benefits: ['Sign in to view benefits'],
-          salary_range: 'Sign in to view salary',
           application_count: 0
         })) as Job[];
 
-        console.log('Job previews for unauthenticated user:', previewJobs);
-        setJobs(previewJobs);
+        console.log('Full jobs for unauthenticated user:', jobsWithoutCounts);
+        setJobs(jobsWithoutCounts || []);
       }
     } catch (error) {
       console.error("Error in loadJobs:", error);
