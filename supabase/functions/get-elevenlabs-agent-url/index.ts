@@ -1,3 +1,4 @@
+
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts"
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 
@@ -32,7 +33,7 @@ serve(async (req) => {
     return new Response(null, { headers: secureHeaders });
   }
 
-  // Rate limiting check
+  // Rate limiting check - increased to 20 requests per hour for better UX
   const clientIP = req.headers.get('x-forwarded-for') || 
                    req.headers.get('x-real-ip') || 
                    '127.0.0.1';
@@ -42,11 +43,11 @@ serve(async (req) => {
     Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
   );
 
-  // Check rate limit for this endpoint
+  // Check rate limit for this endpoint with increased limit
   const { data: rateLimitOk } = await supabase.rpc('check_public_api_rate_limit', {
     p_ip_address: clientIP,
     p_endpoint: 'get-elevenlabs-agent-url',
-    p_max_requests: 5, // Allow 5 requests per hour
+    p_max_requests: 20, // Increased from 5 to 20 requests per hour
     p_window_minutes: 60
   });
 
