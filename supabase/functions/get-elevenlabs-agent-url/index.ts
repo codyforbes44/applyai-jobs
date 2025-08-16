@@ -5,15 +5,19 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 const allowedOrigins = [
   'http://localhost:3000',
   'http://127.0.0.1:3000',
-  'https://shfmhmreawwfjbaeiogp.supabase.co'
+  'https://shfmhmreawwfjbaeiogp.supabase.co',
+  'https://c0d5057c-7049-4b5c-9591-da32aadaf3c4.lovableproject.com'
 ];
 
 const getSecureHeaders = (origin?: string) => {
-  const isAllowedOrigin = origin && allowedOrigins.includes(origin);
+  const isAllowedOrigin = !!origin && (
+    allowedOrigins.includes(origin) || /^(https:\/\/)[a-z0-9-]+\.lovableproject\.com$/.test(origin)
+  );
   return {
     'Access-Control-Allow-Origin': isAllowedOrigin ? origin : 'null',
-    'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+    'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-real-ip, x-forwarded-for',
     'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+    'Access-Control-Allow-Credentials': 'true',
     'Content-Security-Policy': "default-src 'self'",
     'X-Content-Type-Options': 'nosniff',
     'X-Frame-Options': 'DENY'
