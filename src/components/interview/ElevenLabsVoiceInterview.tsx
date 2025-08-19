@@ -43,18 +43,8 @@ export const ElevenLabsVoiceInterview: React.FC<ElevenLabsVoiceInterviewProps> =
     }
   });
 
-  // Add test transcript when session starts
-  useEffect(() => {
-    if (sessionStarted && transcriptEntries.length === 0) {
-      console.log('🧪 Adding test transcript entries for debugging');
-      setTimeout(() => {
-        addTranscriptEntry('ai', 'Welcome to your AI interview! I\'m excited to get to know you better.', false);
-      }, 1000);
-      setTimeout(() => {
-        addTranscriptEntry('ai', 'Let\'s start with a simple question: Can you tell me about yourself?', false);
-      }, 2000);
-    }
-  }, [sessionStarted, transcriptEntries.length, addTranscriptEntry]);
+  // Remove test transcript addition - only show real conversations
+  // Test transcripts removed to ensure authenticity
 
   const conversation = useConversation({
     onConnect: () => {

@@ -13,7 +13,7 @@ export const useElevenLabsTranscription = ({
   const [transcriptEntries, setTranscriptEntries] = useState<TranscriptEntry[]>([]);
   const [isTranscribing, setIsTranscribing] = useState(false);
 
-  // Add a new transcript entry
+  // Add a new transcript entry with authenticity validation
   const addTranscriptEntry = useCallback((
     speaker: 'user' | 'ai',
     text: string,
@@ -24,7 +24,33 @@ export const useElevenLabsTranscription = ({
       return;
     }
 
-    console.log(`Adding ${isPartial ? 'partial' : 'final'} transcript entry:`, {
+    // Filter out system messages and non-speech content
+    const systemMessages = [
+      'interview session started',
+      'interview session ended',
+      'welcome!',
+      'thank you!',
+      'connection established',
+      'session ready',
+      'initializing',
+      'connecting'
+    ];
+    
+    const lowerText = text.toLowerCase().trim();
+    const isSystemMessage = systemMessages.some(sys => lowerText.includes(sys));
+    
+    if (isSystemMessage) {
+      console.log('🚫 Filtering out system message:', text);
+      return;
+    }
+
+    // Only accept text that appears to be actual speech (minimum length)
+    if (text.trim().length < 3) {
+      console.log('🚫 Filtering out too short text:', text);
+      return;
+    }
+
+    console.log(`📝 Adding AUTHENTICATED ${isPartial ? 'partial' : 'final'} transcript:`, {
       speaker,
       textLength: text.length,
       text: text.substring(0, 50) + (text.length > 50 ? '...' : '')
@@ -170,18 +196,17 @@ export const useElevenLabsTranscription = ({
         }
       }
       
-      // ElevenLabs conversation events
+      // ElevenLabs conversation events - DO NOT ADD SYSTEM MESSAGES TO TRANSCRIPT
+      // Only log session events, don't add artificial messages
       else if (message.type === 'conversation_started') {
-        console.log('🎬 Conversation started - adding welcome message');
-        addTranscriptEntry('ai', 'Interview session started. Welcome!', false);
-        transcriptAdded = true;
+        console.log('🎬 Conversation started - session ready for real transcription');
+        // Don't add artificial welcome messages to transcript
       }
       
       else if (message.type === 'conversation_ended') {
         console.log('🏁 Conversation ended');
-        addTranscriptEntry('ai', 'Interview session ended. Thank you!', false);
         setIsTranscribing(false);
-        transcriptAdded = true;
+        // Don't add artificial ending messages to transcript
       }
       
       // Handle message events that contain conversation data

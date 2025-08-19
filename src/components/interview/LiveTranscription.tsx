@@ -177,7 +177,7 @@ export const LiveTranscription: React.FC<LiveTranscriptionProps> = ({
           <div className="flex items-center gap-2">
             <CardTitle className="text-lg flex items-center gap-2">
               <Mic className="h-5 w-5" />
-              Live Transcription
+              Authentic Voice Transcription
             </CardTitle>
             {isActive && (
               <Badge variant="default" className="bg-success animate-pulse">
@@ -237,11 +237,11 @@ export const LiveTranscription: React.FC<LiveTranscriptionProps> = ({
             <div className="flex items-center justify-center h-32 text-muted-foreground">
               <div className="text-center">
                 <Mic className="h-8 w-8 mx-auto mb-2 opacity-50" />
-                <p className="mb-2">Transcription will appear here when the interview starts</p>
+                <p className="mb-2">🎤 Only authentic voice conversation will appear here</p>
+                <p className="text-xs text-muted-foreground">System messages and non-speech content are filtered out</p>
                 {isActive && (
-                  <div className="text-xs">
-                    <p className="text-success">🎤 Recording Active - Waiting for speech...</p>
-                    <p className="mt-1 text-muted-foreground">Speak to see your words transcribed</p>
+                  <div className="text-xs mt-2">
+                    <p className="text-success">📡 Recording Active - Capturing real speech only...</p>
                   </div>
                 )}
               </div>
@@ -249,7 +249,7 @@ export const LiveTranscription: React.FC<LiveTranscriptionProps> = ({
           ) : (
             <div className="space-y-4">
               <div className="text-xs text-muted-foreground text-center p-2 bg-accent/20 rounded">
-                📝 Live Transcription Active • {transcriptEntries.length} entries • Updates in real-time
+                ✅ Authenticated Voice Transcription • {transcriptEntries.length} genuine exchanges • Real-time capture
               </div>
               {transcriptEntries.map((entry, index) => (
                 <div key={entry.id} className="space-y-2">
