@@ -20,17 +20,26 @@ interface LiveTranscriptionProps {
   onTranscriptUpdate?: (entries: TranscriptEntry[]) => void;
   className?: string;
   initialEntries?: TranscriptEntry[];
+  transcriptEntries?: TranscriptEntry[];
 }
 
 export const LiveTranscription: React.FC<LiveTranscriptionProps> = ({
   isActive,
   onTranscriptUpdate,
   className = '',
-  initialEntries = []
+  initialEntries = [],
+  transcriptEntries: externalTranscriptEntries
 }) => {
   const { toast } = useToast();
   const [transcriptEntries, setTranscriptEntries] = useState<TranscriptEntry[]>(initialEntries);
   const [isListening, setIsListening] = useState(false);
+
+  // Use external transcript entries if provided
+  useEffect(() => {
+    if (externalTranscriptEntries) {
+      setTranscriptEntries(externalTranscriptEntries);
+    }
+  }, [externalTranscriptEntries]);
 
   // Add transcript entry
   const addTranscriptEntry = (speaker: 'user' | 'ai', text: string, isPartial = false) => {
@@ -84,30 +93,7 @@ export const LiveTranscription: React.FC<LiveTranscriptionProps> = ({
     });
   };
 
-  // Export functions for parent component to use
-  useEffect(() => {
-    if (typeof window !== 'undefined') {
-      (window as any).addTranscriptEntry = addTranscriptEntry;
-      (window as any).finalizePartialTranscript = finalizePartialTranscript;
-    }
-  }, []);
-
-  // Listen for external transcript updates (from the transcription hook)
-  useEffect(() => {
-    const handleExternalTranscriptUpdate = (entries: TranscriptEntry[]) => {
-      setTranscriptEntries(entries);
-    };
-
-    if (typeof window !== 'undefined') {
-      (window as any).updateLiveTranscriptionEntries = handleExternalTranscriptUpdate;
-    }
-
-    return () => {
-      if (typeof window !== 'undefined') {
-        delete (window as any).updateLiveTranscriptionEntries;
-      }
-    };
-  }, []);
+  // No longer using global window functions - using props instead
 
   // Clear transcripts when session ends
   useEffect(() => {

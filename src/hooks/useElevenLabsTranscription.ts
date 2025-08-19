@@ -19,7 +19,16 @@ export const useElevenLabsTranscription = ({
     text: string,
     isPartial = false
   ) => {
-    if (!text.trim() || !isActive) return;
+    if (!text.trim() || !isActive) {
+      console.log('Skipping transcript entry:', { hasText: !!text.trim(), isActive });
+      return;
+    }
+
+    console.log(`Adding ${isPartial ? 'partial' : 'final'} transcript entry:`, {
+      speaker,
+      textLength: text.length,
+      text: text.substring(0, 50) + (text.length > 50 ? '...' : '')
+    });
 
     const newEntry: TranscriptEntry = {
       id: `${Date.now()}-${Math.random()}`,
@@ -34,26 +43,18 @@ export const useElevenLabsTranscription = ({
       if (isPartial && prev.length > 0) {
         const lastEntry = prev[prev.length - 1];
         if (lastEntry.speaker === speaker && lastEntry.isPartial) {
-        const updated = [...prev.slice(0, -1), newEntry];
+          console.log('Replacing last partial entry for', speaker);
+          const updated = [...prev.slice(0, -1), newEntry];
         onTranscriptUpdate?.(updated);
-        
-        // Update the LiveTranscription component
-        if (typeof window !== 'undefined' && (window as any).updateLiveTranscriptionEntries) {
-          (window as any).updateLiveTranscriptionEntries(updated);
-        }
-        
-        return updated;
+          
+          return updated;
         }
       }
       
       // Add new entry
+      console.log('Adding new transcript entry for', speaker);
       const updated = [...prev, newEntry];
       onTranscriptUpdate?.(updated);
-      
-      // Update the LiveTranscription component
-      if (typeof window !== 'undefined' && (window as any).updateLiveTranscriptionEntries) {
-        (window as any).updateLiveTranscriptionEntries(updated);
-      }
       
       return updated;
     });
@@ -81,11 +82,6 @@ export const useElevenLabsTranscription = ({
         const updated = [...prev.slice(0, -1), finalizedEntry];
         onTranscriptUpdate?.(updated);
         
-        // Update the LiveTranscription component
-        if (typeof window !== 'undefined' && (window as any).updateLiveTranscriptionEntries) {
-          (window as any).updateLiveTranscriptionEntries(updated);
-        }
-        
         return updated;
       }
       
@@ -98,88 +94,120 @@ export const useElevenLabsTranscription = ({
   const clearTranscripts = useCallback(() => {
     setTranscriptEntries([]);
     onTranscriptUpdate?.([]);
-    
-    // Update the LiveTranscription component
-    if (typeof window !== 'undefined' && (window as any).updateLiveTranscriptionEntries) {
-      (window as any).updateLiveTranscriptionEntries([]);
-    }
   }, [onTranscriptUpdate]);
 
   // Handle ElevenLabs message events
   const handleElevenLabsMessage = useCallback((message: any) => {
     if (!isActive) return;
 
-    console.log('Transcription: Processing ElevenLabs message:', message);
+    console.log('Transcription: Processing ElevenLabs message:', {
+      type: message.type,
+      source: message.source,
+      hasMessage: !!message.message,
+      messageLength: message.message ? message.message.length : 0
+    });
 
-    // Handle AI agent messages
-    if (message.source === 'ai' && message.message) {
-      // Check if this is a partial or final transcript
-      const isPartial = message.type === 'agent_response_partial' || message.partial === true;
-      addTranscriptEntry('ai', message.message, isPartial);
+    try {
+      // Handle ElevenLabs Conversational AI specific message types
       
-      if (!isPartial) {
-        // This is a final AI response, finalize any partial
-        finalizePartialTranscript('ai', message.message);
-      }
-    }
-    
-    // Handle user messages
-    else if (message.source === 'user' && message.message) {
-      // Check if this is a partial or final transcript
-      const isPartial = message.type === 'user_transcript_partial' || message.partial === true;
-      addTranscriptEntry('user', message.message, isPartial);
-      
-      if (!isPartial) {
-        // This is a final user transcript, finalize any partial
-        finalizePartialTranscript('user', message.message);
-      }
-    }
-    
-    // Handle conversation events that might contain transcripts
-    else if (message.type === 'conversation.item.input_audio_transcription.completed') {
-      // User speech has been transcribed
-      if (message.transcript) {
-        finalizePartialTranscript('user', message.transcript);
-      }
-    }
-    
-    // Handle agent response events
-    else if (message.type === 'response.audio_transcript.delta') {
-      // Partial AI transcript
-      if (message.delta) {
-        addTranscriptEntry('ai', message.delta, true);
-      }
-    }
-    else if (message.type === 'response.audio_transcript.done') {
-      // Final AI transcript
-      if (message.transcript) {
-        finalizePartialTranscript('ai', message.transcript);
-      }
-    }
-    
-    // Handle general conversation messages
-    else if (message.conversation_item) {
-      const item = message.conversation_item;
-      if (item.role === 'user' && item.content) {
-        const textContent = Array.isArray(item.content) 
-          ? item.content.find(c => c.type === 'input_text' || c.type === 'text')?.text 
-          : item.content.text || item.content;
-        
-        if (textContent) {
-          addTranscriptEntry('user', textContent, false);
+      // User speech transcription (from ElevenLabs voice detection)
+      if (message.type === 'user_transcript' || (message.source === 'user' && message.message)) {
+        const text = message.transcript || message.message;
+        if (text && text.trim()) {
+          console.log('Adding user transcript:', text);
+          addTranscriptEntry('user', text, false);
         }
       }
-      else if (item.role === 'assistant' && item.content) {
-        const textContent = Array.isArray(item.content) 
-          ? item.content.find(c => c.type === 'text')?.text 
-          : item.content.text || item.content;
-        
-        if (textContent) {
-          addTranscriptEntry('ai', textContent, false);
+      
+      // AI agent response (from ElevenLabs TTS)
+      else if (message.type === 'agent_response' || (message.source === 'ai' && message.message)) {
+        const text = message.message;
+        if (text && text.trim()) {
+          console.log('Adding AI transcript:', text);
+          addTranscriptEntry('ai', text, false);
         }
       }
+      
+      // Real-time user speech (partial transcripts)
+      else if (message.type === 'user_transcript_partial') {
+        const text = message.transcript || message.message;
+        if (text && text.trim()) {
+          console.log('Adding partial user transcript:', text);
+          addTranscriptEntry('user', text, true);
+        }
+      }
+      
+      // Real-time AI response (partial)
+      else if (message.type === 'agent_response_partial') {
+        const text = message.message;
+        if (text && text.trim()) {
+          console.log('Adding partial AI transcript:', text);
+          addTranscriptEntry('ai', text, true);
+        }
+      }
+      
+      // ElevenLabs conversation events
+      else if (message.type === 'conversation_started') {
+        console.log('Conversation started - clearing previous transcripts');
+        clearTranscripts();
+      }
+      
+      else if (message.type === 'conversation_ended') {
+        console.log('Conversation ended');
+        setIsTranscribing(false);
+      }
+      
+      // Handle message events that contain conversation data
+      else if (message.conversation_item) {
+        const item = message.conversation_item;
+        console.log('Processing conversation item:', item);
+        
+        if (item.role === 'user') {
+          let textContent = '';
+          if (Array.isArray(item.content)) {
+            const textItem = item.content.find(c => c.type === 'input_text' || c.type === 'text');
+            textContent = textItem?.text || '';
+          } else if (typeof item.content === 'string') {
+            textContent = item.content;
+          } else if (item.content?.text) {
+            textContent = item.content.text;
+          }
+          
+          if (textContent && textContent.trim()) {
+            addTranscriptEntry('user', textContent, false);
+          }
+        }
+        
+        else if (item.role === 'assistant') {
+          let textContent = '';
+          if (Array.isArray(item.content)) {
+            const textItem = item.content.find(c => c.type === 'text');
+            textContent = textItem?.text || '';
+          } else if (typeof item.content === 'string') {
+            textContent = item.content;
+          } else if (item.content?.text) {
+            textContent = item.content.text;
+          }
+          
+          if (textContent && textContent.trim()) {
+            addTranscriptEntry('ai', textContent, false);
+          }
+        }
+      }
+      
+      // Handle generic message structure
+      else if (message.message && typeof message.message === 'string') {
+        const speaker = message.source === 'ai' ? 'ai' : 'user';
+        const isPartial = message.partial === true || message.type?.includes('partial');
+        
+        console.log(`Adding ${isPartial ? 'partial' : 'final'} ${speaker} message:`, message.message);
+        addTranscriptEntry(speaker, message.message, isPartial);
+      }
+      
+    } catch (error) {
+      console.error('Error processing ElevenLabs message:', error, message);
     }
-  }, [isActive, addTranscriptEntry, finalizePartialTranscript]);
+  }, [isActive, addTranscriptEntry, finalizePartialTranscript, clearTranscripts]);
 
   // Reset transcripts when session becomes inactive
   useEffect(() => {
@@ -190,24 +218,7 @@ export const useElevenLabsTranscription = ({
     }
   }, [isActive]);
 
-  // Expose global functions for the ElevenLabs component to use
-  useEffect(() => {
-    if (typeof window !== 'undefined') {
-      (window as any).addTranscriptEntry = addTranscriptEntry;
-      (window as any).finalizePartialTranscript = finalizePartialTranscript;
-      (window as any).handleElevenLabsMessage = handleElevenLabsMessage;
-      (window as any).clearTranscripts = clearTranscripts;
-    }
-
-    return () => {
-      if (typeof window !== 'undefined') {
-        delete (window as any).addTranscriptEntry;
-        delete (window as any).finalizePartialTranscript;
-        delete (window as any).handleElevenLabsMessage;
-        delete (window as any).clearTranscripts;
-      }
-    };
-  }, [addTranscriptEntry, finalizePartialTranscript, handleElevenLabsMessage, clearTranscripts]);
+  // No longer using global window functions - using proper React patterns
 
   return {
     transcriptEntries,

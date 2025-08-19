@@ -60,23 +60,43 @@ export const ElevenLabsVoiceInterview: React.FC<ElevenLabsVoiceInterviewProps> =
       setCurrentAITranscript('');
     },
     onMessage: (message) => {
-      console.log('Interview: ElevenLabs message:', message);
+      console.log('Interview: ElevenLabs message received:', {
+        type: message.type,
+        source: message.source,
+        hasMessage: !!message.message,
+        messagePreview: message.message ? message.message.substring(0, 50) : null
+      });
       
       // Handle transcription via our custom hook
       handleElevenLabsMessage(message);
       
-      // Handle real-time preview updates
-      if (message.source === 'ai' && message.message) {
-        setCurrentAITranscript(message.message);
-        // Clear preview after a delay
-        setTimeout(() => setCurrentAITranscript(''), 2000);
-      } else if (message.source === 'user' && message.message) {
-        setCurrentUserTranscript(message.message);
-        // Clear preview after a delay
-        setTimeout(() => setCurrentUserTranscript(''), 2000);
+      // Handle real-time preview updates for live display
+      if (message.type === 'agent_response' || (message.source === 'ai' && message.message)) {
+        setCurrentAITranscript(message.message || '');
+        // Clear preview after message is complete
+        setTimeout(() => setCurrentAITranscript(''), 3000);
+      } 
+      
+      else if (message.type === 'user_transcript' || (message.source === 'user' && message.message)) {
+        setCurrentUserTranscript(message.message || message.transcript || '');
+        // Clear preview after message is complete
+        setTimeout(() => setCurrentUserTranscript(''), 3000);
+      }
+      
+      // Handle partial transcripts for live updates
+      else if (message.type === 'agent_response_partial') {
+        setCurrentAITranscript(message.message || '');
+      }
+      
+      else if (message.type === 'user_transcript_partial') {
+        setCurrentUserTranscript(message.transcript || message.message || '');
       }
       
       // Handle interview completion data if needed
+      if (message.type === 'conversation_ended' || message.conversation_ended) {
+        console.log('Interview conversation ended');
+        // Could trigger interview completion here
+      }
     },
     onError: (error) => {
       console.error('Interview: ElevenLabs error:', error);
@@ -399,6 +419,7 @@ Are you ready to begin? If so, let's start with: Can you tell me a bit about you
       <LiveTranscription 
         isActive={sessionStarted && isTranscribing}
         onTranscriptUpdate={handleTranscriptUpdate}
+        transcriptEntries={transcriptEntries}
       />
     </div>
   );
