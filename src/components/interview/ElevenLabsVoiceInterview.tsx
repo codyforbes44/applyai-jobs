@@ -6,6 +6,8 @@ import { useToast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
 import { useConversation } from '@11labs/react';
 import { Mic, MicOff, Volume2, VolumeX, Loader2, MessageSquare } from 'lucide-react';
+import { LiveTranscription, TranscriptEntry } from './LiveTranscription';
+import { useElevenLabsTranscription } from '@/hooks/useElevenLabsTranscription';
 
 interface ElevenLabsVoiceInterviewProps {
   jobId: string;
@@ -24,6 +26,21 @@ export const ElevenLabsVoiceInterview: React.FC<ElevenLabsVoiceInterviewProps> =
   const [interviewData, setInterviewData] = useState<any>(null);
   const [jobContext, setJobContext] = useState<string>('');
   const [conversationConfig, setConversationConfig] = useState<any>(null);
+  const [currentUserTranscript, setCurrentUserTranscript] = useState<string>('');
+  const [currentAITranscript, setCurrentAITranscript] = useState<string>('');
+
+  // Initialize transcription hook
+  const {
+    transcriptEntries,
+    isTranscribing,
+    handleElevenLabsMessage,
+    clearTranscripts
+  } = useElevenLabsTranscription({
+    isActive: sessionStarted,
+    onTranscriptUpdate: (entries) => {
+      console.log('Transcription updated:', entries.length, 'entries');
+    }
+  });
 
   const conversation = useConversation({
     onConnect: () => {
@@ -32,16 +49,33 @@ export const ElevenLabsVoiceInterview: React.FC<ElevenLabsVoiceInterviewProps> =
       setSessionStarted(true);
       toast({
         title: "Voice Interview Started",
-        description: "You can now speak with the AI interviewer",
+        description: "You can now speak with the AI interviewer. Live transcription is active.",
       });
     },
     onDisconnect: () => {
       console.log('Interview: Disconnected from ElevenLabs');
       setSessionStarted(false);
       setIsConnecting(false);
+      setCurrentUserTranscript('');
+      setCurrentAITranscript('');
     },
     onMessage: (message) => {
       console.log('Interview: ElevenLabs message:', message);
+      
+      // Handle transcription via our custom hook
+      handleElevenLabsMessage(message);
+      
+      // Handle real-time preview updates
+      if (message.source === 'ai' && message.message) {
+        setCurrentAITranscript(message.message);
+        // Clear preview after a delay
+        setTimeout(() => setCurrentAITranscript(''), 2000);
+      } else if (message.source === 'user' && message.message) {
+        setCurrentUserTranscript(message.message);
+        // Clear preview after a delay
+        setTimeout(() => setCurrentUserTranscript(''), 2000);
+      }
+      
       // Handle interview completion data if needed
     },
     onError: (error) => {
@@ -216,6 +250,8 @@ Are you ready to begin? If so, let's start with: Can you tell me a bit about you
       // Force state reset
       setSessionStarted(false);
       setIsConnecting(false);
+      setCurrentUserTranscript('');
+      setCurrentAITranscript('');
       
       console.log('Interview: Session ended successfully');
       
@@ -229,6 +265,8 @@ Are you ready to begin? If so, let's start with: Can you tell me a bit about you
       // Force state reset even if there's an error
       setSessionStarted(false);
       setIsConnecting(false);
+      setCurrentUserTranscript('');
+      setCurrentAITranscript('');
     }
   }, [conversation, toast, sessionStarted]);
 
@@ -253,89 +291,115 @@ Are you ready to begin? If so, let's start with: Can you tell me a bit about you
     }
   };
 
+  const handleTranscriptUpdate = (entries: TranscriptEntry[]) => {
+    // This is called by the LiveTranscription component when transcript data changes
+    console.log('Interview: Transcript updated with', entries.length, 'entries');
+  };
+
   return (
-    <Card className="shadow-lg">
-      <CardHeader>
-        <div className="flex items-center justify-between">
-          <div>
-            <CardTitle className="text-lg flex items-center gap-2">
-              <MessageSquare className="h-5 w-5" />
-              Voice Interview
-            </CardTitle>
-            <CardDescription>
-              Speak naturally with our AI interviewer
-            </CardDescription>
-          </div>
-          {getStatusBadge()}
-        </div>
-      </CardHeader>
-      
-      <CardContent className="space-y-6">
-        {!sessionStarted && !isConnecting && (
-          <div className="text-center space-y-4">
-            <div className="bg-primary/10 border border-primary/20 rounded-lg p-6">
-              <h3 className="font-semibold mb-2">Voice Interview Ready</h3>
-              <p className="text-sm text-muted-foreground mb-4">
-                Connect with our AI interviewer for a natural conversation-style interview.
-                Your microphone will be used to communicate with the AI.
-              </p>
-              <Button onClick={startVoiceInterview} size="lg" className="gap-2">
-                <Mic className="h-4 w-4" />
-                Start Voice Interview
-              </Button>
+    <div className="space-y-6">
+      <Card className="shadow-lg">
+        <CardHeader>
+          <div className="flex items-center justify-between">
+            <div>
+              <CardTitle className="text-lg flex items-center gap-2">
+                <MessageSquare className="h-5 w-5" />
+                Voice Interview
+              </CardTitle>
+              <CardDescription>
+                Speak naturally with our AI interviewer
+              </CardDescription>
             </div>
+            {getStatusBadge()}
           </div>
-        )}
-
-        {isConnecting && (
-          <div className="text-center space-y-4">
-            <div className="bg-accent/30 rounded-lg p-6">
-              <Loader2 className="h-8 w-8 animate-spin mx-auto mb-4 text-primary" />
-              <h3 className="font-semibold mb-2">Connecting to AI Interviewer</h3>
-              <p className="text-sm text-muted-foreground">
-                Please wait while we establish a connection...
-              </p>
-            </div>
-          </div>
-        )}
-
-        {sessionStarted && (
-          <div className="space-y-4">
-            <div className="bg-success/10 border border-success/20 rounded-lg p-6 text-center">
-              <div className="flex items-center justify-center gap-4 mb-4">
-                {conversation.isSpeaking ? (
-                  <Volume2 className="h-6 w-6 text-success animate-pulse" />
-                ) : (
-                  <Mic className="h-6 w-6 text-primary" />
-                )}
-                <div>
-                  <h3 className="font-semibold">
-                    {conversation.isSpeaking ? 'AI is speaking...' : 'Listening...'}
-                  </h3>
-                  <p className="text-sm text-muted-foreground">
-                    {conversation.isSpeaking 
-                      ? 'Please listen to the interviewer'
-                      : 'Speak naturally to respond'
-                    }
-                  </p>
-                </div>
+        </CardHeader>
+        
+        <CardContent className="space-y-6">
+          {!sessionStarted && !isConnecting && (
+            <div className="text-center space-y-4">
+              <div className="bg-primary/10 border border-primary/20 rounded-lg p-6">
+                <h3 className="font-semibold mb-2">Voice Interview Ready</h3>
+                <p className="text-sm text-muted-foreground mb-4">
+                  Connect with our AI interviewer for a natural conversation-style interview.
+                  Your microphone will be used to communicate with the AI. Live transcription will capture the entire conversation.
+                </p>
+                <Button onClick={startVoiceInterview} size="lg" className="gap-2">
+                  <Mic className="h-4 w-4" />
+                  Start Voice Interview
+                </Button>
               </div>
             </div>
+          )}
 
-            <div className="flex justify-center gap-4">
-              <Button variant="outline" onClick={endVoiceInterview}>
-                <MicOff className="h-4 w-4 mr-2" />
-                End Interview
-              </Button>
+          {isConnecting && (
+            <div className="text-center space-y-4">
+              <div className="bg-accent/30 rounded-lg p-6">
+                <Loader2 className="h-8 w-8 animate-spin mx-auto mb-4 text-primary" />
+                <h3 className="font-semibold mb-2">Connecting to AI Interviewer</h3>
+                <p className="text-sm text-muted-foreground">
+                  Please wait while we establish a connection and initialize transcription...
+                </p>
+              </div>
             </div>
+          )}
 
-            <div className="text-xs text-muted-foreground text-center">
-              The AI interviewer will guide you through the interview process.
-              Speak clearly and naturally as you would in a regular interview.
+          {sessionStarted && (
+            <div className="space-y-4">
+              <div className="bg-success/10 border border-success/20 rounded-lg p-6 text-center">
+                <div className="flex items-center justify-center gap-4 mb-4">
+                  {conversation.isSpeaking ? (
+                    <Volume2 className="h-6 w-6 text-success animate-pulse" />
+                  ) : (
+                    <Mic className="h-6 w-6 text-primary" />
+                  )}
+                  <div>
+                    <h3 className="font-semibold">
+                      {conversation.isSpeaking ? 'AI is speaking...' : 'Listening...'}
+                    </h3>
+                    <p className="text-sm text-muted-foreground">
+                      {conversation.isSpeaking 
+                        ? 'Please listen to the interviewer'
+                        : 'Speak naturally to respond'
+                      }
+                    </p>
+                  </div>
+                </div>
+                
+                {/* Real-time preview of what's being said */}
+                {(currentAITranscript || currentUserTranscript) && (
+                  <div className="mt-4 p-3 bg-background/50 rounded-lg border">
+                    <div className="text-xs font-medium text-muted-foreground mb-1">
+                      {currentAITranscript ? 'AI Interviewer:' : 'You:'}
+                    </div>
+                    <p className="text-sm italic">
+                      {currentAITranscript || currentUserTranscript}
+                    </p>
+                  </div>
+                )}
+              </div>
+
+              <div className="flex justify-center gap-4">
+                <Button variant="outline" onClick={endVoiceInterview}>
+                  <MicOff className="h-4 w-4 mr-2" />
+                  End Interview
+                </Button>
+              </div>
+
+              <div className="text-xs text-muted-foreground text-center">
+                The AI interviewer will guide you through the interview process.
+                Speak clearly and naturally as you would in a regular interview.
+                All conversations are being transcribed in real-time.
+              </div>
             </div>
-          </div>
-        )}
-      </CardContent>
-    </Card>
+          )}
+        </CardContent>
+      </Card>
+      
+      {/* Live Transcription Component */}
+      <LiveTranscription 
+        isActive={sessionStarted && isTranscribing}
+        onTranscriptUpdate={handleTranscriptUpdate}
+      />
+    </div>
   );
 };
