@@ -20,7 +20,6 @@ export const publicNavigation: NavigationItem[] = [
   { name: "Jobs", href: "/jobs", icon: FileText },
   { name: "How It Works", href: "/guide", icon: MessageCircle },
   { name: "Employers", href: "/employer-partnership", icon: Building2 },
-  { name: "Cybersecurity Hub", href: "/cybersecurity", icon: Shield },
 ];
 
 export const navigationSections = {
