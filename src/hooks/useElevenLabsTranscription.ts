@@ -96,71 +96,98 @@ export const useElevenLabsTranscription = ({
     onTranscriptUpdate?.([]);
   }, [onTranscriptUpdate]);
 
-  // Handle ElevenLabs message events
+  // Handle ElevenLabs message events with enhanced debugging
   const handleElevenLabsMessage = useCallback((message: any) => {
-    if (!isActive) return;
+    if (!isActive) {
+      console.log('Transcription: Skipping message - not active');
+      return;
+    }
 
-    console.log('Transcription: Processing ElevenLabs message:', {
+    // Enhanced logging for debugging
+    console.log('🎤 Transcription: Processing message:', {
       type: message.type,
       source: message.source,
       hasMessage: !!message.message,
-      messageLength: message.message ? message.message.length : 0
+      hasTranscript: !!message.transcript,
+      messagePreview: message.message ? message.message.substring(0, 100) : null,
+      fullMessage: message
     });
 
     try {
       // Handle ElevenLabs Conversational AI specific message types
+      let transcriptAdded = false;
       
       // User speech transcription (from ElevenLabs voice detection)
-      if (message.type === 'user_transcript' || (message.source === 'user' && message.message)) {
-        const text = message.transcript || message.message;
+      if (message.type === 'user_transcript' || message.type === 'user_speech_transcript') {
+        const text = message.transcript || message.message || message.text;
         if (text && text.trim()) {
-          console.log('Adding user transcript:', text);
+          console.log('✅ Adding user transcript:', text);
           addTranscriptEntry('user', text, false);
+          transcriptAdded = true;
         }
       }
       
       // AI agent response (from ElevenLabs TTS)
-      else if (message.type === 'agent_response' || (message.source === 'ai' && message.message)) {
-        const text = message.message;
+      else if (message.type === 'agent_response' || message.type === 'ai_response' || message.type === 'assistant_response') {
+        const text = message.message || message.text || message.content;
         if (text && text.trim()) {
-          console.log('Adding AI transcript:', text);
+          console.log('✅ Adding AI transcript:', text);
           addTranscriptEntry('ai', text, false);
+          transcriptAdded = true;
         }
       }
       
+      // Handle generic source-based messages
+      else if (message.source === 'user' && message.message) {
+        console.log('✅ Adding user message from source:', message.message);
+        addTranscriptEntry('user', message.message, false);
+        transcriptAdded = true;
+      }
+      
+      else if (message.source === 'ai' && message.message) {
+        console.log('✅ Adding AI message from source:', message.message);
+        addTranscriptEntry('ai', message.message, false);
+        transcriptAdded = true;
+      }
+      
       // Real-time user speech (partial transcripts)
-      else if (message.type === 'user_transcript_partial') {
-        const text = message.transcript || message.message;
+      else if (message.type === 'user_transcript_partial' || message.type === 'user_speech_partial') {
+        const text = message.transcript || message.message || message.text;
         if (text && text.trim()) {
-          console.log('Adding partial user transcript:', text);
+          console.log('⏳ Adding partial user transcript:', text);
           addTranscriptEntry('user', text, true);
+          transcriptAdded = true;
         }
       }
       
       // Real-time AI response (partial)
-      else if (message.type === 'agent_response_partial') {
-        const text = message.message;
+      else if (message.type === 'agent_response_partial' || message.type === 'ai_response_partial') {
+        const text = message.message || message.text || message.content;
         if (text && text.trim()) {
-          console.log('Adding partial AI transcript:', text);
+          console.log('⏳ Adding partial AI transcript:', text);
           addTranscriptEntry('ai', text, true);
+          transcriptAdded = true;
         }
       }
       
       // ElevenLabs conversation events
       else if (message.type === 'conversation_started') {
-        console.log('Conversation started - clearing previous transcripts');
-        clearTranscripts();
+        console.log('🎬 Conversation started - adding welcome message');
+        addTranscriptEntry('ai', 'Interview session started. Welcome!', false);
+        transcriptAdded = true;
       }
       
       else if (message.type === 'conversation_ended') {
-        console.log('Conversation ended');
+        console.log('🏁 Conversation ended');
+        addTranscriptEntry('ai', 'Interview session ended. Thank you!', false);
         setIsTranscribing(false);
+        transcriptAdded = true;
       }
       
       // Handle message events that contain conversation data
       else if (message.conversation_item) {
         const item = message.conversation_item;
-        console.log('Processing conversation item:', item);
+        console.log('📝 Processing conversation item:', item);
         
         if (item.role === 'user') {
           let textContent = '';
@@ -175,6 +202,7 @@ export const useElevenLabsTranscription = ({
           
           if (textContent && textContent.trim()) {
             addTranscriptEntry('user', textContent, false);
+            transcriptAdded = true;
           }
         }
         
@@ -191,21 +219,36 @@ export const useElevenLabsTranscription = ({
           
           if (textContent && textContent.trim()) {
             addTranscriptEntry('ai', textContent, false);
+            transcriptAdded = true;
           }
         }
       }
       
-      // Handle generic message structure
-      else if (message.message && typeof message.message === 'string') {
-        const speaker = message.source === 'ai' ? 'ai' : 'user';
+      // Handle generic message structure - fallback
+      else if (message.message && typeof message.message === 'string' && message.message.trim()) {
+        const speaker = message.source === 'ai' || message.source === 'assistant' ? 'ai' : 'user';
         const isPartial = message.partial === true || message.type?.includes('partial');
         
-        console.log(`Adding ${isPartial ? 'partial' : 'final'} ${speaker} message:`, message.message);
+        console.log(`✅ Adding ${isPartial ? 'partial' : 'final'} ${speaker} message:`, message.message);
         addTranscriptEntry(speaker, message.message, isPartial);
+        transcriptAdded = true;
+      }
+      
+      // Handle any text content in the message
+      else if (message.text && typeof message.text === 'string' && message.text.trim()) {
+        const speaker = message.source === 'ai' || message.source === 'assistant' ? 'ai' : 'user';
+        console.log(`✅ Adding ${speaker} text:`, message.text);
+        addTranscriptEntry(speaker, message.text, false);
+        transcriptAdded = true;
+      }
+      
+      // If no transcript was added but we got a message, log it for debugging
+      if (!transcriptAdded) {
+        console.log('⚠️ No transcript added for message:', message);
       }
       
     } catch (error) {
-      console.error('Error processing ElevenLabs message:', error, message);
+      console.error('❌ Error processing ElevenLabs message:', error, message);
     }
   }, [isActive, addTranscriptEntry, finalizePartialTranscript, clearTranscripts]);
 

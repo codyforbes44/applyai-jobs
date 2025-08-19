@@ -184,6 +184,16 @@ export const LiveTranscription: React.FC<LiveTranscriptionProps> = ({
                 ● Recording
               </Badge>
             )}
+            {!isActive && transcriptEntries.length === 0 && (
+              <Badge variant="secondary">
+                Ready to Record
+              </Badge>
+            )}
+            {transcriptEntries.length > 0 && (
+              <Badge variant="outline" className="bg-primary/10">
+                {transcriptEntries.length} entries
+              </Badge>
+            )}
           </div>
           
           <div className="flex items-center gap-2">
@@ -227,11 +237,20 @@ export const LiveTranscription: React.FC<LiveTranscriptionProps> = ({
             <div className="flex items-center justify-center h-32 text-muted-foreground">
               <div className="text-center">
                 <Mic className="h-8 w-8 mx-auto mb-2 opacity-50" />
-                <p>Transcription will appear here when the interview starts</p>
+                <p className="mb-2">Transcription will appear here when the interview starts</p>
+                {isActive && (
+                  <div className="text-xs">
+                    <p className="text-success">🎤 Recording Active - Waiting for speech...</p>
+                    <p className="mt-1 text-muted-foreground">Speak to see your words transcribed</p>
+                  </div>
+                )}
               </div>
             </div>
           ) : (
             <div className="space-y-4">
+              <div className="text-xs text-muted-foreground text-center p-2 bg-accent/20 rounded">
+                📝 Live Transcription Active • {transcriptEntries.length} entries • Updates in real-time
+              </div>
               {transcriptEntries.map((entry, index) => (
                 <div key={entry.id} className="space-y-2">
                   <div className={`flex gap-3 p-3 rounded-lg transition-opacity ${
