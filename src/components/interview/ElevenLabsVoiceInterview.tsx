@@ -364,15 +364,16 @@ Are you ready to begin? If so, let's start with: Can you tell me a bit about you
           )}
 
           {sessionStarted && (
-            <div className="space-y-4">
-              <div className="bg-success/10 border border-success/20 rounded-lg p-6 text-center">
-                <div className="flex items-center justify-center gap-4 mb-4">
+            <div className="space-y-6">
+              {/* Voice Status Header */}
+              <div className="bg-success/10 border border-success/20 rounded-lg p-4">
+                <div className="flex items-center justify-center gap-4 mb-3">
                   {conversation.isSpeaking ? (
                     <Volume2 className="h-6 w-6 text-success animate-pulse" />
                   ) : (
                     <Mic className="h-6 w-6 text-primary" />
                   )}
-                  <div>
+                  <div className="text-center">
                     <h3 className="font-semibold">
                       {conversation.isSpeaking ? 'AI is speaking...' : 'Listening...'}
                     </h3>
@@ -384,43 +385,50 @@ Are you ready to begin? If so, let's start with: Can you tell me a bit about you
                     </p>
                   </div>
                 </div>
-                
-                {/* Real-time preview of what's being said */}
+
+                {/* Current Live Speech Preview */}
                 {(currentAITranscript || currentUserTranscript) && (
-                  <div className="mt-4 p-3 bg-background/50 rounded-lg border">
-                    <div className="text-xs font-medium text-muted-foreground mb-1">
-                      {currentAITranscript ? 'AI Interviewer:' : 'You:'}
+                  <div className="mt-3 p-3 bg-background/80 rounded-lg border border-dashed">
+                    <div className="flex items-center gap-2 mb-1">
+                      <div className="w-2 h-2 bg-red-500 rounded-full animate-pulse"></div>
+                      <span className="text-xs font-medium text-muted-foreground">
+                        {currentAITranscript ? 'AI Interviewer speaking:' : 'You are saying:'}
+                      </span>
                     </div>
-                    <p className="text-sm italic">
+                    <p className="text-sm font-medium">
                       {currentAITranscript || currentUserTranscript}
                     </p>
                   </div>
                 )}
+
+                {/* Controls */}
+                <div className="flex justify-center gap-2 mt-4">
+                  <Button variant="outline" size="sm" onClick={endVoiceInterview}>
+                    <MicOff className="h-4 w-4 mr-2" />
+                    End Interview
+                  </Button>
+                </div>
               </div>
 
-              <div className="flex justify-center gap-4">
-                <Button variant="outline" onClick={endVoiceInterview}>
-                  <MicOff className="h-4 w-4 mr-2" />
-                  End Interview
-                </Button>
+              {/* Live Transcription - Prominent Display */}
+              <div className="bg-gradient-to-br from-background to-accent/5 rounded-lg border shadow-sm">
+                <LiveTranscription 
+                  isActive={sessionStarted && isTranscribing}
+                  onTranscriptUpdate={handleTranscriptUpdate}
+                  transcriptEntries={transcriptEntries}
+                  className="border-0 shadow-none bg-transparent"
+                />
               </div>
 
-              <div className="text-xs text-muted-foreground text-center">
-                The AI interviewer will guide you through the interview process.
+              <div className="text-xs text-muted-foreground text-center bg-muted/30 rounded p-2">
+                💡 The AI interviewer will guide you through the interview process.
                 Speak clearly and naturally as you would in a regular interview.
-                All conversations are being transcribed in real-time.
+                All conversations are being transcribed in real-time above.
               </div>
             </div>
           )}
         </CardContent>
       </Card>
-      
-      {/* Live Transcription Component */}
-      <LiveTranscription 
-        isActive={sessionStarted && isTranscribing}
-        onTranscriptUpdate={handleTranscriptUpdate}
-        transcriptEntries={transcriptEntries}
-      />
     </div>
   );
 };
