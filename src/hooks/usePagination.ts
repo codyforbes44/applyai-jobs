@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 
 export const usePagination = <T>(items: T[], itemsPerPage: number = 20) => {
   const [currentPage, setCurrentPage] = useState(1);
@@ -19,9 +19,9 @@ export const usePagination = <T>(items: T[], itemsPerPage: number = 20) => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const resetPage = () => {
+  const resetPage = useCallback(() => {
     setCurrentPage(1);
-  };
+  }, []);
 
   return {
     currentPage,
