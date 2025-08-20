@@ -7,12 +7,18 @@ const allowedOrigins = [
   'http://localhost:3000',
   'http://127.0.0.1:3000',
   'https://shfmhmreawwfjbaeiogp.supabase.co',
-  'https://c0d5057c-7049-4b5c-9591-da32aadaf3c4.lovableproject.com'
+  // Lovable preview and sandbox domains
+  'https://c0d5057c-7049-4b5c-9591-da32aadaf3c4.lovableproject.com',
+  'https://c0d5057c-7049-4b5c-9591-da32aadaf3c4.sandbox.lovable.dev',
+  'https://preview--applyai-jobs.lovable.app'
 ];
 
 const getSecureHeaders = (origin?: string) => {
   const isAllowedOrigin = !!origin && (
-    allowedOrigins.includes(origin) || /^(https:\/\/)[a-z0-9-]+\.lovableproject\.com$/.test(origin)
+    allowedOrigins.includes(origin) ||
+    /^(https:\/\/)[a-z0-9-]+\.lovableproject\.com$/.test(origin) ||
+    /^(https:\/\/)[a-z0-9-]+\.lovable\.app$/.test(origin) ||
+    /^(https:\/\/)[a-z0-9-]+\.sandbox\.lovable\.dev$/.test(origin)
   );
   return {
     'Access-Control-Allow-Origin': isAllowedOrigin ? origin : 'null',
@@ -103,11 +109,12 @@ serve(async (req) => {
     console.log('ElevenLabs API response:', data);
 
     if (data.agents && data.agents.length > 0) {
-      return new Response(JSON.stringify({ agent_id: data.agents[0].agent_id }), {
+      return new Response(JSON.stringify({ success: true, agent_id: data.agents[0].agent_id }), {
         headers: { ...secureHeaders, 'Content-Type': 'application/json' },
       });
     } else {
       return new Response(JSON.stringify({
+        success: false,
         error: "No conversational AI agents found. Please create an agent first at https://elevenlabs.io/app/conversational-ai"
       }), {
         status: 404,
