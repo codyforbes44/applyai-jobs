@@ -1,4 +1,18 @@
 // Unified transcription types and interfaces
+export interface SpeakerInfo {
+  id: string;
+  name?: string;
+  voiceprint?: string;
+  confidence: number;
+}
+
+export interface SentimentAnalysis {
+  score: number; // -1 to 1 (-1 = very negative, 0 = neutral, 1 = very positive)
+  magnitude: number; // 0 to 1 (intensity of sentiment)
+  label: 'positive' | 'negative' | 'neutral';
+  confidence: number;
+}
+
 export interface TranscriptEntry {
   id: string;
   timestamp: Date;
@@ -6,10 +20,14 @@ export interface TranscriptEntry {
   text: string;
   isPartial?: boolean;
   confidence?: number;
+  sentiment?: SentimentAnalysis;
+  speakerInfo?: SpeakerInfo;
   metadata?: {
     duration?: number;
     source?: string;
     processingTime?: number;
+    wordCount?: number;
+    keyPhrases?: string[];
   };
 }
 
@@ -54,6 +72,17 @@ export interface TranscriptionAnalytics {
     exchanges: number;
     averageResponseTime: number;
     interruptions: number;
+  };
+  sentimentAnalytics: {
+    overallSentiment: SentimentAnalysis;
+    userSentiment: SentimentAnalysis;
+    aiSentiment: SentimentAnalysis;
+    sentimentTrend: { timestamp: Date; sentiment: number }[];
+  };
+  speakerAnalytics: {
+    identifiedSpeakers: SpeakerInfo[];
+    speakerDistribution: { [speakerId: string]: number };
+    speakerSwitches: number;
   };
 }
 

@@ -2,10 +2,14 @@ import { useState, useEffect, useCallback } from 'react';
 import { TranscriptEntry, TranscriptionConfig } from '@/types/transcription';
 import { transcriptionCache, transcriptUtils } from '@/utils/transcriptionCache';
 import { messageParser } from '@/utils/messageParser';
+import { sentimentAnalyzer } from '@/utils/sentimentAnalyzer';
+import { speakerRecognition } from '@/utils/speakerRecognition';
 
 interface UseElevenLabsTranscriptionProps extends TranscriptionConfig {
   onTranscriptUpdate?: (entries: TranscriptEntry[]) => void;
   sessionId?: string;
+  enableSentimentAnalysis?: boolean;
+  enableSpeakerRecognition?: boolean;
 }
 
 export const useElevenLabsTranscription = ({
@@ -16,7 +20,9 @@ export const useElevenLabsTranscription = ({
   maxCacheEntries = 10,
   confidenceThreshold = 0.0,
   filterSystemMessages = true,
-  minTextLength = 3
+  minTextLength = 3,
+  enableSentimentAnalysis = true,
+  enableSpeakerRecognition = true
 }: UseElevenLabsTranscriptionProps) => {
   const [transcriptEntries, setTranscriptEntries] = useState<TranscriptEntry[]>(() => {
     // Initialize from cache if available
@@ -85,6 +91,7 @@ export const useElevenLabsTranscription = ({
       text: text.substring(0, 50) + (text.length > 50 ? '...' : '')
     });
 
+    // Enhanced transcript entry with sentiment analysis and speaker recognition
     const newEntry: TranscriptEntry = {
       id: `${sessionId}-${Date.now()}-${Math.random()}`,
       timestamp: new Date(),
@@ -94,9 +101,24 @@ export const useElevenLabsTranscription = ({
       confidence,
       metadata: {
         source: 'elevenlabs',
-        processingTime: Date.now()
+        processingTime: Date.now(),
+        wordCount: text.trim().split(/\s+/).length
       }
     };
+
+    // Add sentiment analysis if enabled and not partial
+    if (enableSentimentAnalysis && !isPartial) {
+      newEntry.sentiment = sentimentAnalyzer.analyze(text);
+    }
+
+    // Add speaker recognition if enabled
+    if (enableSpeakerRecognition) {
+      newEntry.speakerInfo = speakerRecognition.identifySpeaker(
+        text,
+        speaker,
+        transcriptEntries.slice(-5).map(e => ({ speaker: e.speaker, text: e.text }))
+      );
+    }
 
     setTranscriptEntries(prev => {
       let updated: TranscriptEntry[];

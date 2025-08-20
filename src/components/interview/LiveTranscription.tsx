@@ -4,10 +4,10 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Separator } from '@/components/ui/separator';
-import { Mic, Bot, Download, Copy, User, Search, BarChart3 } from 'lucide-react';
+import { Mic, Bot, Download, Copy, User, Search, BarChart3, Heart, Frown, Smile, Users } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
-import { TranscriptEntry } from '@/types/transcription';
+import { TranscriptEntry, SentimentAnalysis } from '@/types/transcription';
 import { transcriptUtils } from '@/utils/transcriptionCache';
 
 interface LiveTranscriptionProps {
@@ -18,6 +18,8 @@ interface LiveTranscriptionProps {
   transcriptEntries?: TranscriptEntry[];
   showAnalytics?: boolean;
   enableSearch?: boolean;
+  showSentiment?: boolean;
+  showSpeakerInfo?: boolean;
 }
 
 export const LiveTranscription: React.FC<LiveTranscriptionProps> = ({
@@ -27,7 +29,9 @@ export const LiveTranscription: React.FC<LiveTranscriptionProps> = ({
   initialEntries = [],
   transcriptEntries: externalTranscriptEntries,
   showAnalytics = false,
-  enableSearch = false
+  enableSearch = false,
+  showSentiment = true,
+  showSpeakerInfo = true
 }) => {
   const { toast } = useToast();
   const [transcriptEntries, setTranscriptEntries] = useState<TranscriptEntry[]>(initialEntries);
@@ -163,8 +167,31 @@ export const LiveTranscription: React.FC<LiveTranscriptionProps> = ({
     );
   };
 
-  const getSpeakerLabel = (speaker: 'user' | 'ai') => {
+  const getSpeakerLabel = (speaker: 'user' | 'ai', speakerName?: string) => {
+    if (speakerName) return speakerName;
     return speaker === 'ai' ? 'AI Interviewer' : 'Candidate';
+  };
+
+  const getSentimentIcon = (sentiment?: SentimentAnalysis) => {
+    if (!sentiment) return null;
+    
+    if (sentiment.label === 'positive') {
+      return <Smile className="h-3 w-3 text-success" />;
+    } else if (sentiment.label === 'negative') {
+      return <Frown className="h-3 w-3 text-destructive" />;
+    }
+    return null;
+  };
+
+  const getSentimentColor = (sentiment?: SentimentAnalysis) => {
+    if (!sentiment) return '';
+    
+    if (sentiment.label === 'positive') {
+      return 'text-success';
+    } else if (sentiment.label === 'negative') {
+      return 'text-destructive';
+    }
+    return 'text-muted-foreground';
   };
 
   return (
@@ -256,13 +283,25 @@ export const LiveTranscription: React.FC<LiveTranscriptionProps> = ({
             {(() => {
               const stats = getAnalytics();
               return (
-                <div className="grid grid-cols-2 gap-2 text-sm">
-                  <div>Total Entries: {stats.totalEntries}</div>
-                  <div>Exchanges: {stats.exchanges}</div>
-                  <div>Word Count: {stats.wordCount}</div>
-                  <div>User Responses: {stats.userResponses}</div>
-                  <div>AI Responses: {stats.aiResponses}</div>
-                  <div>Avg Confidence: {(stats.averageConfidence * 100).toFixed(1)}%</div>
+                <div className="grid grid-cols-2 gap-4 text-sm">
+                  <div className="space-y-1">
+                    <div>Total Entries: {stats.totalEntries}</div>
+                    <div>Exchanges: {stats.conversationMetrics.exchanges}</div>
+                    <div>Avg Confidence: {(stats.averageConfidence * 100).toFixed(1)}%</div>
+                    <div>Interruptions: {stats.conversationMetrics.interruptions}</div>
+                  </div>
+                  <div className="space-y-1">
+                    <div className="flex items-center gap-1">
+                      <span>Overall Sentiment:</span>
+                      {getSentimentIcon(stats.sentimentAnalytics.overallSentiment)}
+                      <span className={getSentimentColor(stats.sentimentAnalytics.overallSentiment)}>
+                        {stats.sentimentAnalytics.overallSentiment.label}
+                      </span>
+                    </div>
+                    <div>Identified Speakers: {stats.speakerAnalytics.identifiedSpeakers.length}</div>
+                    <div>Speaker Switches: {stats.speakerAnalytics.speakerSwitches}</div>
+                    <div>Avg Response Time: {stats.conversationMetrics.averageResponseTime.toFixed(1)}s</div>
+                  </div>
                 </div>
               );
             })()}
@@ -299,13 +338,29 @@ export const LiveTranscription: React.FC<LiveTranscriptionProps> = ({
                       {getSpeakerIcon(entry.speaker)}
                     </div>
                     <div className="flex-1 min-w-0">
-                      <div className="flex items-center gap-2 mb-1">
-                        <span className="text-sm font-medium">
-                          {getSpeakerLabel(entry.speaker)}
-                        </span>
+                      <div className="flex items-center gap-2 mb-1 flex-wrap">
+                        <div className="flex items-center gap-1">
+                          <span className="text-sm font-medium">
+                            {getSpeakerLabel(entry.speaker, entry.speakerInfo?.name)}
+                          </span>
+                          {showSpeakerInfo && entry.speakerInfo && entry.speakerInfo.confidence < 0.8 && (
+                            <Badge variant="outline" className="text-xs py-0">
+                              <Users className="h-2 w-2 mr-1" />
+                              {(entry.speakerInfo.confidence * 100).toFixed(0)}%
+                            </Badge>
+                          )}
+                        </div>
                         <span className="text-xs text-muted-foreground">
                           {formatTime(entry.timestamp)}
                         </span>
+                        {showSentiment && entry.sentiment && (
+                          <div className="flex items-center gap-1">
+                            {getSentimentIcon(entry.sentiment)}
+                            <span className={`text-xs ${getSentimentColor(entry.sentiment)}`}>
+                              {entry.sentiment.label}
+                            </span>
+                          </div>
+                        )}
                         {entry.isPartial && (
                           <Badge variant="outline" className="text-xs py-0 animate-pulse">
                             Speaking...
@@ -323,9 +378,20 @@ export const LiveTranscription: React.FC<LiveTranscriptionProps> = ({
                           )
                         ) : entry.text}
                       </p>
-                      {entry.confidence !== undefined && (
-                        <div className="text-xs text-muted-foreground mt-1">
-                          Confidence: {(entry.confidence * 100).toFixed(1)}%
+                      {(entry.confidence !== undefined || entry.sentiment) && (
+                        <div className="flex gap-4 text-xs text-muted-foreground mt-1">
+                          {entry.confidence !== undefined && (
+                            <span>Confidence: {(entry.confidence * 100).toFixed(1)}%</span>
+                          )}
+                          {entry.sentiment && showSentiment && (
+                            <span>
+                              Sentiment: {(entry.sentiment.score * 100).toFixed(0)} 
+                              ({entry.sentiment.magnitude.toFixed(2)} intensity)
+                            </span>
+                          )}
+                          {entry.metadata?.wordCount && (
+                            <span>Words: {entry.metadata.wordCount}</span>
+                          )}
                         </div>
                       )}
                     </div>
