@@ -4,7 +4,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Badge } from '@/components/ui/badge';
 import { CheckCircle, Download, FileText, MessageSquare, Star, Zap } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
-import { TranscriptEntry } from './LiveTranscription';
+import { TranscriptEntry } from '@/types/transcription';
 import jsPDF from 'jspdf';
 
 interface InterviewCompletionScreenProps {

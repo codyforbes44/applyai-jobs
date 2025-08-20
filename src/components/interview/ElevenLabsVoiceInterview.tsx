@@ -6,9 +6,10 @@ import { useToast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
 import { useConversation } from '@11labs/react';
 import { Mic, MicOff, Volume2, VolumeX, Loader2, MessageSquare } from 'lucide-react';
-import { LiveTranscription, TranscriptEntry } from './LiveTranscription';
+import { LiveTranscription } from './LiveTranscription';
 import { InterviewCompletionScreen } from './InterviewCompletionScreen';
 import { useElevenLabsTranscription } from '@/hooks/useElevenLabsTranscription';
+import { TranscriptEntry } from '@/types/transcription';
 
 interface ElevenLabsVoiceInterviewProps {
   jobId: string;

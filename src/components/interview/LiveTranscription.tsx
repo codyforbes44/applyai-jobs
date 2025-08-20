@@ -4,16 +4,11 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Separator } from '@/components/ui/separator';
-import { Mic, Bot, Download, Copy, User } from 'lucide-react';
+import { Mic, Bot, Download, Copy, User, Search, BarChart3 } from 'lucide-react';
+import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
-
-export interface TranscriptEntry {
-  id: string;
-  timestamp: Date;
-  speaker: 'user' | 'ai';
-  text: string;
-  isPartial?: boolean;
-}
+import { TranscriptEntry } from '@/types/transcription';
+import { transcriptUtils } from '@/utils/transcriptionCache';
 
 interface LiveTranscriptionProps {
   isActive: boolean;
@@ -21,6 +16,8 @@ interface LiveTranscriptionProps {
   className?: string;
   initialEntries?: TranscriptEntry[];
   transcriptEntries?: TranscriptEntry[];
+  showAnalytics?: boolean;
+  enableSearch?: boolean;
 }
 
 export const LiveTranscription: React.FC<LiveTranscriptionProps> = ({
@@ -28,11 +25,15 @@ export const LiveTranscription: React.FC<LiveTranscriptionProps> = ({
   onTranscriptUpdate,
   className = '',
   initialEntries = [],
-  transcriptEntries: externalTranscriptEntries
+  transcriptEntries: externalTranscriptEntries,
+  showAnalytics = false,
+  enableSearch = false
 }) => {
   const { toast } = useToast();
   const [transcriptEntries, setTranscriptEntries] = useState<TranscriptEntry[]>(initialEntries);
   const [isListening, setIsListening] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [showStats, setShowStats] = useState(false);
 
   // Use external transcript entries if provided
   useEffect(() => {
@@ -112,16 +113,15 @@ export const LiveTranscription: React.FC<LiveTranscriptionProps> = ({
     });
   };
 
-  const copyTranscripts = () => {
-    const transcriptText = transcriptEntries
-      .filter(entry => !entry.isPartial)
-      .map(entry => {
-        const time = entry.timestamp.toLocaleTimeString();
-        const speaker = entry.speaker === 'ai' ? 'AI Interviewer' : 'Candidate';
-        return `[${time}] ${speaker}: ${entry.text}`;
-      })
-      .join('\n\n');
+  // Filter entries based on search query
+  const filteredEntries = searchQuery.trim() 
+    ? transcriptEntries.filter(entry => 
+        entry.text.toLowerCase().includes(searchQuery.toLowerCase())
+      )
+    : transcriptEntries;
 
+  const copyTranscripts = () => {
+    const transcriptText = transcriptUtils.exportToText(transcriptEntries);
     navigator.clipboard.writeText(transcriptText);
     toast({
       title: "Copied to Clipboard",
@@ -130,15 +130,7 @@ export const LiveTranscription: React.FC<LiveTranscriptionProps> = ({
   };
 
   const downloadTranscripts = () => {
-    const transcriptText = transcriptEntries
-      .filter(entry => !entry.isPartial)
-      .map(entry => {
-        const time = entry.timestamp.toLocaleTimeString();
-        const speaker = entry.speaker === 'ai' ? 'AI Interviewer' : 'Candidate';
-        return `[${time}] ${speaker}: ${entry.text}`;
-      })
-      .join('\n\n');
-
+    const transcriptText = transcriptUtils.exportToText(transcriptEntries);
     const blob = new Blob([transcriptText], { type: 'text/plain' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -153,6 +145,10 @@ export const LiveTranscription: React.FC<LiveTranscriptionProps> = ({
       title: "Download Started",
       description: "Transcript file is being downloaded.",
     });
+  };
+
+  const getAnalytics = () => {
+    return transcriptUtils.calculateAnalytics(transcriptEntries);
   };
 
   const formatTime = (date: Date) => {
@@ -198,6 +194,16 @@ export const LiveTranscription: React.FC<LiveTranscriptionProps> = ({
           </div>
           
           <div className="flex items-center gap-2">
+            {showAnalytics && (
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setShowStats(!showStats)}
+                className="gap-1"
+              >
+                <BarChart3 className="h-3 w-3" />
+              </Button>
+            )}
             {transcriptEntries.length > 0 && (
               <>
                 <Button
@@ -223,8 +229,47 @@ export const LiveTranscription: React.FC<LiveTranscriptionProps> = ({
       </CardHeader>
       
       <CardContent className="flex-1 flex flex-col min-h-0">
+        {/* Search Bar */}
+        {enableSearch && transcriptEntries.length > 0 && (
+          <div className="mb-4">
+            <div className="relative">
+              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+              <Input
+                placeholder="Search transcript..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="pl-10"
+              />
+            </div>
+            {searchQuery && (
+              <p className="text-xs text-muted-foreground mt-1">
+                Found {filteredEntries.length} of {transcriptEntries.length} entries
+              </p>
+            )}
+          </div>
+        )}
+
+        {/* Analytics Panel */}
+        {showStats && showAnalytics && (
+          <div className="mb-4 p-3 bg-accent/20 rounded-lg">
+            <h4 className="font-medium mb-2">Conversation Analytics</h4>
+            {(() => {
+              const stats = getAnalytics();
+              return (
+                <div className="grid grid-cols-2 gap-2 text-sm">
+                  <div>Total Entries: {stats.totalEntries}</div>
+                  <div>Exchanges: {stats.exchanges}</div>
+                  <div>Word Count: {stats.wordCount}</div>
+                  <div>User Responses: {stats.userResponses}</div>
+                  <div>AI Responses: {stats.aiResponses}</div>
+                  <div>Avg Confidence: {(stats.averageConfidence * 100).toFixed(1)}%</div>
+                </div>
+              );
+            })()}
+          </div>
+        )}
         <ScrollArea className="flex-1 w-full pr-4">
-          {transcriptEntries.length === 0 ? (
+          {filteredEntries.length === 0 ? (
             <div className="flex items-center justify-center h-32 text-muted-foreground">
               <div className="text-center">
                 <Mic className="h-8 w-8 mx-auto mb-2 opacity-50" />
@@ -241,8 +286,9 @@ export const LiveTranscription: React.FC<LiveTranscriptionProps> = ({
             <div className="space-y-3">
               <div className="text-xs text-muted-foreground text-center p-2 bg-accent/20 rounded sticky top-0 z-10">
                 💬 {transcriptEntries.filter(e => !e.isPartial).length} completed exchanges • Real-time capture active
+                {searchQuery && ` • Showing ${filteredEntries.length} filtered results`}
               </div>
-              {transcriptEntries.map((entry, index) => (
+              {filteredEntries.map((entry, index) => (
                 <div key={entry.id} className="space-y-2">
                   <div className={`flex gap-3 p-3 rounded-lg transition-all duration-200 ${
                     entry.speaker === 'ai' 
@@ -269,8 +315,19 @@ export const LiveTranscription: React.FC<LiveTranscriptionProps> = ({
                       <p className={`text-sm leading-relaxed ${
                         entry.isPartial ? 'italic opacity-80' : ''
                       }`}>
-                        {entry.text}
+                        {searchQuery ? (
+                          entry.text.split(new RegExp(`(${searchQuery})`, 'gi')).map((part, i) => 
+                            part.toLowerCase() === searchQuery.toLowerCase() ? (
+                              <mark key={i} className="bg-yellow-200 dark:bg-yellow-800">{part}</mark>
+                            ) : part
+                          )
+                        ) : entry.text}
                       </p>
+                      {entry.confidence !== undefined && (
+                        <div className="text-xs text-muted-foreground mt-1">
+                          Confidence: {(entry.confidence * 100).toFixed(1)}%
+                        </div>
+                      )}
                     </div>
                   </div>
                 </div>
