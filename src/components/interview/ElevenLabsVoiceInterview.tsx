@@ -7,6 +7,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { useConversation } from '@11labs/react';
 import { Mic, MicOff, Volume2, VolumeX, Loader2, MessageSquare } from 'lucide-react';
 import { LiveTranscription, TranscriptEntry } from './LiveTranscription';
+import { InterviewCompletionScreen } from './InterviewCompletionScreen';
 import { useElevenLabsTranscription } from '@/hooks/useElevenLabsTranscription';
 
 interface ElevenLabsVoiceInterviewProps {
@@ -23,8 +24,10 @@ export const ElevenLabsVoiceInterview: React.FC<ElevenLabsVoiceInterviewProps> =
   const { toast } = useToast();
   const [isConnecting, setIsConnecting] = useState(false);
   const [sessionStarted, setSessionStarted] = useState(false);
+  const [interviewCompleted, setInterviewCompleted] = useState(false);
   const [interviewData, setInterviewData] = useState<any>(null);
   const [jobContext, setJobContext] = useState<string>('');
+  const [jobDetails, setJobDetails] = useState<{ title: string; company?: string }>({ title: 'Position' });
   const [conversationConfig, setConversationConfig] = useState<any>(null);
   const [currentUserTranscript, setCurrentUserTranscript] = useState<string>('');
   const [currentAITranscript, setCurrentAITranscript] = useState<string>('');
@@ -126,7 +129,7 @@ export const ElevenLabsVoiceInterview: React.FC<ElevenLabsVoiceInterviewProps> =
       completeInterview: (parameters: { result: any }) => {
         console.log('Interview completed with result:', parameters.result);
         setInterviewData(parameters.result);
-        onComplete(parameters.result);
+        setInterviewCompleted(true);
         return "Interview completed successfully";
       }
     },
@@ -170,7 +173,7 @@ Are you ready to begin? If so, let's start with: Can you tell me a bit about you
     
     try {
       setIsConnecting(true);
-      console.log('Interview: Starting voice interview session');
+      console.log('Interview: Starting voice interview session for job:', jobId);
       
       // Request microphone permission
       await navigator.mediaDevices.getUserMedia({ audio: true });
@@ -203,8 +206,14 @@ Are you ready to begin? If so, let's start with: Can you tell me a bit about you
       console.log('Interview: Agent ID:', data.agent_id);
       console.log('Interview: Job Context:', data.job_context);
       
-      // Store job context and prepare configuration
+      // Store job context and job details
       setJobContext(data.job_context || '');
+      if (data.job_title) {
+        setJobDetails({
+          title: data.job_title,
+          company: data.company_name
+        });
+      }
       
       // Prepare conversation configuration with job context
       if (data.job_context) {
@@ -351,6 +360,9 @@ Are you ready to begin? If so, let's start with: Can you tell me a bit about you
       
       console.log('Interview: Session ended successfully');
       
+      // Show completion screen instead of just ending
+      setInterviewCompleted(true);
+      
       toast({
         title: "Interview Ended",
         description: "Voice interview session has been ended and transcript saved",
@@ -363,6 +375,8 @@ Are you ready to begin? If so, let's start with: Can you tell me a bit about you
       setIsConnecting(false);
       setCurrentUserTranscript('');
       setCurrentAITranscript('');
+      // Still show completion screen
+      setInterviewCompleted(true);
     }
   }, [conversation, toast, sessionStarted, saveTranscriptToKnowledgeBase]);
 
@@ -391,6 +405,24 @@ Are you ready to begin? If so, let's start with: Can you tell me a bit about you
     // This is called by the LiveTranscription component when transcript data changes
     console.log('Interview: Transcript updated with', entries.length, 'entries');
   };
+
+  const handleCompletionClose = () => {
+    setInterviewCompleted(false);
+    onComplete(interviewData);
+  };
+
+  // Show completion screen if interview is completed
+  if (interviewCompleted) {
+    return (
+      <InterviewCompletionScreen
+        jobTitle={jobDetails.title}
+        companyName={jobDetails.company}
+        transcriptEntries={transcriptEntries}
+        interviewResult={interviewData}
+        onClose={handleCompletionClose}
+      />
+    );
+  }
 
   return (
     <div className="space-y-6">
@@ -498,11 +530,11 @@ Are you ready to begin? If so, let's start with: Can you tell me a bit about you
                 </div>
               </div>
 
-              {/* Right Column: Live Conversation History - Always Visible */}
+              {/* Right Column: Live Conversation History - Always Visible & Persistent */}
               <div className="lg:sticky lg:top-4">
                 <div className="bg-gradient-to-br from-background to-accent/5 rounded-lg border shadow-sm h-[600px] flex flex-col">
                   <LiveTranscription 
-                    isActive={isTranscribing} // Simply use isTranscribing from hook
+                    isActive={sessionStarted || isConnecting} // Keep active during connection and session
                     onTranscriptUpdate={handleTranscriptUpdate}
                     transcriptEntries={transcriptEntries}
                     className="border-0 shadow-none bg-transparent flex-1"

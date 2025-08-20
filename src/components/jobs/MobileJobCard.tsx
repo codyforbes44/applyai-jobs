@@ -36,7 +36,7 @@ export const MobileJobCard = ({ job, onApply, formatTimeAgo }: MobileJobCardProp
   };
 
   const handleInterviewComplete = (result: any) => {
-    setIsInterviewOpen(false);
+    // Don't close modal immediately - let completion screen handle it
     console.log('Interview completed:', result);
   };
 
@@ -49,7 +49,10 @@ export const MobileJobCard = ({ job, onApply, formatTimeAgo }: MobileJobCardProp
           </DialogHeader>
           <ElevenLabsVoiceInterview
             jobId={job.id}
-            onComplete={handleInterviewComplete}
+            onComplete={(result) => {
+              setIsInterviewOpen(false);
+              console.log('Interview completed:', result);
+            }}
             questions={[]}
           />
         </DialogContent>

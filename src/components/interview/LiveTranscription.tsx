@@ -95,10 +95,11 @@ export const LiveTranscription: React.FC<LiveTranscriptionProps> = ({
 
   // No longer using global window functions - using props instead
 
-  // Clear transcripts when session ends
+  // Clear transcripts when session ends - but keep them available for completion
   useEffect(() => {
     if (!isActive) {
       setIsListening(false);
+      // Don't automatically clear transcripts - preserve for completion screen
     }
   }, [isActive]);
 

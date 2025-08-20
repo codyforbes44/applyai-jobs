@@ -311,10 +311,11 @@ export const useElevenLabsTranscription = ({
     }
   }, [isActive, addTranscriptEntry, finalizePartialTranscript, clearTranscripts, extractTextContent]);
 
-  // Reset transcripts when session becomes inactive
+  // Reset transcripts when session becomes inactive - BUT preserve for completion screen
   useEffect(() => {
     if (!isActive) {
       setIsTranscribing(false);
+      // Don't clear transcripts - preserve them for completion screen
     } else {
       setIsTranscribing(true);
     }
