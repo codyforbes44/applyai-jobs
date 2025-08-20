@@ -1,15 +1,5 @@
-import React from 'react';
-import { createRoot } from 'react-dom/client';
-import App from './App';
-import './index.css';
+import { createRoot } from 'react-dom/client'
+import App from './App.tsx'
+import './index.css'
 
-console.log('Starting app...');
-console.log('React version:', React.version);
-
-const container = document.getElementById('root');
-if (!container) {
-  throw new Error('Root container not found');
-}
-
-const root = createRoot(container);
-root.render(<App />);
+createRoot(document.getElementById("root")!).render(<App />);
