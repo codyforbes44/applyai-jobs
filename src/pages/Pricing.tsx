@@ -14,8 +14,8 @@ const Pricing = () => {
           description: 'AI-powered recruitment subscription plans',
           offers: {
             '@type': 'AggregateOffer',
-            lowPrice: '0',
-            highPrice: '99',
+            lowPrice: '199',
+            highPrice: '799',
             priceCurrency: 'USD'
           }
         }}

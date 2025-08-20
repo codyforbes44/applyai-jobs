@@ -15,36 +15,11 @@ export interface PricingPlan {
 
 export const pricingPlans: PricingPlan[] = [
   {
-    id: 'free',
-    name: 'Free Starter',
-    description: 'Perfect for exploring AI-powered recruitment',
-    price: 0,
-    interval: 'month',
-    features: [
-      '5 AI-powered job applications',
-      'Basic interview preparation',
-      'Standard job matching',
-      'Email support',
-      'Access to job board'
-    ],
-    aiFeatures: [
-      'Basic AI job matching',
-      'Standard interview questions'
-    ],
-    limitations: [
-      'Limited to 5 applications per month',
-      'Basic AI features only',
-      'No voice interviews'
-    ],
-    cta: 'Start Free',
-    badge: 'Great for beginners'
-  },
-  {
     id: 'professional',
     name: 'Professional',
     description: 'Advanced AI features for serious job seekers',
-    price: 29,
-    originalPrice: 39,
+    price: 199,
+    originalPrice: 249,
     interval: 'month',
     features: [
       'Unlimited AI-powered applications',
@@ -61,7 +36,7 @@ export const pricingPlans: PricingPlan[] = [
       'Real-time AI feedback',
       'Personalized career coaching'
     ],
-    cta: 'Upgrade to Pro',
+    cta: 'Start Professional',
     badge: 'Most Popular',
     highlighted: true
   },
@@ -69,8 +44,8 @@ export const pricingPlans: PricingPlan[] = [
     id: 'premium',
     name: 'Premium',
     description: 'Complete AI recruitment solution',
-    price: 59,
-    originalPrice: 79,
+    price: 399,
+    originalPrice: 499,
     interval: 'month',
     features: [
       'Everything in Professional',
@@ -95,7 +70,7 @@ export const pricingPlans: PricingPlan[] = [
     id: 'enterprise',
     name: 'Enterprise',
     description: 'Custom AI solutions for organizations',
-    price: 199,
+    price: 799,
     interval: 'month',
     features: [
       'Everything in Premium',
