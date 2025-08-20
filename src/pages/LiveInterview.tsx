@@ -10,6 +10,7 @@ import { useToast } from "@/hooks/use-toast";
 import Layout from "@/components/Layout";
 import { useAiSettings } from "@/hooks/useAiSettings";
 import { supabase } from "@/integrations/supabase/client";
+import { useAnonymousUserContext } from "@/components/AnonymousUserProvider";
 interface Message {
   type: 'user' | 'assistant';
   content: string;
@@ -28,6 +29,7 @@ const LiveInterview = () => {
     settings: aiSettings,
     loading: settingsLoading
   } = useAiSettings();
+  const { anonymousUser } = useAnonymousUserContext();
   const [messages, setMessages] = useState<Message[]>([]);
   const [interviewStatus, setInterviewStatus] = useState<'preparing' | 'active' | 'completed'>('preparing');
   const [progress, setProgress] = useState(0);
@@ -218,7 +220,8 @@ const LiveInterview = () => {
           interactionType,
           speaker,
           content,
-          metadata
+          metadata,
+          anonymousUserId: anonymousUser?.id  // Include anonymous user ID
         }
       });
     } catch (error) {

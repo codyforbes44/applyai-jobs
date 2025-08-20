@@ -21,7 +21,8 @@ serve(async (req) => {
       interactionType,
       speaker,
       content,
-      metadata = {}
+      metadata = {},
+      anonymousUserId  // Accept anonymous user ID
     } = await req.json();
 
     console.log('Recording voice interaction:', {
@@ -49,7 +50,8 @@ serve(async (req) => {
         speaker: speaker,
         content: content,
         metadata: metadata,
-        timestamp: new Date().toISOString()
+        timestamp: new Date().toISOString(),
+        anonymous_user_id: anonymousUserId  // Include anonymous user ID
       })
       .select()
       .single();

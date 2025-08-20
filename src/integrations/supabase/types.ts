@@ -2888,6 +2888,7 @@ export type Database = {
       voice_agent_interactions: {
         Row: {
           agent_id: string | null
+          anonymous_user_id: string | null
           content: string | null
           conversation_id: string | null
           created_at: string
@@ -2901,6 +2902,7 @@ export type Database = {
         }
         Insert: {
           agent_id?: string | null
+          anonymous_user_id?: string | null
           content?: string | null
           conversation_id?: string | null
           created_at?: string
@@ -2914,6 +2916,7 @@ export type Database = {
         }
         Update: {
           agent_id?: string | null
+          anonymous_user_id?: string | null
           content?: string | null
           conversation_id?: string | null
           created_at?: string
@@ -2925,7 +2928,15 @@ export type Database = {
           timestamp?: string
           updated_at?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "voice_agent_interactions_anonymous_user_id_fkey"
+            columns: ["anonymous_user_id"]
+            isOneToOne: false
+            referencedRelation: "anonymous_users"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       webhook_analytics: {
         Row: {
