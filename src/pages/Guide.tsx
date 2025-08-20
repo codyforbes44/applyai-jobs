@@ -7,7 +7,7 @@ const Guide = () => {
     <Layout>
       <SEO 
         title="Platform Guide - AI Apply" 
-        description="Learn how AI Apply's voice-powered platform revolutionizes cybersecurity hiring." 
+        description="Learn how AI Apply's voice-powered platform revolutionizes hiring across all industries and roles." 
       />
       <PlatformGuide />
     </Layout>
