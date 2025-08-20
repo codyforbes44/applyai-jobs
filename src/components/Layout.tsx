@@ -27,8 +27,8 @@ const Layout = ({ children }: LayoutProps) => {
     return seg.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
   };
 
-  // Show only first 3 items in desktop header for cleaner look
-  const desktopNavItems = publicNavigation.slice(0, 3);
+  // Show key navigation items in desktop header
+  const desktopNavItems = publicNavigation.slice(0, 4); // Show Jobs, Pricing, How It Works, Employers
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-background via-accent/20 to-background">
@@ -52,6 +52,11 @@ const Layout = ({ children }: LayoutProps) => {
                   />
                 ))}
               </nav>
+              {!isAuthenticated && (
+                <Button asChild variant="default" size="sm" className="ml-2">
+                  <Link to="/auth">Sign In</Link>
+                </Button>
+              )}
             </div>
 
             {/* Mobile Navigation */}
