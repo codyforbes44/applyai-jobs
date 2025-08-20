@@ -109,8 +109,8 @@ Remember: Your goal is to help job seekers discover great opportunities and feel
       throw new Error('ElevenLabs API key not found');
     }
 
-    // Use the same agent but with job search context
-    const agentId = "agent_3001k1v7zbqdf80txwzf51e209rm";
+    // Use the specific job search agent
+    const agentId = "agent_1601k29edesvfd397t2bwesx5me1";
     console.log('Requesting signed URL for job search agent:', agentId);
     
     const response = await fetch(
