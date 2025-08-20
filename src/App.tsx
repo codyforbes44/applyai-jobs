@@ -36,6 +36,7 @@ const Cybersecurity = lazy(() => import("./pages/Cybersecurity"));
 const SIGINT = lazy(() => import("./pages/SIGINT"));
 const Guide = lazy(() => import("./pages/Guide"));
 const Security = lazy(() => import("./pages/Security"));
+const Pricing = lazy(() => import("./pages/Pricing"));
 
 const queryClient = new QueryClient();
 
@@ -79,9 +80,10 @@ const App = () => (
               <Route path="/accessibility" element={<AccessibilityManager />} />
 <Route path="/cybersecurity" element={<Cybersecurity />} />
 <Route path="/interview-complete" element={<InterviewComplete />} />
-<Route path="/sigint" element={<SIGINT />} />
-<Route path="/guide" element={<Guide />} />
-<Route path="/security" element={<Security />} />
+              <Route path="/sigint" element={<SIGINT />} />
+              <Route path="/guide" element={<Guide />} />
+              <Route path="/security" element={<Security />} />
+              <Route path="/pricing" element={<Pricing />} />
 {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
 <Route path="*" element={<NotFound />} />
             </Routes>
