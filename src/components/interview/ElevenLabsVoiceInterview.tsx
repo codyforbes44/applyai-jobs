@@ -29,7 +29,7 @@ export const ElevenLabsVoiceInterview: React.FC<ElevenLabsVoiceInterviewProps> =
   const [currentUserTranscript, setCurrentUserTranscript] = useState<string>('');
   const [currentAITranscript, setCurrentAITranscript] = useState<string>('');
 
-  // Initialize transcription hook
+  // Initialize transcription hook - activate as soon as we start connecting
   const {
     transcriptEntries,
     isTranscribing,
@@ -37,7 +37,7 @@ export const ElevenLabsVoiceInterview: React.FC<ElevenLabsVoiceInterviewProps> =
     clearTranscripts,
     addTranscriptEntry
   } = useElevenLabsTranscription({
-    isActive: sessionStarted,
+    isActive: isConnecting || sessionStarted, // Active during connection AND session
     onTranscriptUpdate: (entries) => {
       console.log('Transcription updated:', entries.length, 'entries');
     }
@@ -502,7 +502,7 @@ Are you ready to begin? If so, let's start with: Can you tell me a bit about you
               <div className="lg:sticky lg:top-4">
                 <div className="bg-gradient-to-br from-background to-accent/5 rounded-lg border shadow-sm h-[600px] flex flex-col">
                   <LiveTranscription 
-                    isActive={sessionStarted && isTranscribing}
+                    isActive={isTranscribing} // Simply use isTranscribing from hook
                     onTranscriptUpdate={handleTranscriptUpdate}
                     transcriptEntries={transcriptEntries}
                     className="border-0 shadow-none bg-transparent flex-1"
