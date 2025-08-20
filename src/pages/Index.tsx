@@ -1,7 +1,6 @@
 import Layout from "@/components/Layout";
 import { ResponsiveHomePage } from "@/components/home/ResponsiveHomePage";
 import { SEO } from "@/components/SEO";
-import { VoiceSearchWidget } from "@/components/VoiceSearchWidget";
 // Background effects removed - component doesn't exist
 
 const Index = () => {
@@ -24,7 +23,6 @@ const Index = () => {
       />
       
       <ResponsiveHomePage />
-      <VoiceSearchWidget position="bottom-right" />
     </Layout>
   );
 };
