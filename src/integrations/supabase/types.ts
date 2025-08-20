@@ -3053,13 +3053,6 @@ export type Database = {
       }
     }
     Functions: {
-      assign_user_role: {
-        Args: {
-          new_role: Database["public"]["Enums"]["app_role"]
-          target_user_id: string
-        }
-        Returns: boolean
-      }
       check_application_rate_limit: {
         Args: {
           p_block_minutes?: number
@@ -3261,24 +3254,6 @@ export type Database = {
         Args: { required_role: string }
         Returns: boolean
       }
-      has_role_new: {
-        Args: {
-          _role: Database["public"]["Enums"]["app_role"]
-          _user_id: string
-        }
-        Returns: boolean
-      }
-      remove_user_role: {
-        Args: {
-          role_to_remove: Database["public"]["Enums"]["app_role"]
-          target_user_id: string
-        }
-        Returns: boolean
-      }
-      user_has_role: {
-        Args: { _role: Database["public"]["Enums"]["app_role"] }
-        Returns: boolean
-      }
       validate_api_key: {
         Args: { p_api_key: string }
         Returns: {
@@ -3290,13 +3265,7 @@ export type Database = {
       }
     }
     Enums: {
-      app_role:
-        | "admin"
-        | "hr"
-        | "candidate"
-        | "employer"
-        | "unauthorized"
-        | "jobseeker"
+      app_role: "admin" | "hr" | "employer" | "jobseeker" | "unauthorized"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -3424,14 +3393,7 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
-      app_role: [
-        "admin",
-        "hr",
-        "candidate",
-        "employer",
-        "unauthorized",
-        "jobseeker",
-      ],
+      app_role: ["admin", "hr", "employer", "jobseeker", "unauthorized"],
     },
   },
 } as const
