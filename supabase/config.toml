@@ -85,3 +85,6 @@ verify_jwt = true
 
 [functions.secure-ai-interview]
 verify_jwt = true
+
+[functions.elevenlabs-webhook]
+verify_jwt = false
