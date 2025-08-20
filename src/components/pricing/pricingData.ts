@@ -4,97 +4,117 @@ export interface PricingPlan {
   description: string;
   price: number;
   originalPrice?: number;
-  period: string;
-  ctaText: string;
+  interval: string;
   features: string[];
   limitations?: string[];
+  cta: string;
+  highlighted?: boolean;
+  badge?: string;
+  aiFeatures?: string[];
 }
 
 export const pricingPlans: PricingPlan[] = [
   {
-    id: "starter",
-    name: "Free Starter",
-    description: "Try our AI-powered recruitment platform",
+    id: 'free',
+    name: 'Free Starter',
+    description: 'Perfect for exploring AI-powered recruitment',
     price: 0,
-    period: "month",
-    ctaText: "Start Free Trial",
+    interval: 'month',
     features: [
-      "3 Voice AI interviews per month",
-      "Basic job matching algorithm",
-      "Standard interview preparation",
-      "Email support (48hr response)",
-      "Mobile app access",
-      "Basic candidate insights"
+      '5 AI-powered job applications',
+      'Basic interview preparation',
+      'Standard job matching',
+      'Email support',
+      'Access to job board'
+    ],
+    aiFeatures: [
+      'Basic AI job matching',
+      'Standard interview questions'
     ],
     limitations: [
-      "Limited to 3 interviews/month",
-      "Basic features only",
-      "No advanced analytics"
-    ]
+      'Limited to 5 applications per month',
+      'Basic AI features only',
+      'No voice interviews'
+    ],
+    cta: 'Start Free',
+    badge: 'Great for beginners'
   },
   {
-    id: "professional",
-    name: "Professional",
-    description: "For serious job seekers and hiring managers",
-    price: 49,
-    originalPrice: 69,
-    period: "month",
-    ctaText: "Upgrade to Professional",
+    id: 'professional',
+    name: 'Professional',
+    description: 'Advanced AI features for serious job seekers',
+    price: 29,
+    originalPrice: 39,
+    interval: 'month',
     features: [
-      "Unlimited Voice AI Interviews (ElevenLabs Powered)",
-      "95% Accurate Job Matching with AI Analysis",
-      "Advanced Interview Prep Modules",
-      "Real-time Interview Analytics",
-      "Priority Support (24hr response)",
-      "Custom Interview Templates",
-      "Integration with 20+ Job Boards",
-      "AI Resume Optimization",
-      "Mock Interview Sessions with Feedback",
-      "Bias-Free Evaluation Reports"
-    ]
+      'Unlimited AI-powered applications',
+      'Advanced interview preparation',
+      'Premium job matching algorithm',
+      'Voice interview practice',
+      'AI resume optimization',
+      'Priority support',
+      'Career coaching insights'
+    ],
+    aiFeatures: [
+      'OpenAI GPT-4 powered analysis',
+      'ElevenLabs voice interviews',
+      'Real-time AI feedback',
+      'Personalized career coaching'
+    ],
+    cta: 'Upgrade to Pro',
+    badge: 'Most Popular',
+    highlighted: true
   },
   {
-    id: "premium",
-    name: "Premium",
-    description: "Power users with advanced recruitment needs",
-    price: 89,
-    originalPrice: 119,
-    period: "month",
-    ctaText: "Go Premium",
+    id: 'premium',
+    name: 'Premium',
+    description: 'Complete AI recruitment solution',
+    price: 59,
+    originalPrice: 79,
+    interval: 'month',
     features: [
-      "Everything in Professional",
-      "Cybersecurity Job Hub Specialization",
-      "Advanced Analytics Dashboard",
-      "Custom AI Training on Your Data",
-      "White-label Interview Portal",
-      "API Access & Webhook Integration",
-      "Advanced Candidate Scoring",
-      "Multi-language Interview Support",
-      "Custom Branding & Themes",
-      "Priority Phone Support"
-    ]
+      'Everything in Professional',
+      'Advanced AI personality analysis',
+      'Custom interview scenarios',
+      'Industry-specific coaching',
+      'Salary negotiation AI',
+      'Dedicated success manager',
+      'Priority job recommendations'
+    ],
+    aiFeatures: [
+      'Anthropic Claude advanced reasoning',
+      'Multi-model AI analysis',
+      'Predictive career insights',
+      'Advanced voice analytics',
+      'Custom AI training'
+    ],
+    cta: 'Go Premium',
+    badge: 'Best Value'
   },
   {
-    id: "enterprise",
-    name: "Enterprise",
-    description: "Complete recruitment transformation for organizations",
-    price: 149,
-    originalPrice: 199,
-    period: "month",
-    ctaText: "Contact Sales",
+    id: 'enterprise',
+    name: 'Enterprise',
+    description: 'Custom AI solutions for organizations',
+    price: 199,
+    interval: 'month',
     features: [
-      "Everything in Premium",
-      "Unlimited Team Members",
-      "Dedicated Success Manager",
-      "Enterprise Security & Compliance",
-      "Custom AI Model Training",
-      "Advanced HRIS Integrations",
-      "Custom Reporting & Analytics",
-      "24/7 Phone & Chat Support",
-      "SSO & LDAP Integration",
-      "On-premise Deployment Option",
-      "SLA Guarantees",
-      "Custom Feature Development"
-    ]
+      'Everything in Premium',
+      'White-label solution',
+      'Custom AI model training',
+      'Advanced analytics dashboard',
+      'Team management tools',
+      'API access',
+      'Dedicated support team',
+      'Custom integrations'
+    ],
+    aiFeatures: [
+      'Custom AI model deployment',
+      'Enterprise-grade security',
+      'Advanced team analytics',
+      'Bulk processing capabilities',
+      'Custom voice models'
+    ],
+    cta: 'Contact Sales',
+    badge: 'Enterprise Solution'
   }
 ];

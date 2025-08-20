@@ -1,30 +1,36 @@
+import { Badge } from "@/components/ui/badge";
+import { Brain, Mic, Zap } from "lucide-react";
+
 export const PricingHeader = () => {
   return (
-    <div className="text-center space-y-6">
-      <div className="inline-flex items-center px-4 py-2 bg-primary/10 text-primary rounded-full text-sm font-medium">
-        🚀 Limited Time: Save up to 30%
+    <div className="text-center max-w-4xl mx-auto">
+      <div className="flex justify-center gap-2 mb-6">
+        <Badge variant="secondary" className="flex items-center gap-1">
+          <Brain className="h-3 w-3" />
+          AI-Powered
+        </Badge>
+        <Badge variant="outline" className="flex items-center gap-1">
+          <Mic className="h-3 w-3" />
+          Voice Interviews
+        </Badge>
+        <Badge variant="secondary" className="flex items-center gap-1">
+          <Zap className="h-3 w-3" />
+          Real-time Matching
+        </Badge>
       </div>
-      <h1 className="text-4xl md:text-6xl font-bold text-foreground">
-        Revolutionary AI Recruitment
-        <span className="block bg-gradient-to-r from-primary to-primary/70 bg-clip-text text-transparent">
-          Starting at $0
-        </span>
+      
+      <h1 className="text-4xl md:text-5xl font-bold mb-6 bg-gradient-to-r from-primary to-primary/80 bg-clip-text text-transparent">
+        Choose Your AI Recruitment Plan
       </h1>
-      <p className="text-xl text-muted-foreground max-w-3xl mx-auto">
-        Replace $15-25K per hire recruiting costs with AI-powered voice interviews. 
-        <span className="text-primary font-semibold">95% accuracy</span>, 24/7 availability, 
-        zero bias. Early adopters save 30%.
+      
+      <p className="text-xl text-muted-foreground mb-8 leading-relaxed">
+        Unlock the power of advanced AI technology for faster, smarter hiring. 
+        From voice interviews to intelligent matching, find the perfect plan for your needs.
       </p>
-      <div className="flex justify-center gap-4 text-sm text-muted-foreground">
-        <div className="flex items-center gap-1">
-          ✓ ElevenLabs Voice AI Technology
-        </div>
-        <div className="flex items-center gap-1">
-          ✓ Cancel Anytime
-        </div>
-        <div className="flex items-center gap-1">
-          ✓ 14-Day Money Back Guarantee
-        </div>
+      
+      <div className="inline-flex items-center gap-2 px-4 py-2 bg-primary/10 rounded-full text-sm font-medium text-primary">
+        <Brain className="h-4 w-4" />
+        Powered by OpenAI, Anthropic & ElevenLabs
       </div>
     </div>
   );

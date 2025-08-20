@@ -1,58 +1,113 @@
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
-
-const faqData = [
-  {
-    question: "Can I change my plan at any time?",
-    answer: "Yes, you can upgrade or downgrade your plan at any time. Changes take effect immediately and we'll prorate any billing adjustments."
-  },
-  {
-    question: "Is there a free trial?",
-    answer: "Our Starter plan is completely free forever, giving you access to core features. You can upgrade to Professional or Enterprise anytime."
-  },
-  {
-    question: "What payment methods do you accept?",
-    answer: "We accept all major credit cards (Visa, MasterCard, American Express) and PayPal. Enterprise customers can also pay via invoice."
-  },
-  {
-    question: "Can I cancel anytime?",
-    answer: "Absolutely. You can cancel your subscription at any time from your account settings. You'll continue to have access until the end of your billing period."
-  },
-  {
-    question: "Do you offer discounts for annual billing?",
-    answer: "Yes! Annual billing saves you 20% compared to monthly billing. Contact our sales team for custom enterprise pricing."
-  },
-  {
-    question: "Is my data secure?",
-    answer: "Yes, we use enterprise-grade security with end-to-end encryption. All data is stored securely and we're SOC 2 Type II compliant."
-  }
-];
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { 
+  Accordion, 
+  AccordionContent, 
+  AccordionItem, 
+  AccordionTrigger 
+} from "@/components/ui/accordion";
+import { Badge } from "@/components/ui/badge";
+import { Brain, Shield, Zap } from "lucide-react";
 
 export const PricingFAQ = () => {
+  const faqs = [
+    {
+      question: "How does the AI-powered job matching work?",
+      answer: "Our platform uses advanced AI models from OpenAI and Anthropic to analyze your skills, experience, and preferences. The AI compares this with job requirements to provide highly accurate match scores and personalized recommendations.",
+      category: "AI Features"
+    },
+    {
+      question: "What makes the voice interviews different from traditional interviews?",
+      answer: "Our voice interviews use ElevenLabs' advanced AI to conduct natural, conversational interviews. The AI analyzes not just your answers but also speech patterns, confidence levels, and communication skills to provide comprehensive feedback.",
+      category: "Voice Technology"
+    },
+    {
+      question: "Is my data secure with AI processing?",
+      answer: "Absolutely. We use enterprise-grade encryption and follow SOC 2 compliance standards. All AI processing is done securely, and your personal data is never shared with third parties without your explicit consent.",
+      category: "Security"
+    },
+    {
+      question: "Can I cancel my subscription anytime?",
+      answer: "Yes, you can cancel your subscription at any time. You'll continue to have access to premium features until the end of your current billing period.",
+      category: "Billing"
+    },
+    {
+      question: "What AI models do you use?",
+      answer: "We use cutting-edge AI models including OpenAI's GPT-4, Anthropic's Claude, and ElevenLabs' voice AI. This combination provides the most comprehensive and accurate recruitment experience available.",
+      category: "AI Features"
+    },
+    {
+      question: "Do you offer a free trial?",
+      answer: "Yes! Our Free Starter plan allows you to experience our AI features with 5 applications per month. You can upgrade anytime to unlock unlimited access and advanced features.",
+      category: "Billing"
+    },
+    {
+      question: "How accurate is the AI job matching?",
+      answer: "Our AI matching algorithm has a 95% accuracy rate based on user feedback. The system continuously learns and improves, providing increasingly better matches over time.",
+      category: "AI Features"
+    },
+    {
+      question: "Can enterprises customize the AI for their needs?",
+      answer: "Yes, our Enterprise plan includes custom AI model training, white-label solutions, and dedicated support to tailor the platform to your organization's specific requirements.",
+      category: "Enterprise"
+    }
+  ];
+
+  const getCategoryIcon = (category: string) => {
+    switch (category) {
+      case "AI Features": return <Brain className="h-4 w-4" />;
+      case "Security": return <Shield className="h-4 w-4" />;
+      case "Voice Technology": return <Zap className="h-4 w-4" />;
+      default: return null;
+    }
+  };
+
+  const getCategoryColor = (category: string) => {
+    switch (category) {
+      case "AI Features": return "bg-primary/10 text-primary";
+      case "Security": return "bg-green-100 dark:bg-green-900/20 text-green-700 dark:text-green-400";
+      case "Voice Technology": return "bg-blue-100 dark:bg-blue-900/20 text-blue-700 dark:text-blue-400";
+      default: return "bg-muted text-muted-foreground";
+    }
+  };
+
   return (
-    <div className="max-w-3xl mx-auto space-y-8">
-      <div className="text-center space-y-4">
-        <h2 className="text-3xl font-bold text-foreground">Frequently Asked Questions</h2>
-        <p className="text-muted-foreground">
-          Everything you need to know about our pricing and plans.
+    <Card>
+      <CardHeader className="text-center">
+        <CardTitle className="text-3xl font-bold">Frequently Asked Questions</CardTitle>
+        <p className="text-muted-foreground mt-2">
+          Get answers about our AI-powered recruitment platform
         </p>
-      </div>
+      </CardHeader>
       
-      <Accordion type="single" collapsible className="space-y-4">
-        {faqData.map((faq, index) => (
-          <AccordionItem 
-            key={index} 
-            value={`item-${index}`}
-            className="border border-border/50 rounded-lg px-6"
-          >
-            <AccordionTrigger className="text-left font-medium text-foreground hover:no-underline">
-              {faq.question}
-            </AccordionTrigger>
-            <AccordionContent className="text-muted-foreground pb-4">
-              {faq.answer}
-            </AccordionContent>
-          </AccordionItem>
-        ))}
-      </Accordion>
-    </div>
+      <CardContent>
+        <Accordion type="single" collapsible className="space-y-4">
+          {faqs.map((faq, index) => (
+            <AccordionItem 
+              key={index} 
+              value={`item-${index}`}
+              className="border border-border rounded-lg px-4"
+            >
+              <AccordionTrigger className="text-left hover:no-underline">
+                <div className="flex items-start gap-3 text-left">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <span className="font-medium">{faq.question}</span>
+                    <Badge 
+                      variant="secondary" 
+                      className={`${getCategoryColor(faq.category)} flex items-center gap-1`}
+                    >
+                      {getCategoryIcon(faq.category)}
+                      {faq.category}
+                    </Badge>
+                  </div>
+                </div>
+              </AccordionTrigger>
+              <AccordionContent className="text-muted-foreground pt-2 pb-4">
+                {faq.answer}
+              </AccordionContent>
+            </AccordionItem>
+          ))}
+        </Accordion>
+      </CardContent>
+    </Card>
   );
 };

@@ -2,7 +2,7 @@ import { useState, useEffect, lazy, Suspense } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Zap, Briefcase } from "lucide-react";
+import { Zap, Briefcase, Brain } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import Layout from "@/components/Layout";
 import { useJobs } from "@/hooks/useJobs";
@@ -16,6 +16,9 @@ import { JobStats } from "@/components/jobs/JobStats";
 import { JobTips } from "@/components/jobs/JobTips";
 import { SEO } from "@/components/SEO";
 import { VoiceSearchWidget } from "@/components/VoiceSearchWidget";
+import { AIService } from "@/utils/aiService";
+import { useAuth } from "@/hooks/useAuth";
+import { supabase } from "@/integrations/supabase/client";
 
 import { track } from "@/utils/analytics";
 
@@ -36,8 +39,10 @@ interface Job {
 
 const Jobs = () => {
   const { jobs, loading } = useJobs();
+  const { user } = useAuth();
   const isMobile = useIsMobile();
   const [filteredJobs, setFilteredJobs] = useState<Job[]>([]);
+  const [aiMatchingEnabled, setAiMatchingEnabled] = useState(false);
   const [filters, setFilters] = useState<JobFilters>({
     search: '',
     location: '',
@@ -57,9 +62,52 @@ const Jobs = () => {
     navigate(`/interview/${jobId}`);
   };
 
-  // Apply filters and sorting
+  const enhanceJobsWithAI = async (jobsList: Job[]) => {
+    if (!user || !aiMatchingEnabled) return jobsList;
+
+    try {
+      // Get user profile for AI matching
+      const { data: profile } = await supabase
+        .from('profiles')
+        .select('*')
+        .eq('user_id', user.id)
+        .single();
+
+      if (!profile) return jobsList;
+
+      // Enhance jobs with AI matching scores
+      const enhancedJobs = await Promise.all(
+        jobsList.map(async (job) => {
+          try {
+            const matchResult = await AIService.performJobMatch(profile, {
+              title: job.title,
+              requirements: job.requirements,
+              description: job.description
+            });
+            
+            return {
+              ...job,
+              aiMatch: Math.round(matchResult.overallMatch * 100),
+              aiInsights: matchResult.keyInsights
+            };
+          } catch (error) {
+            console.error('AI matching failed for job:', job.id, error);
+            return job;
+          }
+        })
+      );
+
+      return enhancedJobs;
+    } catch (error) {
+      console.error('AI enhancement failed:', error);
+      return jobsList;
+    }
+  };
+
+  // Apply filters and sorting with AI enhancement
   useEffect(() => {
-    let filtered = [...jobs];
+    const processJobs = async () => {
+      let filtered = await enhanceJobsWithAI([...jobs]);
 
     // Apply search filter
     if (filters.search) {
@@ -125,10 +173,13 @@ const Jobs = () => {
         return aValue < bValue ? 1 : -1;
       }
     });
-    
-    setFilteredJobs(filtered);
-    resetPage(); // Reset to first page when filters change
-  }, [jobs, filters, resetPage]);
+      
+      setFilteredJobs(filtered);
+      resetPage(); // Reset to first page when filters change
+    };
+
+    processJobs();
+  }, [jobs, filters, aiMatchingEnabled, resetPage]);
 
   useEffect(() => {
     track('jobs_filter_change', { filters });
@@ -178,12 +229,23 @@ const Jobs = () => {
       <SEO title="Jobs - AI Apply" description="Browse AI-matched jobs and start instant AI interviews." />
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
 
-        {/* Mobile Header */}
+        {/* Enhanced Mobile Header with AI Features */}
         {isMobile && (
           <div className="mb-4">
-            <h1 className="text-xl font-bold text-foreground mb-2">Find Your Next Role</h1>
+            <div className="flex items-center justify-between mb-2">
+              <h1 className="text-xl font-bold text-foreground">Find Your Next Role</h1>
+              <Button
+                variant={aiMatchingEnabled ? "default" : "outline"}
+                size="sm"
+                onClick={() => setAiMatchingEnabled(!aiMatchingEnabled)}
+                className="ml-2"
+              >
+                <Brain className="h-4 w-4 mr-1" />
+                AI Match
+              </Button>
+            </div>
             <p className="text-sm text-muted-foreground">
-              {filteredJobs.length} AI-powered job opportunities
+              {filteredJobs.length} job opportunities {aiMatchingEnabled ? 'with AI matching' : 'available'}
             </p>
           </div>
         )}
