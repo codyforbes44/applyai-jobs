@@ -1,4 +1,3 @@
-
 import React, { lazy, Suspense } from "react";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
@@ -78,14 +77,14 @@ const App = () => (
                 <Route path="/applyai-gm" element={<ApplyAIGM />} />
                 <Route path="/ai-chat" element={<AIChat />} />
                 <Route path="/accessibility" element={<AccessibilityManager />} />
-<Route path="/cybersecurity" element={<Cybersecurity />} />
-<Route path="/interview-complete" element={<InterviewComplete />} />
+                <Route path="/cybersecurity" element={<Cybersecurity />} />
+                <Route path="/interview-complete" element={<InterviewComplete />} />
                 <Route path="/sigint" element={<SIGINT />} />
                 <Route path="/guide" element={<Guide />} />
                 <Route path="/security" element={<Security />} />
                 <Route path="/pricing" element={<Pricing />} />
-{/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
-<Route path="*" element={<NotFound />} />
+                {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
+                <Route path="*" element={<NotFound />} />
               </Routes>
             </Suspense>
             </ErrorBoundary>
