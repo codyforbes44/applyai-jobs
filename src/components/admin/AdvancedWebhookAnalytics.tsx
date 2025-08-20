@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
+const sb = supabase as any;
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, LineChart, Line, PieChart, Pie, Cell } from 'recharts';
 import { Activity, TrendingUp, Clock, AlertTriangle, CheckCircle, XCircle, RefreshCw } from 'lucide-react';
 
@@ -45,13 +46,13 @@ export function AdvancedWebhookAnalytics() {
   const loadData = async () => {
     try {
       // Load webhooks
-      const { data: webhooksData, error: webhooksError } = await supabase
+      const { data: webhooksData, error: webhooksError } = await sb
         .from('zapier_webhooks')
         .select('*')
         .order('created_at', { ascending: false });
 
       if (webhooksError) throw webhooksError;
-      setWebhooks(webhooksData || []);
+      setWebhooks((webhooksData as Webhook[]) || []);
 
       // Calculate date range
       const now = new Date();
@@ -59,7 +60,7 @@ export function AdvancedWebhookAnalytics() {
       const startDate = new Date(now.getTime() - hoursBack * 60 * 60 * 1000);
 
       // Build query
-      let query = supabase
+      let query = sb
         .from('webhook_analytics')
         .select('*')
         .gte('created_at', startDate.toISOString())
@@ -72,7 +73,7 @@ export function AdvancedWebhookAnalytics() {
       const { data: analyticsData, error: analyticsError } = await query;
 
       if (analyticsError) throw analyticsError;
-      setAnalytics(analyticsData || []);
+      setAnalytics((analyticsData as WebhookAnalytic[]) || []);
     } catch (error) {
       console.error('Error loading analytics:', error);
       toast({

@@ -13,6 +13,8 @@ import { User, Search, Filter, UserCheck, UserX, Edit, Shield, Eye, MoreHorizont
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { useUserRoles, type AppRole } from '@/hooks/useUserRoles';
 
+const sb = supabase as any;
+
 interface UserProfile {
   id: string;
   user_id: string;
@@ -89,7 +91,7 @@ export default function UserManager() {
       }
       
       // Use the new secure role assignment function
-      const { data, error } = await supabase.rpc('assign_user_role', {
+      const { data, error } = await sb.rpc('assign_user_role', {
         target_user_id: userId,
         new_role: role as any
       });
@@ -119,7 +121,7 @@ export default function UserManager() {
       }
       
       // Use the new secure role removal function
-      const { data, error } = await supabase.rpc('remove_user_role', {
+      const { data, error } = await sb.rpc('remove_user_role', {
         target_user_id: userId,
         role_to_remove: role as any
       });

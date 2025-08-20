@@ -11,6 +11,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
 import { toast } from 'sonner';
+
+const sb = supabase as any;
 import { 
   Eye, 
   Ear, 
@@ -72,7 +74,7 @@ export default function AccessibilityManager() {
 
   const fetchAccommodations = async () => {
     try {
-      const { data, error } = await supabase
+      const { data, error } = await sb
         .from('accessibility_accommodations')
         .select('*')
         .eq('user_id', user?.id)
@@ -80,7 +82,7 @@ export default function AccessibilityManager() {
         .order('created_at', { ascending: false });
 
       if (error) throw error;
-      setAccommodations(data || []);
+      setAccommodations((data as Accommodation[]) || []);
     } catch (error) {
       console.error('Error fetching accommodations:', error);
       toast.error('Failed to load accommodations');
@@ -107,7 +109,7 @@ export default function AccessibilityManager() {
         documentUrl = 'placeholder-url';
       }
 
-      const { error } = await supabase
+      const { error } = await sb
         .from('accessibility_accommodations')
         .insert({
           user_id: user?.id,

@@ -7,6 +7,8 @@ import { Shield, AlertTriangle, CheckCircle, Eye, Users, Database } from 'lucide
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/components/ui/use-toast';
 
+const sb = supabase as any;
+
 interface SecurityMetric {
   name: string;
   value: number;
@@ -43,13 +45,14 @@ export function SecurityDashboard() {
         securityEventsResult
       ] = await Promise.all([
         supabase.from('auth_rate_limits').select('*'),
-        supabase.from('company_profile_rate_limits').select('*'),
+        sb.from('company_profile_rate_limits').select('*'),
         supabase.from('security_events').select('*').order('created_at', { ascending: false }).limit(10)
       ]);
 
       // Calculate metrics
       const authAttempts = authAttemptsResult.data?.length || 0;
-      const blockedIPs = rateLimitResult.data?.filter(r => r.blocked_until && new Date(r.blocked_until) > new Date()).length || 0;
+      const rateLimitRows = (rateLimitResult.data as any[]) || [];
+      const blockedIPs = rateLimitRows.filter((r: any) => r.blocked_until && new Date(r.blocked_until) > new Date()).length || 0;
       const recentSecurityEvents = securityEventsResult.data?.filter(e => 
         new Date(e.created_at) > new Date(Date.now() - 24 * 60 * 60 * 1000)
       ).length || 0;

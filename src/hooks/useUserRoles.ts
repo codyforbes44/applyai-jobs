@@ -39,7 +39,7 @@ export function useUserRoles() {
       if (error) throw error;
       
       // Convert 'candidate' to 'jobseeker' for backwards compatibility
-      const roles = data?.map(r => r.role === 'candidate' ? 'jobseeker' : r.role) || [];
+      const roles = data?.map(r => ( (r as any).role === 'candidate' ? 'jobseeker' : r.role)) || [];
       setUserRoles(roles as AppRole[]);
     } catch (error) {
       console.error('Error loading user roles:', error);
@@ -173,7 +173,7 @@ export function useUserRoles() {
       // Combine profiles with their roles
       const usersWithRoles = profiles?.map(profile => ({
         ...profile,
-        roles: roles?.filter(role => role.user_id === profile.user_id).map(r => 
+        roles: roles?.filter(role => role.user_id === profile.user_id).map((r: any) => 
           r.role === 'candidate' ? 'jobseeker' : r.role
         ) || []
       })) || [];

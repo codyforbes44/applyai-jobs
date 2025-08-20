@@ -11,6 +11,8 @@ import { useUserRoles } from "@/hooks/useUserRoles";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+
+const sb = supabase as any;
 import { ShieldAlert, Upload, ListFilter, AlertTriangle } from "lucide-react";
 function extractEntities(text: string) {
   const entities: Array<{
@@ -68,7 +70,7 @@ export default function SIGINTManager() {
       const {
         data,
         error
-      } = await supabase.from('sigint_events').select('*').order('captured_at', {
+      } = await sb.from('sigint_events').select('*').order('captured_at', {
         ascending: false
       }).limit(25);
       if (error) throw error;
@@ -82,13 +84,13 @@ export default function SIGINTManager() {
       // Ensure source exists or create
       const {
         data: existingSource
-      } = await supabase.from('sigint_sources').select('id').eq('name', sourceName).eq('created_by', user.id).maybeSingle();
+      } = await sb.from('sigint_sources').select('id').eq('name', sourceName).eq('created_by', user.id).maybeSingle();
       let sourceId = existingSource?.id as string | undefined;
       if (!sourceId) {
         const {
           data: created,
           error: createErr
-        } = await supabase.from('sigint_sources').insert({
+        } = await sb.from('sigint_sources').insert({
           name: sourceName,
           source_type: sourceType,
           created_by: user.id,
@@ -111,7 +113,7 @@ export default function SIGINTManager() {
       const {
         data: ev,
         error: evErr
-      } = await supabase.from('sigint_events').insert({
+      } = await sb.from('sigint_events').insert({
         source_id: sourceId,
         severity,
         category,
@@ -124,7 +126,7 @@ export default function SIGINTManager() {
       if (evErr) throw evErr;
       const {
         error: aErr
-      } = await supabase.from('sigint_analysis').insert({
+      } = await sb.from('sigint_analysis').insert({
         event_id: ev.id,
         risk_score: risk,
         summary: `Auto-analysis: ${found.length} entities extracted, severity ${severity}`,
