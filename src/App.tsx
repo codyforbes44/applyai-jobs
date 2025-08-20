@@ -50,50 +50,50 @@ const PageLoader = () => (
 );
 
 const App = () => (
-  <QueryClientProvider client={queryClient}>
-    <ThemeProvider>
-      <TooltipProvider>
-      <Toaster />
-      <Sonner />
-      <AnonymousUserProvider>
-        <BrowserRouter>
-          <ScrollToTop />
-          <ErrorBoundary>
-          <Suspense fallback={<PageLoader />}>
-            <Routes>
-              <Route path="/" element={<Index />} />
-              <Route path="/dashboard" element={<Dashboard />} />
-              <Route path="/jobs" element={<Jobs />} />
-              <Route path="/interview/:jobId" element={<Interview />} />
-              <Route path="/interview-scheduled/:jobId" element={<InterviewScheduled />} />
-              <Route path="/live-interview/:jobId" element={<LiveInterview />} />
-              <Route path="/auth" element={<Auth />} />
-              <Route path="/profile" element={<Profile />} />
-              <Route path="/recommendations" element={<Recommendations />} />
-              <Route path="/interview-prep" element={<InterviewPrep />} />
-              <Route path="/integrations" element={<Integrations />} />
-              <Route path="/admin" element={<Admin />} />
-              <Route path="/employer-partnership" element={<EmployerPartnership />} />
-              <Route path="/company-profile" element={<CompanyProfile />} />
-              <Route path="/applyai-gm" element={<ApplyAIGM />} />
-              <Route path="/ai-chat" element={<AIChat />} />
-              <Route path="/accessibility" element={<AccessibilityManager />} />
-<Route path="/cybersecurity" element={<Cybersecurity />} />
-<Route path="/interview-complete" element={<InterviewComplete />} />
-              <Route path="/sigint" element={<SIGINT />} />
-              <Route path="/guide" element={<Guide />} />
-              <Route path="/security" element={<Security />} />
-              <Route path="/pricing" element={<Pricing />} />
-{/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
-<Route path="*" element={<NotFound />} />
-            </Routes>
-          </Suspense>
-          </ErrorBoundary>
-        </BrowserRouter>
-      </AnonymousUserProvider>
-    </TooltipProvider>
-    </ThemeProvider>
-  </QueryClientProvider>
+  <ErrorBoundary>
+    <QueryClientProvider client={queryClient}>
+      <ThemeProvider>
+        <TooltipProvider>
+          <Toaster />
+          <Sonner />
+          <AnonymousUserProvider>
+            <BrowserRouter>
+              <ScrollToTop />
+              <Suspense fallback={<PageLoader />}>
+                <Routes>
+                  <Route path="/" element={<Index />} />
+                  <Route path="/dashboard" element={<Dashboard />} />
+                  <Route path="/jobs" element={<Jobs />} />
+                  <Route path="/interview/:jobId" element={<Interview />} />
+                  <Route path="/interview-scheduled/:jobId" element={<InterviewScheduled />} />
+                  <Route path="/live-interview/:jobId" element={<LiveInterview />} />
+                  <Route path="/auth" element={<Auth />} />
+                  <Route path="/profile" element={<Profile />} />
+                  <Route path="/recommendations" element={<Recommendations />} />
+                  <Route path="/interview-prep" element={<InterviewPrep />} />
+                  <Route path="/integrations" element={<Integrations />} />
+                  <Route path="/admin" element={<Admin />} />
+                  <Route path="/employer-partnership" element={<EmployerPartnership />} />
+                  <Route path="/company-profile" element={<CompanyProfile />} />
+                  <Route path="/applyai-gm" element={<ApplyAIGM />} />
+                  <Route path="/ai-chat" element={<AIChat />} />
+                  <Route path="/accessibility" element={<AccessibilityManager />} />
+                  <Route path="/cybersecurity" element={<Cybersecurity />} />
+                  <Route path="/interview-complete" element={<InterviewComplete />} />
+                  <Route path="/sigint" element={<SIGINT />} />
+                  <Route path="/guide" element={<Guide />} />
+                  <Route path="/security" element={<Security />} />
+                  <Route path="/pricing" element={<Pricing />} />
+                  {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
+                  <Route path="*" element={<NotFound />} />
+                </Routes>
+              </Suspense>
+            </BrowserRouter>
+          </AnonymousUserProvider>
+        </TooltipProvider>
+      </ThemeProvider>
+    </QueryClientProvider>
+  </ErrorBoundary>
 );
 
 export default App;

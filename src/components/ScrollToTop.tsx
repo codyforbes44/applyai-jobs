@@ -2,16 +2,18 @@ import { useEffect } from "react";
 import { useLocation } from "react-router-dom";
 
 export function ScrollToTop() {
-  const { pathname } = useLocation();
+  const location = useLocation();
 
   useEffect(() => {
-    // Scroll to top when route changes
-    window.scrollTo({
-      top: 0,
-      left: 0,
-      behavior: "smooth" // Use smooth scrolling for better UX
-    });
-  }, [pathname]);
+    // Only scroll if we have a valid pathname
+    if (location?.pathname) {
+      window.scrollTo({
+        top: 0,
+        left: 0,
+        behavior: "smooth"
+      });
+    }
+  }, [location?.pathname]);
 
   return null;
 }
