@@ -13,64 +13,88 @@ export interface PricingPlan {
 export const pricingPlans: PricingPlan[] = [
   {
     id: "starter",
-    name: "Starter",
-    description: "Perfect for individuals getting started",
+    name: "Free Starter",
+    description: "Try our AI-powered recruitment platform",
     price: 0,
     period: "month",
-    ctaText: "Get Started Free",
+    ctaText: "Start Free Trial",
     features: [
-      "5 AI interviews per month",
-      "Basic job matching",
-      "Standard interview prep",
-      "Email support",
-      "Mobile access",
-      "Basic analytics"
+      "3 Voice AI interviews per month",
+      "Basic job matching algorithm",
+      "Standard interview preparation",
+      "Email support (48hr response)",
+      "Mobile app access",
+      "Basic candidate insights"
     ],
     limitations: [
-      "Limited to 5 interviews/month",
-      "Basic features only"
+      "Limited to 3 interviews/month",
+      "Basic features only",
+      "No advanced analytics"
     ]
   },
   {
     id: "professional",
     name: "Professional",
-    description: "Best for professionals and small teams",
-    price: 29,
-    originalPrice: 39,
+    description: "For serious job seekers and hiring managers",
+    price: 49,
+    originalPrice: 69,
     period: "month",
-    ctaText: "Start Professional",
+    ctaText: "Upgrade to Professional",
     features: [
-      "Unlimited AI interviews",
-      "Advanced job matching with 95% accuracy",
-      "Premium interview prep modules",
-      "Priority support",
-      "Advanced analytics & insights",
-      "Custom interview templates",
-      "Integration with popular job boards",
-      "Resume optimization tools",
-      "Mock interview sessions"
+      "Unlimited Voice AI Interviews (ElevenLabs Powered)",
+      "95% Accurate Job Matching with AI Analysis",
+      "Advanced Interview Prep Modules",
+      "Real-time Interview Analytics",
+      "Priority Support (24hr response)",
+      "Custom Interview Templates",
+      "Integration with 20+ Job Boards",
+      "AI Resume Optimization",
+      "Mock Interview Sessions with Feedback",
+      "Bias-Free Evaluation Reports"
+    ]
+  },
+  {
+    id: "premium",
+    name: "Premium",
+    description: "Power users with advanced recruitment needs",
+    price: 89,
+    originalPrice: 119,
+    period: "month",
+    ctaText: "Go Premium",
+    features: [
+      "Everything in Professional",
+      "Cybersecurity Job Hub Specialization",
+      "Advanced Analytics Dashboard",
+      "Custom AI Training on Your Data",
+      "White-label Interview Portal",
+      "API Access & Webhook Integration",
+      "Advanced Candidate Scoring",
+      "Multi-language Interview Support",
+      "Custom Branding & Themes",
+      "Priority Phone Support"
     ]
   },
   {
     id: "enterprise",
     name: "Enterprise",
-    description: "For large teams and organizations",
-    price: 99,
-    originalPrice: 129,
+    description: "Complete recruitment transformation for organizations",
+    price: 149,
+    originalPrice: 199,
     period: "month",
     ctaText: "Contact Sales",
     features: [
-      "Everything in Professional",
-      "Unlimited team members",
-      "Custom AI training",
-      "White-label solution",
-      "Dedicated account manager",
-      "Advanced security & compliance",
-      "Custom integrations",
-      "24/7 phone support",
-      "Custom reporting & analytics",
-      "API access",
-      "SSO & LDAP support"
+      "Everything in Premium",
+      "Unlimited Team Members",
+      "Dedicated Success Manager",
+      "Enterprise Security & Compliance",
+      "Custom AI Model Training",
+      "Advanced HRIS Integrations",
+      "Custom Reporting & Analytics",
+      "24/7 Phone & Chat Support",
+      "SSO & LDAP Integration",
+      "On-premise Deployment Option",
+      "SLA Guarantees",
+      "Custom Feature Development"
     ]
   }
 ];
