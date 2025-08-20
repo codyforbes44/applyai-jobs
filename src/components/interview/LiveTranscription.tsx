@@ -171,13 +171,13 @@ export const LiveTranscription: React.FC<LiveTranscriptionProps> = ({
   };
 
   return (
-    <Card className={`shadow-lg ${className}`}>
-      <CardHeader>
+    <Card className={`shadow-lg ${className} flex flex-col h-full`}>
+      <CardHeader className="flex-shrink-0">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <CardTitle className="text-lg flex items-center gap-2">
               <Mic className="h-5 w-5" />
-              Authentic Voice Transcription
+              Live Conversation History
             </CardTitle>
             {isActive && (
               <Badge variant="default" className="bg-success animate-pulse">
@@ -206,7 +206,6 @@ export const LiveTranscription: React.FC<LiveTranscriptionProps> = ({
                   className="gap-1"
                 >
                   <Copy className="h-3 w-3" />
-                  Copy
                 </Button>
                 <Button
                   variant="outline"
@@ -215,15 +214,6 @@ export const LiveTranscription: React.FC<LiveTranscriptionProps> = ({
                   className="gap-1"
                 >
                   <Download className="h-3 w-3" />
-                  Download
-                </Button>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={clearTranscripts}
-                  className="gap-1 text-destructive hover:text-destructive"
-                >
-                  Clear
                 </Button>
               </>
             )}
@@ -231,33 +221,33 @@ export const LiveTranscription: React.FC<LiveTranscriptionProps> = ({
         </div>
       </CardHeader>
       
-      <CardContent>
-        <ScrollArea className="h-96 w-full pr-4">
+      <CardContent className="flex-1 flex flex-col min-h-0">
+        <ScrollArea className="flex-1 w-full pr-4">
           {transcriptEntries.length === 0 ? (
             <div className="flex items-center justify-center h-32 text-muted-foreground">
               <div className="text-center">
                 <Mic className="h-8 w-8 mx-auto mb-2 opacity-50" />
-                <p className="mb-2">🎤 Only authentic voice conversation will appear here</p>
-                <p className="text-xs text-muted-foreground">System messages and non-speech content are filtered out</p>
+                <p className="mb-2">🎤 Conversation will appear here</p>
+                <p className="text-xs text-muted-foreground">Start speaking to begin transcription</p>
                 {isActive && (
                   <div className="text-xs mt-2">
-                    <p className="text-success">📡 Recording Active - Capturing real speech only...</p>
+                    <p className="text-success">📡 Recording Active - Listening for speech...</p>
                   </div>
                 )}
               </div>
             </div>
           ) : (
-            <div className="space-y-4">
-              <div className="text-xs text-muted-foreground text-center p-2 bg-accent/20 rounded">
-                ✅ Authenticated Voice Transcription • {transcriptEntries.length} genuine exchanges • Real-time capture
+            <div className="space-y-3">
+              <div className="text-xs text-muted-foreground text-center p-2 bg-accent/20 rounded sticky top-0 z-10">
+                💬 {transcriptEntries.filter(e => !e.isPartial).length} completed exchanges • Real-time capture active
               </div>
               {transcriptEntries.map((entry, index) => (
                 <div key={entry.id} className="space-y-2">
-                  <div className={`flex gap-3 p-3 rounded-lg transition-opacity ${
+                  <div className={`flex gap-3 p-3 rounded-lg transition-all duration-200 ${
                     entry.speaker === 'ai' 
-                      ? 'bg-primary/5 border-l-4 border-primary/30' 
-                      : 'bg-blue-50 border-l-4 border-blue-300'
-                  } ${entry.isPartial ? 'opacity-70' : ''}`}>
+                      ? 'bg-primary/5 border-l-4 border-primary/30 ml-0 mr-4' 
+                      : 'bg-blue-50 border-l-4 border-blue-300 ml-4 mr-0'
+                  } ${entry.isPartial ? 'opacity-70 animate-pulse' : 'opacity-100'}`}>
                     <div className="flex-shrink-0 mt-1">
                       {getSpeakerIcon(entry.speaker)}
                     </div>
@@ -270,22 +260,18 @@ export const LiveTranscription: React.FC<LiveTranscriptionProps> = ({
                           {formatTime(entry.timestamp)}
                         </span>
                         {entry.isPartial && (
-                          <Badge variant="outline" className="text-xs py-0">
-                            Partial
+                          <Badge variant="outline" className="text-xs py-0 animate-pulse">
+                            Speaking...
                           </Badge>
                         )}
                       </div>
                       <p className={`text-sm leading-relaxed ${
-                        entry.isPartial ? 'italic' : ''
+                        entry.isPartial ? 'italic opacity-80' : ''
                       }`}>
                         {entry.text}
                       </p>
                     </div>
                   </div>
-                  
-                  {index < transcriptEntries.length - 1 && (
-                    <Separator className="my-2" />
-                  )}
                 </div>
               ))}
             </div>
@@ -293,10 +279,10 @@ export const LiveTranscription: React.FC<LiveTranscriptionProps> = ({
         </ScrollArea>
         
         {transcriptEntries.length > 0 && (
-          <div className="mt-4 pt-4 border-t">
+          <div className="mt-4 pt-4 border-t flex-shrink-0">
             <div className="text-xs text-muted-foreground text-center">
               {transcriptEntries.filter(e => !e.isPartial).length} completed exchanges • 
-              Last updated: {transcriptEntries.length > 0 ? formatTime(transcriptEntries[transcriptEntries.length - 1].timestamp) : 'Never'}
+              Saved to your knowledge base automatically
             </div>
           </div>
         )}

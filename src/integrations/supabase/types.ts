@@ -2781,6 +2781,42 @@ export type Database = {
           },
         ]
       }
+      user_knowledge_base_items: {
+        Row: {
+          content: string
+          created_at: string
+          id: string
+          item_type: string
+          source_data: Json | null
+          tags: string[] | null
+          title: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          content: string
+          created_at?: string
+          id?: string
+          item_type?: string
+          source_data?: Json | null
+          tags?: string[] | null
+          title: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          content?: string
+          created_at?: string
+          id?: string
+          item_type?: string
+          source_data?: Json | null
+          tags?: string[] | null
+          title?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           created_at: string

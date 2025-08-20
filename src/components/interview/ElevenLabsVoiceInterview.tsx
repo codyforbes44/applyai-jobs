@@ -259,6 +259,75 @@ Are you ready to begin? If so, let's start with: Can you tell me a bit about you
     }
   }, [conversation, jobId, toast, isConnecting, sessionStarted]);
 
+  // Save conversation transcript to user's knowledge base
+  const saveTranscriptToKnowledgeBase = useCallback(async () => {
+    if (transcriptEntries.length === 0) {
+      console.log('No transcript entries to save');
+      return;
+    }
+
+    try {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) {
+        console.log('No authenticated user to save transcript for');
+        return;
+      }
+
+      // Create formatted transcript content
+      const transcriptText = transcriptEntries
+        .filter(entry => !entry.isPartial)
+        .map(entry => {
+          const time = entry.timestamp.toLocaleTimeString();
+          const speaker = entry.speaker === 'ai' ? 'AI Interviewer' : 'Candidate';
+          return `[${time}] ${speaker}: ${entry.text}`;
+        })
+        .join('\n\n');
+
+      const interviewDate = new Date().toLocaleDateString();
+      const title = `Voice Interview Transcript - ${interviewDate}`;
+      
+      const { error } = await supabase
+        .from('user_knowledge_base_items')
+        .insert({
+          user_id: user.id,
+          title,
+          content: transcriptText,
+          item_type: 'conversation_transcript',
+          source_data: {
+            jobId,
+            totalEntries: transcriptEntries.length,
+            interviewDate,
+            transcriptEntries: transcriptEntries
+              .filter(e => !e.isPartial)
+              .map(entry => ({
+                id: entry.id,
+                timestamp: entry.timestamp.toISOString(),
+                speaker: entry.speaker,
+                text: entry.text,
+                isPartial: entry.isPartial || false
+              }))
+          },
+          tags: ['interview', 'voice-transcript', 'ai-interview']
+        });
+
+      if (error) {
+        console.error('Error saving transcript to knowledge base:', error);
+        toast({
+          title: "Save Failed",
+          description: "Failed to save transcript to your knowledge base",
+          variant: "destructive",
+        });
+      } else {
+        toast({
+          title: "Transcript Saved",
+          description: "Interview transcript has been saved to your knowledge base",
+        });
+      }
+    } catch (error) {
+      console.error('Error saving transcript:', error);
+    }
+  }, [transcriptEntries, jobId, toast]);
+
   const endVoiceInterview = useCallback(async () => {
     if (!sessionStarted) {
       console.log('Interview: No active session to end');
@@ -268,6 +337,9 @@ Are you ready to begin? If so, let's start with: Can you tell me a bit about you
     try {
       console.log('Interview: Ending voice interview session');
       setIsConnecting(true);
+      
+      // Save transcript to knowledge base before ending
+      await saveTranscriptToKnowledgeBase();
       
       await conversation.endSession();
       
@@ -281,7 +353,7 @@ Are you ready to begin? If so, let's start with: Can you tell me a bit about you
       
       toast({
         title: "Interview Ended",
-        description: "Voice interview session has been ended",
+        description: "Voice interview session has been ended and transcript saved",
       });
       
     } catch (error) {
@@ -292,7 +364,7 @@ Are you ready to begin? If so, let's start with: Can you tell me a bit about you
       setCurrentUserTranscript('');
       setCurrentAITranscript('');
     }
-  }, [conversation, toast, sessionStarted]);
+  }, [conversation, toast, sessionStarted, saveTranscriptToKnowledgeBase]);
 
   // Remove auto-start to prevent rate limiting
   // User will manually start the interview
@@ -368,66 +440,74 @@ Are you ready to begin? If so, let's start with: Can you tell me a bit about you
           )}
 
           {sessionStarted && (
-            <div className="space-y-6">
-              {/* Voice Status Header */}
-              <div className="bg-success/10 border border-success/20 rounded-lg p-4">
-                <div className="flex items-center justify-center gap-4 mb-3">
-                  {conversation.isSpeaking ? (
-                    <Volume2 className="h-6 w-6 text-success animate-pulse" />
-                  ) : (
-                    <Mic className="h-6 w-6 text-primary" />
-                  )}
-                  <div className="text-center">
-                    <h3 className="font-semibold">
-                      {conversation.isSpeaking ? 'AI is speaking...' : 'Listening...'}
-                    </h3>
-                    <p className="text-sm text-muted-foreground">
-                      {conversation.isSpeaking 
-                        ? 'Please listen to the interviewer'
-                        : 'Speak naturally to respond'
-                      }
-                    </p>
-                  </div>
-                </div>
-
-                {/* Current Live Speech Preview */}
-                {(currentAITranscript || currentUserTranscript) && (
-                  <div className="mt-3 p-3 bg-background/80 rounded-lg border border-dashed">
-                    <div className="flex items-center gap-2 mb-1">
-                      <div className="w-2 h-2 bg-red-500 rounded-full animate-pulse"></div>
-                      <span className="text-xs font-medium text-muted-foreground">
-                        {currentAITranscript ? 'AI Interviewer speaking:' : 'You are saying:'}
-                      </span>
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              {/* Left Column: Voice Status & Controls */}
+              <div className="space-y-4">
+                {/* Voice Status Header */}
+                <div className="bg-success/10 border border-success/20 rounded-lg p-4">
+                  <div className="flex items-center justify-center gap-4 mb-3">
+                    {conversation.isSpeaking ? (
+                      <Volume2 className="h-6 w-6 text-success animate-pulse" />
+                    ) : (
+                      <Mic className="h-6 w-6 text-primary" />
+                    )}
+                    <div className="text-center">
+                      <h3 className="font-semibold">
+                        {conversation.isSpeaking ? 'AI is speaking...' : 'Listening...'}
+                      </h3>
+                      <p className="text-sm text-muted-foreground">
+                        {conversation.isSpeaking 
+                          ? 'Please listen to the interviewer'
+                          : 'Speak naturally to respond'
+                        }
+                      </p>
                     </div>
-                    <p className="text-sm font-medium">
-                      {currentAITranscript || currentUserTranscript}
-                    </p>
                   </div>
-                )}
 
-                {/* Controls */}
-                <div className="flex justify-center gap-2 mt-4">
-                  <Button variant="outline" size="sm" onClick={endVoiceInterview}>
-                    <MicOff className="h-4 w-4 mr-2" />
-                    End Interview
-                  </Button>
+                  {/* Current Live Speech Preview */}
+                  {(currentAITranscript || currentUserTranscript) && (
+                    <div className="mt-3 p-3 bg-background/80 rounded-lg border border-dashed">
+                      <div className="flex items-center gap-2 mb-1">
+                        <div className="w-2 h-2 bg-red-500 rounded-full animate-pulse"></div>
+                        <span className="text-xs font-medium text-muted-foreground">
+                          {currentAITranscript ? 'AI Interviewer speaking:' : 'You are saying:'}
+                        </span>
+                      </div>
+                      <p className="text-sm font-medium">
+                        {currentAITranscript || currentUserTranscript}
+                      </p>
+                    </div>
+                  )}
+
+                  {/* Controls */}
+                  <div className="flex justify-center gap-2 mt-4">
+                    <Button variant="outline" size="sm" onClick={saveTranscriptToKnowledgeBase}>
+                      Save Transcript
+                    </Button>
+                    <Button variant="outline" size="sm" onClick={endVoiceInterview}>
+                      <MicOff className="h-4 w-4 mr-2" />
+                      End Interview
+                    </Button>
+                  </div>
+                </div>
+
+                <div className="text-xs text-muted-foreground text-center bg-muted/30 rounded p-2">
+                  💡 The AI interviewer will guide you through the interview process.
+                  Speak clearly and naturally as you would in a regular interview.
+                  Your conversation is being saved to your knowledge base automatically.
                 </div>
               </div>
 
-              {/* Live Transcription - Prominent Display */}
-              <div className="bg-gradient-to-br from-background to-accent/5 rounded-lg border shadow-sm">
-                <LiveTranscription 
-                  isActive={sessionStarted && isTranscribing}
-                  onTranscriptUpdate={handleTranscriptUpdate}
-                  transcriptEntries={transcriptEntries}
-                  className="border-0 shadow-none bg-transparent"
-                />
-              </div>
-
-              <div className="text-xs text-muted-foreground text-center bg-muted/30 rounded p-2">
-                💡 The AI interviewer will guide you through the interview process.
-                Speak clearly and naturally as you would in a regular interview.
-                All conversations are being transcribed in real-time above.
+              {/* Right Column: Live Conversation History - Always Visible */}
+              <div className="lg:sticky lg:top-4">
+                <div className="bg-gradient-to-br from-background to-accent/5 rounded-lg border shadow-sm h-[600px] flex flex-col">
+                  <LiveTranscription 
+                    isActive={sessionStarted && isTranscribing}
+                    onTranscriptUpdate={handleTranscriptUpdate}
+                    transcriptEntries={transcriptEntries}
+                    className="border-0 shadow-none bg-transparent flex-1"
+                  />
+                </div>
               </div>
             </div>
           )}
