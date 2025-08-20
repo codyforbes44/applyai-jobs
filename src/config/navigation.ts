@@ -18,7 +18,6 @@ import { type NavigationItem, type AppRole } from '@/types/common';
 
 export const publicNavigation: NavigationItem[] = [
   { name: "Jobs", href: "/jobs", icon: FileText },
-  { name: "Pricing", href: "/pricing", icon: Target },
   { name: "How It Works", href: "/guide", icon: MessageCircle },
   { name: "Employers", href: "/employer-partnership", icon: Building2 },
 ];
