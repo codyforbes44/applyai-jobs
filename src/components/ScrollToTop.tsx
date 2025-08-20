@@ -1,27 +1,31 @@
 import { useEffect, Component, ReactNode } from "react";
 import { useLocation } from "react-router-dom";
 
-// Error boundary for ScrollToTop component
-class ScrollToTopErrorBoundary extends Component<
+// Error boundary that catches Router context errors
+class RouterErrorBoundary extends Component<
   { children: ReactNode }, 
   { hasError: boolean }
 > {
   state = { hasError: false };
 
-  static getDerivedStateFromError() {
-    return { hasError: true };
+  static getDerivedStateFromError(error: Error) {
+    // Check if it's a Router context error
+    if (error.message?.includes('useLocation') || error.message?.includes('Router')) {
+      return { hasError: true };
+    }
+    // Re-throw other errors
+    throw error;
   }
 
   componentDidCatch(error: Error) {
-    // Only catch Router context errors
     if (error.message?.includes('useLocation') || error.message?.includes('Router')) {
-      console.debug("ScrollToTop: Router context error caught");
+      console.debug("ScrollToTop: Router context error caught, component disabled");
     }
   }
 
   render() {
     if (this.state.hasError) {
-      return null; // Silently fail
+      return null; // Silently fail for Router context errors
     }
     return this.props.children;
   }
@@ -43,9 +47,9 @@ function ScrollToTopImplementation() {
 
 export function ScrollToTop() {
   return (
-    <ScrollToTopErrorBoundary>
+    <RouterErrorBoundary>
       <ScrollToTopImplementation />
-    </ScrollToTopErrorBoundary>
+    </RouterErrorBoundary>
   );
 }
 
