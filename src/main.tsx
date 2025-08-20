@@ -1,16 +1,15 @@
 import React from 'react';
 import { createRoot } from 'react-dom/client';
-import App from './App.tsx';
+import App from './App';
 import './index.css';
 
-console.log('React:', React);
-console.log('About to render App...');
+console.log('Starting app...');
+console.log('React version:', React.version);
 
-const rootElement = document.getElementById("root");
-console.log('Root element:', rootElement);
-
-if (rootElement) {
-  createRoot(rootElement).render(<App />);
-} else {
-  console.error('Root element not found!');
+const container = document.getElementById('root');
+if (!container) {
+  throw new Error('Root container not found');
 }
+
+const root = createRoot(container);
+root.render(<App />);
