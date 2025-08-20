@@ -1,4 +1,5 @@
 
+import React, { lazy, Suspense } from "react";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -8,7 +9,6 @@ import { ThemeProvider } from "@/components/theme-provider";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { AnonymousUserProvider } from "./components/AnonymousUserProvider";
 import ScrollToTop from "./components/ScrollToTop";
-import { lazy, Suspense } from "react";
 
 // Critical routes - loaded immediately
 import Index from "./pages/Index";
