@@ -48,12 +48,12 @@ export default function PlatformGuide() {
     overrides: {
       agent: {
         prompt: {
-          prompt: `You are a helpful AI voice assistant for AI Apply, a cybersecurity recruitment platform. 
-          Help users search for cybersecurity jobs by understanding their skills, experience level, and preferences.
+          prompt: `You are a helpful AI voice assistant for AI Apply, a comprehensive job search and recruitment platform. 
+          Help users search for job opportunities across all industries by understanding their skills, experience level, and preferences.
           Ask relevant questions about their background and guide them to suitable positions.
-          Be conversational, friendly, and focused on cybersecurity career opportunities.`
+          Be conversational, friendly, and focused on career opportunities across various sectors.`
         },
-        firstMessage: "Hi! I'm your AI voice assistant for cybersecurity job search. Tell me about your background or what kind of cybersecurity role you're looking for, and I'll help you find the perfect opportunities!"
+        description: "Hi! I'm your AI job search assistant. Tell me about your background, experience, or what kind of role you're looking for, and I'll help you discover exciting career opportunities across various industries and companies!"
       }
     }
   });
@@ -102,8 +102,8 @@ export default function PlatformGuide() {
       <div className="text-center mb-8">
         <h1 className="text-3xl font-bold mb-4">How AI Apply Works</h1>
         <p className="text-muted-foreground max-w-2xl mx-auto">
-          Learn how our AI-powered platform revolutionizes cybersecurity hiring 
-          through voice interactions and intelligent matching
+          Learn how our AI-powered platform revolutionizes hiring 
+          through voice interactions and intelligent matching across all industries
         </p>
       </div>
 
@@ -144,14 +144,14 @@ export default function PlatformGuide() {
                     <Shield className="h-6 w-6 text-primary" />
                   </div>
                   <div>
-                    <CardTitle className="text-lg">Cybersecurity Focus</CardTitle>
-                    <CardDescription>Specialized expertise</CardDescription>
+                    <CardTitle className="text-lg">Multi-Industry Focus</CardTitle>
+                    <CardDescription>Comprehensive expertise</CardDescription>
                   </div>
                 </div>
               </CardHeader>
               <CardContent>
                 <p className="text-sm text-muted-foreground">
-                  Built specifically for cybersecurity roles with deep 
+                  Built for opportunities across all industries with deep 
                   understanding of skills, certifications, and career paths.
                 </p>
               </CardContent>
@@ -249,7 +249,7 @@ export default function PlatformGuide() {
                     <div>
                       <p className="font-medium">Skills Assessment</p>
                       <p className="text-sm text-muted-foreground">
-                        AI analyzes your cybersecurity expertise
+                        AI analyzes your professional expertise across industries
                       </p>
                     </div>
                   </div>
@@ -313,8 +313,8 @@ export default function PlatformGuide() {
             <CardContent>
               <div className="space-y-4">
                 <p className="text-sm">
-                  Use our voice search widget to instantly find cybersecurity positions 
-                  that match your skills and interests.
+                  Use our voice search widget to instantly find job opportunities 
+                  that match your skills and interests across all industries.
                 </p>
                 <div className="flex items-center gap-4">
                   {conversation.status === "connected" ? (

@@ -152,12 +152,9 @@ export const VoiceSearchWidget = ({ position = "bottom-center" }: { position?: "
       // Small delay to ensure cleanup is complete
       await new Promise(resolve => setTimeout(resolve, 100));
       
-      // Get a signed URL for the general job search agent
-      const { data: urlData, error: urlError } = await supabase.functions.invoke('elevenlabs-interview', {
-        body: { 
-          jobId: "general-search",
-          isDemo: false 
-        }
+      // Get a signed URL for the job search agent
+      const { data: urlData, error: urlError } = await supabase.functions.invoke('job-search-agent', {
+        body: {}
       });
 
       if (urlError || !urlData?.signed_url) {
