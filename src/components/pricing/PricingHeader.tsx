@@ -20,12 +20,12 @@ export const PricingHeader = () => {
       </div>
       
       <h1 className="text-4xl md:text-5xl font-bold mb-6 bg-gradient-to-r from-primary to-primary/80 bg-clip-text text-transparent">
-        Choose Your AI Recruitment Plan
+        Post Jobs & Find Top Talent
       </h1>
       
       <p className="text-xl text-muted-foreground mb-8 leading-relaxed">
-        Unlock the power of advanced AI technology for faster, smarter hiring. 
-        From voice interviews to intelligent matching, find the perfect plan for your needs.
+        AI-powered recruitment platform for employers. Post jobs, screen candidates with AI interviews, 
+        and find the perfect match faster. Job seekers always apply for free.
       </p>
       
       <div className="inline-flex items-center gap-2 px-4 py-2 bg-primary/10 rounded-full text-sm font-medium text-primary">

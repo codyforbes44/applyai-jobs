@@ -17,24 +17,24 @@ export const pricingPlans: PricingPlan[] = [
   {
     id: 'professional',
     name: 'Professional',
-    description: 'Advanced AI features for serious job seekers',
+    description: 'Essential tools for growing businesses',
     price: 199,
     originalPrice: 249,
     interval: 'month',
     features: [
-      'Unlimited AI-powered applications',
-      'Advanced interview preparation',
-      'Premium job matching algorithm',
-      'Voice interview practice',
-      'AI resume optimization',
-      'Priority support',
-      'Career coaching insights'
+      '10 active job postings',
+      'AI-powered candidate screening',
+      'Basic applicant tracking',
+      'Email support',
+      'Standard job matching',
+      'Application management',
+      'Basic analytics dashboard'
     ],
     aiFeatures: [
-      'OpenAI GPT-4 powered analysis',
-      'ElevenLabs voice interviews',
-      'Real-time AI feedback',
-      'Personalized career coaching'
+      'AI candidate scoring',
+      'Automated initial screening',
+      'Basic job optimization',
+      'Standard matching algorithm'
     ],
     cta: 'Start Professional',
     badge: 'Most Popular',
@@ -43,25 +43,26 @@ export const pricingPlans: PricingPlan[] = [
   {
     id: 'premium',
     name: 'Premium',
-    description: 'Complete AI recruitment solution',
+    description: 'Advanced recruitment with AI interviews',
     price: 399,
     originalPrice: 499,
     interval: 'month',
     features: [
       'Everything in Professional',
-      'Advanced AI personality analysis',
-      'Custom interview scenarios',
-      'Industry-specific coaching',
-      'Salary negotiation AI',
-      'Dedicated success manager',
-      'Priority job recommendations'
+      '25 active job postings',
+      'AI voice interview screening',
+      'Advanced candidate analytics',
+      'Custom screening questions',
+      'Priority support',
+      'Team collaboration tools',
+      'Advanced reporting'
     ],
     aiFeatures: [
-      'Anthropic Claude advanced reasoning',
-      'Multi-model AI analysis',
-      'Predictive career insights',
-      'Advanced voice analytics',
-      'Custom AI training'
+      'ElevenLabs voice interviews',
+      'Advanced AI candidate analysis',
+      'Predictive hiring insights',
+      'Custom screening workflows',
+      'Multi-model AI assessment'
     ],
     cta: 'Go Premium',
     badge: 'Best Value'
@@ -69,25 +70,26 @@ export const pricingPlans: PricingPlan[] = [
   {
     id: 'enterprise',
     name: 'Enterprise',
-    description: 'Custom AI solutions for organizations',
+    description: 'Complete hiring solution for large organizations',
     price: 799,
     interval: 'month',
     features: [
       'Everything in Premium',
+      'Unlimited job postings',
       'White-label solution',
       'Custom AI model training',
-      'Advanced analytics dashboard',
-      'Team management tools',
+      'Advanced team management',
       'API access',
-      'Dedicated support team',
-      'Custom integrations'
+      'Dedicated success manager',
+      'Custom integrations',
+      'Advanced security features'
     ],
     aiFeatures: [
       'Custom AI model deployment',
       'Enterprise-grade security',
+      'Bulk candidate processing',
       'Advanced team analytics',
-      'Bulk processing capabilities',
-      'Custom voice models'
+      'Custom voice interview models'
     ],
     cta: 'Contact Sales',
     badge: 'Enterprise Solution'
