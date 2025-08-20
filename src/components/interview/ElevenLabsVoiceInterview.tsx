@@ -378,7 +378,7 @@ Are you ready to begin? If so, let's start with: Can you tell me a bit about you
                     <Mic className="h-6 w-6 text-primary" />
                   )}
                   <div className="text-center">
-                    <h3 className="font-semibold">
+                    <h3 className="font-semibold text-lg">
                       {conversation.isSpeaking ? 'AI is speaking...' : 'Listening...'}
                     </h3>
                     <p className="text-sm text-muted-foreground">
@@ -390,21 +390,6 @@ Are you ready to begin? If so, let's start with: Can you tell me a bit about you
                   </div>
                 </div>
 
-                {/* Current Live Speech Preview */}
-                {(currentAITranscript || currentUserTranscript) && (
-                  <div className="mt-3 p-3 bg-background/80 rounded-lg border border-dashed">
-                    <div className="flex items-center gap-2 mb-1">
-                      <div className="w-2 h-2 bg-red-500 rounded-full animate-pulse"></div>
-                      <span className="text-xs font-medium text-muted-foreground">
-                        {currentAITranscript ? 'AI Interviewer speaking:' : 'You are saying:'}
-                      </span>
-                    </div>
-                    <p className="text-sm font-medium">
-                      {currentAITranscript || currentUserTranscript}
-                    </p>
-                  </div>
-                )}
-
                 {/* Controls */}
                 <div className="flex justify-center gap-2 mt-4">
                   <Button variant="outline" size="sm" onClick={endVoiceInterview}>
@@ -414,7 +399,77 @@ Are you ready to begin? If so, let's start with: Can you tell me a bit about you
                 </div>
               </div>
 
-              {/* Live Transcription - Prominent Display */}
+              {/* Live Conversational Display */}
+              <div className="bg-gradient-to-br from-background to-accent/5 rounded-lg border shadow-sm">
+                <div className="p-4 border-b">
+                  <div className="flex items-center justify-between">
+                    <h3 className="font-semibold flex items-center gap-2">
+                      <MessageSquare className="h-5 w-5" />
+                      Live Conversation
+                    </h3>
+                    <Badge variant="default" className="bg-success animate-pulse">
+                      ● Recording
+                    </Badge>
+                  </div>
+                </div>
+                
+                <div className="p-4">
+                  {/* Current Live Speech Preview - More Prominent */}
+                  {(currentAITranscript || currentUserTranscript) && (
+                    <div className="mb-4 p-4 bg-primary/5 border border-primary/20 rounded-lg">
+                      <div className="flex items-center gap-2 mb-2">
+                        <div className="w-3 h-3 bg-red-500 rounded-full animate-pulse"></div>
+                        <span className="text-sm font-semibold text-primary">
+                          {currentAITranscript ? '🤖 AI Interviewer:' : '🎤 You:'}
+                        </span>
+                        <span className="text-xs text-muted-foreground">Speaking now</span>
+                      </div>
+                      <p className="text-base font-medium leading-relaxed">
+                        {currentAITranscript || currentUserTranscript}
+                      </p>
+                    </div>
+                  )}
+
+                  {/* Recent Conversation History */}
+                  {transcriptEntries.length > 0 && (
+                    <div className="space-y-3">
+                      <div className="text-sm font-medium text-muted-foreground mb-2">Recent conversation:</div>
+                      <div className="max-h-48 overflow-y-auto space-y-2">
+                        {transcriptEntries.slice(-4).map((entry, index) => (
+                          <div key={entry.id} className={`p-3 rounded-lg text-sm ${
+                            entry.speaker === 'ai' 
+                              ? 'bg-blue-50 border-l-4 border-blue-300' 
+                              : 'bg-green-50 border-l-4 border-green-300'
+                          }`}>
+                            <div className="flex items-center gap-2 mb-1">
+                              <span className="font-medium">
+                                {entry.speaker === 'ai' ? '🤖 AI Interviewer' : '🎤 You'}
+                              </span>
+                              <span className="text-xs text-muted-foreground">
+                                {entry.timestamp.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                              </span>
+                            </div>
+                            <p className="leading-relaxed">{entry.text}</p>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  {transcriptEntries.length === 0 && !currentAITranscript && !currentUserTranscript && (
+                    <div className="text-center py-8 text-muted-foreground">
+                      <MessageSquare className="h-12 w-12 mx-auto mb-3 opacity-30" />
+                      <p className="font-medium mb-2">🎤 Only authentic voice conversation will appear here</p>
+                      <p className="text-sm">System messages and non-speech content are filtered out</p>
+                      <div className="mt-3 p-2 bg-success/10 rounded text-sm">
+                        <p className="text-success font-medium">📡 Recording Active - Capturing real speech only...</p>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              {/* Full Transcript Section */}
               <div className="bg-gradient-to-br from-background to-accent/5 rounded-lg border shadow-sm">
                 <LiveTranscription 
                   isActive={sessionStarted && isTranscribing}
@@ -424,8 +479,8 @@ Are you ready to begin? If so, let's start with: Can you tell me a bit about you
                 />
               </div>
 
-              <div className="text-xs text-muted-foreground text-center bg-muted/30 rounded p-2">
-                💡 The AI interviewer will guide you through the interview process.
+              <div className="text-xs text-muted-foreground text-center bg-muted/30 rounded p-3">
+                💡 The AI interviewer will guide you through the interview process. 
                 Speak clearly and naturally as you would in a regular interview.
                 All conversations are being transcribed in real-time above.
               </div>
