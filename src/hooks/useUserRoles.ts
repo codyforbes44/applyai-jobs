@@ -3,7 +3,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
 import { toast } from 'sonner';
 
-export type AppRole = 'admin' | 'hr' | 'candidate' | 'employer' | 'unauthorized';
+export type AppRole = 'admin' | 'hr' | 'jobseeker' | 'employer' | 'unauthorized';
 
 interface UserRole {
   id: string;
@@ -38,8 +38,9 @@ export function useUserRoles() {
 
       if (error) throw error;
       
-      const roles = data?.map(r => r.role) || [];
-      setUserRoles(roles);
+      // Convert 'candidate' to 'jobseeker' for backwards compatibility
+      const roles = data?.map(r => r.role === 'candidate' ? 'jobseeker' : r.role) || [];
+      setUserRoles(roles as AppRole[]);
     } catch (error) {
       console.error('Error loading user roles:', error);
       setUserRoles([]);
@@ -60,7 +61,7 @@ export function useUserRoles() {
 
   // Get primary role (first role in priority order)
   const getPrimaryRole = (): AppRole | null => {
-    const rolePriority: AppRole[] = ['admin', 'hr', 'employer', 'candidate'];
+    const rolePriority: AppRole[] = ['admin', 'hr', 'employer', 'jobseeker'];
     
     for (const role of rolePriority) {
       if (userRoles.includes(role)) {
@@ -172,7 +173,9 @@ export function useUserRoles() {
       // Combine profiles with their roles
       const usersWithRoles = profiles?.map(profile => ({
         ...profile,
-        roles: roles?.filter(role => role.user_id === profile.user_id).map(r => r.role) || []
+        roles: roles?.filter(role => role.user_id === profile.user_id).map(r => 
+          r.role === 'candidate' ? 'jobseeker' : r.role
+        ) || []
       })) || [];
 
       return usersWithRoles;
@@ -194,7 +197,7 @@ export function useUserRoles() {
     isAdmin: hasRole('admin'),
     isHR: hasRole('hr'),
     isEmployer: hasRole('employer'),
-    isCandidate: hasRole('candidate'),
+    isJobseeker: hasRole('jobseeker'),
     isUnauthorized: hasRole('unauthorized'),
   };
 }

@@ -17,7 +17,7 @@ export interface NavigationItem {
   description?: string;
 }
 
-export type AppRole = 'admin' | 'hr' | 'employer' | 'candidate' | 'unauthorized';
+export type AppRole = 'admin' | 'hr' | 'employer' | 'jobseeker' | 'unauthorized';
 
 export interface PageProps {
   title?: string;

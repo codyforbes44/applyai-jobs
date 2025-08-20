@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 
-export type AppRole = 'admin' | 'hr' | 'candidate' | 'employer' | 'unauthorized';
+export type AppRole = 'admin' | 'hr' | 'jobseeker' | 'employer' | 'unauthorized';
 
 interface AnonymousUser {
   id: string;

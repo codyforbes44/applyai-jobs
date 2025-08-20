@@ -2030,7 +2030,6 @@ export type Database = {
           preferred_company_size: string | null
           preferred_location: string | null
           preferred_locations: string[] | null
-          role: string | null
           role_preferences: string[] | null
           salary_max: number | null
           salary_min: number | null
@@ -2067,7 +2066,6 @@ export type Database = {
           preferred_company_size?: string | null
           preferred_location?: string | null
           preferred_locations?: string[] | null
-          role?: string | null
           role_preferences?: string[] | null
           salary_max?: number | null
           salary_min?: number | null
@@ -2104,7 +2102,6 @@ export type Database = {
           preferred_company_size?: string | null
           preferred_location?: string | null
           preferred_locations?: string[] | null
-          role?: string | null
           role_preferences?: string[] | null
           salary_max?: number | null
           salary_min?: number | null

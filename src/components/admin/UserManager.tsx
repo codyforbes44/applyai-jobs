@@ -30,14 +30,14 @@ interface UserProfile {
 const roleColors = {
   admin: 'destructive',
   hr: 'default',
-  candidate: 'secondary',
+  jobseeker: 'secondary',
   employer: 'default',
 } as const;
 
 const roleLabels = {
   admin: 'Administrator',
   hr: 'HR Manager',
-  candidate: 'Candidate',
+  jobseeker: 'Job Seeker',
   employer: 'Employer',
 } as const;
 
@@ -206,7 +206,7 @@ export default function UserManager() {
                 <SelectItem value="all">All Roles</SelectItem>
                 <SelectItem value="admin">Administrators</SelectItem>
                 <SelectItem value="hr">HR Managers</SelectItem>
-                <SelectItem value="candidate">Candidates</SelectItem>
+                <SelectItem value="jobseeker">Job Seekers</SelectItem>
               </SelectContent>
             </Select>
           </div>
@@ -226,8 +226,8 @@ export default function UserManager() {
               <div className="text-sm text-muted-foreground">HR Managers</div>
             </div>
             <div className="bg-accent/50 p-4 rounded-lg">
-              <div className="text-2xl font-bold">{users.filter(u => u.roles.includes('candidate')).length}</div>
-              <div className="text-sm text-muted-foreground">Candidates</div>
+              <div className="text-2xl font-bold">{users.filter(u => u.roles.includes('jobseeker')).length}</div>
+              <div className="text-sm text-muted-foreground">Job Seekers</div>
             </div>
           </div>
 
@@ -431,11 +431,11 @@ export default function UserManager() {
                   <Button
                     variant="outline"
                     className="w-full justify-start"
-                    onClick={() => handleAddRole(selectedUser.user_id, 'candidate')}
-                    disabled={selectedUser.roles.includes('candidate')}
+                    onClick={() => handleAddRole(selectedUser.user_id, 'jobseeker')}
+                    disabled={selectedUser.roles.includes('jobseeker')}
                   >
                     <UserCheck className="h-4 w-4 mr-2" />
-                    Candidate
+                    Job Seeker
                   </Button>
                   <Button
                     variant="outline"
