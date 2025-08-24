@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -11,8 +11,10 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
 import { toast } from 'sonner';
+import { uploadDocument } from '@/utils/documentUpload';
+import { logger } from '@/utils/logger';
 
-const sb = supabase as any;
+
 import { 
   Eye, 
   Ear, 
@@ -72,26 +74,28 @@ export default function AccessibilityManager() {
     }
   }, [user]);
 
-  const fetchAccommodations = async () => {
+  const fetchAccommodations = async (): Promise<void> => {
     try {
-      const { data, error } = await sb
+      const { data, error } = await supabase
         .from('accessibility_accommodations')
         .select('*')
         .eq('user_id', user?.id)
         .eq('is_active', true)
         .order('created_at', { ascending: false });
 
-      if (error) throw error;
+      if (error) {
+        throw error;
+      }
       setAccommodations((data as Accommodation[]) || []);
     } catch (error) {
-      console.error('Error fetching accommodations:', error);
+      logger.error('Error fetching accommodations:', { error, userId: user?.id });
       toast.error('Failed to load accommodations');
     } finally {
       setLoading(false);
     }
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent): Promise<void> => {
     e.preventDefault();
     
     if (!formData.accommodation_type || !formData.verification_type) {
@@ -102,14 +106,26 @@ export default function AccessibilityManager() {
     try {
       setLoading(true);
 
-      // TODO: Upload verification document to storage
-      let documentUrl = null;
+      // Upload verification document to storage
+      let documentUrl: string | null = null;
       if (formData.verification_document) {
-        // In a real implementation, upload to Supabase storage
-        documentUrl = 'placeholder-url';
+        const uploadResult = await uploadDocument({
+          bucket: 'accessibility-documents',
+          path: `accommodations/${user?.id}`,
+          file: formData.verification_document,
+          maxSize: 10 * 1024 * 1024, // 10MB
+          allowedTypes: ['.pdf', '.doc', '.docx', '.jpg', '.jpeg', '.png']
+        });
+
+        if (uploadResult.success) {
+          documentUrl = uploadResult.url || null;
+        } else {
+          toast.error(`Upload failed: ${uploadResult.error}`);
+          return;
+        }
       }
 
-      const { error } = await sb
+      const { error } = await supabase
         .from('accessibility_accommodations')
         .insert({
           user_id: user?.id,
@@ -121,7 +137,9 @@ export default function AccessibilityManager() {
           verification_status: 'pending'
         });
 
-      if (error) throw error;
+      if (error) {
+        throw error;
+      }
 
       toast.success('Accommodation request submitted successfully');
       setShowForm(false);
@@ -134,28 +152,36 @@ export default function AccessibilityManager() {
       });
       fetchAccommodations();
     } catch (error) {
-      console.error('Error submitting accommodation:', error);
+      logger.error('Error submitting accommodation:', { error, userId: user?.id });
       toast.error('Failed to submit accommodation request');
     } finally {
       setLoading(false);
     }
   };
 
-  const getStatusColor = (status: string) => {
+  const getStatusColor = (status: string): string => {
     switch (status) {
-      case 'verified': return 'bg-success text-success-foreground';
-      case 'pending': return 'bg-warning text-warning-foreground';
-      case 'rejected': return 'bg-destructive text-destructive-foreground';
-      default: return 'bg-muted text-muted-foreground';
+      case 'verified': 
+        return 'bg-success text-success-foreground';
+      case 'pending': 
+        return 'bg-warning text-warning-foreground';
+      case 'rejected': 
+        return 'bg-destructive text-destructive-foreground';
+      default: 
+        return 'bg-muted text-muted-foreground';
     }
   };
 
-  const getStatusIcon = (status: string) => {
+  const getStatusIcon = (status: string): JSX.Element => {
     switch (status) {
-      case 'verified': return <CheckCircle className="h-4 w-4" />;
-      case 'pending': return <Clock className="h-4 w-4" />;
-      case 'rejected': return <AlertCircle className="h-4 w-4" />;
-      default: return <AlertCircle className="h-4 w-4" />;
+      case 'verified': 
+        return <CheckCircle className="h-4 w-4" />;
+      case 'pending': 
+        return <Clock className="h-4 w-4" />;
+      case 'rejected': 
+        return <AlertCircle className="h-4 w-4" />;
+      default: 
+        return <AlertCircle className="h-4 w-4" />;
     }
   };
 

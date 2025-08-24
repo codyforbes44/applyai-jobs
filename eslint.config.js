@@ -23,34 +23,77 @@ export default tseslint.config(
         "warn",
         { allowConstantExport: true },
       ],
+      
       // Console logging restrictions for production
       "no-console": process.env.NODE_ENV === "production" ? "error" : "warn",
       "no-debugger": process.env.NODE_ENV === "production" ? "error" : "warn",
       "no-alert": "warn",
       
-      // Production safety rules
+      // Import organization rules
+      "sort-imports": ["error", {
+        "ignoreCase": false,
+        "ignoreDeclarationSort": true,
+        "ignoreMemberSort": false,
+        "memberSyntaxSortOrder": ["none", "all", "multiple", "single"],
+        "allowSeparatedGroups": true
+      }],
+      "no-duplicate-imports": "error",
+      
+      // TypeScript-specific rules
       "@typescript-eslint/no-unused-vars": ["error", { 
         argsIgnorePattern: "^_",
         varsIgnorePattern: "^_",
         caughtErrorsIgnorePattern: "^_"
       }],
-      "@typescript-eslint/no-explicit-any": "warn",
+      "@typescript-eslint/no-explicit-any": "error",
       "@typescript-eslint/prefer-const": "error",
+      "@typescript-eslint/explicit-function-return-type": ["warn", {
+        "allowExpressions": true,
+        "allowTypedFunctionExpressions": true,
+        "allowHigherOrderFunctions": true
+      }],
+      "@typescript-eslint/prefer-interface": "off",
+      "@typescript-eslint/consistent-type-definitions": ["error", "interface"],
+      "@typescript-eslint/no-inferrable-types": "error",
+      "@typescript-eslint/prefer-nullish-coalescing": "error",
+      "@typescript-eslint/prefer-optional-chain": "error",
+      
+      // React best practices
+      "react-hooks/exhaustive-deps": "error",
+      "react/jsx-key": "error",
+      "react/no-array-index-key": "warn",
+      "react/self-closing-comp": "error",
+      "react/jsx-curly-brace-presence": ["error", { "props": "never", "children": "never" }],
+      
+      // Code quality rules
+      "prefer-const": "error",
+      "no-var": "error",
+      "object-shorthand": "error",
+      "arrow-function": false,
+      "curly": ["error", "all"],
+      "brace-style": ["error", "1tbs"],
+      
+      // Naming conventions
+      "camelcase": ["error", { "properties": "never", "ignoreDestructuring": false }],
       
       // Security rules
       "no-eval": "error",
       "no-implied-eval": "error",
       "no-new-func": "error",
       
-      // Performance rules
-      "prefer-const": "error",
-      "no-var": "error",
-      "object-shorthand": "error",
-      
       // Error prevention
-      "no-duplicate-imports": "error",
       "no-unreachable": "error",
-      "eqeqeq": ["error", "always"]
+      "no-fallthrough": "error",
+      "no-unused-expressions": "error",
+      "no-empty": "error",
+      "eqeqeq": ["error", "always"],
+      "default-case": "error",
+      
+      // Dead code detection
+      "no-unused-labels": "error",
+      "no-useless-concat": "error",
+      "no-useless-return": "error",
+      "no-useless-computed-key": "error"
     },
   }
 );

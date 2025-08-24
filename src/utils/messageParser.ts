@@ -1,4 +1,5 @@
-import { ElevenLabsMessage, MessageParsingResult } from '@/types/transcription';
+import type { ElevenLabsMessage, MessageParsingResult } from '@/types/message';
+import { logger } from './logger';
 
 // Simplified message parsing with only 4 core strategies
 export class ElevenLabsMessageParser {
@@ -12,7 +13,7 @@ export class ElevenLabsMessageParser {
   }
 
   parse(message: ElevenLabsMessage): MessageParsingResult {
-    console.log('🔍 Parsing message:', {
+    logger.debug('🔍 Parsing message:', {
       type: message.type,
       source: message.source,
       hasMessage: !!message.message,
@@ -23,32 +24,32 @@ export class ElevenLabsMessageParser {
     // Strategy 1: Direct message types (most reliable)
     const typeResult = this.parseByMessageType(message);
     if (typeResult.success) {
-      console.log('✅ Strategy 1 (message type) succeeded:', typeResult.strategy);
+    logger.debug('✅ Strategy 1 (message type) succeeded:', { strategy: typeResult.strategy });
       return typeResult;
     }
 
     // Strategy 2: Source-based detection (common pattern)
     const sourceResult = this.parseBySource(message);
     if (sourceResult.success) {
-      console.log('✅ Strategy 2 (source) succeeded:', sourceResult.strategy);
+      logger.debug('✅ Strategy 2 (source) succeeded:', { strategy: sourceResult.strategy });
       return sourceResult;
     }
 
     // Strategy 3: Content field fallback (generic)
     const contentResult = this.parseByContent(message);
     if (contentResult.success) {
-      console.log('✅ Strategy 3 (content) succeeded:', contentResult.strategy);
+      logger.debug('✅ Strategy 3 (content) succeeded:', { strategy: contentResult.strategy });
       return contentResult;
     }
 
     // Strategy 4: Best-effort extraction (last resort)
     const fallbackResult = this.parseFallback(message);
     if (fallbackResult.success) {
-      console.log('✅ Strategy 4 (fallback) succeeded:', fallbackResult.strategy);
+      logger.debug('✅ Strategy 4 (fallback) succeeded:', { strategy: fallbackResult.strategy });
       return fallbackResult;
     }
 
-    console.log('❌ All parsing strategies failed for message:', message);
+    logger.warn('❌ All parsing strategies failed for message:', message);
     return { success: false };
   }
 
@@ -169,7 +170,9 @@ export class ElevenLabsMessageParser {
       if (value && typeof value === 'string' && value.trim().length > 2) {
         // Skip obviously non-content fields
         const skipFields = ['type', 'source', 'timestamp', 'id', 'version'];
-        if (skipFields.includes(field.toLowerCase())) continue;
+        if (skipFields.includes(field.toLowerCase())) {
+          continue;
+        }
 
         return {
           success: true,
