@@ -89,8 +89,9 @@ export default function AccessibilityManager() {
       }
       setAccommodations(data as Accommodation[] || []);
     } catch (error) {
+      const errorMessage = error instanceof Error ? error.message : 'Failed to load accommodations';
       logger.error('Error fetching accommodations:', { error, userId: user?.id });
-      toast.error('Failed to load accommodations');
+      toast.error(errorMessage);
     } finally {
       setLoading(false);
     }
@@ -100,7 +101,7 @@ export default function AccessibilityManager() {
     e.preventDefault();
     
     if (!formData.accommodation_type || !formData.verification_type) {
-      toast.error('Please fill in all required fields');
+      toast.error('Please select an accommodation type and verification method to continue.');
       return;
     }
 
@@ -121,7 +122,8 @@ export default function AccessibilityManager() {
         if (uploadResult.success) {
           documentUrl = uploadResult.url || null;
         } else {
-          toast.error(`Upload failed: ${uploadResult.error}`);
+          const errorMsg = uploadResult.error || 'File upload failed. Please try a different file or contact support.';
+          toast.error(errorMsg);
           return;
         }
       }
@@ -154,8 +156,9 @@ export default function AccessibilityManager() {
       });
       fetchAccommodations();
     } catch (error) {
+      const errorMessage = error instanceof Error ? error.message : 'Failed to submit accommodation request. Please try again.';
       logger.error('Error submitting accommodation:', { error, userId: user?.id });
-      toast.error('Failed to submit accommodation request');
+      toast.error(errorMessage);
     } finally {
       setLoading(false);
     }
