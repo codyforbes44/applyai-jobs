@@ -5,6 +5,9 @@ import { useConversation } from "@11labs/react";
 import { useToast } from "@/components/ui/use-toast";
 import { track } from "@/utils/analytics";
 import { supabase } from "@/integrations/supabase/client";
+import { createComponentLogger } from "@/utils/logger";
+
+const logger = createComponentLogger('VoiceSearchWidget');
 
 export const VoiceSearchWidget = ({ position = "bottom-center" }: { position?: "bottom-center" | "bottom-right" }) => {
   const [isConnected, setIsConnected] = useState(false);
@@ -78,7 +81,7 @@ export const VoiceSearchWidget = ({ position = "bottom-center" }: { position?: "
 
   const conversation = useConversation({
     onConnect: () => {
-      console.log("Voice Widget: Connected to ElevenLabs");
+      logger.info("Connected to ElevenLabs");
       setIsConnected(true);
       setIsLoading(false);
       toast({
@@ -87,7 +90,7 @@ export const VoiceSearchWidget = ({ position = "bottom-center" }: { position?: "
       });
     },
     onDisconnect: (reason) => {
-      console.log("Voice Widget: Disconnected from ElevenLabs. Reason:", reason);
+      logger.info("Disconnected from ElevenLabs", { reason });
       setIsConnected(false);
       setIsLoading(false);
       
@@ -110,7 +113,7 @@ export const VoiceSearchWidget = ({ position = "bottom-center" }: { position?: "
       }
     },
     onError: (error) => {
-      console.error("Voice Widget: ElevenLabs error:", error);
+      logger.error("ElevenLabs error", { error });
       setIsConnected(false);
       setIsLoading(false);
       toast({
@@ -120,14 +123,14 @@ export const VoiceSearchWidget = ({ position = "bottom-center" }: { position?: "
       });
     },
     onMessage: (message) => {
-      console.log("Voice Widget: Received message:", message);
+      logger.debug("Received message", { message });
     }
   });
 
   const startVoiceSearch = async () => {
     // Prevent multiple simultaneous connection attempts
     if (isLoading || isConnected) {
-      console.log("Voice Widget: Connection already in progress or active");
+      logger.debug("Connection already in progress or active");
       return;
     }
 
@@ -135,7 +138,7 @@ export const VoiceSearchWidget = ({ position = "bottom-center" }: { position?: "
       setIsLoading(true);
       track('voice_widget_start');
       
-      console.log("Voice Widget: Starting general job search session");
+      logger.info("Starting general job search session");
       
       // Request microphone permission first
       await navigator.mediaDevices.getUserMedia({ audio: true });
@@ -143,10 +146,10 @@ export const VoiceSearchWidget = ({ position = "bottom-center" }: { position?: "
       // Ensure any existing session is ended before starting a new one
       try {
         await conversation.endSession();
-        console.log("Voice Widget: Ended any existing session");
+        logger.debug("Ended any existing session");
       } catch (e) {
         // Ignore errors from ending non-existent sessions
-        console.log("Voice Widget: No existing session to end");
+        logger.debug("No existing session to end");
       }
       
       // Small delay to ensure cleanup is complete
@@ -169,10 +172,10 @@ export const VoiceSearchWidget = ({ position = "bottom-center" }: { position?: "
         agentId: agentId
       });
       
-      console.log("Voice Widget: General job search session started successfully");
+      logger.info("General job search session started successfully");
       
     } catch (error: any) {
-      console.error("Voice Widget: Error starting voice search:", error);
+      logger.error("Error starting voice search", { error });
       setIsLoading(false);
       setIsConnected(false);
       track('voice_widget_error', { name: error?.name });
@@ -195,12 +198,12 @@ export const VoiceSearchWidget = ({ position = "bottom-center" }: { position?: "
 
   const stopVoiceSearch = async () => {
     if (!isConnected) {
-      console.log("Voice Widget: No active session to stop");
+      logger.debug("No active session to stop");
       return;
     }
 
     try {
-      console.log("Voice Widget: Stopping voice search session");
+      logger.info("Stopping voice search session");
       track('voice_widget_stop');
       setIsLoading(true);
       
@@ -210,10 +213,10 @@ export const VoiceSearchWidget = ({ position = "bottom-center" }: { position?: "
       setIsConnected(false);
       setIsLoading(false);
       
-      console.log("Voice Widget: Session stopped successfully");
+      logger.info("Session stopped successfully");
       
     } catch (error) {
-      console.error("Voice Widget: Error stopping voice search:", error);
+      logger.error("Error stopping voice search", { error });
       // Force state reset even if there's an error
       setIsConnected(false);
       setIsLoading(false);

@@ -23,7 +23,34 @@ export default tseslint.config(
         "warn",
         { allowConstantExport: true },
       ],
-      "@typescript-eslint/no-unused-vars": "off",
+      // Console logging restrictions for production
+      "no-console": process.env.NODE_ENV === "production" ? "error" : "warn",
+      "no-debugger": process.env.NODE_ENV === "production" ? "error" : "warn",
+      "no-alert": "warn",
+      
+      // Production safety rules
+      "@typescript-eslint/no-unused-vars": ["error", { 
+        argsIgnorePattern: "^_",
+        varsIgnorePattern: "^_",
+        caughtErrorsIgnorePattern: "^_"
+      }],
+      "@typescript-eslint/no-explicit-any": "warn",
+      "@typescript-eslint/prefer-const": "error",
+      
+      // Security rules
+      "no-eval": "error",
+      "no-implied-eval": "error",
+      "no-new-func": "error",
+      
+      // Performance rules
+      "prefer-const": "error",
+      "no-var": "error",
+      "object-shorthand": "error",
+      
+      // Error prevention
+      "no-duplicate-imports": "error",
+      "no-unreachable": "error",
+      "eqeqeq": ["error", "always"]
     },
   }
 );

@@ -2,6 +2,9 @@ import { useState, useEffect } from 'react';
 import { User, Session } from '@supabase/supabase-js';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
+import { createComponentLogger } from '@/utils/logger';
+
+const logger = createComponentLogger('useAuth');
 
 export function useAuth() {
   const [user, setUser] = useState<User | null>(null);
@@ -19,7 +22,7 @@ export function useAuth() {
         .maybeSingle();
 
       if (error) {
-        console.error('Rate limit check failed:', error);
+        logger.warn('Rate limit check failed', { identifier, attemptType, error: error.message });
         return true; // Allow attempt if check fails
       }
 
@@ -36,7 +39,7 @@ export function useAuth() {
 
       return true;
     } catch (error) {
-      console.error('Rate limit error:', error);
+      logger.error('Rate limit error', { error, identifier, attemptType });
       return true; // Allow attempt if check fails
     }
   };
@@ -77,10 +80,10 @@ export function useAuth() {
         .single();
 
       if (error && error.code !== 'PGRST116') {
-        console.error('Error loading profile:', error);
+        logger.error('Error loading profile', { error: error.message, userId });
       }
     } catch (error) {
-      console.error('Error loading profile:', error);
+      logger.error('Error loading profile', { error, userId });
     }
   };
 
@@ -109,7 +112,7 @@ export function useAuth() {
 
       window.location.href = '/auth';
     } catch (error) {
-      console.error('Error signing out:', error);
+      logger.error('Error signing out', { error });
     }
   };
 
@@ -136,7 +139,7 @@ export function useAuth() {
             event_details: { email, error: error.message }
           });
         } catch (logError) {
-          console.error('Failed to log security event:', logError);
+          logger.error('Failed to log security event', { logError });
         }
         
         toast.error(error.message);
@@ -151,7 +154,7 @@ export function useAuth() {
             event_details: { email }
           });
         } catch (logError) {
-          console.error('Failed to log security event:', logError);
+          logger.error('Failed to log security event', { logError });
         }
       }
 
