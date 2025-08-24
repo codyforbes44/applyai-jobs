@@ -32,9 +32,10 @@ class PerformanceMonitor {
         const entries = list.getEntries();
         entries.forEach(entry => {
           if (entry.entryType === 'navigation') {
-            this.recordMetric('navigation.domContentLoaded', entry.domContentLoadedEventEnd - entry.domContentLoadedEventStart);
-            this.recordMetric('navigation.loadComplete', entry.loadEventEnd - entry.loadEventStart);
-            this.recordMetric('navigation.domInteractive', entry.domInteractive - entry.navigationStart);
+            const navEntry = entry as any;
+            this.recordMetric('navigation.domContentLoaded', navEntry.domContentLoadedEventEnd - navEntry.domContentLoadedEventStart);
+            this.recordMetric('navigation.loadComplete', navEntry.loadEventEnd - navEntry.loadEventStart);
+            this.recordMetric('navigation.domInteractive', navEntry.domInteractive - navEntry.navigationStart);
           }
         });
       });
@@ -87,7 +88,7 @@ class PerformanceMonitor {
       const fidObserver = new PerformanceObserver((list) => {
         const entries = list.getEntries();
         entries.forEach(entry => {
-          this.recordMetric('performance.fid', entry.processingStart - entry.startTime);
+          this.recordMetric('performance.fid', (entry as any).processingStart - entry.startTime);
         });
       });
 

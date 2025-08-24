@@ -24,10 +24,13 @@ beforeAll(() => {
   }));
 
   // Mock PerformanceObserver
-  global.PerformanceObserver = vi.fn().mockImplementation(() => ({
+  const MockPerformanceObserver = vi.fn().mockImplementation(() => ({
     observe: vi.fn(),
     disconnect: vi.fn(),
+    takeRecords: vi.fn(() => []),
   }));
+  MockPerformanceObserver.supportedEntryTypes = ['navigation', 'resource', 'paint'];
+  global.PerformanceObserver = MockPerformanceObserver as any;
 
   // Mock matchMedia
   Object.defineProperty(window, 'matchMedia', {
@@ -119,6 +122,8 @@ beforeAll(() => {
 });
 
 // Add custom matchers
+const { expect } = await import('vitest');
+
 expect.extend({
   toBeAccessible(received) {
     const pass = received && (

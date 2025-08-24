@@ -297,26 +297,26 @@ export const snapshots = {
 };
 
 // Performance testing utilities
-export const performance = {
+export const testPerformance = {
   // Measure component render time
-  measureRender: async (component: React.ReactElement) => {
-    const start = performance.now();
+  measureRender: async (component: React.ReactElement): Promise<number> => {
+    const start = globalThis.performance.now();
     renderWithProviders(component);
-    const end = performance.now();
+    const end = globalThis.performance.now();
     return end - start;
   },
 
   // Measure hook execution time
-  measureHook: async <T>(hook: () => T) => {
-    const start = performance.now();
+  measureHook: async (hook: () => any): Promise<number> => {
+    const start = globalThis.performance.now();
     renderHookWithProviders(hook);
-    const end = performance.now();
+    const end = globalThis.performance.now();
     return end - start;
   },
 
   // Check if render time is within acceptable range
-  expectFastRender: async (component: React.ReactElement, maxTime = 100) => {
-    const renderTime = await performance.measureRender(component);
+  expectFastRender: async (component: React.ReactElement, maxTime = 100): Promise<void> => {
+    const renderTime = await testPerformance.measureRender(component);
     expect(renderTime).toBeLessThan(maxTime);
   },
 };
