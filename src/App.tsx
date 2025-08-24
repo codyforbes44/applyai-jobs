@@ -14,7 +14,7 @@ import { lazy, Suspense } from "react";
 import Index from "./pages/Index";
 import Dashboard from "./pages/Dashboard";
 import NotFound from "./pages/NotFound";
-import { ApplicationProvider } from '@/context/ApplicationContext';
+import { EnhancedApplicationProvider } from '@/context/EnhancedApplicationContext';
 import { AnonymousUserProvider } from './components/AnonymousUserProvider';
 
 // Lazy load non-critical routes to reduce initial bundle size
@@ -39,9 +39,22 @@ const Guide = lazy(() => import("./pages/Guide"));
 const Security = lazy(() => import("./pages/Security"));
 const Pricing = lazy(() => import("./pages/Pricing"));
 
-const queryClient = new QueryClient();
+// Optimized query client with performance settings
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      staleTime: 5 * 60 * 1000, // 5 minutes
+      gcTime: 10 * 60 * 1000, // 10 minutes
+      refetchOnWindowFocus: false,
+      retry: (failureCount, error: any) => {
+        if (error?.status === 404) return false;
+        return failureCount < 2;
+      },
+    },
+  },
+});
 
-// Loading component for lazy routes - optimized for FCP
+// Performance-optimized loading component
 const PageLoader = () => (
   <div className="flex items-center justify-center min-h-screen">
     <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-primary" role="status" aria-label="Loading">
@@ -57,7 +70,7 @@ const App = () => (
         <TooltipProvider>
           <Toaster />
           <Sonner />
-          <ApplicationProvider>
+          <EnhancedApplicationProvider>
             <AnonymousUserProvider>
             <BrowserRouter>
               <ScrollToTop />
@@ -179,7 +192,7 @@ const App = () => (
               </Suspense>
             </BrowserRouter>
             </AnonymousUserProvider>
-          </ApplicationProvider>
+          </EnhancedApplicationProvider>
         </TooltipProvider>
       </ThemeProvider>
     </QueryClientProvider>

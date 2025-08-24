@@ -5,7 +5,7 @@ import userEvent from '@testing-library/user-event';
 import { vi, describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { ThemeProvider } from '@/components/theme-provider';
-import { ApplicationProvider } from '@/context/ApplicationContext';
+import { EnhancedApplicationProvider } from '@/context/EnhancedApplicationContext';
 import { AnonymousUserProvider } from '@/components/AnonymousUserProvider';
 import { ReactNode } from 'react';
 
@@ -25,11 +25,11 @@ export function TestWrapper({ children }: { children: ReactNode }) {
   return (
     <QueryClientProvider client={queryClient}>
       <ThemeProvider>
-        <ApplicationProvider>
+        <EnhancedApplicationProvider>
           <AnonymousUserProvider>
             {children}
           </AnonymousUserProvider>
-        </ApplicationProvider>
+        </EnhancedApplicationProvider>
       </ThemeProvider>
     </QueryClientProvider>
   );
