@@ -1,12 +1,25 @@
 import { Component, ReactNode } from "react";
+import { logger } from "@/utils/logger";
 
-interface ErrorBoundaryProps { children: ReactNode }
-interface ErrorBoundaryState { hasError: boolean; errorType?: string }
+interface ErrorBoundaryProps { 
+  children: ReactNode;
+  fallback?: ReactNode;
+  onError?: (error: Error, errorInfo: any) => void;
+}
+
+interface ErrorBoundaryState {
+  hasError: boolean;
+  error?: Error;
+  errorType?: string;
+}
 
 export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState> {
-  state: ErrorBoundaryState = { hasError: false };
+  constructor(props: ErrorBoundaryProps) {
+    super(props);
+    this.state = { hasError: false };
+  }
 
-  static getDerivedStateFromError(error: Error) {
+  static getDerivedStateFromError(error: Error): ErrorBoundaryState {
     // Detect specific error types
     const isContextError = error.message?.includes('useContext') || 
                           error.message?.includes('useLocation') || 
@@ -14,20 +27,32 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
     
     return { 
       hasError: true, 
+      error,
       errorType: isContextError ? 'context' : 'general' 
     };
   }
 
-  componentDidCatch(error: any, errorInfo: any) {
-    // eslint-disable-next-line no-console
-    console.error("App error boundary:", error, errorInfo);
-    console.error("Error name:", error?.name);
-    console.error("Error message:", error?.message);
-    console.error("Error stack:", error?.stack);
-    console.error("Component stack:", errorInfo?.componentStack);
+  componentDidCatch(error: Error, errorInfo: any) {
+    // Log error with structured logging instead of console
+    logger.error("Application Error Boundary caught error", {
+      error: {
+        name: error?.name,
+        message: error?.message,
+        stack: error?.stack,
+      },
+      errorInfo: {
+        componentStack: errorInfo?.componentStack,
+      },
+      errorType: this.state.errorType,
+      url: window.location.href,
+      userAgent: navigator.userAgent,
+    }, "ErrorBoundary");
+
+    // Call custom error handler if provided
+    this.props.onError?.(error, errorInfo);
 
     // For context errors during development, try to recover automatically
-    if (process.env.NODE_ENV === 'development' && this.state.errorType === 'context') {
+    if (import.meta.env.DEV && this.state.errorType === 'context') {
       setTimeout(() => {
         this.setState({ hasError: false, errorType: undefined });
       }, 1000);
@@ -36,25 +61,60 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
 
   render() {
     if (this.state.hasError) {
+      if (this.props.fallback) {
+        return this.props.fallback;
+      }
+
       return (
-        <div className="min-h-screen flex items-center justify-center p-6">
-          <div className="text-center">
-            <h1 className="text-2xl font-bold mb-2">Something went wrong</h1>
+        <div className="min-h-screen flex items-center justify-center bg-background p-4">
+          <div className="max-w-md w-full bg-card border border-border rounded-lg p-6 text-center">
+            <div className="w-16 h-16 mx-auto mb-4 bg-destructive/10 rounded-full flex items-center justify-center">
+              <svg className="w-8 h-8 text-destructive" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L3.732 19c-.77.833.192 2.5 1.732 2.5z" />
+              </svg>
+            </div>
+            
+            <h2 className="text-xl font-semibold text-foreground mb-2">
+              Something went wrong
+            </h2>
+            
             <p className="text-muted-foreground mb-4">
               {this.state.errorType === 'context' 
                 ? 'Context error detected. Attempting to recover...' 
-                : 'Please refresh the page or try again later.'}
+                : 'We\'ve encountered an unexpected error. Please try refreshing the page.'}
             </p>
-            <button 
-              onClick={() => window.location.reload()} 
-              className="px-4 py-2 bg-primary text-primary-foreground rounded-md hover:bg-primary/90"
+            
+            <button
+              onClick={() => window.location.reload()}
+              className="bg-primary text-primary-foreground px-4 py-2 rounded-md hover:bg-primary-hover transition-colors"
             >
               Refresh Page
             </button>
+            
+            {import.meta.env.DEV && this.state.error && (
+              <details className="mt-4 text-left">
+                <summary className="cursor-pointer text-sm text-muted-foreground">
+                  Show error details (development only)
+                </summary>
+                <pre className="mt-2 text-xs bg-muted p-2 rounded overflow-auto max-h-32">
+                  {this.state.error.stack}
+                </pre>
+              </details>
+            )}
           </div>
         </div>
       );
     }
+
     return this.props.children;
   }
 }
+
+// Higher-order component for wrapping specific components
+export const withErrorBoundary = (Component: React.ComponentType<any>, fallback?: ReactNode) => {
+  return (props: any) => (
+    <ErrorBoundary fallback={fallback}>
+      <Component {...props} />
+    </ErrorBoundary>
+  );
+};

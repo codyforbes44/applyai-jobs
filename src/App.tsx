@@ -6,6 +6,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { ThemeProvider } from "@/components/theme-provider";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
+import { PageErrorBoundary } from "@/components/PageErrorBoundary";
 import { AnonymousUserProvider } from "./components/AnonymousUserProvider";
 import ScrollToTop from "./components/ScrollToTop";
 import { lazy, Suspense } from "react";
@@ -60,28 +61,116 @@ const App = () => (
               <ScrollToTop />
               <Suspense fallback={<PageLoader />}>
                 <Routes>
-                  <Route path="/" element={<Index />} />
-                  <Route path="/dashboard" element={<Dashboard />} />
-                  <Route path="/jobs" element={<Jobs />} />
-                  <Route path="/interview/:jobId" element={<Interview />} />
-                  <Route path="/interview-scheduled/:jobId" element={<InterviewScheduled />} />
-                  <Route path="/live-interview/:jobId" element={<LiveInterview />} />
-                  <Route path="/auth" element={<Auth />} />
-                  <Route path="/profile" element={<Profile />} />
-                  <Route path="/recommendations" element={<Recommendations />} />
-                  <Route path="/interview-prep" element={<InterviewPrep />} />
-                  <Route path="/integrations" element={<Integrations />} />
-                  <Route path="/admin" element={<Admin />} />
-                  <Route path="/employer-partnership" element={<EmployerPartnership />} />
-                  <Route path="/company-profile" element={<CompanyProfile />} />
-                  <Route path="/applyai-gm" element={<ApplyAIGM />} />
-                  <Route path="/ai-chat" element={<AIChat />} />
-                  <Route path="/accessibility" element={<AccessibilityManager />} />
-                  <Route path="/interview-complete" element={<InterviewComplete />} />
-                  <Route path="/sigint" element={<SIGINT />} />
-                  <Route path="/guide" element={<Guide />} />
-                  <Route path="/security" element={<Security />} />
-                  <Route path="/pricing" element={<Pricing />} />
+                  <Route path="/" element={
+                    <PageErrorBoundary pageName="Home">
+                      <Index />
+                    </PageErrorBoundary>
+                  } />
+                  <Route path="/dashboard" element={
+                    <PageErrorBoundary pageName="Dashboard">
+                      <Dashboard />
+                    </PageErrorBoundary>
+                  } />
+                  <Route path="/jobs" element={
+                    <PageErrorBoundary pageName="Jobs">
+                      <Jobs />
+                    </PageErrorBoundary>
+                  } />
+                  <Route path="/interview/:jobId" element={
+                    <PageErrorBoundary pageName="Interview">
+                      <Interview />
+                    </PageErrorBoundary>
+                  } />
+                  <Route path="/interview-scheduled/:jobId" element={
+                    <PageErrorBoundary pageName="Interview Scheduled">
+                      <InterviewScheduled />
+                    </PageErrorBoundary>
+                  } />
+                  <Route path="/live-interview/:jobId" element={
+                    <PageErrorBoundary pageName="Live Interview">
+                      <LiveInterview />
+                    </PageErrorBoundary>
+                  } />
+                  <Route path="/auth" element={
+                    <PageErrorBoundary pageName="Authentication">
+                      <Auth />
+                    </PageErrorBoundary>
+                  } />
+                  <Route path="/profile" element={
+                    <PageErrorBoundary pageName="Profile">
+                      <Profile />
+                    </PageErrorBoundary>
+                  } />
+                  <Route path="/recommendations" element={
+                    <PageErrorBoundary pageName="Recommendations">
+                      <Recommendations />
+                    </PageErrorBoundary>
+                  } />
+                  <Route path="/interview-prep" element={
+                    <PageErrorBoundary pageName="Interview Prep">
+                      <InterviewPrep />
+                    </PageErrorBoundary>
+                  } />
+                  <Route path="/integrations" element={
+                    <PageErrorBoundary pageName="Integrations">
+                      <Integrations />
+                    </PageErrorBoundary>
+                  } />
+                  <Route path="/admin" element={
+                    <PageErrorBoundary pageName="Admin">
+                      <Admin />
+                    </PageErrorBoundary>
+                  } />
+                  <Route path="/employer-partnership" element={
+                    <PageErrorBoundary pageName="Employer Partnership">
+                      <EmployerPartnership />
+                    </PageErrorBoundary>
+                  } />
+                  <Route path="/company-profile" element={
+                    <PageErrorBoundary pageName="Company Profile">
+                      <CompanyProfile />
+                    </PageErrorBoundary>
+                  } />
+                  <Route path="/applyai-gm" element={
+                    <PageErrorBoundary pageName="AI Apply GM">
+                      <ApplyAIGM />
+                    </PageErrorBoundary>
+                  } />
+                  <Route path="/ai-chat" element={
+                    <PageErrorBoundary pageName="AI Chat">
+                      <AIChat />
+                    </PageErrorBoundary>
+                  } />
+                  <Route path="/accessibility" element={
+                    <PageErrorBoundary pageName="Accessibility">
+                      <AccessibilityManager />
+                    </PageErrorBoundary>
+                  } />
+                  <Route path="/interview-complete" element={
+                    <PageErrorBoundary pageName="Interview Complete">
+                      <InterviewComplete />
+                    </PageErrorBoundary>
+                  } />
+                  <Route path="/sigint" element={
+                    <PageErrorBoundary pageName="SIGINT">
+                      <SIGINT />
+                    </PageErrorBoundary>
+                  } />
+                  <Route path="/guide" element={
+                    <PageErrorBoundary pageName="Guide">
+                      <Guide />
+                    </PageErrorBoundary>
+                  } />
+                  <Route path="/security" element={
+                    <PageErrorBoundary pageName="Security">
+                      <Security />
+                    </PageErrorBoundary>
+                  } />
+                  <Route path="/pricing" element={
+                    <PageErrorBoundary pageName="Pricing">
+                      <Pricing />
+                    </PageErrorBoundary>
+                  } />
                   {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
                   <Route path="*" element={<NotFound />} />
                 </Routes>
