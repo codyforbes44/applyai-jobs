@@ -1890,7 +1890,12 @@ export type Database = {
         Returns: string
       }
       has_role: {
-        Args: { required_role: string }
+        Args:
+          | {
+              required_role: Database["public"]["Enums"]["app_role"]
+              user_id: string
+            }
+          | { required_role: string }
         Returns: boolean
       }
       validate_api_key: {
