@@ -16,7 +16,7 @@ export function usePageAuth({
   redirectTo = '/auth' 
 }: UsePageAuthOptions = {}) {
   const { user, loading: authLoading } = useAuth();
-  const { hasAnyRole, loading: rolesLoading } = useUserRoles();
+  const { hasAnyRole, loading: rolesLoading, isAdmin } = useUserRoles();
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -29,8 +29,8 @@ export function usePageAuth({
       return;
     }
 
-    // Check role requirements
-    if (allowedRoles && user && !hasAnyRole(allowedRoles)) {
+    // Check role requirements (admins bypass)
+    if (allowedRoles && user && !isAdmin && !hasAnyRole(allowedRoles)) {
       navigate('/dashboard'); // Redirect to safe page if role not allowed
       return;
     }
@@ -39,6 +39,6 @@ export function usePageAuth({
   return {
     user,
     loading: authLoading || rolesLoading,
-    isAuthorized: !requireAuth || (user && (!allowedRoles || hasAnyRole(allowedRoles || [])))
+    isAuthorized: !requireAuth || (user && (isAdmin || !allowedRoles || hasAnyRole(allowedRoles || [])))
   };
 }

@@ -51,9 +51,7 @@ export default function SIGINTManager() {
   const {
     user
   } = useAuth();
-  const {
-    hasAnyRole
-  } = useUserRoles();
+  const { hasAnyRole, loading: rolesLoading } = useUserRoles();
   const isAdmin = hasAnyRole(['admin', 'hr']);
   const qc = useQueryClient();
   const [sourceName, setSourceName] = useState("Manual Uploads");
@@ -146,6 +144,18 @@ export default function SIGINTManager() {
       toast.error(e?.message || 'Failed to ingest event');
     }
   });
+  if (rolesLoading) {
+    return (
+      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <Card>
+          <CardHeader>
+            <CardTitle>Loading</CardTitle>
+            <CardDescription>Checking access...</CardDescription>
+          </CardHeader>
+        </Card>
+      </div>
+    );
+  }
   if (!isAdmin) {
     return <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <Card>

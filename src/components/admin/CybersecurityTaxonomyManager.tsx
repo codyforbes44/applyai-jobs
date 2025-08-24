@@ -54,7 +54,7 @@ const experienceLevels = [
 ];
 
 export default function CybersecurityTaxonomyManager() {
-  const { hasRole } = useUserRoles();
+  const { hasRole, loading: rolesLoading } = useUserRoles();
   const [positions, setPositions] = useState<TaxonomyPosition[]>([]);
   const [loading, setLoading] = useState(true);
   const [editingPosition, setEditingPosition] = useState<TaxonomyPosition | null>(null);
@@ -189,6 +189,16 @@ export default function CybersecurityTaxonomyManager() {
       toast.error('Failed to delete position');
     }
   };
+
+  if (rolesLoading) {
+    return (
+      <Card>
+        <CardContent className="text-center py-8">
+          <p className="text-muted-foreground">Checking access...</p>
+        </CardContent>
+      </Card>
+    );
+  }
 
   if (!hasRole('admin') && !hasRole('hr')) {
     return (
