@@ -56,7 +56,8 @@ const App = () => (
         <TooltipProvider>
           <Toaster />
           <Sonner />
-          <AnonymousUserProvider>
+          <ApplicationProvider>
+            <AnonymousUserProvider>
             <BrowserRouter>
               <ScrollToTop />
               <Suspense fallback={<PageLoader />}>
@@ -176,7 +177,8 @@ const App = () => (
                 </Routes>
               </Suspense>
             </BrowserRouter>
-          </AnonymousUserProvider>
+            </AnonymousUserProvider>
+          </ApplicationProvider>
         </TooltipProvider>
       </ThemeProvider>
     </QueryClientProvider>
