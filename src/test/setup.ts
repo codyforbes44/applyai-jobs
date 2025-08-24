@@ -29,7 +29,10 @@ beforeAll(() => {
     disconnect: vi.fn(),
     takeRecords: vi.fn(() => []),
   }));
-  MockPerformanceObserver.supportedEntryTypes = ['navigation', 'resource', 'paint'];
+  Object.defineProperty(MockPerformanceObserver, 'supportedEntryTypes', {
+    value: ['navigation', 'resource', 'paint'],
+    writable: false
+  });
   global.PerformanceObserver = MockPerformanceObserver as any;
 
   // Mock matchMedia

@@ -7,7 +7,6 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { ThemeProvider } from "@/components/theme-provider";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { PageErrorBoundary } from "@/components/PageErrorBoundary";
-import { AnonymousUserProvider } from "./components/AnonymousUserProvider";
 import ScrollToTop from "./components/ScrollToTop";
 import { lazy, Suspense } from "react";
 
@@ -15,6 +14,8 @@ import { lazy, Suspense } from "react";
 import Index from "./pages/Index";
 import Dashboard from "./pages/Dashboard";
 import NotFound from "./pages/NotFound";
+import { ApplicationProvider } from '@/context/ApplicationContext';
+import { AnonymousUserProvider } from './components/AnonymousUserProvider';
 
 // Lazy load non-critical routes to reduce initial bundle size
 const Jobs = lazy(() => import("./pages/Jobs"));

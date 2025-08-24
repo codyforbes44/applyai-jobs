@@ -177,7 +177,7 @@ class PerformanceMonitor {
       topComponents: Array.from(this.componentMetrics.entries())
         .sort(([,a], [,b]) => b.renderCount - a.renderCount)
         .slice(0, 10),
-      recentMetrics: this.getMetrics(undefined, 5 * 60 * 1000),
+      latestMetrics: this.getMetrics(undefined, 5 * 60 * 1000),
     };
   }
 
