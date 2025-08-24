@@ -1,7 +1,9 @@
-import AdminPage from '@/components/admin/AdminPage';
+import { lazy } from 'react';
+
+const AdminPage = lazy(() => import('@/components/admin/AdminPage'));
 
 const Admin = () => {
-  return <AdminPage />;
+  return <AdminPage />; 
 };
 
 export default Admin;
