@@ -14,6 +14,51 @@ export type Database = {
   }
   public: {
     Tables: {
+      accessibility_accommodations: {
+        Row: {
+          accommodation_type: string
+          created_at: string
+          description: string | null
+          extended_time_minutes: number
+          id: string
+          is_active: boolean
+          updated_at: string
+          user_id: string
+          verification_document_url: string | null
+          verification_status: string
+          verification_type: string | null
+          verified_at: string | null
+        }
+        Insert: {
+          accommodation_type: string
+          created_at?: string
+          description?: string | null
+          extended_time_minutes?: number
+          id?: string
+          is_active?: boolean
+          updated_at?: string
+          user_id: string
+          verification_document_url?: string | null
+          verification_status?: string
+          verification_type?: string | null
+          verified_at?: string | null
+        }
+        Update: {
+          accommodation_type?: string
+          created_at?: string
+          description?: string | null
+          extended_time_minutes?: number
+          id?: string
+          is_active?: boolean
+          updated_at?: string
+          user_id?: string
+          verification_document_url?: string | null
+          verification_status?: string
+          verification_type?: string | null
+          verified_at?: string | null
+        }
+        Relationships: []
+      }
       ai_analysis_results: {
         Row: {
           ai_provider: string
