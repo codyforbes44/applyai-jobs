@@ -1898,6 +1898,19 @@ export type Database = {
           | { required_role: string }
         Returns: boolean
       }
+      log_admin_action: {
+        Args: {
+          action_type: string
+          details?: Json
+          target_id?: string
+          target_table?: string
+        }
+        Returns: undefined
+      }
+      validate_admin_access: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
       validate_api_key: {
         Args: { p_api_key: string }
         Returns: {
