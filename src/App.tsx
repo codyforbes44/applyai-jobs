@@ -7,6 +7,9 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { ThemeProvider } from "@/components/theme-provider";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { PageErrorBoundary } from "@/components/PageErrorBoundary";
+import GlobalErrorBoundary from "@/components/common/GlobalErrorBoundary";
+import NetworkStatus from "@/components/common/NetworkStatus";
+import UpdatePrompt from "@/components/common/UpdatePrompt";
 import ScrollToTop from "./components/ScrollToTop";
 import { lazy, Suspense } from "react";
 
@@ -64,12 +67,15 @@ const PageLoader = () => (
 );
 
 const App = () => (
-  <ErrorBoundary>
-    <QueryClientProvider client={queryClient}>
-      <ThemeProvider>
-        <TooltipProvider>
-          <Toaster />
-          <Sonner />
+  <GlobalErrorBoundary showDetails={process.env.NODE_ENV === 'development'}>
+    <ErrorBoundary>
+      <QueryClientProvider client={queryClient}>
+        <ThemeProvider>
+          <TooltipProvider>
+            <Toaster />
+            <Sonner />
+            <NetworkStatus />
+            <UpdatePrompt />
           <EnhancedApplicationProvider>
             <AnonymousUserProvider>
             <BrowserRouter>
@@ -197,6 +203,7 @@ const App = () => (
       </ThemeProvider>
     </QueryClientProvider>
   </ErrorBoundary>
+  </GlobalErrorBoundary>
 );
 
 export default App;
