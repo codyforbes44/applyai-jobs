@@ -39,7 +39,6 @@ import NotFound from "./pages/NotFound";
 import { ATSIntegrationDashboard } from "./components/ats/ATSIntegrationDashboard";
 
 import { AnonymousUserProvider } from "./components/AnonymousUserProvider";
-import { EnhancedApplicationContext } from "./context/EnhancedApplicationContext";
 import ScrollToTop from "./components/ScrollToTop";
 import { PageErrorBoundary } from "./components/PageErrorBoundary";
 import { GlobalErrorBoundary } from "./components/common/GlobalErrorBoundary";
@@ -235,14 +234,12 @@ function App() {
           <TooltipProvider>
             <BrowserRouter>
               <AnonymousUserProvider>
-                <EnhancedApplicationContext>
-                  <ScrollToTop />
-                  <NetworkStatus />
-                  <UpdatePrompt />
-                  <AppRoutes />
-                  <Toaster />
-                  <Sonner />
-                </EnhancedApplicationContext>
+                <ScrollToTop />
+                <NetworkStatus />
+                <UpdatePrompt />
+                <AppRoutes />
+                <Toaster />
+                <Sonner />
               </AnonymousUserProvider>
             </BrowserRouter>
           </TooltipProvider>

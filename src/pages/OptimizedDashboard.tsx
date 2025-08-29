@@ -1,266 +1,194 @@
 
-import { useAuth } from "@/hooks/useAuth";
-import { ResponsiveContainer, ResponsiveGrid, ResponsiveStack, ResponsiveText } from "@/components/ui/responsive";
-import { ResponsiveCard } from "@/components/ui/responsive-components";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { useJobs } from "@/hooks/useJobs";
-import { useNavigate } from "react-router-dom";
+import React from 'react';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { ResponsiveContainer, ResponsiveGrid, ResponsiveStack } from '@/components/ui/responsive';
+import { useAuth } from '@/hooks/useAuth';
 import { 
-  Briefcase, 
-  MessageSquare, 
+  BarChart3, 
+  Calendar, 
+  MessageCircle, 
   TrendingUp, 
-  Calendar,
-  Users,
+  Users, 
+  Clock,
+  CheckCircle,
+  AlertCircle,
+  FileText,
+  Bookmark,
   Target,
-  ChevronRight,
-  Mic,
-  Bot,
-  Zap
-} from "lucide-react";
-import Layout from "@/components/Layout";
+  BookOpen
+} from 'lucide-react';
+import { Link } from 'react-router-dom';
 
 export default function OptimizedDashboard() {
   const { user } = useAuth();
-  const { jobs } = useJobs();
-  const navigate = useNavigate();
 
-  const dashboardStats = [
-    {
-      title: "Active Applications",
-      value: "12",
-      change: "+2 this week",
-      icon: Briefcase,
-      color: "text-blue-600"
-    },
-    {
-      title: "AI Interviews",
-      value: "8",
-      change: "+3 completed",
-      icon: Mic,
-      color: "text-green-600"
-    },
-    {
-      title: "Profile Match",
-      value: "94%",
-      change: "+5% improvement",
-      icon: Target,
-      color: "text-purple-600"
-    },
-    {
-      title: "Response Rate",
-      value: "78%",
-      change: "+12% this month",
-      icon: TrendingUp,
-      color: "text-orange-600"
-    }
+  const stats = [
+    { label: 'Applications', value: '12', change: '+3 this week', icon: FileText, color: 'text-blue-600' },
+    { label: 'Interviews', value: '4', change: '2 scheduled', icon: Calendar, color: 'text-green-600' },
+    { label: 'Job Matches', value: '87%', change: '+5% improvement', icon: Target, color: 'text-purple-600' },
+    { label: 'Profile Views', value: '156', change: '+23 this month', icon: Users, color: 'text-orange-600' }
+  ];
+
+  const recentActivity = [
+    { type: 'application', title: 'Applied to Senior Developer at TechCorp', time: '2 hours ago', status: 'pending' },
+    { type: 'interview', title: 'Interview scheduled with DataFlow Inc', time: '1 day ago', status: 'scheduled' },
+    { type: 'match', title: 'New job match: Full-Stack Engineer', time: '2 days ago', status: 'new' },
+    { type: 'profile', title: 'Profile viewed by hiring manager', time: '3 days ago', status: 'info' }
   ];
 
   const quickActions = [
-    {
-      title: "Start AI Interview",
-      description: "Practice with our AI interviewer",
-      icon: Bot,
-      action: () => navigate("/interview"),
-      primary: true
-    },
-    {
-      title: "Browse Jobs",
-      description: "Discover personalized opportunities",
-      icon: Briefcase,
-      action: () => navigate("/jobs")
-    },
-    {
-      title: "Update Profile",
-      description: "Improve your match score",
-      icon: Users,
-      action: () => navigate("/profile")
-    },
-    {
-      title: "Schedule Interview",
-      description: "Book your next interview",
-      icon: Calendar,
-      action: () => navigate("/interview")
-    }
+    { title: 'Find Jobs', description: 'Browse AI-matched opportunities', href: '/jobs', icon: FileText },
+    { title: 'Practice Interview', description: 'Improve with AI coaching', href: '/interview-prep', icon: MessageCircle },
+    { title: 'View Recommendations', description: 'See personalized suggestions', href: '/recommendations', icon: Target },
+    { title: 'Update Profile', description: 'Keep your info current', href: '/profile', icon: Users }
   ];
 
-  const recentJobs = jobs.slice(0, 4);
+  const getStatusColor = (status: string) => {
+    switch (status) {
+      case 'scheduled': return 'default';
+      case 'pending': return 'secondary';
+      case 'new': return 'outline';
+      default: return 'outline';
+    }
+  };
+
+  const getActivityIcon = (type: string) => {
+    switch (type) {
+      case 'application': return FileText;
+      case 'interview': return Calendar;
+      case 'match': return Target;
+      case 'profile': return Users;
+      default: return Clock;
+    }
+  };
 
   return (
-    <Layout>
-      <ResponsiveContainer maxWidth="xl" padding="lg" className="py-6 sm:py-8">
-        <ResponsiveStack direction={{ xs: 'col' }} gap="lg">
-          {/* Welcome Section */}
-          <div className="space-y-2">
-            <ResponsiveText
-              as="h1"
-              size={{ xs: '2xl', sm: '3xl', lg: '4xl' }}
-              weight="bold"
-              className="text-foreground"
-            >
-              Welcome back, {user?.user_metadata?.full_name?.split(' ')[0] || 'there'}! 👋
-            </ResponsiveText>
-            <ResponsiveText
-              size={{ xs: 'base', sm: 'lg' }}
-              className="text-muted-foreground"
-            >
-              Your AI-powered career dashboard
-            </ResponsiveText>
-          </div>
+    <ResponsiveContainer maxWidth="7xl" padding="lg">
+      <ResponsiveStack direction={{ xs: 'col' }} gap="lg">
+        {/* Header */}
+        <div className="space-y-2">
+          <h1 className="text-2xl sm:text-3xl font-bold">
+            Welcome back, {user?.user_metadata?.full_name || 'there'}!
+          </h1>
+          <p className="text-muted-foreground">
+            Here's what's happening with your job search today.
+          </p>
+        </div>
 
-          {/* Stats Grid */}
-          <ResponsiveGrid cols={{ xs: 2, md: 4 }} gap="md">
-            {dashboardStats.map((stat, index) => {
-              const Icon = stat.icon;
-              return (
-                <ResponsiveCard key={index} className="text-center">
-                  <div className="space-y-3">
-                    <div className={`w-10 h-10 mx-auto rounded-lg bg-accent/20 flex items-center justify-center`}>
-                      <Icon className={`h-5 w-5 ${stat.color}`} />
-                    </div>
-                    <div>
-                      <ResponsiveText
-                        size={{ xs: 'xl', sm: '2xl' }}
-                        weight="bold"
-                        className="text-foreground"
-                      >
-                        {stat.value}
-                      </ResponsiveText>
-                      <ResponsiveText
-                        size={{ xs: 'xs', sm: 'sm' }}
-                        className="text-muted-foreground font-medium"
-                      >
-                        {stat.title}
-                      </ResponsiveText>
-                      <ResponsiveText
-                        size={{ xs: 'xs' }}
-                        className="text-green-600"
-                      >
-                        {stat.change}
-                      </ResponsiveText>
-                    </div>
-                  </div>
-                </ResponsiveCard>
-              );
-            })}
-          </ResponsiveGrid>
+        {/* Stats Grid */}
+        <ResponsiveGrid cols={{ xs: 1, sm: 2, lg: 4 }} gap="md">
+          {stats.map((stat, index) => {
+            const Icon = stat.icon;
+            return (
+              <Card key={index} className="hover:shadow-md transition-shadow">
+                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                  <CardTitle className="text-sm font-medium">{stat.label}</CardTitle>
+                  <Icon className={`h-4 w-4 ${stat.color}`} />
+                </CardHeader>
+                <CardContent>
+                  <div className="text-2xl font-bold">{stat.value}</div>
+                  <p className="text-xs text-muted-foreground">{stat.change}</p>
+                </CardContent>
+              </Card>
+            );
+          })}
+        </ResponsiveGrid>
 
+        <ResponsiveGrid cols={{ xs: 1, lg: 2 }} gap="lg">
           {/* Quick Actions */}
-          <div className="space-y-4">
-            <ResponsiveText
-              as="h2"
-              size={{ xs: 'xl', sm: '2xl' }}
-              weight="semibold"
-              className="text-foreground"
-            >
-              Quick Actions
-            </ResponsiveText>
-            <ResponsiveGrid cols={{ xs: 1, sm: 2, lg: 4 }} gap="md">
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <TrendingUp className="h-5 w-5" />
+                Quick Actions
+              </CardTitle>
+              <CardDescription>
+                Get things done faster with these shortcuts
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
               {quickActions.map((action, index) => {
                 const Icon = action.icon;
                 return (
-                  <ResponsiveCard
-                    key={index}
-                    hover={true}
-                    className={`cursor-pointer transition-all duration-200 ${
-                      action.primary 
-                        ? 'ring-2 ring-primary/20 bg-gradient-to-br from-primary/5 to-primary/10' 
-                        : 'hover:shadow-md'
-                    }`}
-                    onClick={action.action}
-                  >
-                    <ResponsiveStack direction={{ xs: 'col' }} gap="sm" align="start">
-                      <div className={`p-2 rounded-lg ${
-                        action.primary ? 'bg-primary/20' : 'bg-accent/50'
-                      }`}>
-                        <Icon className={`h-5 w-5 ${
-                          action.primary ? 'text-primary' : 'text-foreground'
-                        }`} />
-                      </div>
-                      <div className="space-y-1">
-                        <ResponsiveText
-                          size={{ xs: 'sm', sm: 'base' }}
-                          weight="semibold"
-                          className="text-foreground"
-                        >
-                          {action.title}
-                        </ResponsiveText>
-                        <ResponsiveText
-                          size={{ xs: 'xs', sm: 'sm' }}
-                          className="text-muted-foreground"
-                        >
-                          {action.description}
-                        </ResponsiveText>
-                      </div>
-                      {action.primary && (
-                        <Badge className="bg-primary/20 text-primary border-primary/30">
-                          <Zap className="h-3 w-3 mr-1" />
-                          AI Powered
-                        </Badge>
-                      )}
-                    </ResponsiveStack>
-                  </ResponsiveCard>
+                  <Link key={index} to={action.href}>
+                    <Card className="hover:shadow-md transition-all duration-200 cursor-pointer hover:bg-accent/50">
+                      <CardContent className="p-4">
+                        <div className="flex items-center gap-4">
+                          <div className="w-10 h-10 bg-primary/10 rounded-lg flex items-center justify-center">
+                            <Icon className="h-5 w-5 text-primary" />
+                          </div>
+                          <div className="flex-1">
+                            <h3 className="font-medium">{action.title}</h3>
+                            <p className="text-sm text-muted-foreground">{action.description}</p>
+                          </div>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  </Link>
                 );
               })}
-            </ResponsiveGrid>
-          </div>
+            </CardContent>
+          </Card>
 
-          {/* Recent Opportunities */}
-          <div className="space-y-4">
-            <div className="flex items-center justify-between">
-              <ResponsiveText
-                as="h2"
-                size={{ xs: 'xl', sm: '2xl' }}
-                weight="semibold"
-                className="text-foreground"
-              >
-                Recommended Jobs
-              </ResponsiveText>
-              <Button
-                variant="ghost"
-                onClick={() => navigate("/jobs")}
-                className="text-sm"
-              >
-                View All
-                <ChevronRight className="h-4 w-4 ml-1" />
-              </Button>
-            </div>
-
-            <ResponsiveGrid cols={{ xs: 1, md: 2 }} gap="md">
-              {recentJobs.map((job) => (
-                <Card key={job.id} className="hover:shadow-md transition-shadow cursor-pointer">
-                  <CardHeader className="pb-3">
-                    <div className="flex items-start justify-between">
-                      <div className="space-y-1">
-                        <CardTitle className="text-lg line-clamp-1">{job.title}</CardTitle>
-                        <CardDescription>{job.company} • {job.location}</CardDescription>
+          {/* Recent Activity */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Clock className="h-5 w-5" />
+                Recent Activity
+              </CardTitle>
+              <CardDescription>
+                Stay updated on your latest actions
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              {recentActivity.map((activity, index) => {
+                const Icon = getActivityIcon(activity.type);
+                return (
+                  <div key={index} className="flex items-start gap-4 p-3 rounded-lg hover:bg-accent/50 transition-colors">
+                    <div className="w-8 h-8 bg-muted rounded-full flex items-center justify-center flex-shrink-0">
+                      <Icon className="h-4 w-4" />
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <p className="text-sm font-medium truncate">{activity.title}</p>
+                      <div className="flex items-center gap-2 mt-1">
+                        <p className="text-xs text-muted-foreground">{activity.time}</p>
+                        <Badge variant={getStatusColor(activity.status)} className="text-xs">
+                          {activity.status}
+                        </Badge>
                       </div>
-                      <Badge variant="secondary">{job.job_type}</Badge>
                     </div>
-                  </CardHeader>
-                  <CardContent className="space-y-3">
-                    <ResponsiveText
-                      size={{ xs: 'sm' }}
-                      className="text-muted-foreground line-clamp-2"
-                    >
-                      {job.description}
-                    </ResponsiveText>
-                    <div className="flex items-center justify-between">
-                      <ResponsiveText size={{ xs: 'sm' }} weight="medium" className="text-green-600">
-                        {job.salary_range || 'Salary not specified'}
-                      </ResponsiveText>
-                      <Button size="sm" onClick={() => navigate(`/jobs`)}>
-                        Apply Now
-                      </Button>
-                    </div>
-                  </CardContent>
-                </Card>
-              ))}
-            </ResponsiveGrid>
-          </div>
-        </ResponsiveStack>
-      </ResponsiveContainer>
-    </Layout>
+                  </div>
+                );
+              })}
+            </CardContent>
+          </Card>
+        </ResponsiveGrid>
+
+        {/* Call to Action */}
+        <Card className="bg-gradient-to-r from-primary/5 to-secondary/5 border-primary/20">
+          <CardContent className="p-6">
+            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+              <div>
+                <h3 className="text-lg font-semibold mb-2">Ready to take the next step?</h3>
+                <p className="text-muted-foreground">
+                  Discover new opportunities and advance your career with AI-powered job matching.
+                </p>
+              </div>
+              <div className="flex gap-2">
+                <Button asChild>
+                  <Link to="/jobs">Browse Jobs</Link>
+                </Button>
+                <Button variant="outline" asChild>
+                  <Link to="/interview-prep">Practice Interview</Link>
+                </Button>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      </ResponsiveStack>
+    </ResponsiveContainer>
   );
 }

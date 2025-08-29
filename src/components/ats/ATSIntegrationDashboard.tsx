@@ -6,7 +6,7 @@ import { Badge } from '@/components/ui/badge';
 import { ResponsiveContainer, ResponsiveGrid, ResponsiveStack } from '@/components/ui/responsive';
 import { useATSIntegration, ATS_PROVIDERS } from '@/hooks/useATSIntegration';
 import { useCompanyProfile } from '@/hooks/useCompanyProfile';
-import { Plus, Settings, Sync, Trash2, CheckCircle, AlertCircle, Clock } from 'lucide-react';
+import { Plus, Settings, RotateCw, Trash2, CheckCircle, AlertCircle, Clock } from 'lucide-react';
 import { ATSSetupModal } from './ATSSetupModal';
 
 export function ATSIntegrationDashboard() {
@@ -120,7 +120,7 @@ export function ATSIntegrationDashboard() {
                         disabled={syncing === integration.id}
                         className="flex-1"
                       >
-                        <Sync className={`h-4 w-4 mr-2 ${syncing === integration.id ? 'animate-spin' : ''}`} />
+                        <RotateCw className={`h-4 w-4 mr-2 ${syncing === integration.id ? 'animate-spin' : ''}`} />
                         Sync
                       </Button>
                       <Button

@@ -77,6 +77,16 @@ export const ATS_PROVIDERS: ATSProvider[] = [
   }
 ];
 
+// Helper function to convert database record to ATSIntegration
+function convertToATSIntegration(dbRecord: any): ATSIntegration {
+  return {
+    ...dbRecord,
+    mapping_config: typeof dbRecord.mapping_config === 'string' 
+      ? JSON.parse(dbRecord.mapping_config) 
+      : dbRecord.mapping_config || {}
+  };
+}
+
 export function useATSIntegration(companyId?: string) {
   const [integrations, setIntegrations] = useState<ATSIntegration[]>([]);
   const [loading, setLoading] = useState(true);
@@ -101,7 +111,9 @@ export function useATSIntegration(companyId?: string) {
         .order('created_at', { ascending: false });
 
       if (error) throw error;
-      setIntegrations(data || []);
+      
+      const convertedData = (data || []).map(convertToATSIntegration);
+      setIntegrations(convertedData);
     } catch (error) {
       console.error('Error loading ATS integrations:', error);
       toast({
@@ -124,12 +136,13 @@ export function useATSIntegration(companyId?: string) {
 
       if (error) throw error;
 
-      setIntegrations(prev => [data, ...prev]);
+      const convertedData = convertToATSIntegration(data);
+      setIntegrations(prev => [convertedData, ...prev]);
       toast({
         title: 'Success',
         description: 'ATS integration created successfully'
       });
-      return data;
+      return convertedData;
     } catch (error) {
       console.error('Error creating ATS integration:', error);
       toast({
@@ -152,12 +165,13 @@ export function useATSIntegration(companyId?: string) {
 
       if (error) throw error;
 
-      setIntegrations(prev => prev.map(int => int.id === id ? data : int));
+      const convertedData = convertToATSIntegration(data);
+      setIntegrations(prev => prev.map(int => int.id === id ? convertedData : int));
       toast({
         title: 'Success',
         description: 'ATS integration updated successfully'
       });
-      return data;
+      return convertedData;
     } catch (error) {
       console.error('Error updating ATS integration:', error);
       toast({

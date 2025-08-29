@@ -1,4 +1,3 @@
-
 import { logger } from './logger';
 import { supabase } from '@/integrations/supabase/client';
 import type { AnalyticsEvent, DataLayerEvent } from '@/types/analytics';
@@ -340,7 +339,23 @@ export function recordPerformanceMetric(name: string, value: number, unit?: stri
   });
 }
 
-// Initialize once on module load
+// Export functions needed by App.tsx
+export function trackPageView() {
+  track('page_view', { category: 'navigation' });
+}
+
+export function initializeAnalytics() {
+  try {
+    if (typeof window === 'undefined') return;
+    initHistoryListeners();
+    observePerformance();
+    initErrorReporting();
+  } catch (e) {
+    if (import.meta.env.DEV) console.warn('[analytics] init failed', e);
+  }
+}
+
+// Initialize once on module load (keep this for backward compatibility)
 (function init() {
   try {
     if (typeof window === 'undefined') return;
