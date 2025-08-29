@@ -4,6 +4,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { ResponsiveContainer, ResponsiveGrid, ResponsiveStack } from '@/components/ui/responsive';
+import { ResponsiveCard } from '@/components/ui/responsive-components';
 import { useAuth } from '@/hooks/useAuth';
 import { 
   BarChart3, 
@@ -65,7 +66,7 @@ export default function OptimizedDashboard() {
   };
 
   return (
-    <ResponsiveContainer maxWidth="7xl" padding="lg">
+    <ResponsiveContainer maxWidth="3xl" padding="lg">
       <ResponsiveStack direction={{ xs: 'col' }} gap="lg">
         {/* Header */}
         <div className="space-y-2">
@@ -113,19 +114,17 @@ export default function OptimizedDashboard() {
                 const Icon = action.icon;
                 return (
                   <Link key={index} to={action.href}>
-                    <Card className="hover:shadow-md transition-all duration-200 cursor-pointer hover:bg-accent/50">
-                      <CardContent className="p-4">
-                        <div className="flex items-center gap-4">
-                          <div className="w-10 h-10 bg-primary/10 rounded-lg flex items-center justify-center">
-                            <Icon className="h-5 w-5 text-primary" />
-                          </div>
-                          <div className="flex-1">
-                            <h3 className="font-medium">{action.title}</h3>
-                            <p className="text-sm text-muted-foreground">{action.description}</p>
-                          </div>
+                    <ResponsiveCard hover className="cursor-pointer hover:bg-accent/50">
+                      <div className="flex items-center gap-4">
+                        <div className="w-10 h-10 bg-primary/10 rounded-lg flex items-center justify-center">
+                          <Icon className="h-5 w-5 text-primary" />
                         </div>
-                      </CardContent>
-                    </Card>
+                        <div className="flex-1">
+                          <h3 className="font-medium">{action.title}</h3>
+                          <p className="text-sm text-muted-foreground">{action.description}</p>
+                        </div>
+                      </div>
+                    </ResponsiveCard>
                   </Link>
                 );
               })}
