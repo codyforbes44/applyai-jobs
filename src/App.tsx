@@ -3,207 +3,253 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
-import { ThemeProvider } from "@/components/theme-provider";
-import { ErrorBoundary } from "@/components/ErrorBoundary";
-import { PageErrorBoundary } from "@/components/PageErrorBoundary";
-import GlobalErrorBoundary from "@/components/common/GlobalErrorBoundary";
-import NetworkStatus from "@/components/common/NetworkStatus";
-import UpdatePrompt from "@/components/common/UpdatePrompt";
-import ScrollToTop from "./components/ScrollToTop";
-import { lazy, Suspense } from "react";
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import { ThemeProvider } from "next-themes";
+import { useEffect } from "react";
+import { trackPageView, initializeAnalytics } from "@/utils/analytics";
+import { useAuth } from "@/hooks/useAuth";
 
-// Critical routes - loaded immediately
+// Pages
 import Index from "./pages/Index";
+import OptimizedIndex from "./pages/OptimizedIndex";
+import Jobs from "./pages/Jobs";
+import OptimizedJobs from "./pages/OptimizedJobs";
+import Profile from "./pages/Profile";
+import Auth from "./pages/Auth";
+import Interview from "./pages/Interview";
+import InterviewComplete from "./pages/InterviewComplete";
+import InterviewScheduled from "./pages/InterviewScheduled";
+import LiveInterview from "./pages/LiveInterview";
 import Dashboard from "./pages/Dashboard";
+import OptimizedDashboard from "./pages/OptimizedDashboard";
+import Admin from "./pages/Admin";
+import Recommendations from "./pages/Recommendations";
+import Pricing from "./pages/Pricing";
+import Cybersecurity from "./pages/Cybersecurity";
+import AIChat from "./pages/AIChat";
+import Integrations from "./pages/Integrations";
+import CompanyProfile from "./pages/CompanyProfile";
+import EmployerPartnership from "./pages/EmployerPartnership";
+import Guide from "./pages/Guide";
+import InterviewPrep from "./pages/InterviewPrep";
+import Security from "./pages/Security";
+import SIGINT from "./pages/SIGINT";
+import ApplyAIGM from "./pages/ApplyAIGM";
 import NotFound from "./pages/NotFound";
-import { EnhancedApplicationProvider } from '@/context/EnhancedApplicationContext';
-import { AnonymousUserProvider } from './components/AnonymousUserProvider';
+import { ATSIntegrationDashboard } from "./components/ats/ATSIntegrationDashboard";
 
-// Lazy load non-critical routes to reduce initial bundle size
-const Jobs = lazy(() => import("./pages/Jobs"));
-const LiveInterview = lazy(() => import("./pages/LiveInterview"));
-const InterviewScheduled = lazy(() => import("./pages/InterviewScheduled"));
-const Interview = lazy(() => import("./pages/Interview"));
-const Auth = lazy(() => import("./pages/Auth"));
-const Profile = lazy(() => import("./pages/Profile"));
-const Recommendations = lazy(() => import("./pages/Recommendations"));
-const InterviewPrep = lazy(() => import("./pages/InterviewPrep"));
-const Integrations = lazy(() => import("./pages/Integrations"));
-const Admin = lazy(() => import("./pages/Admin"));
-const InterviewComplete = lazy(() => import("./pages/InterviewComplete"));
-const EmployerPartnership = lazy(() => import("./pages/EmployerPartnership"));
-const CompanyProfile = lazy(() => import("./pages/CompanyProfile"));
-const ApplyAIGM = lazy(() => import("./pages/ApplyAIGM"));
-const AIChat = lazy(() => import("./pages/AIChat"));
-const AccessibilityManager = lazy(() => import("./components/accessibility/AccessibilityManager"));
-const SIGINT = lazy(() => import("./pages/SIGINT"));
-const Guide = lazy(() => import("./pages/Guide"));
-const Security = lazy(() => import("./pages/Security"));
-const Pricing = lazy(() => import("./pages/Pricing"));
+import { AnonymousUserProvider } from "./components/AnonymousUserProvider";
+import { EnhancedApplicationContext } from "./context/EnhancedApplicationContext";
+import ScrollToTop from "./components/ScrollToTop";
+import { PageErrorBoundary } from "./components/PageErrorBoundary";
+import { GlobalErrorBoundary } from "./components/common/GlobalErrorBoundary";
+import { NetworkStatus } from "./components/common/NetworkStatus";
+import { UpdatePrompt } from "./components/common/UpdatePrompt";
 
-// Optimized query client with performance settings
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
-      staleTime: 5 * 60 * 1000, // 5 minutes
-      gcTime: 10 * 60 * 1000, // 10 minutes
-      refetchOnWindowFocus: false,
-      retry: (failureCount, error: any) => {
-        if (error?.status === 404) return false;
-        return failureCount < 2;
-      },
+      staleTime: 1000 * 60 * 5, // 5 minutes
+      gcTime: 1000 * 60 * 30, // 30 minutes
     },
   },
 });
 
-// Performance-optimized loading component
-const PageLoader = () => (
-  <div className="flex items-center justify-center min-h-screen">
-    <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-primary" role="status" aria-label="Loading">
-      <span className="sr-only">Loading...</span>
-    </div>
-  </div>
-);
+function AppRoutes() {
+  const { isAuthenticated } = useAuth();
 
-const App = () => (
-  <GlobalErrorBoundary showDetails={process.env.NODE_ENV === 'development'}>
-    <ErrorBoundary>
+  useEffect(() => {
+    initializeAnalytics();
+  }, []);
+
+  useEffect(() => {
+    trackPageView();
+  }, [location.pathname]);
+
+  return (
+    <Routes>
+      {/* Public Routes */}
+      <Route path="/" element={
+        <PageErrorBoundary>
+          <OptimizedIndex />
+        </PageErrorBoundary>
+      } />
+      <Route path="/jobs" element={
+        <PageErrorBoundary>
+          <OptimizedJobs />
+        </PageErrorBoundary>
+      } />
+      <Route path="/pricing" element={
+        <PageErrorBoundary>
+          <Pricing />
+        </PageErrorBoundary>
+      } />
+      <Route path="/cybersecurity" element={
+        <PageErrorBoundary>
+          <Cybersecurity />
+        </PageErrorBoundary>
+      } />
+      <Route path="/employer-partnership" element={
+        <PageErrorBoundary>
+          <EmployerPartnership />
+        </PageErrorBoundary>
+      } />
+      <Route path="/guide" element={
+        <PageErrorBoundary>
+          <Guide />
+        </PageErrorBoundary>
+      } />
+      <Route path="/auth" element={
+        <PageErrorBoundary>
+          <Auth />
+        </PageErrorBoundary>
+      } />
+
+      {/* Protected Routes */}
+      <Route path="/dashboard" element={
+        isAuthenticated ? (
+          <PageErrorBoundary>
+            <OptimizedDashboard />
+          </PageErrorBoundary>
+        ) : (
+          <Navigate to="/auth" replace />
+        )
+      } />
+      <Route path="/profile" element={
+        isAuthenticated ? (
+          <PageErrorBoundary>
+            <Profile />
+          </PageErrorBoundary>
+        ) : (
+          <Navigate to="/auth" replace />
+        )
+      } />
+      <Route path="/interview" element={
+        <PageErrorBoundary>
+          <Interview />
+        </PageErrorBoundary>
+      } />
+      <Route path="/interview/complete" element={
+        <PageErrorBoundary>
+          <InterviewComplete />
+        </PageErrorBoundary>
+      } />
+      <Route path="/interview/scheduled" element={
+        <PageErrorBoundary>
+          <InterviewScheduled />
+        </PageErrorBoundary>
+      } />
+      <Route path="/interview/live/:id" element={
+        <PageErrorBoundary>
+          <LiveInterview />
+        </PageErrorBoundary>
+      } />
+      <Route path="/interview-prep" element={
+        isAuthenticated ? (
+          <PageErrorBoundary>
+            <InterviewPrep />
+          </PageErrorBoundary>
+        ) : (
+          <Navigate to="/auth" replace />
+        )
+      } />
+      <Route path="/recommendations" element={
+        isAuthenticated ? (
+          <PageErrorBoundary>
+            <Recommendations />
+          </PageErrorBoundary>
+        ) : (
+          <Navigate to="/auth" replace />
+        )
+      } />
+      <Route path="/ai-chat" element={
+        <PageErrorBoundary>
+          <AIChat />
+        </PageErrorBoundary>
+      } />
+      <Route path="/integrations" element={
+        isAuthenticated ? (
+          <PageErrorBoundary>
+            <Integrations />
+          </PageErrorBoundary>
+        ) : (
+          <Navigate to="/auth" replace />
+        )
+      } />
+      <Route path="/company-profile" element={
+        isAuthenticated ? (
+          <PageErrorBoundary>
+            <CompanyProfile />
+          </PageErrorBoundary>
+        ) : (
+          <Navigate to="/auth" replace />
+        )
+      } />
+      <Route path="/ats-integrations" element={
+        isAuthenticated ? (
+          <PageErrorBoundary>
+            <ATSIntegrationDashboard />
+          </PageErrorBoundary>
+        ) : (
+          <Navigate to="/auth" replace />
+        )
+      } />
+
+      {/* Admin Routes */}
+      <Route path="/admin" element={
+        <PageErrorBoundary>
+          <Admin />
+        </PageErrorBoundary>
+      } />
+      <Route path="/security" element={
+        <PageErrorBoundary>
+          <Security />
+        </PageErrorBoundary>
+      } />
+      <Route path="/sigint" element={
+        <PageErrorBoundary>
+          <SIGINT />
+        </PageErrorBoundary>
+      } />
+      <Route path="/applyai-gm" element={
+        <PageErrorBoundary>
+          <ApplyAIGM />
+        </PageErrorBoundary>
+      } />
+
+      {/* 404 Route */}
+      <Route path="*" element={
+        <PageErrorBoundary>
+          <NotFound />
+        </PageErrorBoundary>
+      } />
+    </Routes>
+  );
+}
+
+function App() {
+  return (
+    <GlobalErrorBoundary>
       <QueryClientProvider client={queryClient}>
-        <ThemeProvider>
+        <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
           <TooltipProvider>
-            <Toaster />
-            <Sonner />
-            <NetworkStatus />
-            <UpdatePrompt />
-          <EnhancedApplicationProvider>
-            <AnonymousUserProvider>
             <BrowserRouter>
-              <ScrollToTop />
-              <Suspense fallback={<PageLoader />}>
-                <Routes>
-                  <Route path="/" element={
-                    <PageErrorBoundary pageName="Home">
-                      <Index />
-                    </PageErrorBoundary>
-                  } />
-                  <Route path="/dashboard" element={
-                    <PageErrorBoundary pageName="Dashboard">
-                      <Dashboard />
-                    </PageErrorBoundary>
-                  } />
-                  <Route path="/jobs" element={
-                    <PageErrorBoundary pageName="Jobs">
-                      <Jobs />
-                    </PageErrorBoundary>
-                  } />
-                  <Route path="/interview/:jobId" element={
-                    <PageErrorBoundary pageName="Interview">
-                      <Interview />
-                    </PageErrorBoundary>
-                  } />
-                  <Route path="/interview-scheduled/:jobId" element={
-                    <PageErrorBoundary pageName="Interview Scheduled">
-                      <InterviewScheduled />
-                    </PageErrorBoundary>
-                  } />
-                  <Route path="/live-interview/:jobId" element={
-                    <PageErrorBoundary pageName="Live Interview">
-                      <LiveInterview />
-                    </PageErrorBoundary>
-                  } />
-                  <Route path="/auth" element={
-                    <PageErrorBoundary pageName="Authentication">
-                      <Auth />
-                    </PageErrorBoundary>
-                  } />
-                  <Route path="/profile" element={
-                    <PageErrorBoundary pageName="Profile">
-                      <Profile />
-                    </PageErrorBoundary>
-                  } />
-                  <Route path="/recommendations" element={
-                    <PageErrorBoundary pageName="Recommendations">
-                      <Recommendations />
-                    </PageErrorBoundary>
-                  } />
-                  <Route path="/interview-prep" element={
-                    <PageErrorBoundary pageName="Interview Prep">
-                      <InterviewPrep />
-                    </PageErrorBoundary>
-                  } />
-                  <Route path="/integrations" element={
-                    <PageErrorBoundary pageName="Integrations">
-                      <Integrations />
-                    </PageErrorBoundary>
-                  } />
-                  <Route path="/admin" element={
-                    <PageErrorBoundary pageName="Admin">
-                      <Admin />
-                    </PageErrorBoundary>
-                  } />
-                  <Route path="/employer-partnership" element={
-                    <PageErrorBoundary pageName="Employer Partnership">
-                      <EmployerPartnership />
-                    </PageErrorBoundary>
-                  } />
-                  <Route path="/company-profile" element={
-                    <PageErrorBoundary pageName="Company Profile">
-                      <CompanyProfile />
-                    </PageErrorBoundary>
-                  } />
-                  <Route path="/applyai-gm" element={
-                    <PageErrorBoundary pageName="AI Apply GM">
-                      <ApplyAIGM />
-                    </PageErrorBoundary>
-                  } />
-                  <Route path="/ai-chat" element={
-                    <PageErrorBoundary pageName="AI Chat">
-                      <AIChat />
-                    </PageErrorBoundary>
-                  } />
-                  <Route path="/accessibility" element={
-                    <PageErrorBoundary pageName="Accessibility">
-                      <AccessibilityManager />
-                    </PageErrorBoundary>
-                  } />
-                  <Route path="/interview-complete" element={
-                    <PageErrorBoundary pageName="Interview Complete">
-                      <InterviewComplete />
-                    </PageErrorBoundary>
-                  } />
-                  <Route path="/sigint" element={
-                    <PageErrorBoundary pageName="SIGINT">
-                      <SIGINT />
-                    </PageErrorBoundary>
-                  } />
-                  <Route path="/guide" element={
-                    <PageErrorBoundary pageName="Guide">
-                      <Guide />
-                    </PageErrorBoundary>
-                  } />
-                  <Route path="/security" element={
-                    <PageErrorBoundary pageName="Security">
-                      <Security />
-                    </PageErrorBoundary>
-                  } />
-                  <Route path="/pricing" element={
-                    <PageErrorBoundary pageName="Pricing">
-                      <Pricing />
-                    </PageErrorBoundary>
-                  } />
-                  {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
-                  <Route path="*" element={<NotFound />} />
-                </Routes>
-              </Suspense>
+              <AnonymousUserProvider>
+                <EnhancedApplicationContext>
+                  <ScrollToTop />
+                  <NetworkStatus />
+                  <UpdatePrompt />
+                  <AppRoutes />
+                  <Toaster />
+                  <Sonner />
+                </EnhancedApplicationContext>
+              </AnonymousUserProvider>
             </BrowserRouter>
-            </AnonymousUserProvider>
-          </EnhancedApplicationProvider>
-        </TooltipProvider>
-      </ThemeProvider>
-    </QueryClientProvider>
-  </ErrorBoundary>
-  </GlobalErrorBoundary>
-);
+          </TooltipProvider>
+        </ThemeProvider>
+      </QueryClientProvider>
+    </GlobalErrorBoundary>
+  );
+}
 
 export default App;
