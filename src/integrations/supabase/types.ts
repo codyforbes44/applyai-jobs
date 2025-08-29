@@ -107,6 +107,63 @@ export type Database = {
           },
         ]
       }
+      ai_analysis_sessions: {
+        Row: {
+          ai_provider: string
+          analysis_results: Json | null
+          completed_at: string | null
+          confidence_score: number | null
+          cost_cents: number | null
+          created_at: string | null
+          error_message: string | null
+          id: string
+          input_data: Json
+          language_code: string | null
+          model_version: string | null
+          processing_time_ms: number | null
+          session_type: string
+          status: string | null
+          tokens_used: number | null
+          user_id: string | null
+        }
+        Insert: {
+          ai_provider: string
+          analysis_results?: Json | null
+          completed_at?: string | null
+          confidence_score?: number | null
+          cost_cents?: number | null
+          created_at?: string | null
+          error_message?: string | null
+          id?: string
+          input_data: Json
+          language_code?: string | null
+          model_version?: string | null
+          processing_time_ms?: number | null
+          session_type: string
+          status?: string | null
+          tokens_used?: number | null
+          user_id?: string | null
+        }
+        Update: {
+          ai_provider?: string
+          analysis_results?: Json | null
+          completed_at?: string | null
+          confidence_score?: number | null
+          cost_cents?: number | null
+          created_at?: string | null
+          error_message?: string | null
+          id?: string
+          input_data?: Json
+          language_code?: string | null
+          model_version?: string | null
+          processing_time_ms?: number | null
+          session_type?: string
+          status?: string | null
+          tokens_used?: number | null
+          user_id?: string | null
+        }
+        Relationships: []
+      }
       ai_assistant_permissions: {
         Row: {
           category: string
@@ -161,6 +218,81 @@ export type Database = {
           interview_duration?: number
           updated_at?: string
           voice_enabled?: boolean
+        }
+        Relationships: []
+      }
+      analytics_events: {
+        Row: {
+          anonymous_user_id: string | null
+          browser: string | null
+          city: string | null
+          country_code: string | null
+          created_at: string | null
+          device_type: string | null
+          event_action: string | null
+          event_category: string
+          event_label: string | null
+          event_type: string
+          event_value: number | null
+          id: string
+          ip_address: unknown | null
+          os: string | null
+          page_url: string | null
+          properties: Json | null
+          referrer: string | null
+          screen_resolution: string | null
+          session_id: string
+          timestamp: string | null
+          user_agent: string | null
+          user_id: string | null
+        }
+        Insert: {
+          anonymous_user_id?: string | null
+          browser?: string | null
+          city?: string | null
+          country_code?: string | null
+          created_at?: string | null
+          device_type?: string | null
+          event_action?: string | null
+          event_category: string
+          event_label?: string | null
+          event_type: string
+          event_value?: number | null
+          id?: string
+          ip_address?: unknown | null
+          os?: string | null
+          page_url?: string | null
+          properties?: Json | null
+          referrer?: string | null
+          screen_resolution?: string | null
+          session_id: string
+          timestamp?: string | null
+          user_agent?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          anonymous_user_id?: string | null
+          browser?: string | null
+          city?: string | null
+          country_code?: string | null
+          created_at?: string | null
+          device_type?: string | null
+          event_action?: string | null
+          event_category?: string
+          event_label?: string | null
+          event_type?: string
+          event_value?: number | null
+          id?: string
+          ip_address?: unknown | null
+          os?: string | null
+          page_url?: string | null
+          properties?: Json | null
+          referrer?: string | null
+          screen_resolution?: string | null
+          session_id?: string
+          timestamp?: string | null
+          user_agent?: string | null
+          user_id?: string | null
         }
         Relationships: []
       }
@@ -409,6 +541,69 @@ export type Database = {
           },
         ]
       }
+      ats_integrations: {
+        Row: {
+          api_endpoint: string | null
+          api_key_encrypted: string | null
+          ats_provider: string
+          company_id: string | null
+          created_at: string | null
+          id: string
+          is_active: boolean | null
+          last_sync: string | null
+          mapping_config: Json | null
+          sync_frequency: number | null
+          sync_status: string | null
+          updated_at: string | null
+          webhook_url: string | null
+        }
+        Insert: {
+          api_endpoint?: string | null
+          api_key_encrypted?: string | null
+          ats_provider: string
+          company_id?: string | null
+          created_at?: string | null
+          id?: string
+          is_active?: boolean | null
+          last_sync?: string | null
+          mapping_config?: Json | null
+          sync_frequency?: number | null
+          sync_status?: string | null
+          updated_at?: string | null
+          webhook_url?: string | null
+        }
+        Update: {
+          api_endpoint?: string | null
+          api_key_encrypted?: string | null
+          ats_provider?: string
+          company_id?: string | null
+          created_at?: string | null
+          id?: string
+          is_active?: boolean | null
+          last_sync?: string | null
+          mapping_config?: Json | null
+          sync_frequency?: number | null
+          sync_status?: string | null
+          updated_at?: string | null
+          webhook_url?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ats_integrations_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "company_profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ats_integrations_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "company_profiles_public"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       auth_rate_limits: {
         Row: {
           attempt_type: string
@@ -522,6 +717,36 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      cdn_cache_rules: {
+        Row: {
+          cache_duration: number
+          cache_type: string | null
+          compression: boolean | null
+          created_at: string | null
+          id: string
+          is_active: boolean | null
+          path_pattern: string
+        }
+        Insert: {
+          cache_duration: number
+          cache_type?: string | null
+          compression?: boolean | null
+          created_at?: string | null
+          id?: string
+          is_active?: boolean | null
+          path_pattern: string
+        }
+        Update: {
+          cache_duration?: number
+          cache_type?: string | null
+          compression?: boolean | null
+          created_at?: string | null
+          id?: string
+          is_active?: boolean | null
+          path_pattern?: string
+        }
+        Relationships: []
       }
       company_profile_access_log: {
         Row: {
@@ -853,6 +1078,54 @@ export type Database = {
           submitted_at?: string
           updated_at?: string
           user_agent?: string | null
+        }
+        Relationships: []
+      }
+      error_logs: {
+        Row: {
+          context: Json | null
+          created_at: string | null
+          error_message: string
+          error_stack: string | null
+          error_type: string
+          id: string
+          ip_address: unknown | null
+          page_url: string | null
+          resolved: boolean | null
+          session_id: string | null
+          severity: string | null
+          user_agent: string | null
+          user_id: string | null
+        }
+        Insert: {
+          context?: Json | null
+          created_at?: string | null
+          error_message: string
+          error_stack?: string | null
+          error_type: string
+          id?: string
+          ip_address?: unknown | null
+          page_url?: string | null
+          resolved?: boolean | null
+          session_id?: string | null
+          severity?: string | null
+          user_agent?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          context?: Json | null
+          created_at?: string | null
+          error_message?: string
+          error_stack?: string | null
+          error_type?: string
+          id?: string
+          ip_address?: unknown | null
+          page_url?: string | null
+          resolved?: boolean | null
+          session_id?: string | null
+          severity?: string | null
+          user_agent?: string | null
+          user_id?: string | null
         }
         Relationships: []
       }
@@ -1287,6 +1560,54 @@ export type Database = {
           },
         ]
       }
+      performance_metrics: {
+        Row: {
+          connection_type: string | null
+          created_at: string | null
+          device_type: string | null
+          id: string
+          metadata: Json | null
+          metric_name: string
+          metric_unit: string | null
+          metric_value: number
+          page_url: string | null
+          session_id: string
+          timestamp: string | null
+          user_agent: string | null
+          user_id: string | null
+        }
+        Insert: {
+          connection_type?: string | null
+          created_at?: string | null
+          device_type?: string | null
+          id?: string
+          metadata?: Json | null
+          metric_name: string
+          metric_unit?: string | null
+          metric_value: number
+          page_url?: string | null
+          session_id: string
+          timestamp?: string | null
+          user_agent?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          connection_type?: string | null
+          created_at?: string | null
+          device_type?: string | null
+          id?: string
+          metadata?: Json | null
+          metric_name?: string
+          metric_unit?: string | null
+          metric_value?: number
+          page_url?: string | null
+          session_id?: string
+          timestamp?: string | null
+          user_agent?: string | null
+          user_id?: string | null
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           availability_date: string | null
@@ -1461,6 +1782,108 @@ export type Database = {
           ip_address?: unknown | null
           user_agent?: string | null
           user_id?: string | null
+        }
+        Relationships: []
+      }
+      seo_metadata: {
+        Row: {
+          canonical_url: string | null
+          change_frequency: string | null
+          created_at: string | null
+          description: string | null
+          id: string
+          is_active: boolean | null
+          keywords: string[] | null
+          meta_robots: string | null
+          og_description: string | null
+          og_image: string | null
+          og_title: string | null
+          og_type: string | null
+          page_path: string
+          priority: number | null
+          structured_data: Json | null
+          title: string | null
+          twitter_card: string | null
+          twitter_description: string | null
+          twitter_image: string | null
+          twitter_title: string | null
+          updated_at: string | null
+        }
+        Insert: {
+          canonical_url?: string | null
+          change_frequency?: string | null
+          created_at?: string | null
+          description?: string | null
+          id?: string
+          is_active?: boolean | null
+          keywords?: string[] | null
+          meta_robots?: string | null
+          og_description?: string | null
+          og_image?: string | null
+          og_title?: string | null
+          og_type?: string | null
+          page_path: string
+          priority?: number | null
+          structured_data?: Json | null
+          title?: string | null
+          twitter_card?: string | null
+          twitter_description?: string | null
+          twitter_image?: string | null
+          twitter_title?: string | null
+          updated_at?: string | null
+        }
+        Update: {
+          canonical_url?: string | null
+          change_frequency?: string | null
+          created_at?: string | null
+          description?: string | null
+          id?: string
+          is_active?: boolean | null
+          keywords?: string[] | null
+          meta_robots?: string | null
+          og_description?: string | null
+          og_image?: string | null
+          og_title?: string | null
+          og_type?: string | null
+          page_path?: string
+          priority?: number | null
+          structured_data?: Json | null
+          title?: string | null
+          twitter_card?: string | null
+          twitter_description?: string | null
+          twitter_image?: string | null
+          twitter_title?: string | null
+          updated_at?: string | null
+        }
+        Relationships: []
+      }
+      sitemap_entries: {
+        Row: {
+          change_frequency: string | null
+          created_at: string | null
+          id: string
+          is_active: boolean | null
+          last_modified: string | null
+          priority: number | null
+          url: string
+        }
+        Insert: {
+          change_frequency?: string | null
+          created_at?: string | null
+          id?: string
+          is_active?: boolean | null
+          last_modified?: string | null
+          priority?: number | null
+          url: string
+        }
+        Update: {
+          change_frequency?: string | null
+          created_at?: string | null
+          id?: string
+          is_active?: boolean | null
+          last_modified?: string | null
+          priority?: number | null
+          url?: string
         }
         Relationships: []
       }
@@ -1657,6 +2080,66 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      voice_interactions: {
+        Row: {
+          audio_url: string | null
+          confidence_score: number | null
+          created_at: string | null
+          duration_seconds: number | null
+          emotions_detected: Json | null
+          id: string
+          input_text: string | null
+          interaction_type: string
+          language_code: string | null
+          processing_provider: string | null
+          quality_metrics: Json | null
+          sentiment_score: number | null
+          session_id: string
+          transcription_text: string | null
+          updated_at: string | null
+          user_id: string | null
+          voice_model: string | null
+        }
+        Insert: {
+          audio_url?: string | null
+          confidence_score?: number | null
+          created_at?: string | null
+          duration_seconds?: number | null
+          emotions_detected?: Json | null
+          id?: string
+          input_text?: string | null
+          interaction_type: string
+          language_code?: string | null
+          processing_provider?: string | null
+          quality_metrics?: Json | null
+          sentiment_score?: number | null
+          session_id: string
+          transcription_text?: string | null
+          updated_at?: string | null
+          user_id?: string | null
+          voice_model?: string | null
+        }
+        Update: {
+          audio_url?: string | null
+          confidence_score?: number | null
+          created_at?: string | null
+          duration_seconds?: number | null
+          emotions_detected?: Json | null
+          id?: string
+          input_text?: string | null
+          interaction_type?: string
+          language_code?: string | null
+          processing_provider?: string | null
+          quality_metrics?: Json | null
+          sentiment_score?: number | null
+          session_id?: string
+          transcription_text?: string | null
+          updated_at?: string | null
+          user_id?: string | null
+          voice_model?: string | null
+        }
+        Relationships: []
       }
       zapier_webhooks: {
         Row: {
