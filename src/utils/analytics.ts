@@ -3,13 +3,6 @@ import { logger } from './logger';
 import { supabase } from '@/integrations/supabase/client';
 import type { AnalyticsEvent, DataLayerEvent } from '@/types/analytics';
 
-// Utility: safe window typing for dataLayer
-declare global {
-  interface Window {
-    dataLayer?: any[];
-  }
-}
-
 // Session management
 function getOrCreateSessionId(): string {
   try {
