@@ -1,10 +1,11 @@
+
 import React, { memo } from 'react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import JobFiltersComponent from '@/components/jobs/JobFilters';
-import MobileJobFilters from '@/components/jobs/MobileJobFilters';
+import { MobileJobFilters } from '@/components/jobs/MobileJobFilters';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { MapPin, Briefcase, Clock, Bookmark, BookmarkCheck } from 'lucide-react';
 
