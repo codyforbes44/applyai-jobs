@@ -1,3 +1,4 @@
+
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import { performance } from 'perf_hooks';
@@ -33,7 +34,7 @@ const mockFilters = {
   salaryMin: 0,
   salaryMax: 200000,
   sortBy: 'created_at',
-  sortOrder: 'desc',
+  sortOrder: 'desc' as const,
 };
 
 // Performance measurement utility

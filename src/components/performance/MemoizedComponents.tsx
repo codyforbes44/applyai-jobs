@@ -136,7 +136,6 @@ export const MemoizedJobCardSkeleton = memo(() => {
 
 MemoizedJobCardSkeleton.displayName = 'MemoizedJobCardSkeleton';
 
-// Add missing components that tests expect
 interface MemoizedHeroSectionProps {
   title: string;
   subtitle: string;

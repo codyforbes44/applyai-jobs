@@ -9,15 +9,11 @@ import Layout from "@/components/Layout";
 import { useJobs } from "@/hooks/useJobs";
 import { usePagination } from "@/hooks/usePagination";
 import { useIsMobile } from "@/hooks/use-mobile";
-import { JobFilters } from "@/components/jobs/JobFilters";
-import { MobileJobFilters } from "@/components/jobs/MobileJobFilters";
 import { JobList, JobListSkeleton } from "@/components/jobs/JobList";
 import { MobileJobList, MobileJobListSkeleton } from "@/components/jobs/MobileJobList";
 import { SEO } from "@/components/SEO";
 import { VoiceSearchWidget } from "@/components/VoiceSearchWidget";
-import { AIService } from "@/utils/aiService";
 import { useAuth } from "@/hooks/useAuth";
-import { supabase } from "@/integrations/supabase/client";
 import { track } from "@/utils/analytics";
 import { 
   MemoizedFilters, 
@@ -48,7 +44,7 @@ interface JobFiltersState {
   salaryMin: number;
   salaryMax: number;
   sortBy: string;
-  sortOrder: string;
+  sortOrder: 'asc' | 'desc';
 }
 
 const OptimizedJobs = memo(() => {
@@ -173,7 +169,7 @@ const OptimizedJobs = memo(() => {
   }, []);
 
   const handleClearFilters = useCallback(() => {
-    const clearedFilters = {
+    const clearedFilters: JobFiltersState = {
       search: '',
       location: '',
       jobType: 'all',
@@ -181,8 +177,8 @@ const OptimizedJobs = memo(() => {
       salaryMax: 200000,
       sortBy: 'created_at',
       sortOrder: 'desc'
-    } as const;
-    setFilters({ ...clearedFilters });
+    };
+    setFilters(clearedFilters);
     track('jobs_filters_cleared');
   }, []);
 
