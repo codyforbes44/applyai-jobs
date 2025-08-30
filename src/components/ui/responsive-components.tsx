@@ -29,7 +29,8 @@ interface ResponsiveButtonProps {
   children: ReactNode;
   className?: string;
   variant?: "default" | "destructive" | "outline" | "secondary" | "ghost" | "link";
-  size?: "default" | "sm" | "lg" | "icon";
+  size?: { xs?: "default" | "sm" | "lg" | "icon"; sm?: "default" | "sm" | "lg" | "icon"; md?: "default" | "sm" | "lg" | "icon"; lg?: "default" | "sm" | "lg" | "icon" } | "default" | "sm" | "lg" | "icon";
+  fullWidth?: { xs?: boolean; sm?: boolean; md?: boolean; lg?: boolean } | boolean;
   onClick?: () => void;
   disabled?: boolean;
   type?: "button" | "submit" | "reset";
@@ -39,16 +40,36 @@ export function ResponsiveButton({
   children, 
   className,
   size = "default",
+  fullWidth = false,
   ...props 
 }: ResponsiveButtonProps) {
   const isMobile = useIsMobile();
   
+  // Handle responsive size
+  const getResponsiveSize = () => {
+    if (typeof size === 'object') {
+      if (isMobile) return size.xs || size.sm || 'default';
+      return size.lg || size.md || 'default';
+    }
+    return size;
+  };
+
+  // Handle responsive fullWidth
+  const getResponsiveFullWidth = () => {
+    if (typeof fullWidth === 'object') {
+      if (isMobile) return fullWidth.xs || fullWidth.sm || false;
+      return fullWidth.lg || fullWidth.md || false;
+    }
+    return fullWidth;
+  };
+
   return (
     <Button
-      size={size}
+      size={getResponsiveSize()}
       className={cn(
         'transition-all duration-200',
         isMobile && 'min-h-[44px] text-base font-medium',
+        getResponsiveFullWidth() && 'w-full',
         className
       )}
       {...props}
