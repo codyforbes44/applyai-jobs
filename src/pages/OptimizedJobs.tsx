@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect, useCallback, useMemo, memo } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -18,9 +19,6 @@ import { AIService } from "@/utils/aiService";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import { track } from "@/utils/analytics";
-import { useAdvancedCaching } from "@/hooks/useAdvancedCaching";
-import { usePerformanceTracking } from "@/hooks/usePerformanceMonitoring";
-import { useEnhancedApplicationState } from "@/context/EnhancedApplicationContext";
 import { 
   MemoizedFilters, 
   MemoizedJobStats, 
@@ -53,159 +51,12 @@ interface JobFiltersState {
   sortOrder: string;
 }
 
-// Memoized AI Enhancement Hook
-const useAIJobEnhancement = () => {
-  const { user } = useAuth();
-  const { cacheData } = useAdvancedCaching('ai-jobs');
-  
-  return useCallback(async (jobs: Job[], enabled: boolean) => {
-    if (!user || !enabled) return jobs;
-
-    const cacheKey = `ai-enhanced-jobs-${user.id}`;
-    
-    return cacheData(
-      cacheKey,
-      async () => {
-        try {
-          const { data: profile } = await supabase
-            .from('profiles')
-            .select('*')
-            .eq('user_id', user.id)
-            .single();
-
-          if (!profile) return jobs;
-
-          const enhancedJobs = await Promise.all(
-            jobs.map(async (job) => {
-              try {
-                const matchResult = await AIService.performJobMatch(profile, {
-                  title: job.title,
-                  requirements: job.requirements,
-                  description: job.description
-                });
-                
-                return {
-                  ...job,
-                  ai_match_score: Math.round(matchResult.overallMatch * 100),
-                  aiInsights: matchResult.keyInsights
-                };
-              } catch (error) {
-                console.error('AI matching failed for job:', job.id, error);
-                return job;
-              }
-            })
-          );
-
-          return enhancedJobs;
-        } catch (error) {
-          console.error('AI enhancement failed:', error);
-          return jobs;
-        }
-      },
-      'stale-while-revalidate',
-      { ttl: 10 * 60 * 1000, tags: ['ai-jobs', `user-${user.id}`] }
-    );
-  }, [user, cacheData]);
-};
-
-// Memoized Job Processing Hook
-const useJobProcessing = (jobs: Job[], filters: JobFiltersState, aiMatchingEnabled: boolean) => {
-  const enhanceJobs = useAIJobEnhancement();
-  const { measureAsync } = usePerformanceTracking();
-
-  return useMemo(() => {
-    return measureAsync(
-      async () => {
-        let processed = await enhanceJobs(jobs, aiMatchingEnabled);
-
-        // Apply search filter
-        if (filters.search) {
-          const searchLower = filters.search.toLowerCase();
-          processed = processed.filter(job => 
-            job.title.toLowerCase().includes(searchLower) || 
-            job.company.toLowerCase().includes(searchLower) || 
-            job.description.toLowerCase().includes(searchLower) || 
-            job.requirements.some(req => req.toLowerCase().includes(searchLower))
-          );
-        }
-
-        // Apply location filter
-        if (filters.location) {
-          const locationLower = filters.location.toLowerCase();
-          processed = processed.filter(job => 
-            job.location.toLowerCase().includes(locationLower)
-          );
-        }
-
-        // Apply job type filter
-        if (filters.jobType !== 'all') {
-          processed = processed.filter(job => job.job_type === filters.jobType);
-        }
-
-        // Apply salary filter
-        if (filters.salaryMin > 0 || filters.salaryMax < 200000) {
-          processed = processed.filter(job => {
-            if (!job.salary_range) return true;
-            const salaryNumbers = job.salary_range.match(/\d+/g);
-            if (!salaryNumbers) return true;
-            const minSalary = parseInt(salaryNumbers[0]) * (job.salary_range.includes('k') ? 1000 : 1);
-            const maxSalary = salaryNumbers.length > 1 ? parseInt(salaryNumbers[1]) * (job.salary_range.includes('k') ? 1000 : 1) : minSalary;
-            return maxSalary >= filters.salaryMin && minSalary <= filters.salaryMax;
-          });
-        }
-
-        // Apply sorting
-        processed.sort((a, b) => {
-          let aValue: any, bValue: any;
-          
-          // Prioritize AI match score if available
-          if (aiMatchingEnabled && a.ai_match_score && b.ai_match_score) {
-            return b.ai_match_score - a.ai_match_score;
-          }
-          
-          switch (filters.sortBy) {
-            case 'title':
-              aValue = a.title.toLowerCase();
-              bValue = b.title.toLowerCase();
-              break;
-            case 'company':
-              aValue = a.company.toLowerCase();
-              bValue = b.company.toLowerCase();
-              break;
-            case 'application_count':
-              aValue = a.application_count || 0;
-              bValue = b.application_count || 0;
-              break;
-            case 'created_at':
-            default:
-              aValue = new Date(a.created_at).getTime();
-              bValue = new Date(b.created_at).getTime();
-              break;
-          }
-          
-          if (filters.sortOrder === 'asc') {
-            return aValue > bValue ? 1 : -1;
-          } else {
-            return aValue < bValue ? 1 : -1;
-          }
-        });
-
-        return processed;
-      },
-      'process_jobs',
-      { jobCount: jobs.length.toString(), aiEnabled: aiMatchingEnabled.toString() }
-    );
-  }, [jobs, filters, aiMatchingEnabled, enhanceJobs, measureAsync]);
-};
-
 const OptimizedJobs = memo(() => {
   const { jobs, loading } = useJobs();
   const { user } = useAuth();
   const isMobile = useIsMobile();
   const navigate = useNavigate();
   const location = useLocation();
-  const { recordCustomMetric } = usePerformanceTracking();
-  const { actions } = useEnhancedApplicationState();
 
   // State management
   const [filteredJobs, setFilteredJobs] = useState<Job[]>([]);
@@ -230,29 +81,96 @@ const OptimizedJobs = memo(() => {
     resetPage 
   } = usePagination(filteredJobs, itemsPerPage);
 
-  // Process jobs with performance tracking
-  const processedJobs = useJobProcessing(jobs, filters, aiMatchingEnabled);
+  // Process jobs with filters
+  const processedJobs = useMemo(() => {
+    let processed = [...jobs];
+
+    // Apply search filter
+    if (filters.search) {
+      const searchLower = filters.search.toLowerCase();
+      processed = processed.filter(job => 
+        job.title.toLowerCase().includes(searchLower) || 
+        job.company.toLowerCase().includes(searchLower) || 
+        job.description.toLowerCase().includes(searchLower) || 
+        job.requirements.some(req => req.toLowerCase().includes(searchLower))
+      );
+    }
+
+    // Apply location filter
+    if (filters.location) {
+      const locationLower = filters.location.toLowerCase();
+      processed = processed.filter(job => 
+        job.location.toLowerCase().includes(locationLower)
+      );
+    }
+
+    // Apply job type filter
+    if (filters.jobType !== 'all') {
+      processed = processed.filter(job => job.job_type === filters.jobType);
+    }
+
+    // Apply salary filter
+    if (filters.salaryMin > 0 || filters.salaryMax < 200000) {
+      processed = processed.filter(job => {
+        if (!job.salary_range) return true;
+        const salaryNumbers = job.salary_range.match(/\d+/g);
+        if (!salaryNumbers) return true;
+        const minSalary = parseInt(salaryNumbers[0]) * (job.salary_range.includes('k') ? 1000 : 1);
+        const maxSalary = salaryNumbers.length > 1 ? parseInt(salaryNumbers[1]) * (job.salary_range.includes('k') ? 1000 : 1) : minSalary;
+        return maxSalary >= filters.salaryMin && minSalary <= filters.salaryMax;
+      });
+    }
+
+    // Apply sorting
+    processed.sort((a, b) => {
+      let aValue: any, bValue: any;
+      
+      switch (filters.sortBy) {
+        case 'title':
+          aValue = a.title.toLowerCase();
+          bValue = b.title.toLowerCase();
+          break;
+        case 'company':
+          aValue = a.company.toLowerCase();
+          bValue = b.company.toLowerCase();
+          break;
+        case 'application_count':
+          aValue = a.application_count || 0;
+          bValue = b.application_count || 0;
+          break;
+        case 'created_at':
+        default:
+          aValue = new Date(a.created_at).getTime();
+          bValue = new Date(b.created_at).getTime();
+          break;
+      }
+      
+      if (filters.sortOrder === 'asc') {
+        return aValue > bValue ? 1 : -1;
+      } else {
+        return aValue < bValue ? 1 : -1;
+      }
+    });
+
+    return processed;
+  }, [jobs, filters]);
 
   // Update filtered jobs when processing completes
   useEffect(() => {
-    processedJobs.then(processed => {
-      setFilteredJobs(processed);
-      resetPage();
-    });
+    setFilteredJobs(processedJobs);
+    resetPage();
   }, [processedJobs, resetPage]);
 
-  // Handlers with performance tracking
+  // Handlers
   const handleApply = useCallback((jobId: string) => {
-    recordCustomMetric('job_apply_click', 1, { jobId, source: 'jobs_page' });
     track('apply_start', { jobId });
     navigate(`/interview/${jobId}`);
-  }, [navigate, recordCustomMetric]);
+  }, [navigate]);
 
   const handleFiltersChange = useCallback((newFilters: JobFiltersState) => {
     setFilters(newFilters);
-    recordCustomMetric('jobs_filter_change', 1, { filterType: 'multiple' });
     track('jobs_filter_change', { filters: newFilters });
-  }, [recordCustomMetric]);
+  }, []);
 
   const handleClearFilters = useCallback(() => {
     const clearedFilters = {
@@ -265,16 +183,13 @@ const OptimizedJobs = memo(() => {
       sortOrder: 'desc'
     } as const;
     setFilters({ ...clearedFilters });
-    recordCustomMetric('jobs_filters_cleared', 1);
     track('jobs_filters_cleared');
-  }, [recordCustomMetric]);
+  }, []);
 
   const handleToggleAI = useCallback(() => {
     const newValue = !aiMatchingEnabled;
     setAiMatchingEnabled(newValue);
-    recordCustomMetric('ai_matching_toggled', 1, { enabled: newValue.toString() });
-    actions.setUI({ aiMatchingEnabled: newValue });
-  }, [aiMatchingEnabled, recordCustomMetric, actions]);
+  }, [aiMatchingEnabled]);
 
   const formatTimeAgo = useCallback((dateString: string) => {
     const date = new Date(dateString);
