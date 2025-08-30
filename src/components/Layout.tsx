@@ -1,3 +1,4 @@
+
 import { ReactNode, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { Button } from "@/components/ui/button";
@@ -5,6 +6,7 @@ import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { BrainCircuit, Menu } from "lucide-react";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { useAuth } from "@/hooks/useAuth";
+import { ModeToggle } from "@/components/ui/mode-toggle";
 import SecuredNavigation from "@/components/navigation/SecuredNavigation";
 import PublicNavigation from "@/components/navigation/PublicNavigation";
 import NavigationLink from "@/components/navigation/NavigationLink";
@@ -52,15 +54,21 @@ const Layout = ({ children }: LayoutProps) => {
                   />
                 ))}
               </nav>
-              {!isAuthenticated && (
-                <Button asChild variant="default" size="sm" className="ml-2">
-                  <Link to="/auth">Sign In</Link>
-                </Button>
-              )}
+              <div className="flex items-center space-x-2">
+                <ModeToggle />
+                {!isAuthenticated && (
+                  <Button asChild variant="default" size="sm">
+                    <Link to="/auth">Sign In</Link>
+                  </Button>
+                )}
+              </div>
             </div>
 
             {/* Mobile Navigation */}
             <div className="flex items-center space-x-2">
+              <div className="md:hidden">
+                <ModeToggle />
+              </div>
               <Sheet open={isOpen} onOpenChange={setIsOpen}>
                 <SheetTrigger asChild>
                   <Button variant="ghost" size="sm" aria-label="Open navigation menu">
