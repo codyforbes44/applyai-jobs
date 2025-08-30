@@ -27,3 +27,6 @@ export const trackEvent = (eventName: string, parameters?: Record<string, any>) 
     window.gtag('event', eventName, parameters);
   }
 };
+
+// Alias for trackEvent to maintain compatibility
+export const track = trackEvent;
