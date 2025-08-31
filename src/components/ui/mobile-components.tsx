@@ -184,7 +184,7 @@ export function OrientationAwareLayout({
         </div>
       )}
       
-      {/* Landscape specific layout */}}
+      {/* Landscape specific layout */}
       {landscapeLayout && (
         <div className="hidden landscape:block">
           {landscapeLayout}
