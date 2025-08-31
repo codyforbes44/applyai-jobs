@@ -1,3 +1,4 @@
+
 import { ResponsiveContainer, ResponsiveGrid, ResponsiveStack, ResponsiveText } from "@/components/ui/responsive";
 import { ResponsiveCard, ResponsiveButton } from "@/components/ui/responsive-components";
 import { TouchFriendly } from "@/components/ui/mobile-components";
@@ -22,19 +23,19 @@ export default function ResponsiveFeaturesSection({ onStartChat }: ResponsiveFea
       <ResponsiveContainer maxWidth="xl" padding="lg">
         <ResponsiveGrid 
           cols={{ 
-            xs: 1, 
-            lg: 2 
+            mobile: 1, 
+            desktop: 2 
           }} 
           gap="xl"
           className="items-center"
         >
           <ResponsiveStack
-            direction={{ xs: 'col' }}
+            direction={{ mobile: 'col' }}
             gap="lg"
           >
             <ResponsiveText
               as="h3"
-              size={{ xs: '2xl', sm: '3xl' }}
+              size={{ mobile: '2xl', tabletPortrait: '3xl' }}
               weight="bold"
               className="text-foreground"
             >
@@ -42,7 +43,7 @@ export default function ResponsiveFeaturesSection({ onStartChat }: ResponsiveFea
             </ResponsiveText>
             
             <ResponsiveText
-              size={{ xs: 'base', sm: 'lg' }}
+              size={{ mobile: 'base', tabletPortrait: 'lg' }}
               className="text-muted-foreground"
             >
               As an AI Apply community partner, you'll gain access to exclusive features 
@@ -53,13 +54,13 @@ export default function ResponsiveFeaturesSection({ onStartChat }: ResponsiveFea
               {features.map((feature, index) => (
                 <ResponsiveStack
                   key={index}
-                  direction={{ xs: 'row' }}
+                  direction={{ mobile: 'row' }}
                   gap="sm"
                   align="start"
                 >
                   <CheckCircle className="h-4 w-4 sm:h-5 sm:w-5 text-primary flex-shrink-0 mt-0.5" />
                   <ResponsiveText
-                    size={{ xs: 'sm', sm: 'base' }}
+                    size={{ mobile: 'sm', tabletPortrait: 'base' }}
                     className="text-foreground"
                   >
                     {feature}
@@ -75,23 +76,23 @@ export default function ResponsiveFeaturesSection({ onStartChat }: ResponsiveFea
               className="bg-gradient-to-br from-primary/5 to-accent/10 border-primary/20"
             >
               <ResponsiveStack
-                direction={{ xs: 'col' }}
+                direction={{ mobile: 'col' }}
                 gap="lg"
                 align="center"
               >
                 <div className="text-center space-y-4">
                   <ResponsiveText
                     as="h4"
-                    size={{ xs: 'xl', sm: '2xl' }}
+                    size={{ mobile: 'xl', tabletPortrait: '2xl' }}
                     weight="bold"
-                    align={{ xs: 'center' }}
+                    align={{ mobile: 'center' }}
                     className="text-foreground"
                   >
                     Ready to Get Started?
                   </ResponsiveText>
                   <ResponsiveText
-                    size={{ xs: 'base', sm: 'lg' }}
-                    align={{ xs: 'center' }}
+                    size={{ mobile: 'base', tabletPortrait: 'lg' }}
+                    align={{ mobile: 'center' }}
                     className="text-muted-foreground"
                   >
                     Let's discuss how AI Apply can transform your hiring process
@@ -100,8 +101,8 @@ export default function ResponsiveFeaturesSection({ onStartChat }: ResponsiveFea
                 
                 <TouchFriendly className="w-full">
                   <ResponsiveButton
-                    size={{ xs: "lg" }}
-                    fullWidth={{ xs: true }}
+                    size={{ mobile: "lg" }}
+                    fullWidth={{ mobile: true }}
                     onClick={onStartChat}
                     className="bg-gradient-to-r from-primary to-primary-hover hover:from-primary-hover hover:to-primary"
                   >

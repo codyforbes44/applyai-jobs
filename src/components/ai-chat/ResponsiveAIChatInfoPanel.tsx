@@ -1,3 +1,4 @@
+
 import { ResponsiveContainer, ResponsiveGrid, ResponsiveStack, ResponsiveText } from "@/components/ui/responsive";
 import { ResponsiveCard } from "@/components/ui/responsive-components";
 import { TouchFriendly } from "@/components/ui/mobile-components";
@@ -35,19 +36,19 @@ export default function ResponsiveAIChatInfoPanel({ demoJobData }: ResponsiveAIC
 
   return (
     <ResponsiveStack
-      direction={{ xs: 'col' }}
+      direction={{ mobile: 'col' }}
       gap="lg"
       className="h-fit"
     >
       {/* How It Works */}
       <ResponsiveCard>
         <ResponsiveStack
-          direction={{ xs: 'col' }}
+          direction={{ mobile: 'col' }}
           gap="md"
         >
           <ResponsiveText
             as="h3"
-            size={{ xs: 'lg', sm: 'xl' }}
+            size={{ mobile: 'lg', tabletPortrait: 'xl' }}
             weight="semibold"
             className="text-foreground"
           >
@@ -58,13 +59,13 @@ export default function ResponsiveAIChatInfoPanel({ demoJobData }: ResponsiveAIC
             {steps.map((step) => (
               <TouchFriendly key={step.number}>
                 <ResponsiveStack
-                  direction={{ xs: 'row' }}
+                  direction={{ mobile: 'row' }}
                   gap="sm"
                   align="start"
                 >
                   <div className="w-6 h-6 sm:w-8 sm:h-8 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0 mt-0.5">
                     <ResponsiveText
-                      size={{ xs: 'xs', sm: 'sm' }}
+                      size={{ mobile: 'xs', tabletPortrait: 'sm' }}
                       weight="medium"
                       className="text-primary"
                     >
@@ -72,18 +73,18 @@ export default function ResponsiveAIChatInfoPanel({ demoJobData }: ResponsiveAIC
                     </ResponsiveText>
                   </div>
                   <ResponsiveStack
-                    direction={{ xs: 'col' }}
+                    direction={{ mobile: 'col' }}
                     gap="sm"
                   >
                     <ResponsiveText
-                      size={{ xs: 'sm', sm: 'base' }}
+                      size={{ mobile: 'sm', tabletPortrait: 'base' }}
                       weight="medium"
                       className="text-foreground"
                     >
                       {step.title}
                     </ResponsiveText>
                     <ResponsiveText
-                      size={{ xs: 'xs', sm: 'sm' }}
+                      size={{ mobile: 'xs', tabletPortrait: 'sm' }}
                       className="text-muted-foreground"
                     >
                       {step.description}
@@ -99,12 +100,12 @@ export default function ResponsiveAIChatInfoPanel({ demoJobData }: ResponsiveAIC
       {/* Features */}
       <ResponsiveCard>
         <ResponsiveStack
-          direction={{ xs: 'col' }}
+          direction={{ mobile: 'col' }}
           gap="md"
         >
           <ResponsiveText
             as="h3"
-            size={{ xs: 'lg', sm: 'xl' }}
+            size={{ mobile: 'lg', tabletPortrait: 'xl' }}
             weight="semibold"
             className="text-foreground"
           >
@@ -115,13 +116,13 @@ export default function ResponsiveAIChatInfoPanel({ demoJobData }: ResponsiveAIC
             {features.map((feature, index) => (
               <ResponsiveStack
                 key={index}
-                direction={{ xs: 'row' }}
+                direction={{ mobile: 'row' }}
                 gap="sm"
                 align="center"
               >
                 <div className="w-2 h-2 rounded-full bg-primary flex-shrink-0"></div>
                 <ResponsiveText
-                  size={{ xs: 'sm', sm: 'base' }}
+                  size={{ mobile: 'sm', tabletPortrait: 'base' }}
                   className="text-foreground"
                 >
                   {feature}
@@ -136,12 +137,12 @@ export default function ResponsiveAIChatInfoPanel({ demoJobData }: ResponsiveAIC
       {demoJobData && (
         <ResponsiveCard>
           <ResponsiveStack
-            direction={{ xs: 'col' }}
+            direction={{ mobile: 'col' }}
             gap="md"
           >
             <ResponsiveText
               as="h3"
-              size={{ xs: 'lg', sm: 'xl' }}
+              size={{ mobile: 'lg', tabletPortrait: 'xl' }}
               weight="semibold"
               className="text-foreground"
             >
@@ -149,18 +150,18 @@ export default function ResponsiveAIChatInfoPanel({ demoJobData }: ResponsiveAIC
             </ResponsiveText>
             
             <ResponsiveStack
-              direction={{ xs: 'col' }}
+              direction={{ mobile: 'col' }}
               gap="sm"
             >
               <ResponsiveText
-                size={{ xs: 'sm', sm: 'base' }}
+                size={{ mobile: 'sm', tabletPortrait: 'base' }}
                 weight="medium"
                 className="text-foreground"
               >
                 {demoJobData.title}
               </ResponsiveText>
               <ResponsiveText
-                size={{ xs: 'xs', sm: 'sm' }}
+                size={{ mobile: 'xs', tabletPortrait: 'sm' }}
                 className="text-muted-foreground"
               >
                 {demoJobData.company}

@@ -1,3 +1,4 @@
+
 import { ResponsiveContainer, ResponsiveStack, ResponsiveText } from "@/components/ui/responsive";
 import { ResponsiveButton } from "@/components/ui/responsive-components";
 import { TouchFriendly } from "@/components/ui/mobile-components";
@@ -19,7 +20,7 @@ export default function ResponsiveHeroSection({ onStartChat }: ResponsiveHeroSec
           </div>
           
           <ResponsiveStack
-            direction={{ xs: 'col' }}
+            direction={{ mobile: 'col' }}
             gap="lg"
             align="center"
             className="max-w-4xl mx-auto"
@@ -27,13 +28,13 @@ export default function ResponsiveHeroSection({ onStartChat }: ResponsiveHeroSec
             <ResponsiveText
               as="h1"
               size={{ 
-                xs: '3xl', 
-                sm: '4xl', 
-                md: '5xl', 
-                lg: '6xl' 
+                mobile: '3xl', 
+                tabletPortrait: '4xl', 
+                tabletLandscape: '5xl', 
+                desktop: '6xl' 
               }}
               weight="bold"
-              align={{ xs: 'center' }}
+              align={{ mobile: 'center' }}
               className="text-foreground leading-tight"
             >
               Partner with{" "}
@@ -44,11 +45,11 @@ export default function ResponsiveHeroSection({ onStartChat }: ResponsiveHeroSec
             
             <ResponsiveText
               size={{ 
-                xs: 'lg', 
-                sm: 'xl',
-                lg: '2xl'
+                mobile: 'lg', 
+                tabletPortrait: 'xl',
+                desktop: '2xl'
               }}
-              align={{ xs: 'center' }}
+              align={{ mobile: 'center' }}
               className="text-muted-foreground max-w-3xl leading-relaxed"
             >
               Join our community of innovative employers and revolutionize your hiring process with 
@@ -57,8 +58,8 @@ export default function ResponsiveHeroSection({ onStartChat }: ResponsiveHeroSec
             
             <TouchFriendly>
               <ResponsiveButton
-                size={{ xs: "lg", md: "lg" }}
-                fullWidth={{ xs: true, sm: false }}
+                size={{ mobile: "lg", tabletLandscape: "lg" }}
+                fullWidth={{ mobile: true, tabletPortrait: false }}
                 onClick={onStartChat}
                 className="bg-gradient-to-r from-primary to-primary-hover hover:from-primary-hover hover:to-primary transform hover:scale-105 transition-all duration-300 shadow-lg"
               >

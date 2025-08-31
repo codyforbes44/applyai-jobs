@@ -1,3 +1,4 @@
+
 import { ResponsiveContainer, ResponsiveGrid, ResponsiveStack, ResponsiveText } from "@/components/ui/responsive";
 import { ResponsiveCard } from "@/components/ui/responsive-components";
 import { TouchFriendly } from "@/components/ui/mobile-components";
@@ -30,9 +31,9 @@ export default function ResponsiveProofSection() {
       <ResponsiveContainer maxWidth="xl" padding="lg">
         <ResponsiveGrid 
           cols={{ 
-            xs: 1, 
-            sm: 2,
-            md: 3 
+            mobile: 1, 
+            tabletPortrait: 2,
+            tabletLandscape: 3 
           }}
           gap="md"
         >
@@ -46,12 +47,12 @@ export default function ResponsiveProofSection() {
                   className="text-center h-full"
                 >
                   <ResponsiveStack
-                    direction={{ xs: 'col' }}
+                    direction={{ mobile: 'col' }}
                     gap="sm"
                     align="center"
                   >
                     <ResponsiveStack
-                      direction={{ xs: 'row' }}
+                      direction={{ mobile: 'row' }}
                       gap="sm"
                       align="center"
                       className="text-center justify-center"
@@ -59,7 +60,7 @@ export default function ResponsiveProofSection() {
                       <Icon className="h-4 w-4 sm:h-5 sm:w-5 text-primary" />
                       <ResponsiveText
                         as="h3"
-                        size={{ xs: 'sm', sm: 'base' }}
+                        size={{ mobile: 'sm', tabletPortrait: 'base' }}
                         weight="semibold"
                         className="text-foreground"
                       >
@@ -68,7 +69,7 @@ export default function ResponsiveProofSection() {
                     </ResponsiveStack>
                     
                     <ResponsiveText
-                      size={{ xs: '2xl', sm: '3xl' }}
+                      size={{ mobile: '2xl', tabletPortrait: '3xl' }}
                       weight="bold"
                       className="text-primary"
                     >
@@ -76,8 +77,8 @@ export default function ResponsiveProofSection() {
                     </ResponsiveText>
                     
                     <ResponsiveText
-                      size={{ xs: 'xs', sm: 'sm' }}
-                      align={{ xs: 'center' }}
+                      size={{ mobile: 'xs', tabletPortrait: 'sm' }}
+                      align={{ mobile: 'center' }}
                       className="text-muted-foreground"
                     >
                       {metric.description}

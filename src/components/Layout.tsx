@@ -49,7 +49,6 @@ const Layout = ({ children }: LayoutProps) => {
                     key={item.name} 
                     item={item} 
                     variant="default"
-                    className="px-3 py-2 text-sm lg:text-base"
                   />
                 ))}
               </nav>

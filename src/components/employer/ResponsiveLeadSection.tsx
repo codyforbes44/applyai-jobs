@@ -1,3 +1,4 @@
+
 import { ResponsiveContainer, ResponsiveGrid, ResponsiveStack, ResponsiveText } from "@/components/ui/responsive";
 import { ResponsiveCard } from "@/components/ui/responsive-components";
 import { EmployerLeadForm } from "./EmployerLeadForm";
@@ -15,19 +16,19 @@ export default function ResponsiveLeadSection() {
       <ResponsiveContainer maxWidth="lg" padding="lg">
         <ResponsiveGrid 
           cols={{ 
-            xs: 1, 
-            lg: 2 
+            mobile: 1, 
+            desktop: 2 
           }} 
           gap="xl"
           className="items-start"
         >
           <ResponsiveStack
-            direction={{ xs: 'col' }}
+            direction={{ mobile: 'col' }}
             gap="lg"
           >
             <ResponsiveText
               as="h2"
-              size={{ xs: '2xl', sm: '3xl' }}
+              size={{ mobile: '2xl', tabletPortrait: '3xl' }}
               weight="bold"
               className="text-foreground"
             >
@@ -35,7 +36,7 @@ export default function ResponsiveLeadSection() {
             </ResponsiveText>
             
             <ResponsiveText
-              size={{ xs: 'base', sm: 'lg' }}
+              size={{ mobile: 'base', tabletPortrait: 'lg' }}
               className="text-muted-foreground"
             >
               Share your hiring goals and we'll tailor a short demo. No commitment.
@@ -45,13 +46,13 @@ export default function ResponsiveLeadSection() {
               {benefits.map((benefit, index) => (
                 <ResponsiveStack
                   key={index}
-                  direction={{ xs: 'row' }}
+                  direction={{ mobile: 'row' }}
                   gap="sm"
                   align="center"
                 >
                   <CheckCircle className="h-3 w-3 sm:h-4 sm:w-4 text-success flex-shrink-0" />
                   <ResponsiveText
-                    size={{ xs: 'sm', sm: 'base' }}
+                    size={{ mobile: 'sm', tabletPortrait: 'base' }}
                     className="text-foreground"
                   >
                     {benefit}

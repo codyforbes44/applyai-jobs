@@ -1,3 +1,4 @@
+
 import { ResponsiveContainer, ResponsiveGrid, ResponsiveStack, ResponsiveText } from "@/components/ui/responsive";
 import { ResponsiveCard, ResponsiveButton } from "@/components/ui/responsive-components";
 import { ResponsiveNavigation, TouchFriendly } from "@/components/ui/mobile-components";
@@ -14,6 +15,7 @@ import {
   Cog, 
   Shield 
 } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 interface ResponsiveAdminHeaderProps {
   activeTab?: string;
@@ -37,18 +39,18 @@ export default function ResponsiveAdminHeader({ activeTab, onTabChange }: Respon
   const DesktopNavigation = () => (
     <ResponsiveContainer maxWidth="xl" padding="lg">
       <ResponsiveStack
-        direction={{ xs: 'col' }}
+        direction={{ mobile: 'col' }}
         gap="lg"
       >
         {/* Header */}
         <ResponsiveStack
-          direction={{ xs: 'col', sm: 'row' }}
+          direction={{ mobile: 'col', tabletPortrait: 'row' }}
           gap="md"
           align="center"
           justify="between"
         >
           <ResponsiveStack
-            direction={{ xs: 'col' }}
+            direction={{ mobile: 'col' }}
             gap="sm"
           >
             <Badge variant="outline" className="self-start px-3 py-1">
@@ -57,14 +59,14 @@ export default function ResponsiveAdminHeader({ activeTab, onTabChange }: Respon
             </Badge>
             <ResponsiveText
               as="h1"
-              size={{ xs: '3xl', sm: '4xl' }}
+              size={{ mobile: '3xl', tabletPortrait: '4xl' }}
               weight="bold"
               className="text-foreground"
             >
               Apply AI Admin
             </ResponsiveText>
             <ResponsiveText
-              size={{ xs: 'lg', sm: 'xl' }}
+              size={{ mobile: 'lg', tabletPortrait: 'xl' }}
               className="text-muted-foreground max-w-2xl"
             >
               Manage your AI-powered recruitment platform with advanced analytics, settings, and integrations
@@ -81,8 +83,8 @@ export default function ResponsiveAdminHeader({ activeTab, onTabChange }: Respon
                 <TouchFriendly key={tab.id}>
                   <ResponsiveButton
                     variant={activeTab === tab.id ? "default" : "ghost"}
-                    size={{ xs: "sm" }}
-                    fullWidth={{ xs: false }}
+                    size={{ mobile: "sm" }}
+                    fullWidth={{ mobile: false }}
                     onClick={() => onTabChange?.(tab.id)}
                     className={cn(
                       "flex items-center gap-2 transition-all duration-200",
@@ -101,7 +103,7 @@ export default function ResponsiveAdminHeader({ activeTab, onTabChange }: Respon
         {/* Mobile/Tablet Tabs */}
         <div className="block lg:hidden">
           <ResponsiveGrid
-            cols={{ xs: 2, sm: 3, md: 5 }}
+            cols={{ mobile: 2, tabletPortrait: 3, tabletLandscape: 5 }}
             gap="sm"
           >
             {tabs.map((tab) => {
@@ -110,8 +112,8 @@ export default function ResponsiveAdminHeader({ activeTab, onTabChange }: Respon
                 <TouchFriendly key={tab.id}>
                   <ResponsiveButton
                     variant={activeTab === tab.id ? "default" : "outline"}
-                    size={{ xs: "sm" }}
-                    fullWidth={{ xs: true }}
+                    size={{ mobile: "sm" }}
+                    fullWidth={{ mobile: true }}
                     onClick={() => onTabChange?.(tab.id)}
                     className="flex flex-col items-center gap-1 h-auto py-3"
                   >
@@ -161,8 +163,4 @@ export default function ResponsiveAdminHeader({ activeTab, onTabChange }: Respon
       </ResponsiveNavigation>
     </div>
   );
-}
-
-function cn(...classes: (string | undefined | null | false)[]): string {
-  return classes.filter(Boolean).join(' ');
 }

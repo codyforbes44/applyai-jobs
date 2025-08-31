@@ -1,3 +1,4 @@
+
 import { ResponsiveContainer, ResponsiveGrid, ResponsiveStack, ResponsiveText } from "@/components/ui/responsive";
 import { ResponsiveCard, ResponsiveButton } from "@/components/ui/responsive-components";
 import { TouchFriendly } from "@/components/ui/mobile-components";
@@ -38,16 +39,16 @@ export default function ResponsiveBenefitsSection() {
         <div className="text-center mb-8 sm:mb-12 lg:mb-16">
           <ResponsiveText
             as="h2"
-            size={{ xs: '2xl', sm: '3xl', lg: '4xl' }}
+            size={{ mobile: '2xl', tabletPortrait: '3xl', desktop: '4xl' }}
             weight="bold"
-            align={{ xs: 'center' }}
+            align={{ mobile: 'center' }}
             className="text-foreground mb-4"
           >
             Why Partner with AI Apply?
           </ResponsiveText>
           <ResponsiveText
-            size={{ xs: 'base', sm: 'lg' }}
-            align={{ xs: 'center' }}
+            size={{ mobile: 'base', tabletPortrait: 'lg' }}
+            align={{ mobile: 'center' }}
             className="text-muted-foreground max-w-2xl mx-auto"
           >
             Transform your recruitment process with cutting-edge AI technology and access to 
@@ -57,9 +58,9 @@ export default function ResponsiveBenefitsSection() {
 
         <ResponsiveGrid 
           cols={{ 
-            xs: 1, 
-            sm: 2, 
-            lg: 4 
+            mobile: 1, 
+            tabletPortrait: 2, 
+            desktop: 4 
           }}
           gap="lg"
         >
@@ -72,12 +73,12 @@ export default function ResponsiveBenefitsSection() {
                   className="h-full border-primary/10 group"
                 >
                   <ResponsiveStack
-                    direction={{ xs: 'col' }}
+                    direction={{ mobile: 'col' }}
                     gap="md"
                     className="h-full"
                   >
                     <ResponsiveStack
-                      direction={{ xs: 'row' }}
+                      direction={{ mobile: 'row' }}
                       justify="between"
                       align="start"
                       className="w-full"
@@ -93,14 +94,14 @@ export default function ResponsiveBenefitsSection() {
                     <div className="flex-1 space-y-3">
                       <ResponsiveText
                         as="h3"
-                        size={{ xs: 'lg', sm: 'xl' }}
+                        size={{ mobile: 'lg', tabletPortrait: 'xl' }}
                         weight="semibold"
                         className="text-foreground"
                       >
                         {benefit.title}
                       </ResponsiveText>
                       <ResponsiveText
-                        size={{ xs: 'sm', sm: 'base' }}
+                        size={{ mobile: 'sm', tabletPortrait: 'base' }}
                         className="text-muted-foreground leading-relaxed"
                       >
                         {benefit.description}
