@@ -1,9 +1,10 @@
-import { useIsMobile } from "@/hooks/use-mobile";
-import { HomePage } from "./HomePage";
-import { MobileHomePage } from "./MobileHomePage";
 
-export const ResponsiveHomePage = () => {
-  const isMobile = useIsMobile();
-  
-  return isMobile ? <MobileHomePage /> : <HomePage />;
-};
+import { memo } from 'react';
+import { DeviceOptimizedHomePage } from './DeviceOptimizedHomePage';
+
+// Simplified responsive home page that uses the new device-optimized approach
+export const ResponsiveHomePage = memo(() => {
+  return <DeviceOptimizedHomePage />;
+});
+
+ResponsiveHomePage.displayName = 'ResponsiveHomePage';
