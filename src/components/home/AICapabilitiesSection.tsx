@@ -1,3 +1,4 @@
+
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Mic, BrainCircuit, MessageSquare, BarChart3 } from "lucide-react";
@@ -23,7 +24,7 @@ export const AICapabilitiesSection = () => {
       mobileDescription: "Natural conversation with advanced voice technology",
       feature: "Real-time voice analysis",
       mobileFeature: "Real-time analysis",
-      benefit: "More natural interview experience"
+      benefit: "Professional interview experience"
     },
     {
       icon: BrainCircuit,
@@ -33,7 +34,7 @@ export const AICapabilitiesSection = () => {
       mobileDescription: "AI-powered resume analysis and evaluation",
       feature: "Advanced pattern recognition",
       mobileFeature: "Instant matching",
-      benefit: "Faster, more accurate matching"
+      benefit: "Faster, more accurate hiring"
     },
     {
       icon: MessageSquare,
@@ -63,11 +64,11 @@ export const AICapabilitiesSection = () => {
         <div className="text-center mb-8 md:mb-12 animate-fade-in md:animate-none">
           <h2 className="text-2xl md:text-3xl lg:text-4xl font-bold mb-3 md:mb-4 animate-fade-in-up md:animate-none">
             <span className="md:hidden">Powered by Advanced AI</span>
-            <span className="hidden md:inline">Advanced AI Capabilities</span>
+            <span className="hidden md:inline">Advanced AI Technology</span>
           </h2>
           <p className="text-base md:text-xl text-muted-foreground max-w-2xl mx-auto leading-relaxed animate-slide-in-left md:animate-none">
-            <span className="md:hidden">Next-generation interview technology</span>
-            <span className="hidden md:inline">Powered by cutting-edge AI technology for superior interview experiences</span>
+            <span className="md:hidden">Next-generation hiring technology</span>
+            <span className="hidden md:inline">Powered by cutting-edge AI for superior hiring experiences</span>
           </p>
         </div>
         

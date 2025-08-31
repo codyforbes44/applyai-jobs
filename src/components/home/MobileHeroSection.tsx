@@ -1,3 +1,4 @@
+
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -26,7 +27,7 @@ export const MobileHeroSection = () => {
         <div className="text-center">
           <Badge variant="outline" className="mb-4 px-3 py-2 text-sm border-primary/30 bg-primary/5 backdrop-blur-sm animate-scale-in">
             <Sparkles className="h-4 w-4 mr-2 animate-pulse-soft" />
-            AI-Powered Interviews
+            AI-Powered Hiring
           </Badge>
           
           <h1 className="text-3xl font-bold text-foreground mb-4 leading-tight animate-fade-in">
@@ -37,13 +38,13 @@ export const MobileHeroSection = () => {
           </h1>
           
           <p className="text-base text-muted-foreground mb-6 leading-relaxed animate-slide-in-left">
-            Experience instant voice interviews with AI. Available 24/7 with real-time feedback.
+            Experience instant voice interviews with AI. Get hired faster with real-time feedback.
           </p>
           
           <div className="space-y-4 mb-6 animate-fade-in-up">
             <Button onClick={handleQuickApply} size="lg" className="w-full h-14 text-lg font-medium bg-gradient-to-r from-primary to-primary-hover hover:from-primary-hover hover:to-primary transform hover:scale-105 transition-all duration-300 shadow-lg rounded-xl">
               <Briefcase className="h-5 w-5 mr-2" />
-              Find AI Interview Jobs
+              Find Jobs with AI Interviews
             </Button>
             
             <div className="relative">
