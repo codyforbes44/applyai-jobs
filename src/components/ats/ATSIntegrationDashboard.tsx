@@ -1,157 +1,258 @@
+import { useState, useEffect } from 'react';
+import { ResponsiveContainer, ResponsiveGrid, ResponsiveStack, ResponsiveText } from "@/components/ui/responsive";
+import { ResponsiveCard, ResponsiveButton } from "@/components/ui/responsive-components";
+import { Badge } from "@/components/ui/badge";
+import {
+  Settings,
+  Key,
+  Users,
+  BarChart3,
+  Briefcase,
+  Zap,
+  Calendar,
+  FileCheck,
+  Cog,
+  Shield,
+  ArrowRight,
+  Link,
+  CheckCircle,
+  AlertCircle
+} from "lucide-react";
+import { cn } from "@/lib/utils";
 
-import { useState } from 'react';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
-import { ResponsiveContainer, ResponsiveGrid, ResponsiveStack } from '@/components/ui/responsive';
-import { useATSIntegration, ATS_PROVIDERS } from '@/hooks/useATSIntegration';
-import { useCompanyProfile } from '@/hooks/useCompanyProfile';
-import { Plus, Settings, RotateCw, Trash2, CheckCircle, AlertCircle, Clock } from 'lucide-react';
-import { ATSSetupModal } from './ATSSetupModal';
+interface Stat {
+  title: string;
+  value: string;
+  icon: React.ComponentType<React.SVGProps<SVGSVGElement>>;
+  color: string;
+}
+
+interface Integration {
+  name: string;
+  description: string;
+  logo: string;
+  status: 'connected' | 'disconnected';
+}
 
 export function ATSIntegrationDashboard() {
-  const { profile } = useCompanyProfile();
-  const { integrations, loading, syncing, syncIntegration, deleteIntegration } = useATSIntegration(profile?.id);
-  const [showSetup, setShowSetup] = useState(false);
-  const [editingIntegration, setEditingIntegration] = useState<string | null>(null);
+  const [statsData, setStatsData] = useState<Stat[]>([
+    { title: 'Active Integrations', value: '3', icon: Link, color: 'bg-green-500/10 text-green-500' },
+    { title: 'Total Users', value: '245', icon: Users, color: 'bg-blue-500/10 text-blue-500' },
+    { title: 'Jobs Synced', value: '120', icon: Briefcase, color: 'bg-orange-500/10 text-orange-500' },
+    { title: 'Applications Processed', value: '876', icon: FileCheck, color: 'bg-purple-500/10 text-purple-500' },
+  ]);
 
-  const getStatusColor = (status: string) => {
-    switch (status) {
-      case 'active': return 'default';
-      case 'syncing': return 'secondary';
-      case 'error': return 'destructive';
-      default: return 'outline';
-    }
-  };
+  const [integrations, setIntegrations] = useState<Integration[]>([
+    {
+      name: 'Greenhouse',
+      description: 'Streamline your hiring process with Greenhouse integration',
+      logo: '/logos/greenhouse.svg',
+      status: 'connected',
+    },
+    {
+      name: 'Lever',
+      description: 'Manage your talent acquisition with Lever integration',
+      logo: '/logos/lever.svg',
+      status: 'disconnected',
+    },
+    {
+      name: 'Workable',
+      description: 'Optimize your recruitment workflow with Workable integration',
+      logo: '/logos/workable.svg',
+      status: 'disconnected',
+    },
+  ]);
 
-  const getStatusIcon = (status: string) => {
-    switch (status) {
-      case 'active': return CheckCircle;
-      case 'syncing': return Clock;
-      case 'error': return AlertCircle;
-      default: return Clock;
-    }
-  };
-
-  if (loading) {
-    return (
-      <ResponsiveContainer>
-        <div className="flex items-center justify-center py-8">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary" />
-        </div>
-      </ResponsiveContainer>
-    );
-  }
+  const [connectedSystems, setConnectedSystems] = useState<Integration[]>([
+    {
+      name: 'Greenhouse',
+      description: 'Greenhouse integration is active',
+      logo: '/logos/greenhouse.svg',
+      status: 'connected',
+    },
+  ]);
 
   return (
     <ResponsiveContainer maxWidth="xl" padding="lg">
-      <ResponsiveStack direction={{ xs: 'col' }} gap="lg">
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-          <div>
-            <h1 className="text-2xl sm:text-3xl font-bold">ATS Integrations</h1>
-            <p className="text-muted-foreground">Connect your Applicant Tracking System</p>
-          </div>
-          <Button onClick={() => setShowSetup(true)} className="w-full sm:w-auto">
-            <Plus className="h-4 w-4 mr-2" />
-            Add Integration
-          </Button>
+      <ResponsiveStack direction={{ mobile: 'col' }} gap="lg">
+        {/* Header */}
+        <div className="space-y-4">
+          <ResponsiveText
+            as="h1"
+            size={{ mobile: '3xl', tabletLandscape: '4xl' }}
+            weight="bold"
+            className="text-foreground"
+          >
+            ATS Integration Dashboard
+          </ResponsiveText>
+          <ResponsiveText
+            size={{ mobile: 'lg' }}
+            className="text-muted-foreground"
+          >
+            Connect and manage your Applicant Tracking System integrations
+          </ResponsiveText>
         </div>
 
-        {integrations.length === 0 ? (
-          <Card>
-            <CardContent className="text-center py-12">
-              <div className="mx-auto w-12 h-12 bg-muted rounded-lg flex items-center justify-center mb-4">
-                <Settings className="h-6 w-6 text-muted-foreground" />
-              </div>
-              <h3 className="text-lg font-semibold mb-2">No ATS Integrations</h3>
-              <p className="text-muted-foreground mb-4">
-                Connect your ATS to automatically sync jobs and candidates
-              </p>
-              <Button onClick={() => setShowSetup(true)}>
-                <Plus className="h-4 w-4 mr-2" />
-                Add Your First Integration
-              </Button>
-            </CardContent>
-          </Card>
-        ) : (
-          <ResponsiveGrid cols={{ xs: 1, md: 2, lg: 3 }} gap="md">
-            {integrations.map((integration) => {
-              const provider = ATS_PROVIDERS.find(p => p.id === integration.ats_provider);
-              const StatusIcon = getStatusIcon(integration.sync_status);
-              
-              return (
-                <Card key={integration.id} className="hover:shadow-md transition-shadow">
-                  <CardHeader className="pb-3">
-                    <div className="flex items-start justify-between">
-                      <div>
-                        <CardTitle className="text-lg">{provider?.name || integration.ats_provider}</CardTitle>
-                        <CardDescription>{provider?.description}</CardDescription>
+        {/* Stats Grid */}
+        <ResponsiveGrid
+          cols={{ mobile: 2, tabletLandscape: 4 }}
+          gap="md"
+        >
+          {statsData.map((stat) => (
+            <ResponsiveCard key={stat.title} className="p-4">
+              <ResponsiveStack direction={{ mobile: 'col' }} gap="sm">
+                <div className="flex items-center justify-between">
+                  <div className={`p-2 rounded-lg ${stat.color}`}>
+                    <stat.icon className="h-4 w-4" />
+                  </div>
+                </div>
+                <div>
+                  <ResponsiveText
+                    size={{ mobile: '2xl' }}
+                    weight="bold"
+                    className="text-foreground"
+                  >
+                    {stat.value}
+                  </ResponsiveText>
+                  <ResponsiveText
+                    size={{ mobile: 'sm' }}
+                    className="text-muted-foreground"
+                  >
+                    {stat.title}
+                  </ResponsiveText>
+                </div>
+              </ResponsiveStack>
+            </ResponsiveCard>
+          ))}
+        </ResponsiveGrid>
+
+        {/* Integration Grid */}
+        <div className="space-y-4">
+          <ResponsiveText
+            as="h2"
+            size={{ mobile: 'xl', tabletLandscape: '2xl' }}
+            weight="semibold"
+            className="text-foreground"
+          >
+            Available Integrations
+          </ResponsiveText>
+          
+          <ResponsiveGrid
+            cols={{ mobile: 1, tabletPortrait: 2, tabletLandscape: 3 }}
+            gap="md"
+          >
+            {integrations.map((integration) => (
+              <ResponsiveCard key={integration.name} className="p-4">
+                <ResponsiveStack direction={{ mobile: 'col' }} gap="sm">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-4">
+                      <img src={integration.logo} alt={integration.name} className="h-8 w-8 rounded-full" />
+                      <ResponsiveText
+                        size={{ mobile: 'lg' }}
+                        weight="medium"
+                        className="text-foreground"
+                      >
+                        {integration.name}
+                      </ResponsiveText>
+                    </div>
+                    {integration.status === 'connected' ? (
+                      <Badge variant="outline" className="gap-2">
+                        <CheckCircle className="h-3 w-3" />
+                        Connected
+                      </Badge>
+                    ) : (
+                      <Badge variant="secondary">Disconnected</Badge>
+                    )}
+                  </div>
+                  <ResponsiveText
+                    size={{ mobile: 'sm' }}
+                    className="text-muted-foreground"
+                  >
+                    {integration.description}
+                  </ResponsiveText>
+                  <ResponsiveButton size={{ mobile: 'sm' }} variant="outline" className="justify-between">
+                    <span>{integration.status === 'connected' ? 'Manage' : 'Connect'}</span>
+                    <ArrowRight className="h-4 w-4" />
+                  </ResponsiveButton>
+                </ResponsiveStack>
+              </ResponsiveCard>
+            ))}
+          </ResponsiveGrid>
+        </div>
+
+        {/* Connected Systems */}
+        <div className="space-y-4">
+          <ResponsiveText
+            as="h2"
+            size={{ mobile: 'xl', tabletLandscape: '2xl' }}
+            weight="semibold"
+            className="text-foreground"
+          >
+            Connected Systems
+          </ResponsiveText>
+          {connectedSystems.length === 0 ? (
+            <ResponsiveCard className="p-4">
+              <ResponsiveStack direction={{ mobile: 'col' }} gap="sm">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-4">
+                    <AlertCircle className="h-4 w-4 text-orange-500" />
+                    <ResponsiveText
+                      size={{ mobile: 'lg' }}
+                      weight="medium"
+                      className="text-foreground"
+                    >
+                      No systems connected
+                    </ResponsiveText>
+                  </div>
+                </div>
+                <ResponsiveText
+                  size={{ mobile: 'sm' }}
+                  className="text-muted-foreground"
+                >
+                  Connect your ATS to streamline your workflow
+                </ResponsiveText>
+              </ResponsiveStack>
+            </ResponsiveCard>
+          ) : (
+            <ResponsiveGrid
+              cols={{ mobile: 1, tabletPortrait: 2, tabletLandscape: 3 }}
+              gap="md"
+            >
+              {connectedSystems.map((system) => (
+                <ResponsiveCard key={system.name} className="p-4">
+                  <ResponsiveStack direction={{ mobile: 'col' }} gap="sm">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-4">
+                        <img src={system.logo} alt={system.name} className="h-8 w-8 rounded-full" />
+                        <ResponsiveText
+                          size={{ mobile: 'lg' }}
+                          weight="medium"
+                          className="text-foreground"
+                        >
+                          {system.name}
+                        </ResponsiveText>
                       </div>
-                      <Badge variant={getStatusColor(integration.sync_status)} className="flex items-center gap-1">
-                        <StatusIcon className="h-3 w-3" />
-                        {integration.sync_status}
+                      <Badge variant="outline" className="gap-2">
+                        <CheckCircle className="h-3 w-3" />
+                        Connected
                       </Badge>
                     </div>
-                  </CardHeader>
-                  <CardContent className="space-y-4">
-                    <div className="grid grid-cols-2 gap-4 text-sm">
-                      <div>
-                        <p className="font-medium">Last Sync</p>
-                        <p className="text-muted-foreground">
-                          {integration.last_sync 
-                            ? new Date(integration.last_sync).toLocaleDateString()
-                            : 'Never'
-                          }
-                        </p>
-                      </div>
-                      <div>
-                        <p className="font-medium">Frequency</p>
-                        <p className="text-muted-foreground">
-                          {Math.floor(integration.sync_frequency / 3600)}h
-                        </p>
-                      </div>
-                    </div>
-
-                    <div className="flex gap-2">
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => syncIntegration(integration.id)}
-                        disabled={syncing === integration.id}
-                        className="flex-1"
-                      >
-                        <RotateCw className={`h-4 w-4 mr-2 ${syncing === integration.id ? 'animate-spin' : ''}`} />
-                        Sync
-                      </Button>
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => setEditingIntegration(integration.id)}
-                      >
-                        <Settings className="h-4 w-4" />
-                      </Button>
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => deleteIntegration(integration.id)}
-                      >
-                        <Trash2 className="h-4 w-4" />
-                      </Button>
-                    </div>
-                  </CardContent>
-                </Card>
-              );
-            })}
-          </ResponsiveGrid>
-        )}
-
-        {showSetup && (
-          <ATSSetupModal
-            isOpen={showSetup}
-            onClose={() => setShowSetup(false)}
-            companyId={profile?.id}
-          />
-        )}
+                    <ResponsiveText
+                      size={{ mobile: 'sm' }}
+                      className="text-muted-foreground"
+                    >
+                      {system.description}
+                    </ResponsiveText>
+                    <ResponsiveButton size={{ mobile: 'sm' }} variant="outline" className="justify-between">
+                      <span>Manage</span>
+                      <ArrowRight className="h-4 w-4" />
+                    </ResponsiveButton>
+                  </ResponsiveStack>
+                </ResponsiveCard>
+              ))}
+            </ResponsiveGrid>
+          )}
+        </div>
       </ResponsiveStack>
     </ResponsiveContainer>
   );

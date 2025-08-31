@@ -1,89 +1,81 @@
-import { ResponsiveContainer, ResponsiveGrid, ResponsiveText } from "@/components/ui/responsive";
-import ResponsiveAIChatInterface from "./ResponsiveAIChatInterface";
-import ResponsiveAIChatInfoPanel from "./ResponsiveAIChatInfoPanel";
-import AIChatEmbedSection from "./AIChatEmbedSection";
-import { useDemo } from "@/hooks/useDemo";
-import { useState } from "react";
-import Layout from "@/components/Layout";
 
-export default function ResponsiveAIChatPage() {
-  const { 
-    activeDemo, 
-    demoJobData, 
-    demoMessages, 
-    conversation, 
-    startDemo, 
-    endDemo 
+import { useState } from 'react';
+import Layout from '@/components/Layout';
+import { SEO } from '@/components/SEO';
+import { ResponsiveContainer, ResponsiveGrid, ResponsiveStack, ResponsiveText } from "@/components/ui/responsive";
+import { Badge } from '@/components/ui/badge';
+import { Brain, Sparkles } from 'lucide-react';
+import ResponsiveAIChatInterface from './ResponsiveAIChatInterface';
+import ResponsiveAIChatInfoPanel from './ResponsiveAIChatInfoPanel';
+import { useDemo } from '@/hooks/useDemo';
+
+const ResponsiveAIChatPage = () => {
+  const {
+    activeDemo,
+    demoMessages,
+    demoJobData,
+    isMuted,
+    toggleMute,
+    startDemo,
+    endDemo
   } = useDemo();
-  
-  const [isMuted, setIsMuted] = useState(false);
-
-  const handleVolumeToggle = () => {
-    const newVolume = isMuted ? 1 : 0;
-    conversation.setVolume({ volume: newVolume });
-    setIsMuted(!isMuted);
-  };
 
   return (
     <Layout>
-      <div className="min-h-screen bg-gradient-to-br from-background via-background to-muted/20">
-        <ResponsiveContainer maxWidth="xl" padding="lg" className="py-8">
+      <SEO 
+        title="AI Career Assistant - Advanced Conversation Interface" 
+        description="Experience next-generation AI career guidance with our responsive conversation interface. Get personalized advice optimized for all devices." 
+      />
+      
+      <ResponsiveContainer maxWidth="xl" padding="lg">
+        <ResponsiveStack direction={{ mobile: 'col' }} gap="lg">
           {/* Header */}
-          <div className="text-center mb-8 sm:mb-12">
+          <div className="text-center space-y-4">
             <ResponsiveText
               as="h1"
-              size={{ xs: '3xl', sm: '4xl', lg: '5xl' }}
+              size={{ mobile: '3xl', tabletPortrait: '4xl', tabletLandscape: '5xl' }}
               weight="bold"
-              align={{ xs: 'center' }}
-              className="bg-gradient-to-r from-primary to-primary/60 bg-clip-text text-transparent mb-4"
+              align={{ mobile: 'center' }}
+              className="text-foreground"
             >
-              AIApply ∴ AI Chat
+              AI Career Conversation
             </ResponsiveText>
             <ResponsiveText
-              size={{ xs: 'base', sm: 'lg', lg: 'xl' }}
-              align={{ xs: 'center' }}
-              className="text-muted-foreground max-w-2xl mx-auto"
+              size={{ mobile: 'lg', tabletPortrait: 'xl' }}
+              align={{ mobile: 'center' }}
+              className="text-muted-foreground max-w-3xl mx-auto"
             >
-              Experience our AI-powered conversation assistant. Start a voice conversation to see how our AI technology works.
+              Experience the future of career guidance with our advanced AI assistant
             </ResponsiveText>
           </div>
 
-          <ResponsiveGrid 
-            cols={{ 
-              xs: 1, 
-              lg: 3 
-            }} 
+          {/* Main Content */}
+          <ResponsiveGrid
+            cols={{ mobile: 1, tabletLandscape: 3 }}
             gap="lg"
-            className="max-w-6xl mx-auto"
           >
-            {/* Chat Interface - Takes 2 columns on large screens */}
-            <div className="lg:col-span-2 space-y-6">
+            {/* Chat Interface - Takes 2 columns on larger screens */}
+            <div className="lg:col-span-2">
               <ResponsiveAIChatInterface
-                activeDemo={!!activeDemo}
+                activeDemo={activeDemo}
                 demoMessages={demoMessages}
                 demoJobData={demoJobData}
                 isMuted={isMuted}
-                onVolumeToggle={handleVolumeToggle}
+                onVolumeToggle={toggleMute}
                 onStartDemo={startDemo}
                 onEndDemo={endDemo}
               />
-
-              {/* Show embed section only on larger screens */}
-              <div className="hidden lg:block">
-                <AIChatEmbedSection />
-              </div>
             </div>
 
-            {/* Info Panel - 1 column on large screens, full width on mobile */}
-            <ResponsiveAIChatInfoPanel demoJobData={demoJobData} />
+            {/* Info Panel - Takes 1 column */}
+            <div className="lg:col-span-1">
+              <ResponsiveAIChatInfoPanel demoJobData={demoJobData} />
+            </div>
           </ResponsiveGrid>
-
-          {/* Mobile embed section */}
-          <div className="block lg:hidden mt-8">
-            <AIChatEmbedSection />
-          </div>
-        </ResponsiveContainer>
-      </div>
+        </ResponsiveStack>
+      </ResponsiveContainer>
     </Layout>
   );
-}
+};
+
+export default ResponsiveAIChatPage;

@@ -1,3 +1,4 @@
+
 import { ResponsiveContainer, ResponsiveGrid, ResponsiveStack, ResponsiveText } from "@/components/ui/responsive";
 import { ResponsiveCard, ResponsiveButton } from "@/components/ui/responsive-components";
 import { TouchFriendly, Swipeable } from "@/components/ui/mobile-components";
@@ -32,18 +33,18 @@ export default function ResponsiveAIChatInterface({
       {/* Header */}
       <div className="flex-shrink-0 p-4 sm:p-6 border-b">
         <ResponsiveStack
-          direction={{ xs: 'row' }}
+          direction={{ mobile: 'row' }}
           justify="between"
           align="center"
         >
           <ResponsiveStack
-            direction={{ xs: 'row' }}
+            direction={{ mobile: 'row' }}
             gap="sm"
             align="center"
           >
             <Bot className="h-4 w-4 sm:h-5 sm:w-5 text-primary" />
             <ResponsiveText
-              size={{ xs: 'lg', sm: 'xl' }}
+              size={{ mobile: 'lg', tabletPortrait: 'xl' }}
               weight="semibold"
               className="text-foreground"
             >
@@ -52,7 +53,7 @@ export default function ResponsiveAIChatInterface({
           </ResponsiveStack>
           
           <ResponsiveStack
-            direction={{ xs: 'row' }}
+            direction={{ mobile: 'row' }}
             gap="sm"
             align="center"
           >
@@ -60,8 +61,8 @@ export default function ResponsiveAIChatInterface({
               <TouchFriendly>
                 <ResponsiveButton
                   variant="outline"
-                  size={{ xs: "sm" }}
-                  fullWidth={{ xs: false }}
+                  size={{ mobile: "sm" }}
+                  fullWidth={{ mobile: false }}
                   onClick={onVolumeToggle}
                   className="gap-2"
                 >
@@ -90,14 +91,14 @@ export default function ResponsiveAIChatInterface({
             {demoMessages.length === 0 ? (
               <div className="flex items-center justify-center h-full text-muted-foreground">
                 <ResponsiveStack
-                  direction={{ xs: 'col' }}
+                  direction={{ mobile: 'col' }}
                   gap="md"
                   align="center"
                 >
                   <MessageSquare className="h-8 w-8 sm:h-12 sm:w-12 opacity-50" />
                   <ResponsiveText
-                    size={{ xs: 'sm', sm: 'base' }}
-                    align={{ xs: 'center' }}
+                    size={{ mobile: 'sm', tabletPortrait: 'base' }}
+                    align={{ mobile: 'center' }}
                   >
                     Start a conversation to see messages here
                   </ResponsiveText>
@@ -108,12 +109,12 @@ export default function ResponsiveAIChatInterface({
                 {demoMessages.map((message, index) => (
                   <TouchFriendly key={index}>
                     <ResponsiveStack
-                      direction={{ xs: 'row' }}
+                      direction={{ mobile: 'row' }}
                       gap="sm"
                       justify={message.type === 'user' ? 'end' : 'start'}
                     >
                       <ResponsiveStack
-                        direction={{ xs: 'row' }}
+                        direction={{ mobile: 'row' }}
                         gap="sm"
                         className={`max-w-[85%] sm:max-w-[80%] ${message.type === 'user' ? 'flex-row-reverse' : ''}`}
                       >
@@ -136,13 +137,13 @@ export default function ResponsiveAIChatInterface({
                           }`}
                         >
                           <ResponsiveText
-                            size={{ xs: 'sm', sm: 'base' }}
+                            size={{ mobile: 'sm', tabletPortrait: 'base' }}
                             className={message.type === 'user' ? 'text-primary-foreground' : 'text-foreground'}
                           >
                             {message.content}
                           </ResponsiveText>
                           <ResponsiveText
-                            size={{ xs: 'xs' }}
+                            size={{ mobile: 'xs' }}
                             className="opacity-70 mt-1"
                           >
                             {new Date(message.timestamp).toLocaleTimeString()}
@@ -160,14 +161,14 @@ export default function ResponsiveAIChatInterface({
         {/* Controls */}
         <div className="flex-shrink-0 p-4 sm:p-6 border-t">
           <ResponsiveStack
-            direction={{ xs: 'row' }}
+            direction={{ mobile: 'row' }}
             justify="center"
           >
             <TouchFriendly>
               {!activeDemo ? (
                 <ResponsiveButton
-                  size={{ xs: "default", sm: "lg" }}
-                  fullWidth={{ xs: true, sm: false }}
+                  size={{ mobile: "default", tabletPortrait: "lg" }}
+                  fullWidth={{ mobile: true, tabletPortrait: false }}
                   onClick={onStartDemo}
                   disabled={!demoJobData}
                   className="gap-2"
@@ -180,8 +181,8 @@ export default function ResponsiveAIChatInterface({
               ) : (
                 <ResponsiveButton
                   variant="destructive"
-                  size={{ xs: "default", sm: "lg" }}
-                  fullWidth={{ xs: true, sm: false }}
+                  size={{ mobile: "default", tabletPortrait: "lg" }}
+                  fullWidth={{ mobile: true, tabletPortrait: false }}
                   onClick={onEndDemo}
                   className="gap-2"
                 >

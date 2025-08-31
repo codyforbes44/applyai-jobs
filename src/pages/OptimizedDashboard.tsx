@@ -1,151 +1,111 @@
-
-import { Link } from 'react-router-dom';
+import React, { useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import Layout from '@/components/Layout';
-import { Card, CardContent } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
-import { ResponsiveContainer, ResponsiveGrid, ResponsiveStack } from '@/components/ui/responsive';
-import { ResponsiveCard } from '@/components/ui/responsive-components';
+import { SEO } from '@/components/SEO';
+import { ResponsiveContainer, ResponsiveGrid, ResponsiveStack, ResponsiveText } from "@/components/ui/responsive";
+import { ResponsiveCard, ResponsiveButton } from "@/components/ui/responsive-components";
+import { DashboardStats } from '@/components/dashboard/DashboardStats';
+import { QuickActions } from '@/components/dashboard/QuickActions';
+import { RecentActivity } from '@/components/dashboard/RecentActivity';
+import { OptimizedRecommendationCard } from '@/components/recommendations/OptimizedRecommendationCard';
 import { useAuth } from '@/hooks/useAuth';
-import { 
-  BarChart3, 
-  Briefcase, 
-  Calendar, 
-  FileText, 
-  MessageSquare, 
-  Settings, 
-  TrendingUp,
-  Users,
-  Zap
-} from 'lucide-react';
+import { useJobs } from '@/hooks/useJobs';
 
 const OptimizedDashboard = () => {
   const { user } = useAuth();
+  const navigate = useNavigate();
+  const { data: jobRecommendations = [] } = useJobs({
+    queryKey: 'jobRecommendations',
+    url: '/api/jobs/recommendations',
+  });
 
-  const quickActions = [
-    {
-      title: 'Find Jobs',
-      description: 'Discover new opportunities',
-      icon: Briefcase,
-      href: '/jobs',
-    },
-    {
-      title: 'AI Interview',
-      description: 'Practice with AI',
-      icon: MessageSquare,
-      href: '/interview',
-    },
-    {
-      title: 'Interview Prep',
-      description: 'Prepare for success',
-      icon: Calendar,
-      href: '/interview-prep',
-    },
-    {
-      title: 'View Profile',
-      description: 'Update your profile',
-      icon: Users,
-      href: '/profile',
-    },
-    {
-      title: 'Recommendations',
-      description: 'Personalized suggestions',
-      icon: TrendingUp,
-      href: '/recommendations',
-    },
-    {
-      title: 'Integrations',
-      description: 'Connect your tools',
-      icon: Zap,
-      href: '/integrations',
-    },
-  ];
-
-  const stats = [
-    { label: 'Applications', value: '12', icon: FileText },
-    { label: 'Interviews', value: '3', icon: Calendar },
-    { label: 'Profile Views', value: '45', icon: Users },
-    { label: 'Job Matches', value: '8', icon: TrendingUp },
-  ];
+  useEffect(() => {
+    if (!user) {
+      navigate('/login');
+    }
+  }, [user, navigate]);
 
   return (
     <Layout>
-      <ResponsiveContainer maxWidth="full" padding="lg">
-        <ResponsiveStack direction={{ xs: 'col' }} gap="lg">
-          {/* Header */}
-          <div className="space-y-2">
-            <h1 className="text-3xl font-bold tracking-tight">
-              Welcome back, {user?.user_metadata?.full_name || user?.email || 'User'}!
-            </h1>
-            <p className="text-muted-foreground">
-              Here's what's happening with your job search today.
-            </p>
+      <SEO 
+        title="Dashboard - AI Apply" 
+        description="Your personalized job search dashboard with AI-powered recommendations and insights." 
+      />
+      
+      <ResponsiveContainer maxWidth="xl" padding="lg">
+        <ResponsiveStack direction={{ mobile: 'col' }} gap="lg">
+          {/* Welcome Section */}
+          <div className="space-y-4">
+            <ResponsiveText
+              as="h1"
+              size={{ mobile: '2xl', tabletLandscape: '3xl' }}
+              weight="bold"
+              className="text-foreground"
+            >
+              Welcome back{user?.user_metadata?.full_name ? `, ${user.user_metadata.full_name}` : ''}!
+            </ResponsiveText>
+            <ResponsiveText
+              size={{ mobile: 'lg' }}
+              className="text-muted-foreground"
+            >
+              Here's your personalized job search overview
+            </ResponsiveText>
           </div>
 
           {/* Stats Grid */}
-          <ResponsiveGrid cols={{ xs: 2, md: 4 }} gap="md">
-            {stats.map((stat, index) => {
-              const Icon = stat.icon;
-              return (
-                <Card key={index}>
-                  <CardContent className="p-4">
-                    <div className="flex items-center justify-between">
-                      <div>
-                        <p className="text-sm font-medium text-muted-foreground">
-                          {stat.label}
-                        </p>
-                        <p className="text-2xl font-bold">{stat.value}</p>
-                      </div>
-                      <Icon className="h-5 w-5 text-muted-foreground" />
-                    </div>
-                  </CardContent>
-                </Card>
-              );
-            })}
+          <ResponsiveGrid
+            cols={{ mobile: 2, tabletLandscape: 4 }}
+            gap="md"
+          >
+            <DashboardStats />
           </ResponsiveGrid>
 
-          {/* Quick Actions */}
-          <div className="space-y-4">
-            <div className="flex items-center justify-between">
-              <h2 className="text-xl font-semibold">Quick Actions</h2>
-              <Badge variant="secondary">Get Started</Badge>
+          {/* Main Content Grid */}
+          <ResponsiveGrid
+            cols={{ mobile: 1, tabletLandscape: 3 }}
+            gap="lg"
+          >
+            {/* Left Column - Applications & Activity */}
+            <div className="lg:col-span-2 space-y-6">
+              <QuickActions />
+              <RecentActivity />
             </div>
-            
-            <ResponsiveGrid cols={{ xs: 1, md: 2, lg: 3 }} gap="md">
-              {quickActions.map((action, index) => {
-                const Icon = action.icon;
-                return (
-                  <Link key={index} to={action.href}>
-                    <ResponsiveCard hover className="cursor-pointer hover:bg-accent/50">
-                      <div className="flex items-center gap-4">
-                        <div className="w-10 h-10 bg-primary/10 rounded-lg flex items-center justify-center">
-                          <Icon className="h-5 w-5 text-primary" />
-                        </div>
-                        <div className="flex-1">
-                          <h3 className="font-medium">{action.title}</h3>
-                          <p className="text-sm text-muted-foreground">{action.description}</p>
-                        </div>
-                      </div>
-                    </ResponsiveCard>
-                  </Link>
-                );
-              })}
-            </ResponsiveGrid>
-          </div>
 
-          {/* Recent Activity */}
-          <div className="space-y-4">
-            <h2 className="text-xl font-semibold">Recent Activity</h2>
-            <Card>
-              <CardContent className="p-6">
-                <div className="text-center py-8 text-muted-foreground">
-                  <BarChart3 className="h-12 w-12 mx-auto mb-4 opacity-50" />
-                  <p>No recent activity to show yet.</p>
-                  <p className="text-sm">Start by exploring jobs or taking an interview!</p>
+            {/* Right Column - Recommendations */}
+            <div className="lg:col-span-1">
+              <ResponsiveCard className="p-6">
+                <ResponsiveText
+                  as="h3"
+                  size={{ mobile: 'lg', tabletLandscape: 'xl' }}
+                  weight="semibold"
+                  className="text-foreground mb-4"
+                >
+                  AI Recommendations
+                </ResponsiveText>
+                
+                {/* Job Recommendations */}
+                <div className="space-y-4">
+                  {jobRecommendations.slice(0, 3).map((job) => (
+                    <OptimizedRecommendationCard
+                      key={job.id}
+                      job={job}
+                      variant="compact"
+                    />
+                  ))}
                 </div>
-              </CardContent>
-            </Card>
-          </div>
+
+                <ResponsiveButton
+                  size={{ mobile: "sm" }}
+                  variant="outline"
+                  fullWidth={{ mobile: true }}
+                  className="mt-4"
+                  onClick={() => navigate('/recommendations')}
+                >
+                  View All Recommendations
+                </ResponsiveButton>
+              </ResponsiveCard>
+            </div>
+          </ResponsiveGrid>
         </ResponsiveStack>
       </ResponsiveContainer>
     </Layout>

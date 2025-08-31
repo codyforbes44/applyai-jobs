@@ -73,6 +73,26 @@ export function TouchFriendly({
   );
 }
 
+interface SwipeableProps {
+  children: ReactNode;
+  className?: string;
+  onSwipeLeft?: () => void;
+  onSwipeRight?: () => void;
+}
+
+export function Swipeable({ 
+  children, 
+  className,
+  onSwipeLeft,
+  onSwipeRight
+}: SwipeableProps) {
+  return (
+    <div className={cn('touch-pan-y', className)}>
+      {children}
+    </div>
+  );
+}
+
 interface AdaptiveGridProps {
   children: ReactNode;
   className?: string;
@@ -164,7 +184,7 @@ export function OrientationAwareLayout({
         </div>
       )}
       
-      {/* Landscape specific layout */}
+      {/* Landscape specific layout */}}
       {landscapeLayout && (
         <div className="hidden landscape:block">
           {landscapeLayout}
