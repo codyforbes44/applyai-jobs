@@ -1,200 +1,175 @@
-import { useState } from "react";
+
+import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
-import { Menu, X } from "lucide-react";
-import { cn } from "@/lib/utils";
-
-interface MobileNavigationProps {
-  children: React.ReactNode;
-  trigger?: React.ReactNode;
-  className?: string;
-  side?: "left" | "right" | "top" | "bottom";
-}
-
-export function MobileNavigation({ 
-  children, 
-  trigger,
-  className,
-  side = "left"
-}: MobileNavigationProps) {
-  const [isOpen, setIsOpen] = useState(false);
-
-  const defaultTrigger = (
-    <Button
-      variant="outline"
-      size="icon"
-      className="md:hidden"
-      onClick={() => setIsOpen(true)}
-    >
-      <Menu className="h-4 w-4" />
-      <span className="sr-only">Toggle menu</span>
-    </Button>
-  );
-
-  return (
-    <Sheet open={isOpen} onOpenChange={setIsOpen}>
-      <SheetTrigger asChild>
-        {trigger || defaultTrigger}
-      </SheetTrigger>
-      <SheetContent side={side} className={cn("w-80 p-0", className)}>
-        <div className="flex flex-col h-full">
-          <div className="flex items-center justify-between p-4 border-b">
-            <span className="font-semibold">Menu</span>
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={() => setIsOpen(false)}
-            >
-              <X className="h-4 w-4" />
-            </Button>
-          </div>
-          <div className="flex-1 overflow-auto p-4">
-            {children}
-          </div>
-        </div>
-      </SheetContent>
-    </Sheet>
-  );
-}
+import { useDeviceType } from "@/hooks/use-mobile";
+import { ReactNode, useState } from "react";
 
 interface ResponsiveNavigationProps {
-  children: React.ReactNode;
-  mobileContent?: React.ReactNode;
+  children: ReactNode;
+  mobileContent: ReactNode;
+  breakpoint?: "sm" | "md" | "lg" | "xl";
   className?: string;
-  breakpoint?: 'sm' | 'md' | 'lg' | 'xl';
 }
 
 export function ResponsiveNavigation({ 
   children, 
-  mobileContent,
-  className,
-  breakpoint = 'md'
+  mobileContent, 
+  breakpoint = "md",
+  className 
 }: ResponsiveNavigationProps) {
+  const deviceType = useDeviceType();
+  
   const breakpointClasses = {
-    sm: 'sm:block',
-    md: 'md:block',
-    lg: 'lg:block',
-    xl: 'xl:block'
+    sm: "sm:block",
+    md: "md:block", 
+    lg: "lg:block",
+    xl: "xl:block"
   };
 
   const hiddenClasses = {
-    sm: 'sm:hidden',
-    md: 'md:hidden',
-    lg: 'lg:hidden',
-    xl: 'xl:hidden'
+    sm: "sm:hidden",
+    md: "md:hidden",
+    lg: "lg:hidden", 
+    xl: "xl:hidden"
   };
 
   return (
     <>
-      {/* Desktop Navigation */}
-      <nav className={cn(`hidden ${breakpointClasses[breakpoint]}`, className)}>
+      {/* Desktop/Tablet view */}
+      <div className={cn(`hidden ${breakpointClasses[breakpoint]}`, className)}>
         {children}
-      </nav>
-
-      {/* Mobile Navigation */}
-      <div className={cn(`block ${hiddenClasses[breakpoint]}`)}>
-        <MobileNavigation>
-          {mobileContent || children}
-        </MobileNavigation>
+      </div>
+      
+      {/* Mobile/Small tablet view */}
+      <div className={cn(`block ${hiddenClasses[breakpoint]}`, className)}>
+        {mobileContent}
       </div>
     </>
   );
 }
 
 interface TouchFriendlyProps {
-  children: React.ReactNode;
+  children: ReactNode;
   className?: string;
   minTouchTarget?: boolean;
-  hapticFeedback?: boolean;
 }
 
 export function TouchFriendly({ 
   children, 
-  className,
-  minTouchTarget = true,
-  hapticFeedback = true
+  className, 
+  minTouchTarget = true 
 }: TouchFriendlyProps) {
-  const handleTouchStart = () => {
-    if (hapticFeedback && 'vibrate' in navigator) {
-      navigator.vibrate(1);
-    }
+  const deviceType = useDeviceType();
+  
+  return (
+    <div className={cn(
+      'select-none touch-manipulation',
+      minTouchTarget && (deviceType === 'mobile' || deviceType === 'tabletPortrait') && 'min-h-[44px] min-w-[44px] flex items-center justify-center',
+      className
+    )}>
+      {children}
+    </div>
+  );
+}
+
+interface AdaptiveGridProps {
+  children: ReactNode;
+  className?: string;
+  itemMinWidth?: string;
+  gap?: 'sm' | 'md' | 'lg';
+}
+
+export function AdaptiveGrid({ 
+  children, 
+  className, 
+  itemMinWidth = "280px",
+  gap = 'md'
+}: AdaptiveGridProps) {
+  const gapClasses = {
+    sm: 'gap-4',
+    md: 'gap-6', 
+    lg: 'gap-8'
   };
 
   return (
     <div 
       className={cn(
-        'touch-manipulation',
-        minTouchTarget && 'min-h-[44px] min-w-[44px]',
-        'active:scale-95 transition-transform duration-100',
+        'grid auto-fit-grid',
+        gapClasses[gap],
         className
       )}
-      onTouchStart={handleTouchStart}
+      style={{
+        gridTemplateColumns: `repeat(auto-fit, minmax(${itemMinWidth}, 1fr))`
+      }}
     >
       {children}
     </div>
   );
 }
 
-interface SwipeableProps {
-  children: React.ReactNode;
-  onSwipeLeft?: () => void;
-  onSwipeRight?: () => void;
-  onSwipeUp?: () => void;
-  onSwipeDown?: () => void;
-  threshold?: number;
+interface DeviceOptimizedCardProps {
+  children: ReactNode;
+  className?: string;
+  interactive?: boolean;
+}
+
+export function DeviceOptimizedCard({ 
+  children, 
+  className, 
+  interactive = false 
+}: DeviceOptimizedCardProps) {
+  const deviceType = useDeviceType();
+  
+  return (
+    <div className={cn(
+      'rounded-lg border bg-card text-card-foreground shadow-sm transition-all duration-200',
+      deviceType === 'mobile' && 'p-4',
+      deviceType === 'tabletPortrait' && 'p-5',
+      deviceType === 'tabletLandscape' && 'p-6',
+      deviceType === 'desktop' && 'p-6',
+      interactive && 'cursor-pointer hover:shadow-md active:scale-[0.98]',
+      interactive && deviceType === 'mobile' && 'active:shadow-lg',
+      className
+    )}>
+      {children}
+    </div>
+  );
+}
+
+interface OrientationAwareLayoutProps {
+  children: ReactNode;
+  portraitLayout?: ReactNode;
+  landscapeLayout?: ReactNode;
   className?: string;
 }
 
-export function Swipeable({ 
-  children, 
-  onSwipeLeft,
-  onSwipeRight,
-  onSwipeUp,
-  onSwipeDown,
-  threshold = 50,
-  className
-}: SwipeableProps) {
-  const [touchStart, setTouchStart] = useState<{ x: number; y: number } | null>(null);
-
-  const handleTouchStart = (e: React.TouchEvent) => {
-    const touch = e.touches[0];
-    setTouchStart({ x: touch.clientX, y: touch.clientY });
-  };
-
-  const handleTouchEnd = (e: React.TouchEvent) => {
-    if (!touchStart) return;
-
-    const touch = e.changedTouches[0];
-    const deltaX = touch.clientX - touchStart.x;
-    const deltaY = touch.clientY - touchStart.y;
-
-    const absDeltaX = Math.abs(deltaX);
-    const absDeltaY = Math.abs(deltaY);
-
-    if (absDeltaX > threshold && absDeltaX > absDeltaY) {
-      if (deltaX > 0 && onSwipeRight) {
-        onSwipeRight();
-      } else if (deltaX < 0 && onSwipeLeft) {
-        onSwipeLeft();
-      }
-    } else if (absDeltaY > threshold && absDeltaY > absDeltaX) {
-      if (deltaY > 0 && onSwipeDown) {
-        onSwipeDown();
-      } else if (deltaY < 0 && onSwipeUp) {
-        onSwipeUp();
-      }
-    }
-
-    setTouchStart(null);
-  };
-
+export function OrientationAwareLayout({ 
+  children,
+  portraitLayout,
+  landscapeLayout,
+  className 
+}: OrientationAwareLayoutProps) {
   return (
-    <div
-      className={cn('touch-pan-x touch-pan-y', className)}
-      onTouchStart={handleTouchStart}
-      onTouchEnd={handleTouchEnd}
-    >
-      {children}
+    <div className={cn(className)}>
+      {/* Default layout */}
+      <div className="block portrait:hidden landscape:hidden">
+        {children}
+      </div>
+      
+      {/* Portrait specific layout */}
+      {portraitLayout && (
+        <div className="hidden portrait:block">
+          {portraitLayout}
+        </div>
+      )}
+      
+      {/* Landscape specific layout */}
+      {landscapeLayout && (
+        <div className="hidden landscape:block">
+          {landscapeLayout}
+        </div>
+      )}
     </div>
   );
 }

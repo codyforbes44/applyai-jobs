@@ -1,3 +1,4 @@
+
 import { cn } from "@/lib/utils";
 
 interface ResponsiveContainerProps {
@@ -19,10 +20,10 @@ const maxWidthClasses = {
 
 const paddingClasses = {
   none: '',
-  sm: 'px-4 sm:px-6',
-  md: 'px-4 sm:px-6 lg:px-8',
-  lg: 'px-4 sm:px-6 lg:px-8 xl:px-12',
-  xl: 'px-4 sm:px-6 lg:px-8 xl:px-12 2xl:px-16'
+  sm: 'px-3 sm:px-4 md:px-6 lg:px-8',
+  md: 'px-4 sm:px-6 md:px-8 lg:px-10 xl:px-12',
+  lg: 'px-4 sm:px-6 md:px-8 lg:px-12 xl:px-16',
+  xl: 'px-4 sm:px-6 md:px-8 lg:px-12 xl:px-16 2xl:px-20'
 };
 
 export function ResponsiveContainer({ 
@@ -47,37 +48,42 @@ interface ResponsiveGridProps {
   children: React.ReactNode;
   className?: string;
   cols?: {
-    xs?: number;
-    sm?: number;
-    md?: number;
-    lg?: number;
-    xl?: number;
-    '2xl'?: number;
+    mobile?: number;
+    tabletPortrait?: number;
+    tabletLandscape?: number;
+    desktop?: number;
+    ultrawide?: number;
   };
-  gap?: 'sm' | 'md' | 'lg' | 'xl';
+  gap?: 'xs' | 'sm' | 'md' | 'lg' | 'xl' | '2xl';
 }
 
 const gapClasses = {
+  xs: 'gap-2',
   sm: 'gap-4',
   md: 'gap-6',
   lg: 'gap-8',
-  xl: 'gap-12'
+  xl: 'gap-12',
+  '2xl': 'gap-16'
 };
 
 export function ResponsiveGrid({ 
   children, 
   className, 
-  cols = { xs: 1, md: 2, lg: 3 },
+  cols = { mobile: 1, tabletPortrait: 2, tabletLandscape: 3, desktop: 4 },
   gap = 'md'
 }: ResponsiveGridProps) {
   const gridClasses = [];
   
-  if (cols.xs) gridClasses.push(`grid-cols-${cols.xs}`);
-  if (cols.sm) gridClasses.push(`sm:grid-cols-${cols.sm}`);
-  if (cols.md) gridClasses.push(`md:grid-cols-${cols.md}`);
-  if (cols.lg) gridClasses.push(`lg:grid-cols-${cols.lg}`);
-  if (cols.xl) gridClasses.push(`xl:grid-cols-${cols.xl}`);
-  if (cols['2xl']) gridClasses.push(`2xl:grid-cols-${cols['2xl']}`);
+  // Mobile (default)
+  if (cols.mobile) gridClasses.push(`grid-cols-${cols.mobile}`);
+  // Tablet Portrait (sm: 640px+)
+  if (cols.tabletPortrait) gridClasses.push(`sm:grid-cols-${cols.tabletPortrait}`);
+  // Tablet Landscape (md: 768px+)
+  if (cols.tabletLandscape) gridClasses.push(`md:grid-cols-${cols.tabletLandscape}`);
+  // Desktop (lg: 1024px+)
+  if (cols.desktop) gridClasses.push(`lg:grid-cols-${cols.desktop}`);
+  // Ultrawide (xl: 1280px+)
+  if (cols.ultrawide) gridClasses.push(`xl:grid-cols-${cols.ultrawide}`);
 
   return (
     <div className={cn(
@@ -95,13 +101,13 @@ interface ResponsiveStackProps {
   children: React.ReactNode;
   className?: string;
   direction?: {
-    xs?: 'row' | 'col';
-    sm?: 'row' | 'col';
-    md?: 'row' | 'col';
-    lg?: 'row' | 'col';
-    xl?: 'row' | 'col';
+    mobile?: 'row' | 'col';
+    tabletPortrait?: 'row' | 'col';
+    tabletLandscape?: 'row' | 'col';
+    desktop?: 'row' | 'col';
+    ultrawide?: 'row' | 'col';
   };
-  gap?: 'sm' | 'md' | 'lg' | 'xl';
+  gap?: 'xs' | 'sm' | 'md' | 'lg' | 'xl' | '2xl';
   align?: 'start' | 'center' | 'end' | 'stretch';
   justify?: 'start' | 'center' | 'end' | 'between' | 'around' | 'evenly';
 }
@@ -109,18 +115,18 @@ interface ResponsiveStackProps {
 export function ResponsiveStack({ 
   children, 
   className, 
-  direction = { xs: 'col', md: 'row' },
+  direction = { mobile: 'col', tabletLandscape: 'row' },
   gap = 'md',
   align = 'start',
   justify = 'start'
 }: ResponsiveStackProps) {
   const directionClasses = [];
   
-  if (direction.xs) directionClasses.push(`flex-${direction.xs}`);
-  if (direction.sm) directionClasses.push(`sm:flex-${direction.sm}`);
-  if (direction.md) directionClasses.push(`md:flex-${direction.md}`);
-  if (direction.lg) directionClasses.push(`lg:flex-${direction.lg}`);
-  if (direction.xl) directionClasses.push(`xl:flex-${direction.xl}`);
+  if (direction.mobile) directionClasses.push(`flex-${direction.mobile}`);
+  if (direction.tabletPortrait) directionClasses.push(`sm:flex-${direction.tabletPortrait}`);
+  if (direction.tabletLandscape) directionClasses.push(`md:flex-${direction.tabletLandscape}`);
+  if (direction.desktop) directionClasses.push(`lg:flex-${direction.desktop}`);
+  if (direction.ultrawide) directionClasses.push(`xl:flex-${direction.ultrawide}`);
 
   const alignMap = {
     start: 'items-start',
@@ -156,18 +162,19 @@ interface ResponsiveTextProps {
   children: React.ReactNode;
   className?: string;
   size?: {
-    xs?: 'xs' | 'sm' | 'base' | 'lg' | 'xl' | '2xl' | '3xl' | '4xl' | '5xl' | '6xl';
-    sm?: 'xs' | 'sm' | 'base' | 'lg' | 'xl' | '2xl' | '3xl' | '4xl' | '5xl' | '6xl';
-    md?: 'xs' | 'sm' | 'base' | 'lg' | 'xl' | '2xl' | '3xl' | '4xl' | '5xl' | '6xl';
-    lg?: 'xs' | 'sm' | 'base' | 'lg' | 'xl' | '2xl' | '3xl' | '4xl' | '5xl' | '6xl';
-    xl?: 'xs' | 'sm' | 'base' | 'lg' | 'xl' | '2xl' | '3xl' | '4xl' | '5xl' | '6xl';
+    mobile?: 'xs' | 'sm' | 'base' | 'lg' | 'xl' | '2xl' | '3xl' | '4xl' | '5xl' | '6xl';
+    tabletPortrait?: 'xs' | 'sm' | 'base' | 'lg' | 'xl' | '2xl' | '3xl' | '4xl' | '5xl' | '6xl';
+    tabletLandscape?: 'xs' | 'sm' | 'base' | 'lg' | 'xl' | '2xl' | '3xl' | '4xl' | '5xl' | '6xl';
+    desktop?: 'xs' | 'sm' | 'base' | 'lg' | 'xl' | '2xl' | '3xl' | '4xl' | '5xl' | '6xl';
+    ultrawide?: 'xs' | 'sm' | 'base' | 'lg' | 'xl' | '2xl' | '3xl' | '4xl' | '5xl' | '6xl';
   };
   weight?: 'normal' | 'medium' | 'semibold' | 'bold';
   align?: {
-    xs?: 'left' | 'center' | 'right';
-    sm?: 'left' | 'center' | 'right';
-    md?: 'left' | 'center' | 'right';
-    lg?: 'left' | 'center' | 'right';
+    mobile?: 'left' | 'center' | 'right';
+    tabletPortrait?: 'left' | 'center' | 'right';
+    tabletLandscape?: 'left' | 'center' | 'right';
+    desktop?: 'left' | 'center' | 'right';
+    ultrawide?: 'left' | 'center' | 'right';
   };
   as?: 'p' | 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6' | 'span' | 'div';
 }
@@ -175,24 +182,25 @@ interface ResponsiveTextProps {
 export function ResponsiveText({ 
   children, 
   className, 
-  size = { xs: 'base', md: 'lg' },
+  size = { mobile: 'base', tabletLandscape: 'lg', desktop: 'xl' },
   weight = 'normal',
-  align = { xs: 'left' },
+  align = { mobile: 'left' },
   as: Component = 'p'
 }: ResponsiveTextProps) {
   const sizeClasses = [];
   
-  if (size.xs) sizeClasses.push(`text-${size.xs}`);
-  if (size.sm) sizeClasses.push(`sm:text-${size.sm}`);
-  if (size.md) sizeClasses.push(`md:text-${size.md}`);
-  if (size.lg) sizeClasses.push(`lg:text-${size.lg}`);
-  if (size.xl) sizeClasses.push(`xl:text-${size.xl}`);
+  if (size.mobile) sizeClasses.push(`text-${size.mobile}`);
+  if (size.tabletPortrait) sizeClasses.push(`sm:text-${size.tabletPortrait}`);
+  if (size.tabletLandscape) sizeClasses.push(`md:text-${size.tabletLandscape}`);
+  if (size.desktop) sizeClasses.push(`lg:text-${size.desktop}`);
+  if (size.ultrawide) sizeClasses.push(`xl:text-${size.ultrawide}`);
 
   const alignClasses = [];
-  if (align.xs) alignClasses.push(`text-${align.xs}`);
-  if (align.sm) alignClasses.push(`sm:text-${align.sm}`);
-  if (align.md) alignClasses.push(`md:text-${align.md}`);
-  if (align.lg) alignClasses.push(`lg:text-${align.lg}`);
+  if (align.mobile) alignClasses.push(`text-${align.mobile}`);
+  if (align.tabletPortrait) alignClasses.push(`sm:text-${align.tabletPortrait}`);
+  if (align.tabletLandscape) alignClasses.push(`md:text-${align.tabletLandscape}`);
+  if (align.desktop) alignClasses.push(`lg:text-${align.desktop}`);
+  if (align.ultrawide) alignClasses.push(`xl:text-${align.ultrawide}`);
 
   const weightMap = {
     normal: 'font-normal',

@@ -4,7 +4,6 @@ import { Link, useLocation } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { BrainCircuit, Menu } from "lucide-react";
-import { useIsMobile } from "@/hooks/use-mobile";
 import { useAuth } from "@/hooks/useAuth";
 import { ModeToggle } from "@/components/ui/mode-toggle";
 import SecuredNavigation from "@/components/navigation/SecuredNavigation";
@@ -19,7 +18,6 @@ interface LayoutProps {
 
 const Layout = ({ children }: LayoutProps) => {
   const location = useLocation();
-  const isMobile = useIsMobile();
   const [isOpen, setIsOpen] = useState(false);
   const { isAuthenticated } = useAuth();
 
@@ -29,56 +27,55 @@ const Layout = ({ children }: LayoutProps) => {
     return seg.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
   };
 
-  // Show key navigation items in desktop header
+  // Show key navigation items in desktop/tablet header
   const desktopNavItems = publicNavigation.slice(0, 4); // Show Jobs, Pricing, How It Works, Employers
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-background via-accent/20 to-background">
-      {/* Header */}
+      {/* Header - Optimized for all device types */}
       <header className="border-b border-border/50 bg-background/80 backdrop-blur-sm sticky top-0 z-50">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between items-center h-16">
+        <div className="max-w-7xl mx-auto px-3 sm:px-4 md:px-6 lg:px-8">
+          <div className="flex justify-between items-center h-14 sm:h-16">
             <Link to="/" className="flex items-center space-x-2">
-              <BrainCircuit className="h-6 w-6 sm:h-8 sm:w-8 text-primary" />
-              <span className="text-lg sm:text-xl font-bold text-foreground">Apply AI</span>
+              <BrainCircuit className="h-6 w-6 sm:h-7 sm:w-7 lg:h-8 lg:w-8 text-primary" />
+              <span className="text-lg sm:text-xl lg:text-2xl font-bold text-foreground">Apply AI</span>
             </Link>
             
-            {/* Desktop Navigation */}
-            <div className="hidden md:flex items-center space-x-4">
+            {/* Desktop/Tablet Navigation */}
+            <div className="hidden md:flex items-center space-x-3 lg:space-x-4">
               <nav className="flex space-x-1">
                 {desktopNavItems.map((item) => (
                   <NavigationLink 
                     key={item.name} 
                     item={item} 
                     variant="default"
+                    className="px-3 py-2 text-sm lg:text-base"
                   />
                 ))}
               </nav>
               <div className="flex items-center space-x-2">
                 <ModeToggle />
                 {!isAuthenticated && (
-                  <Button asChild variant="default" size="sm">
+                  <Button asChild variant="default" size="sm" className="text-sm lg:text-base">
                     <Link to="/auth">Sign In</Link>
                   </Button>
                 )}
               </div>
             </div>
 
-            {/* Mobile Navigation */}
-            <div className="flex items-center space-x-2">
-              <div className="md:hidden">
-                <ModeToggle />
-              </div>
+            {/* Mobile/Small Tablet Navigation */}
+            <div className="flex items-center space-x-2 md:hidden">
+              <ModeToggle />
               <Sheet open={isOpen} onOpenChange={setIsOpen}>
                 <SheetTrigger asChild>
-                  <Button variant="ghost" size="sm" aria-label="Open navigation menu">
+                  <Button variant="ghost" size="sm" aria-label="Open navigation menu" className="p-2">
                     <Menu className="h-5 w-5" />
                   </Button>
                 </SheetTrigger>
                 <SheetContent side="right" className="w-80 p-0 z-[100]">
                   <div className="flex flex-col h-full bg-background">
                     {/* Header */}
-                    <div className="flex items-center justify-between p-6 border-b bg-background">
+                    <div className="flex items-center justify-between p-4 sm:p-6 border-b bg-background">
                       <div className="flex items-center space-x-2">
                         <BrainCircuit className="h-6 w-6 text-primary" />
                         <span className="text-lg font-bold text-foreground">Apply AI</span>
@@ -86,11 +83,11 @@ const Layout = ({ children }: LayoutProps) => {
                     </div>
                     
                     {/* Navigation Content */}
-                    <div className="flex-1 overflow-y-auto p-6 bg-background">
+                    <div className="flex-1 overflow-y-auto p-4 sm:p-6 bg-background">
                       {isAuthenticated ? (
-                        <SecuredNavigation isMobile={isMobile} onNavigate={() => setIsOpen(false)} />
+                        <SecuredNavigation isMobile={true} onNavigate={() => setIsOpen(false)} />
                       ) : (
-                        <PublicNavigation isMobile={isMobile} onNavigate={() => setIsOpen(false)} />
+                        <PublicNavigation isMobile={true} onNavigate={() => setIsOpen(false)} />
                       )}
                     </div>
                   </div>
