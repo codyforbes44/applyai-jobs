@@ -1,3 +1,4 @@
+
 import React, { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Layout from '@/components/Layout';
@@ -10,20 +11,22 @@ import { RecentActivity } from '@/components/dashboard/RecentActivity';
 import { OptimizedRecommendationCard } from '@/components/recommendations/OptimizedRecommendationCard';
 import { useAuth } from '@/hooks/useAuth';
 import { useJobs } from '@/hooks/useJobs';
+import { useDashboardData } from '@/hooks/useDashboardData';
 
 const OptimizedDashboard = () => {
   const { user } = useAuth();
   const navigate = useNavigate();
-  const { data: jobRecommendations = [] } = useJobs({
-    queryKey: 'jobRecommendations',
-    url: '/api/jobs/recommendations',
-  });
+  const { jobs } = useJobs();
+  const { stats, loading } = useDashboardData();
 
   useEffect(() => {
     if (!user) {
       navigate('/login');
     }
   }, [user, navigate]);
+
+  // Mock job recommendations from the jobs data
+  const jobRecommendations = jobs.slice(0, 3);
 
   return (
     <Layout>
@@ -57,7 +60,7 @@ const OptimizedDashboard = () => {
             cols={{ mobile: 2, tabletLandscape: 4 }}
             gap="md"
           >
-            <DashboardStats />
+            <DashboardStats stats={stats} />
           </ResponsiveGrid>
 
           {/* Main Content Grid */}
@@ -68,7 +71,7 @@ const OptimizedDashboard = () => {
             {/* Left Column - Applications & Activity */}
             <div className="lg:col-span-2 space-y-6">
               <QuickActions />
-              <RecentActivity />
+              <RecentActivity activities={stats.recentActivity} />
             </div>
 
             {/* Right Column - Recommendations */}
@@ -85,7 +88,7 @@ const OptimizedDashboard = () => {
                 
                 {/* Job Recommendations */}
                 <div className="space-y-4">
-                  {jobRecommendations.slice(0, 3).map((job) => (
+                  {jobRecommendations.map((job) => (
                     <OptimizedRecommendationCard
                       key={job.id}
                       job={job}

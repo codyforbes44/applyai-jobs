@@ -5,15 +5,17 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAnonymousUser } from "@/hooks/useAnonymousUser";
 
 export const useDemo = () => {
-  const [activeDemo, setActiveDemo] = useState<string | null>(null);
+  const [activeDemo, setActiveDemo] = useState<boolean>(false);
   const [demoJobData, setDemoJobData] = useState<any>(null);
   const [demoMessages, setDemoMessages] = useState<any[]>([]);
+  const [isMuted, setIsMuted] = useState(false);
   const { toast } = useToast();
   const { trackInteraction, addJobSearch, inferSkillsFromInteractions, anonymousUser } = useAnonymousUser();
 
   const conversation = useConversation({
     onConnect: () => {
       console.log('✅ Connected to ElevenLabs Demo');
+      setActiveDemo(true);
       toast({
         title: "Demo Started",
         description: "You're now connected to our AI interviewer. Try asking about the Product Manager role!",
@@ -21,7 +23,7 @@ export const useDemo = () => {
     },
     onDisconnect: (reason) => {
       console.log('📞 Disconnected from ElevenLabs Demo. Reason:', reason);
-      setActiveDemo(null);
+      setActiveDemo(false);
       setDemoMessages([]);
       
       // Add better error handling for disconnections
@@ -104,7 +106,6 @@ export const useDemo = () => {
     }
   });
 
-  // Load Product Manager job for demo
   useEffect(() => {
     const loadDemoJob = async () => {
       try {
@@ -129,6 +130,10 @@ export const useDemo = () => {
 
     loadDemoJob();
   }, []);
+
+  const toggleMute = () => {
+    setIsMuted(!isMuted);
+  };
 
   const startDemo = async () => {
     if (!demoJobData) {
@@ -174,7 +179,6 @@ Start by welcoming them to the demo and briefly explaining what they'll experien
         });
         
         console.log('✅ ElevenLabs conversation started with ID:', conversationId);
-        setActiveDemo(conversationId);
         
         // Track voice search interaction for anonymous users
         await trackInteraction('voice_search', { 
@@ -206,7 +210,7 @@ Start by welcoming them to the demo and briefly explaining what they'll experien
 
   const endDemo = async () => {
     await conversation.endSession();
-    setActiveDemo(null);
+    setActiveDemo(false);
     setDemoMessages([]);
   };
 
@@ -294,6 +298,8 @@ Start by welcoming them to the demo and briefly explaining what they'll experien
     activeDemo,
     demoJobData,
     demoMessages,
+    isMuted,
+    toggleMute,
     conversation,
     startDemo,
     endDemo,
