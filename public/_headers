@@ -48,7 +48,10 @@
   Referrer-Policy: strict-origin-when-cross-origin
   X-XSS-Protection: 1; mode=block
   Content-Type: text/html; charset=utf-8
-  
+
+  # Explicit CSP including wss allowances for ElevenLabs/OpenAI/Supabase
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: https: blob:; font-src 'self' data: https://fonts.gstatic.com; connect-src 'self' https://api.openai.com https://api.anthropic.com https://api.elevenlabs.io https://*.supabase.co wss://api.openai.com wss://api.elevenlabs.io wss://*.supabase.co ws://localhost:*; media-src 'self' blob:; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests
+
 # Ensure proper MIME types for modules
 /src/*
   Content-Type: application/javascript
