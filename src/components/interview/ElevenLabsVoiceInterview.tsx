@@ -176,8 +176,22 @@ Are you ready to begin? If so, let's start with: Can you tell me a bit about you
       setIsConnecting(true);
       console.log('Interview: Starting voice interview session for job:', jobId);
       
+      // Check microphone permission status first
+      try {
+        const permissionStatus = await navigator.permissions.query({ name: 'microphone' as PermissionName });
+        console.log('Interview: Microphone permission status:', permissionStatus.state);
+        
+        if (permissionStatus.state === 'denied') {
+          throw new Error('Microphone access has been denied. Please enable microphone access in your browser settings and refresh the page.');
+        }
+      } catch (permError) {
+        console.log('Interview: Permission API not supported, proceeding with getUserMedia');
+      }
+      
       // Request microphone permission
-      await navigator.mediaDevices.getUserMedia({ audio: true });
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      // Stop the stream immediately since we only needed it for permission check
+      stream.getTracks().forEach(track => track.stop());
       
       // Ensure any existing session is ended before starting a new one
       try {
