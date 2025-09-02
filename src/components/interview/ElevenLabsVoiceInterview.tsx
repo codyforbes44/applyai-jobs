@@ -167,6 +167,8 @@ Are you ready to begin? If so, let's start with: Can you tell me a bit about you
   });
 
   const startVoiceInterview = useCallback(async () => {
+    console.log('Interview: startVoiceInterview called', { isConnecting, sessionStarted, jobId });
+    
     if (isConnecting || sessionStarted) {
       console.log('Interview: Connection already in progress or active');
       return;
