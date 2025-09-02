@@ -140,18 +140,6 @@ export const VoiceSearchWidget = ({ position = "bottom-center" }: { position?: "
       
       logger.info("Starting general job search session");
       
-      // Check microphone permission status first
-      try {
-        const permissionStatus = await navigator.permissions.query({ name: 'microphone' as PermissionName });
-        console.log('Microphone permission status:', permissionStatus.state);
-        
-        if (permissionStatus.state === 'denied') {
-          throw new Error('Microphone access has been denied. Please enable microphone access in your browser settings and refresh the page.');
-        }
-      } catch (permError) {
-        console.log('Permission API not supported, proceeding with getUserMedia');
-      }
-      
       // Request microphone permission
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       // Stop the stream immediately since we only needed it for permission check
