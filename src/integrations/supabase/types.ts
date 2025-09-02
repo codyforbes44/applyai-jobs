@@ -2388,6 +2388,10 @@ export type Database = {
         }
         Returns: undefined
       }
+      monitor_public_data_access: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       validate_admin_access: {
         Args: Record<PropertyKey, never>
         Returns: boolean
