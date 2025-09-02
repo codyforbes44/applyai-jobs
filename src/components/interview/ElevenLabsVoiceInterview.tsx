@@ -132,6 +132,18 @@ export const ElevenLabsVoiceInterview: React.FC<ElevenLabsVoiceInterviewProps> =
         setInterviewData(parameters.result);
         setInterviewCompleted(true);
         return "Interview completed successfully";
+      },
+      getJobContext: () => {
+        const payload = {
+          jobTitle: jobDetails.title,
+          companyName: jobDetails.company || null,
+          hasContext: !!jobContext,
+          contextLength: jobContext?.length || 0,
+          jobContext,
+          questions: questions?.map(q => q.question_text) || []
+        };
+        console.log('Interview: getJobContext tool invoked, sending:', payload);
+        return payload;
       }
     },
     ...(conversationConfig || {
