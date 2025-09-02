@@ -2,7 +2,7 @@
 export class AudioRecorder {
   private stream: MediaStream | null = null;
   private audioContext: AudioContext | null = null;
-  private processor: AudioWorkletNode | ScriptProcessorNode | null = null;
+  private processor: ScriptProcessorNode | null = null;
   private source: MediaStreamAudioSourceNode | null = null;
 
   constructor(private onAudioData: (audioData: Float32Array) => void) {}
@@ -26,50 +26,18 @@ export class AudioRecorder {
       
       this.source = this.audioContext.createMediaStreamSource(this.stream);
       
-      // Try AudioWorklet first, fallback to ScriptProcessor
-      try {
-        // Create a simple worklet processor inline
-        const processorCode = `
-          class RawAudioProcessor extends AudioWorkletProcessor {
-            process(inputs, outputs) {
-              const input = inputs[0];
-              if (input && input[0]) {
-                this.port.postMessage(input[0]);
-              }
-              return true;
-            }
-          }
-          registerProcessor('raw-audio-processor', RawAudioProcessor);
-        `;
-        
-        const blob = new Blob([processorCode], { type: 'application/javascript' });
-        const workletUrl = URL.createObjectURL(blob);
-        
-        await this.audioContext.audioWorklet.addModule(workletUrl);
-        this.processor = new AudioWorkletNode(this.audioContext, 'raw-audio-processor');
-        
-        this.processor.port.onmessage = (event) => {
-          this.onAudioData(new Float32Array(event.data));
-        };
-        
-        console.log('Using AudioWorklet for audio processing');
-        
-      } catch (workletError) {
-        console.log('AudioWorklet not supported, falling back to ScriptProcessor:', workletError);
-        
-        // Fallback to ScriptProcessorNode
-        this.processor = this.audioContext.createScriptProcessor(4096, 1, 1);
-        
-        this.processor.onaudioprocess = (e) => {
-          const inputData = e.inputBuffer.getChannelData(0);
-          this.onAudioData(new Float32Array(inputData));
-        };
-      }
+      // Use ScriptProcessorNode for maximum browser compatibility
+      this.processor = this.audioContext.createScriptProcessor(4096, 1, 1);
+      
+      this.processor.onaudioprocess = (e) => {
+        const inputData = e.inputBuffer.getChannelData(0);
+        this.onAudioData(new Float32Array(inputData));
+      };
       
       this.source.connect(this.processor);
       this.processor.connect(this.audioContext.destination);
       
-      console.log('Audio recorder started successfully');
+      console.log('Audio recorder started successfully with ScriptProcessor');
     } catch (error) {
       console.error('Error accessing microphone:', error);
       throw error;
