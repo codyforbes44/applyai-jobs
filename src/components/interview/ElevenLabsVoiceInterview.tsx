@@ -268,9 +268,7 @@ Are you ready to begin? If so, let's start with: Can you tell me a bit about you
       
       let errorMessage = 'Failed to start voice interview';
       if (error instanceof Error) {
-        if (error.message.includes('microphone') || error.message.includes('audio')) {
-          errorMessage = 'Microphone access is required for the voice interview. Please allow microphone access and try again.';
-        } else if (error.message.includes('429') || error.message.includes('rate limit')) {
+        if (error.message.includes('429') || error.message.includes('rate limit')) {
           errorMessage = 'Service is busy. Please wait a moment and try again.';
         } else {
           errorMessage = error.message;

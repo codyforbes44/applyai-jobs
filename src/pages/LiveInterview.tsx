@@ -366,8 +366,8 @@ Based on the job description, we're looking for someone who can ${jobData.descri
     } catch (error) {
       console.error('Error initializing interview:', error);
       toast({
-        title: "Microphone Access Required",
-        description: "Please allow microphone access to start the interview.",
+        title: "Interview Connection Error",
+        description: error instanceof Error ? error.message : "Failed to start the interview.",
         variant: "destructive"
       });
     }
