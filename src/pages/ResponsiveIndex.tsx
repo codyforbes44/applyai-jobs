@@ -25,7 +25,8 @@ const ResponsiveIndex = memo(() => {
   }, [recordCustomMetric, deviceType]);
 
   const isMobile = deviceType === 'mobile';
-  const HeroComponent = isMobile ? MobileHeroSection : OptimizedHeroSection;
+  // Use OptimizedHeroSection for all device types as requested
+  const HeroComponent = OptimizedHeroSection;
   const VoiceWidget = isMobile ? MobileVoiceSearchWidget : VoiceSearchWidget;
 
   return (

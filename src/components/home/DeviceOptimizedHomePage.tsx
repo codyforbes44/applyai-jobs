@@ -20,15 +20,8 @@ export const DeviceOptimizedHomePage = memo(({ className }: DeviceOptimizedHomeP
   const deviceType = useDeviceType();
   
   const renderHeroSection = () => {
-    switch (deviceType) {
-      case 'mobile':
-        return <MobileHeroSection />;
-      case 'tabletPortrait':
-      case 'tabletLandscape':
-      case 'desktop':
-      default:
-        return <OptimizedHeroSection />;
-    }
+    // Use OptimizedHeroSection for all device types as requested
+    return <OptimizedHeroSection />;
   };
 
   const renderVoiceWidget = () => {
