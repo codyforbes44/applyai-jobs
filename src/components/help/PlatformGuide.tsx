@@ -2,7 +2,6 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { useConversation } from "@11labs/react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { useState } from "react";
@@ -23,79 +22,12 @@ export default function PlatformGuide() {
   const [isConnecting, setIsConnecting] = useState(false);
   const [currentTranscript, setCurrentTranscript] = useState("");
 
-  const conversation = useConversation({
-    onConnect: () => {
-      console.log("Connected to ElevenLabs voice agent");
-      toast.success("Connected to voice search");
-      setIsConnecting(false);
-    },
-    onDisconnect: () => {
-      console.log("Disconnected from ElevenLabs voice agent");
-      toast.info("Voice search ended");
-      setCurrentTranscript("");
-    },
-    onMessage: (message) => {
-      console.log("Voice message:", message);
-      if (message.source === "user") {
-        setCurrentTranscript(message.message);
-      }
-    },
-    onError: (error) => {
-      console.error("Voice agent error:", error);
-      toast.error("Voice search connection failed");
-      setIsConnecting(false);
-    },
-    overrides: {
-      agent: {
-        prompt: {
-          prompt: `You are a helpful AI voice assistant for AI Apply, a comprehensive job search and recruitment platform. 
-          Help users search for job opportunities across all industries by understanding their skills, experience level, and preferences.
-          Ask relevant questions about their background and guide them to suitable positions.
-          Be conversational, friendly, and focused on career opportunities across various sectors.`
-        },
-        description: "Hi! I'm your AI job search assistant. Tell me about your background, experience, or what kind of role you're looking for, and I'll help you discover exciting career opportunities across various industries and companies!"
-      }
-    }
-  });
-
   const startVoiceSearch = async () => {
-    try {
-      setIsConnecting(true);
-      
-      // Request microphone permission
-      await navigator.mediaDevices.getUserMedia({ audio: true });
-      
-      // Get ElevenLabs agent URL from Supabase function
-      const { data, error } = await supabase.functions.invoke('get-elevenlabs-agent-url', {
-        body: { currentProfile: null }
-      });
-      
-      if (error) {
-        throw new Error(error.message || 'Failed to get voice agent URL');
-      }
-      
-      if (!data?.agent_id) {
-        throw new Error('No voice agent available');
-      }
-      
-      // Start conversation with ElevenLabs
-      await conversation.startSession({
-        agentId: data.agent_id
-      });
-      
-    } catch (error) {
-      console.error('Error starting voice search:', error);
-      toast.error(error.message || 'Failed to start voice search');
-      setIsConnecting(false);
-    }
+    toast.info("Voice search is being updated. Please use the regular navigation for now.");
   };
 
   const endVoiceSearch = async () => {
-    try {
-      await conversation.endSession();
-    } catch (error) {
-      console.error('Error ending voice search:', error);
-    }
+    setCurrentTranscript("");
   };
   return (
     <div className="max-w-6xl mx-auto px-4 py-8">
@@ -317,29 +249,16 @@ export default function PlatformGuide() {
                   that match your skills and interests across all industries.
                 </p>
                 <div className="flex items-center gap-4">
-                  {conversation.status === "connected" ? (
-                    <div className="flex items-center gap-2">
-                      <Button size="sm" onClick={endVoiceSearch} variant="destructive">
-                        <MicOff className="h-4 w-4 mr-2" />
-                        End Voice Search
-                      </Button>
-                      <div className="flex items-center gap-2">
-                        <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
-                        <span className="text-sm text-muted-foreground">
-                          {conversation.isSpeaking ? "AI Speaking..." : "Listening..."}
-                        </span>
-                      </div>
-                    </div>
-                  ) : (
-                    <Button 
-                      size="sm" 
-                      onClick={startVoiceSearch}
-                      disabled={isConnecting}
-                    >
-                      <PlayCircle className="h-4 w-4 mr-2" />
-                      {isConnecting ? "Connecting..." : "Try Voice Search"}
-                    </Button>
-                  )}
+                  <Button 
+                    size="sm" 
+                    onClick={startVoiceSearch}
+                    disabled={true}
+                    variant="outline"
+                    className="opacity-50"
+                  >
+                    <PlayCircle className="h-4 w-4 mr-2" />
+                    Voice Search (Coming Soon)
+                  </Button>
                   <div className="flex items-center gap-2">
                     <Badge variant="secondary">Available 24/7</Badge>
                     <Badge variant="secondary">Multi-language</Badge>
