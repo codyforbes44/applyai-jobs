@@ -33,7 +33,7 @@ export default defineConfig(({ mode }) => ({
           icons: ['lucide-react'],
           charts: ['recharts'],
           forms: ['react-hook-form', '@hookform/resolvers', 'zod'],
-          audio: ['@11labs/react'],
+          
           ai: ['openai']
         },
         // Optimize CSS extraction with better caching
@@ -85,7 +85,7 @@ export default defineConfig(({ mode }) => ({
     exclude: [
       // Exclude heavy libraries that are conditionally loaded
       'recharts',
-      '@11labs/react',
+      
       'openai'
     ]
   },
