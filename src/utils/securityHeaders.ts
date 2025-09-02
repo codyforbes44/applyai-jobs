@@ -36,7 +36,7 @@ export const getSecurityHeaders = (origin?: string) => {
     'X-Frame-Options': 'DENY',
     'X-XSS-Protection': '1; mode=block',
     'Referrer-Policy': 'strict-origin-when-cross-origin',
-    'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), payment=(), usb=(), magnetometer=()',
+    'Permissions-Policy': 'camera=(self), microphone=(self), geolocation=(), payment=(), usb=(), magnetometer=()',
     'Strict-Transport-Security': 'max-age=31536000; includeSubDomains; preload',
     'X-DNS-Prefetch-Control': 'off',
     'X-Download-Options': 'noopen',
