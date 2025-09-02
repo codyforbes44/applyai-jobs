@@ -595,13 +595,6 @@ export type Database = {
             referencedRelation: "company_profiles"
             referencedColumns: ["id"]
           },
-          {
-            foreignKeyName: "ats_integrations_company_id_fkey"
-            columns: ["company_id"]
-            isOneToOne: false
-            referencedRelation: "company_profiles_public"
-            referencedColumns: ["id"]
-          },
         ]
       }
       auth_rate_limits: {
@@ -834,6 +827,54 @@ export type Database = {
           logo_url?: string | null
           updated_at?: string
           user_id?: string
+          website?: string | null
+        }
+        Relationships: []
+      }
+      company_profiles_public: {
+        Row: {
+          benefits: string[] | null
+          company_name: string | null
+          company_size: string | null
+          created_at: string | null
+          culture_description: string | null
+          description: string | null
+          founded_year: number | null
+          id: string
+          industry: string | null
+          location: string | null
+          logo_url: string | null
+          updated_at: string | null
+          website: string | null
+        }
+        Insert: {
+          benefits?: string[] | null
+          company_name?: string | null
+          company_size?: string | null
+          created_at?: string | null
+          culture_description?: string | null
+          description?: string | null
+          founded_year?: number | null
+          id: string
+          industry?: string | null
+          location?: string | null
+          logo_url?: string | null
+          updated_at?: string | null
+          website?: string | null
+        }
+        Update: {
+          benefits?: string[] | null
+          company_name?: string | null
+          company_size?: string | null
+          created_at?: string | null
+          culture_description?: string | null
+          description?: string | null
+          founded_year?: number | null
+          id?: string
+          industry?: string | null
+          location?: string | null
+          logo_url?: string | null
+          updated_at?: string | null
           website?: string | null
         }
         Relationships: []
@@ -2173,54 +2214,7 @@ export type Database = {
       }
     }
     Views: {
-      company_profiles_public: {
-        Row: {
-          benefits: string[] | null
-          company_name: string | null
-          company_size: string | null
-          created_at: string | null
-          culture_description: string | null
-          description: string | null
-          founded_year: number | null
-          id: string | null
-          industry: string | null
-          location: string | null
-          logo_url: string | null
-          updated_at: string | null
-          website: string | null
-        }
-        Insert: {
-          benefits?: string[] | null
-          company_name?: string | null
-          company_size?: string | null
-          created_at?: string | null
-          culture_description?: string | null
-          description?: string | null
-          founded_year?: number | null
-          id?: string | null
-          industry?: string | null
-          location?: string | null
-          logo_url?: string | null
-          updated_at?: string | null
-          website?: string | null
-        }
-        Update: {
-          benefits?: string[] | null
-          company_name?: string | null
-          company_size?: string | null
-          created_at?: string | null
-          culture_description?: string | null
-          description?: string | null
-          founded_year?: number | null
-          id?: string | null
-          industry?: string | null
-          location?: string | null
-          logo_url?: string | null
-          updated_at?: string | null
-          website?: string | null
-        }
-        Relationships: []
-      }
+      [_ in never]: never
     }
     Functions: {
       check_embed_rate_limit: {
