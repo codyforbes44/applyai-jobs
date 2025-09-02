@@ -479,7 +479,14 @@ Are you ready to begin? If so, let's start with: Can you tell me a bit about you
                   Connect with our AI interviewer for a natural conversation-style interview.
                   Your microphone will be used to communicate with the AI. Live transcription will capture the entire conversation.
                 </p>
-                <Button onClick={startVoiceInterview} size="lg" className="gap-2">
+                <Button 
+                  onClick={() => {
+                    console.log('Interview: Button clicked - startVoiceInterview');
+                    startVoiceInterview();
+                  }} 
+                  size="lg" 
+                  className="gap-2"
+                >
                   <Mic className="h-4 w-4" />
                   Start Voice Interview
                 </Button>
