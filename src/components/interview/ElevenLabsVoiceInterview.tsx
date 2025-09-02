@@ -258,19 +258,20 @@ Are you ready to begin? If so, let's start with: Can you tell me a bit about you
       }
       
       // Start the conversation with agent ID and job context
-      await conversation.startSession({
-        agentId: 'agent_3001k1v7zbqdf80txwzf51e209rm',
+      const conversationId = await conversation.startSession({
+        signedUrl: data.signed_url,
         overrides: {
           agent: {
             prompt: {
               prompt: data.job_context || `You are an AI interviewer for AI Apply. Welcome candidates and conduct professional interviews.`
             },
+            firstMessage: `Hello! Welcome to your AI interview${data.job_title ? ` for the ${data.job_title}` : ''}${data.company_name ? ` at ${data.company_name}` : ''}. When you're ready, please introduce yourself and what interests you about this opportunity.`,
             language: "en",
           },
         }
       });
 
-      console.log('Interview: Session started successfully');
+      console.log('Interview: Session started successfully. Conversation ID:', conversationId);
 
     } catch (error) {
       console.error('Interview: Error starting voice interview:', error);
