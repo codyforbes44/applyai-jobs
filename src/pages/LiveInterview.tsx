@@ -11,6 +11,7 @@ import Layout from "@/components/Layout";
 import { useAiSettings } from "@/hooks/useAiSettings";
 import { supabase } from "@/integrations/supabase/client";
 import { useAnonymousUserContext } from "@/components/AnonymousUserProvider";
+import OpenAIRealtimeInterview from "@/components/interview/OpenAIRealtimeInterview";
 interface Message {
   type: 'user' | 'assistant';
   content: string;
@@ -37,6 +38,7 @@ const LiveInterview = () => {
   const [conversationId, setConversationId] = useState<string | null>(null);
   const [interviewSessionId, setInterviewSessionId] = useState<string | null>(null);
   const [timeRemaining, setTimeRemaining] = useState(600); // 10 minutes default
+  const [useOpenAIFallback, setUseOpenAIFallback] = useState(false);
 
   const conversation = useConversation({
     onConnect: () => {
@@ -231,25 +233,8 @@ const LiveInterview = () => {
   };
   const initializeInterview = async () => {
     try {
-      // Request microphone permission with better error handling
-      try {
-        await navigator.mediaDevices.getUserMedia({
-          audio: {
-            echoCancellation: true,
-            noiseSuppression: true,
-            autoGainControl: true
-          }
-        });
-        console.log('✅ Microphone access granted');
-      } catch (micError) {
-        console.error('❌ Microphone access denied:', micError);
-        toast({
-          title: "Microphone Access Required",
-          description: "Please allow microphone access and refresh the page to start the interview.",
-          variant: "destructive"
-        });
-        return;
-      }
+      // Let the ElevenLabs SDK handle microphone permission during startSession
+      console.log('Initializing interview without pre-requesting microphone; ElevenLabs will prompt as needed');
 
       // Create interview session in database first
       const {
@@ -494,6 +479,26 @@ Based on the job description, we're looking for someone who can ${jobData.descri
               </div>
             </CardContent>
           </Card>
+
+          {useOpenAIFallback && (
+            <Card className="lg:col-span-2">
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  OpenAI Fallback Interview
+                  <Badge variant="outline" className="text-xs">Fallback</Badge>
+                </CardTitle>
+                <CardDescription>
+                  Microphone was blocked; start the OpenAI-powered interview below.
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <OpenAIRealtimeInterview 
+                  jobTitle={jobData?.title}
+                  jobContext={jobData ? `Job Title: ${jobData.title}\nCompany: ${jobData.company}\nLocation: ${jobData.location}\nType: ${jobData.job_type}\nRequirements: ${(jobData.requirements || []).join(', ')}` : undefined}
+                />
+              </CardContent>
+            </Card>
+          )}
 
           {/* Enhanced Real-time Conversation Transcript */}
           <Card>
