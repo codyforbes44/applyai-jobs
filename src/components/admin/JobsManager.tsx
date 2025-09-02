@@ -52,18 +52,13 @@ const JobsManager = () => {
 
   const loadJobs = async () => {
     try {
-      console.log('Loading jobs from Supabase...');
-      
       // Get all jobs with a more explicit query
       const { data: jobsData, error: jobsError } = await supabase
         .from('jobs')
         .select('*')
         .order('created_at', { ascending: false });
 
-      console.log('Jobs query result:', { jobsData, jobsError });
-
       if (jobsError) {
-        console.error('Error loading jobs:', jobsError);
         throw jobsError;
       }
       
@@ -72,10 +67,7 @@ const JobsManager = () => {
         .from('applications')
         .select('job_id');
         
-      console.log('Application counts query result:', { applicationCounts, countError });
-        
       if (countError) {
-        console.error('Error loading application counts:', countError);
         // Don't throw here, just log and continue with zero counts
       }
       
@@ -93,10 +85,8 @@ const JobsManager = () => {
         salary_range: job.salary_range || ''
       })) || [];
       
-      console.log('Final jobs with counts:', jobsWithCounts);
       setJobs(jobsWithCounts);
     } catch (error) {
-      console.error('Error in loadJobs:', error);
       toast({
         title: "Error",
         description: "Failed to load jobs. Check console for details.",

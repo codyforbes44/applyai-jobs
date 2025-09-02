@@ -69,31 +69,24 @@ export default function OpenAIVoiceProfileFiller({
     try {
       setIsConnecting(true);
       
-      console.log('Requesting microphone permission...');
       // Request microphone permission first
       await navigator.mediaDevices.getUserMedia({ audio: true });
       
-      console.log('Getting OpenAI Realtime session...');
       // Get session from our edge function
       const { data, error } = await supabase.functions.invoke('openai-realtime-session', {
         body: { currentProfile }
       });
       
       if (error) {
-        console.error('Supabase function error:', error);
         throw error;
       }
       
       if (!data?.client_secret?.value) {
-        console.error('No ephemeral token received:', data);
         throw new Error('Failed to get ephemeral token from OpenAI');
       }
 
       const ephemeralToken = data.client_secret.value;
       sessionIdRef.current = data.id;
-      
-      console.log('Session created:', sessionIdRef.current);
-      console.log('Connecting to OpenAI Realtime API...');
 
       // Create WebSocket connection to OpenAI
       const ws = new WebSocket('wss://api.openai.com/v1/realtime?model=gpt-4o-realtime-preview-2024-12-17', [
@@ -103,24 +96,21 @@ export default function OpenAIVoiceProfileFiller({
 
       wsRef.current = ws;
 
-      ws.onopen = () => {
-        console.log('WebSocket connected to OpenAI');
-        setIsConnected(true);
-        setIsConnecting(false);
-        
-        toast({
-          title: "Voice Assistant Connected",
-          description: "Start speaking to fill your profile information.",
-        });
-      };
+        ws.onopen = () => {
+          setIsConnected(true);
+          setIsConnecting(false);
+          
+          toast({
+            title: "Voice Assistant Connected",
+            description: "Start speaking to fill your profile information.",
+          });
+        };
 
-      ws.onmessage = async (event) => {
-        const message = JSON.parse(event.data);
-        console.log('Received message:', message.type, message);
+        ws.onmessage = async (event) => {
+          const message = JSON.parse(event.data);
 
-        if (message.type === 'session.created') {
-          console.log('Session created, sending session update...');
-          // Send session configuration update
+          if (message.type === 'session.created') {
+            // Send session configuration update
           ws.send(JSON.stringify({
             type: 'session.update',
             session: {
@@ -186,11 +176,8 @@ export default function OpenAIVoiceProfileFiller({
           // Clear transcript after a delay
           setTimeout(() => setCurrentTranscript(''), 3000);
         } else if (message.type === 'response.function_call_arguments.done') {
-          console.log('Function call completed:', message);
-          
           try {
             const args = JSON.parse(message.arguments);
-            console.log('Profile update args:', args);
             
             toast({
               title: "Profile Updated",
@@ -200,13 +187,12 @@ export default function OpenAIVoiceProfileFiller({
             // Call the parent callback with the collected data
             onDataCollected(args.profileData);
           } catch (error) {
-            console.error('Error parsing function arguments:', error);
+            // Handle parsing error silently or with user-friendly message
           }
         }
       };
 
       ws.onerror = (error) => {
-        console.error('WebSocket error:', error);
         toast({
           title: "Connection Error",
           description: "Failed to connect to voice assistant",
@@ -217,7 +203,6 @@ export default function OpenAIVoiceProfileFiller({
       };
 
       ws.onclose = (event) => {
-        console.log('WebSocket closed:', event.code, event.reason);
         setIsConnected(false);
         setIsConnecting(false);
         setIsSpeaking(false);
@@ -226,7 +211,6 @@ export default function OpenAIVoiceProfileFiller({
       };
 
     } catch (error) {
-      console.error('Failed to start conversation:', error);
       toast({
         title: "Connection Failed",
         description: error instanceof Error ? error.message : "Failed to connect to voice assistant",
@@ -238,7 +222,6 @@ export default function OpenAIVoiceProfileFiller({
 
   const startAudioRecording = async () => {
     try {
-      console.log('Starting audio recording...');
       audioRecorderRef.current = new AudioRecorder((audioData) => {
         if (wsRef.current?.readyState === WebSocket.OPEN) {
           const encodedAudio = encodeAudioForAPI(audioData);
@@ -251,7 +234,6 @@ export default function OpenAIVoiceProfileFiller({
       
       await audioRecorderRef.current.start();
     } catch (error) {
-      console.error('Error starting audio recording:', error);
       toast({
         title: "Microphone Error",
         description: "Failed to access microphone",
@@ -269,8 +251,6 @@ export default function OpenAIVoiceProfileFiller({
 
   const endConversation = async () => {
     try {
-      console.log('Ending conversation...');
-      
       stopAudioRecording();
       clearAudioQueue();
       
@@ -292,7 +272,7 @@ export default function OpenAIVoiceProfileFiller({
         description: "Voice assistant session has been ended.",
       });
     } catch (error) {
-      console.error('Error ending conversation:', error);
+      // Handle error silently or show user-friendly message
     }
   };
 

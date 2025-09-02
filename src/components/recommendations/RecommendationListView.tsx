@@ -1,5 +1,5 @@
 import { JobRecommendation } from '@/pages/Recommendations';
-import { RecommendationCard } from './RecommendationCard';
+import { OptimizedRecommendationCard as RecommendationCard } from '@/components/common/OptimizedRecommendationCard';
 
 interface RecommendationListViewProps {
   recommendations: JobRecommendation[];

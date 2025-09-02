@@ -1,5 +1,5 @@
 import React from "react";
-import { JobCard } from "./JobCard";
+import { OptimizedJobCard as JobCard } from "@/components/common/OptimizedJobCard";
 import { Pagination, PaginationContent, PaginationEllipsis, PaginationItem, PaginationLink, PaginationNext, PaginationPrevious } from "@/components/ui/pagination";
 import { Skeleton } from "@/components/ui/skeleton";
 

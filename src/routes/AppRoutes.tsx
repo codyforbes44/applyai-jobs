@@ -4,7 +4,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { PageErrorBoundary } from "@/components/PageErrorBoundary";
 
 // Pages
-import OptimizedIndex from "@/pages/OptimizedIndex";
+import ResponsiveIndex from "@/pages/ResponsiveIndex";
 import OptimizedJobs from "@/pages/OptimizedJobs";
 import OptimizedDashboard from "@/pages/OptimizedDashboard";
 import Profile from "@/pages/Profile";
@@ -37,7 +37,7 @@ export function AppRoutes() {
       {/* Public Routes */}
       <Route path="/" element={
         <PageErrorBoundary>
-          <OptimizedIndex />
+          <ResponsiveIndex />
         </PageErrorBoundary>
       } />
       <Route path="/jobs" element={
