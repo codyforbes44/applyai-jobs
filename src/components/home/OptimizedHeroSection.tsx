@@ -33,7 +33,7 @@ export const OptimizedHeroSection = memo(() => {
           <div className="flex flex-col sm:flex-row gap-4 justify-center items-center mb-12">
             <Button 
               size="lg" 
-              onClick={() => navigate('/interview')}
+              onClick={() => navigate('/jobs')}
               className="bg-gradient-to-r from-primary to-primary-hover hover:from-primary-hover hover:to-primary shadow-lg"
             >
               Start AI Interview
