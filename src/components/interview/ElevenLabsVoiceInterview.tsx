@@ -190,33 +190,9 @@ Are you ready to begin? If so, let's start with: Can you tell me a bit about you
       setIsConnecting(true);
       console.log('Interview: Starting voice interview session for job:', jobId);
       
-      // Request microphone permission with better error handling
-      try {
-        console.log('Interview: Requesting microphone access...');
-        const stream = await navigator.mediaDevices.getUserMedia({ 
-          audio: {
-            echoCancellation: true,
-            noiseSuppression: true,
-            autoGainControl: true
-          } 
-        });
-        console.log('Interview: Microphone access granted successfully');
-        // Stop the stream immediately since we only needed it for permission check
-        stream.getTracks().forEach(track => track.stop());
-      } catch (micError: any) {
-        console.error('Interview: Microphone access failed:', micError);
-        let micErrorMessage = 'Microphone access is required for the voice interview.';
-        
-        if (micError.name === 'NotAllowedError') {
-          micErrorMessage = 'Microphone access was denied. Please click "Allow" when prompted, or enable microphone access in your browser settings.';
-        } else if (micError.name === 'NotFoundError') {
-          micErrorMessage = 'No microphone found. Please connect a microphone and try again.';
-        } else if (micError.name === 'NotReadableError') {
-          micErrorMessage = 'Microphone is being used by another application. Please close other applications and try again.';
-        }
-        
-        throw new Error(micErrorMessage);
-      }
+      // Note: ElevenLabs Conversational AI will handle microphone access internally
+      // No need to request permission here as it causes conflicts with other components
+      console.log('Interview: Proceeding with ElevenLabs session - microphone will be handled by the conversation');
       
       // Ensure any existing session is ended before starting a new one
       try {
