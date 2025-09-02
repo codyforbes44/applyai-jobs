@@ -2319,9 +2319,7 @@ export type Database = {
         }[]
       }
       get_public_company_profiles_secure: {
-        Args:
-          | { p_ip_address?: unknown; p_limit?: number; p_offset?: number }
-          | { p_limit?: number; p_offset?: number }
+        Args: { p_ip_address?: unknown; p_limit?: number; p_offset?: number }
         Returns: {
           benefits: string[]
           company_name: string
