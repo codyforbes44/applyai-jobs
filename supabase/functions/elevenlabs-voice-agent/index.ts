@@ -98,14 +98,17 @@ Begin by introducing yourself and the interview process.`,
 
     console.log('Creating ElevenLabs conversation agent...');
 
-    // Create conversation agent
-    const agentResponse = await fetch('https://api.elevenlabs.io/v1/convai/agents', {
+    // Create conversation agent using correct endpoint
+    const agentResponse = await fetch('https://api.elevenlabs.io/v1/convai/conversations', {
       method: 'POST',
       headers: {
-        'Authorization': `Bearer ${ELEVENLABS_API_KEY}`,
+        'xi-api-key': ELEVENLABS_API_KEY,
         'Content-Type': 'application/json',
       },
-      body: JSON.stringify(agentPayload),
+      body: JSON.stringify({
+        agent_id: agentPayload.voice_id, // Use voice_id as agent_id for direct conversation
+        ...agentPayload
+      }),
     });
 
     if (!agentResponse.ok) {
@@ -117,14 +120,18 @@ Begin by introducing yourself and the interview process.`,
     const agentData = await agentResponse.json();
     console.log('Agent created successfully:', agentData.agent_id);
 
-    // Get signed URL for the conversation
+    // Get signed URL for the conversation using correct endpoint
     const signedUrlResponse = await fetch(
-      `https://api.elevenlabs.io/v1/convai/conversation/get_signed_url?agent_id=${agentData.agent_id}`,
+      `https://api.elevenlabs.io/v1/convai/conversations/get_signed_url`,
       {
-        method: 'GET',
+        method: 'POST',
         headers: {
-          'Authorization': `Bearer ${ELEVENLABS_API_KEY}`,
+          'xi-api-key': ELEVENLABS_API_KEY,
+          'Content-Type': 'application/json',
         },
+        body: JSON.stringify({
+          agent_id: agentData.agent_id || agentPayload.voice_id
+        })
       }
     );
 
