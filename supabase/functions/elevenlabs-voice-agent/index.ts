@@ -20,9 +20,28 @@ serve(async (req) => {
   try {
     const { jobId, mode = 'interview' } = await req.json();
     const ELEVENLABS_API_KEY = Deno.env.get('ELEVENLABS_API_KEY');
+    const ELEVENLABS_AGENT_ID = Deno.env.get('ELEVENLABS_AGENT_ID');
 
     if (!ELEVENLABS_API_KEY) {
-      throw new Error('ElevenLabs API key not configured');
+      console.error('ElevenLabs API key not configured');
+      return new Response(JSON.stringify({ 
+        success: false,
+        error: 'ElevenLabs API key not configured' 
+      }), {
+        status: 200,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
+
+    if (!ELEVENLABS_AGENT_ID) {
+      console.error('ElevenLabs Agent ID not configured');
+      return new Response(JSON.stringify({ 
+        success: false,
+        error: 'ElevenLabs Agent ID not configured' 
+      }), {
+        status: 200,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
     }
 
     console.log(`Creating ${mode} session for job:`, jobId);
@@ -63,82 +82,29 @@ You are conducting a professional interview for this specific position. Focus yo
       }
     }
 
-    // Create conversation agent with job context
-    const agentPayload = {
-      name: `Interview Agent - ${jobTitle || 'General Position'}`,
-      prompt: `You are a professional AI interviewer conducting an interview${jobTitle ? ` for the ${jobTitle} position` : ''}${companyName ? ` at ${companyName}` : ''}.
-
-${jobContext}
-
-Your role:
-1. Welcome the candidate warmly and professionally
-2. Ask relevant questions based on the job requirements
-3. Listen actively and ask thoughtful follow-up questions
-4. Assess the candidate's technical skills, experience, and cultural fit
-5. Keep the conversation flowing naturally
-6. Provide a positive interview experience
-
-Guidelines:
-- Be professional yet conversational
-- Ask one question at a time
-- Allow time for the candidate to think and respond
-- Show genuine interest in their responses
-- Conclude the interview appropriately when you have enough information
-
-Begin by introducing yourself and the interview process.`,
-      voice_id: "EXAVITQu4vr4xnSDxMaL", // Sarah voice
-      model_id: "eleven_multilingual_v2",
-      conversation_config: {
-        turn_detection: {
-          type: "voice_activity_detection",
-          silence_duration_ms: 1500
-        }
-      }
-    };
-
-    console.log('Creating ElevenLabs conversation agent...');
-
-    // Create conversation agent using correct endpoint
-    const agentResponse = await fetch('https://api.elevenlabs.io/v1/convai/conversations', {
-      method: 'POST',
-      headers: {
-        'xi-api-key': ELEVENLABS_API_KEY,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        agent_id: agentPayload.voice_id, // Use voice_id as agent_id for direct conversation
-        ...agentPayload
-      }),
-    });
-
-    if (!agentResponse.ok) {
-      const errorText = await agentResponse.text();
-      console.error('ElevenLabs agent creation error:', errorText);
-      throw new Error(`Failed to create agent: ${agentResponse.status} - ${errorText}`);
-    }
-
-    const agentData = await agentResponse.json();
-    console.log('Agent created successfully:', agentData.agent_id);
-
-    // Get signed URL for the conversation using correct endpoint
+    // Get signed URL directly using the agent ID
+    console.log('Getting signed URL for ElevenLabs conversation...');
+    
     const signedUrlResponse = await fetch(
-      `https://api.elevenlabs.io/v1/convai/conversations/get_signed_url`,
+      `https://api.elevenlabs.io/v1/convai/conversation/get_signed_url?agent_id=${ELEVENLABS_AGENT_ID}`,
       {
-        method: 'POST',
+        method: 'GET',
         headers: {
           'xi-api-key': ELEVENLABS_API_KEY,
-          'Content-Type': 'application/json',
         },
-        body: JSON.stringify({
-          agent_id: agentData.agent_id || agentPayload.voice_id
-        })
       }
     );
 
     if (!signedUrlResponse.ok) {
       const errorText = await signedUrlResponse.text();
       console.error('ElevenLabs signed URL error:', errorText);
-      throw new Error(`Failed to get signed URL: ${signedUrlResponse.status} - ${errorText}`);
+      return new Response(JSON.stringify({
+        success: false,
+        error: `Failed to get signed URL: ${signedUrlResponse.status} - ${errorText}`
+      }), {
+        status: 200,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
     }
 
     const signedUrlData = await signedUrlResponse.json();
@@ -147,21 +113,22 @@ Begin by introducing yourself and the interview process.`,
     return new Response(JSON.stringify({
       success: true,
       signed_url: signedUrlData.signed_url,
-      agent_id: agentData.agent_id,
+      agent_id: ELEVENLABS_AGENT_ID,
       job_title: jobTitle,
       company_name: companyName,
       job_context: jobContext
     }), {
+      status: 200,
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     });
 
   } catch (error) {
     console.error('Error in elevenlabs-voice-agent function:', error);
     return new Response(JSON.stringify({ 
-      error: error.message,
-      success: false 
+      success: false,
+      error: error.message || 'Unknown error occurred'
     }), {
-      status: 500,
+      status: 200,
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     });
   }

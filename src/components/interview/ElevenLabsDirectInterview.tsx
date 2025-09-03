@@ -55,6 +55,11 @@ export const ElevenLabsDirectInterview: React.FC<ElevenLabsDirectInterviewProps>
         throw new Error(error.message || 'Failed to create voice agent session');
       }
 
+      // Check for success in the response
+      if (!data?.success) {
+        throw new Error(data?.error || 'Failed to create voice agent session');
+      }
+
       if (!data.signed_url) {
         throw new Error('No signed URL received from voice agent service');
       }
@@ -77,6 +82,15 @@ export const ElevenLabsDirectInterview: React.FC<ElevenLabsDirectInterviewProps>
         console.log('WebSocket connected to ElevenLabs');
         setIsConnected(true);
         setIsConnecting(false);
+        
+        // Send job context to the agent immediately
+        if (data.job_context) {
+          console.log('Sending job context to agent');
+          ws.send(JSON.stringify({
+            type: 'message',
+            message: `Job Context: ${data.job_context}`
+          }));
+        }
         
         // Start recording audio
         startAudioRecording();

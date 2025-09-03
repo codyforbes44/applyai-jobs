@@ -88,3 +88,6 @@ verify_jwt = true
 
 [functions.elevenlabs-webhook]
 verify_jwt = false
+
+[functions.elevenlabs-voice-agent]
+verify_jwt = false
