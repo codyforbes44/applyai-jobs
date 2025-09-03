@@ -160,40 +160,14 @@ export const ElevenLabsDirectInterview: React.FC<ElevenLabsDirectInterviewProps>
       mediaStreamRef.current = stream;
       console.log('Microphone access granted successfully');
 
-      // Create voice agent session
-      const { data, error } = await supabase.functions.invoke('elevenlabs-voice-agent', {
-        body: { jobId, mode: 'interview' }
-      });
-
-      if (error) {
-        throw new Error(error.message || 'Failed to create voice agent session');
-      }
-
-      if (!data?.success) {
-        throw new Error(data?.error || 'Failed to create voice agent session');
-      }
-
-      if (!data.signed_url) {
-        throw new Error('No signed URL received from voice agent service');
-      }
-
-      console.log('Voice agent created successfully:', data.agent_id);
-      
-      // Set job details
-      if (data.job_title) {
-        setJobDetails({
-          title: data.job_title,
-          company: data.company_name
-        });
-      }
-
-      // Connect to ElevenLabs Conversational AI WebSocket
-      console.log('Connecting to ElevenLabs WebSocket...');
-      const ws = new WebSocket(data.signed_url);
+      // Connect to WebSocket relay instead of direct ElevenLabs
+      console.log('Connecting to ElevenLabs WebSocket relay...');
+      const wsUrl = `wss://shfmhmreawwfjbaeiogp.functions.supabase.co/elevenlabs-websocket-relay?jobId=${jobId}`;
+      const ws = new WebSocket(wsUrl);
       socketRef.current = ws;
 
       ws.onopen = () => {
-        console.log('WebSocket connected to ElevenLabs Conversational AI');
+        console.log('WebSocket connected to ElevenLabs relay');
         setIsConnected(true);
         setIsConnecting(false);
         
@@ -211,14 +185,14 @@ export const ElevenLabsDirectInterview: React.FC<ElevenLabsDirectInterviewProps>
         
         toast({
           title: "Voice Interview Started",
-          description: `Connected for ${jobDetails.title} position${data.company_name ? ` at ${data.company_name}` : ''}`,
+          description: `Connected for ${jobDetails.title} position`,
         });
       };
 
       ws.onmessage = (event) => {
         try {
           const message = JSON.parse(event.data);
-          console.log('ElevenLabs message received:', message);
+          console.log('WebSocket message received:', message.type || 'unknown');
           handleElevenLabsMessage(message);
         } catch (err) {
           console.error('Error parsing WebSocket message:', err, event.data);
@@ -360,6 +334,17 @@ export const ElevenLabsDirectInterview: React.FC<ElevenLabsDirectInterviewProps>
       const audioElement = createAudioFromBase64(audioBase64);
       audioQueueRef.current.push(audioElement);
       await playAudioQueue();
+      return;
+    }
+    // Handle connection establishment from relay
+    if (message.type === 'connection_established') {
+      console.log('Connection established with job details:', message.job_title);
+      if (message.job_title) {
+        setJobDetails({
+          title: message.job_title,
+          company: message.company_name
+        });
+      }
       return;
     }
     
