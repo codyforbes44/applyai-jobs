@@ -91,3 +91,6 @@ verify_jwt = false
 
 [functions.elevenlabs-voice-agent]
 verify_jwt = false
+
+[functions.elevenlabs-websocket-relay]
+verify_jwt = false
