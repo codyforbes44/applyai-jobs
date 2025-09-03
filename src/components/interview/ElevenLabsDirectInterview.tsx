@@ -31,10 +31,33 @@ export const ElevenLabsDirectInterview: React.FC<ElevenLabsDirectInterviewProps>
   const audioContextRef = useRef<AudioContext | null>(null);
   const audioElementRef = useRef<HTMLAudioElement | null>(null);
 
+  const checkMicrophonePermission = async () => {
+    try {
+      // Check if permissions API is available
+      if (navigator.permissions) {
+        const permission = await navigator.permissions.query({ name: 'microphone' as PermissionName });
+        console.log('Microphone permission status:', permission.state);
+        return permission.state;
+      }
+      return 'unknown';
+    } catch (error) {
+      console.log('Permission API not available, will try direct access');
+      return 'unknown';
+    }
+  };
+
   const startInterview = async () => {
     try {
       setIsConnecting(true);
       console.log('Starting ElevenLabs Direct Interview for job:', jobId);
+
+      // Check permission status first
+      const permissionStatus = await checkMicrophonePermission();
+      console.log('Permission status:', permissionStatus);
+
+      if (permissionStatus === 'denied') {
+        throw new Error('PERMISSION_DENIED');
+      }
 
       // Initialize audio context and element for playback
       if (!audioContextRef.current) {
@@ -47,7 +70,8 @@ export const ElevenLabsDirectInterview: React.FC<ElevenLabsDirectInterviewProps>
         audioElementRef.current.volume = 1.0;
       }
 
-      // Get microphone permission first
+      // Get microphone permission with detailed constraints
+      console.log('Requesting microphone access...');
       const stream = await navigator.mediaDevices.getUserMedia({ 
         audio: {
           sampleRate: 16000,
@@ -58,6 +82,7 @@ export const ElevenLabsDirectInterview: React.FC<ElevenLabsDirectInterviewProps>
         } 
       });
       streamRef.current = stream;
+      console.log('Microphone access granted successfully');
 
       // Create voice agent session
       const { data, error } = await supabase.functions.invoke('elevenlabs-voice-agent', {
@@ -145,19 +170,32 @@ export const ElevenLabsDirectInterview: React.FC<ElevenLabsDirectInterviewProps>
       console.error('Error starting interview:', error);
       setIsConnecting(false);
       
+      let errorTitle = 'Error';
       let errorMessage = 'Failed to start voice interview';
+      
       if (error instanceof Error) {
-        if (error.message.includes('Permission denied') || error.message.includes('NotAllowedError')) {
-          errorMessage = 'Microphone access is required for the voice interview. Please allow microphone access and try again.';
+        if (error.message === 'PERMISSION_DENIED' || 
+            error.message.includes('Permission denied') || 
+            error.message.includes('NotAllowedError') ||
+            error.name === 'NotAllowedError') {
+          errorTitle = 'Microphone Permission Required';
+          errorMessage = 'Please allow microphone access to start the voice interview. Check your browser settings and try again.';
+        } else if (error.message.includes('NotFoundError')) {
+          errorTitle = 'No Microphone Found';
+          errorMessage = 'No microphone was detected. Please connect a microphone and try again.';
+        } else if (error.message.includes('NotSupportedError')) {
+          errorTitle = 'Browser Not Supported';
+          errorMessage = 'Your browser does not support voice interviews. Please try using Chrome, Firefox, or Safari.';
         } else {
           errorMessage = error.message;
         }
       }
       
       toast({
-        title: "Error",
+        title: errorTitle,
         description: errorMessage,
         variant: "destructive",
+        duration: 6000,
       });
     }
   };
@@ -374,6 +412,18 @@ export const ElevenLabsDirectInterview: React.FC<ElevenLabsDirectInterviewProps>
                 <p className="text-sm text-muted-foreground mb-4">
                   Start your AI-powered voice interview. The agent will ask questions specific to the {jobDetails.title} position.
                 </p>
+                
+                {/* Permission info for mobile users */}
+                <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 mb-4">
+                  <div className="flex items-start gap-2">
+                    <Mic className="h-4 w-4 mt-0.5 text-blue-600" />
+                    <div className="text-xs text-blue-700">
+                      <p className="font-medium mb-1">Microphone Access Required</p>
+                      <p>When prompted, please allow microphone access to start the interview.</p>
+                    </div>
+                  </div>
+                </div>
+                
                 <Button onClick={startInterview} className="px-6">
                   <Mic className="h-4 w-4 mr-2" />
                   Start Voice Interview
