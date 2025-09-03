@@ -28,11 +28,24 @@ export const ElevenLabsDirectInterview: React.FC<ElevenLabsDirectInterviewProps>
   const socketRef = useRef<WebSocket | null>(null);
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
+  const audioContextRef = useRef<AudioContext | null>(null);
+  const audioElementRef = useRef<HTMLAudioElement | null>(null);
 
   const startInterview = async () => {
     try {
       setIsConnecting(true);
       console.log('Starting ElevenLabs Direct Interview for job:', jobId);
+
+      // Initialize audio context and element for playback
+      if (!audioContextRef.current) {
+        audioContextRef.current = new AudioContext();
+      }
+      
+      if (!audioElementRef.current) {
+        audioElementRef.current = new Audio();
+        audioElementRef.current.autoplay = true;
+        audioElementRef.current.volume = 1.0;
+      }
 
       // Get microphone permission first
       const stream = await navigator.mediaDevices.getUserMedia({ 
@@ -190,8 +203,16 @@ export const ElevenLabsDirectInterview: React.FC<ElevenLabsDirectInterviewProps>
     }
   };
 
-  const handleWebSocketMessage = (message: any) => {
+  const handleWebSocketMessage = async (message: any) => {
     switch (message.type) {
+      case 'audio':
+        // Handle audio data from ElevenLabs
+        if (message.audio_event && message.audio_event.audio_base_64) {
+          await playAudioData(message.audio_event.audio_base_64);
+          setIsSpeaking(true);
+        }
+        break;
+        
       case 'agent_response':
         setIsSpeaking(true);
         if (message.message) {
@@ -208,6 +229,7 @@ export const ElevenLabsDirectInterview: React.FC<ElevenLabsDirectInterviewProps>
         break;
         
       case 'agent_response_end':
+      case 'audio_end':
         setIsSpeaking(false);
         break;
         
@@ -231,7 +253,53 @@ export const ElevenLabsDirectInterview: React.FC<ElevenLabsDirectInterviewProps>
         break;
         
       default:
-        console.log('Unhandled message type:', message.type);
+        console.log('Unhandled message type:', message.type, message);
+        // Handle any audio data that might be in different message formats
+        if (message.audio_base_64) {
+          await playAudioData(message.audio_base_64);
+          setIsSpeaking(true);
+        }
+    }
+  };
+
+  const playAudioData = async (base64Audio: string) => {
+    try {
+      if (!audioContextRef.current || !audioElementRef.current) {
+        console.error('Audio context or element not initialized');
+        return;
+      }
+
+      // Resume audio context if it's suspended
+      if (audioContextRef.current.state === 'suspended') {
+        await audioContextRef.current.resume();
+      }
+
+      // Convert base64 to audio blob
+      const binaryString = atob(base64Audio);
+      const bytes = new Uint8Array(binaryString.length);
+      for (let i = 0; i < binaryString.length; i++) {
+        bytes[i] = binaryString.charCodeAt(i);
+      }
+
+      // Create blob and object URL
+      const audioBlob = new Blob([bytes], { type: 'audio/mpeg' });
+      const audioUrl = URL.createObjectURL(audioBlob);
+      
+      // Play audio
+      audioElementRef.current.src = audioUrl;
+      
+      // Clean up URL after playing
+      audioElementRef.current.onended = () => {
+        URL.revokeObjectURL(audioUrl);
+        setIsSpeaking(false);
+      };
+      
+      await audioElementRef.current.play();
+      console.log('Audio playback started');
+      
+    } catch (error) {
+      console.error('Error playing audio:', error);
+      setIsSpeaking(false);
     }
   };
 
@@ -262,6 +330,15 @@ export const ElevenLabsDirectInterview: React.FC<ElevenLabsDirectInterviewProps>
         socketRef.current.close();
       }
       stopAudioRecording();
+      
+      // Clean up audio resources
+      if (audioElementRef.current) {
+        audioElementRef.current.pause();
+        audioElementRef.current.src = '';
+      }
+      if (audioContextRef.current) {
+        audioContextRef.current.close();
+      }
     };
   }, []);
 
@@ -325,6 +402,9 @@ export const ElevenLabsDirectInterview: React.FC<ElevenLabsDirectInterviewProps>
                   <span className="text-sm font-medium">
                     {isSpeaking ? 'AI is speaking...' : 'Listening for your response'}
                   </span>
+                  {audioElementRef.current && (
+                    <Volume2 className={`h-4 w-4 ${isSpeaking ? 'text-green-600' : 'text-gray-400'}`} />
+                  )}
                 </div>
                 <Button variant="outline" onClick={endInterview}>
                   <MicOff className="h-4 w-4 mr-2" />
