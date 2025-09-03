@@ -61,42 +61,76 @@ export const ElevenLabsDirectInterview: React.FC<ElevenLabsDirectInterviewProps>
       return;
     }
 
+    console.log('Starting audio playback queue, items:', audioQueueRef.current.length);
     isPlayingRef.current = true;
     setIsSpeaking(true);
 
     while (audioQueueRef.current.length > 0) {
       const audioElement = audioQueueRef.current.shift()!;
       try {
+        console.log('Playing audio chunk...');
         await new Promise<void>((resolve, reject) => {
-          audioElement.onended = () => resolve();
-          audioElement.onerror = () => reject(new Error('Audio playback failed'));
-          audioElement.play().catch(reject);
+          audioElement.onended = () => {
+            console.log('Audio chunk ended');
+            resolve();
+          };
+          audioElement.onerror = (e) => {
+            console.error('Audio playback error:', e);
+            reject(new Error('Audio playback failed'));
+          };
+          
+          // Start playback
+          audioElement.play().then(() => {
+            console.log('Audio playback started successfully');
+          }).catch((error) => {
+            console.error('Failed to start audio playback:', error);
+            reject(error);
+          });
         });
       } catch (error) {
         console.error('Error playing audio chunk:', error);
+        // Continue with next chunk even if current fails
       }
     }
 
+    console.log('Audio playback queue finished');
     isPlayingRef.current = false;
     setIsSpeaking(false);
   }, []);
 
   // Convert base64 audio to playable audio element
   const createAudioFromBase64 = useCallback((base64Audio: string): HTMLAudioElement => {
-    const binaryString = atob(base64Audio);
-    const bytes = new Uint8Array(binaryString.length);
-    for (let i = 0; i < binaryString.length; i++) {
-      bytes[i] = binaryString.charCodeAt(i);
+    try {
+      // ElevenLabs sends MP3 audio data
+      const binaryString = atob(base64Audio);
+      const bytes = new Uint8Array(binaryString.length);
+      for (let i = 0; i < binaryString.length; i++) {
+        bytes[i] = binaryString.charCodeAt(i);
+      }
+      
+      // Create audio blob with correct MIME type for ElevenLabs
+      const audioBlob = new Blob([bytes], { type: 'audio/mp3' });
+      const audioUrl = URL.createObjectURL(audioBlob);
+      
+      const audio = new Audio(audioUrl);
+      audio.preload = 'auto';
+      audio.volume = 1.0;
+      audio.onended = () => {
+        URL.revokeObjectURL(audioUrl);
+        console.log('Audio chunk finished playing');
+      };
+      audio.onerror = (e) => {
+        console.error('Audio playback error:', e);
+        URL.revokeObjectURL(audioUrl);
+      };
+      
+      console.log('Created audio element from base64, duration:', audio.duration);
+      return audio;
+    } catch (error) {
+      console.error('Error creating audio from base64:', error);
+      // Return a dummy audio element to prevent crashes
+      return new Audio();
     }
-    
-    const audioBlob = new Blob([bytes], { type: 'audio/mpeg' });
-    const audioUrl = URL.createObjectURL(audioBlob);
-    
-    const audio = new Audio(audioUrl);
-    audio.preload = 'auto';
-    audio.onended = () => URL.revokeObjectURL(audioUrl);
-    
-    return audio;
   }, []);
 
   const startInterview = async () => {
@@ -293,27 +327,39 @@ export const ElevenLabsDirectInterview: React.FC<ElevenLabsDirectInterviewProps>
       return;
     }
     
-    // Handle audio chunks from the agent
+    // Handle audio chunks from the agent (ElevenLabs Conversational AI format)
     if (message.type === 'audio' && message.audio_event) {
-      console.log('Received audio chunk from agent');
+      console.log('Received audio chunk from agent (audio_event)');
       const audioBase64 = message.audio_event.audio_base_64;
       if (audioBase64) {
+        console.log('Processing audio chunk, length:', audioBase64.length);
         const audioElement = createAudioFromBase64(audioBase64);
         audioQueueRef.current.push(audioElement);
-        playAudioQueue();
+        await playAudioQueue();
       }
       return;
     }
     
-    // Handle agent response with text
+    // Handle agent response audio (alternative format)
     if (message.type === 'agent_response' && message.agent_response_audio_delta) {
-      console.log('Received agent response with audio');
+      console.log('Received agent response with audio (agent_response_audio_delta)');
       const audioBase64 = message.agent_response_audio_delta.audio_base_64;
       if (audioBase64) {
+        console.log('Processing agent response audio, length:', audioBase64.length);
         const audioElement = createAudioFromBase64(audioBase64);
         audioQueueRef.current.push(audioElement);
-        playAudioQueue();
+        await playAudioQueue();
       }
+      return;
+    }
+    
+    // Handle direct audio field (backup format)
+    if (message.audio_base_64 || message.audio) {
+      const audioBase64 = message.audio_base_64 || message.audio;
+      console.log('Received direct audio data, length:', audioBase64.length);
+      const audioElement = createAudioFromBase64(audioBase64);
+      audioQueueRef.current.push(audioElement);
+      await playAudioQueue();
       return;
     }
     
