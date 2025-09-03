@@ -29,67 +29,70 @@ export const useJobs = () => {
       // Check if user is authenticated
       const { data: { session } } = await supabase.auth.getSession();
       
+      // Load jobs for all users (authenticated and unauthenticated)
+      const { data: jobsData, error: jobsError } = await supabase
+        .from("jobs")
+        .select("*")
+        .eq("status", "active")
+        .order("created_at", { ascending: false });
+
+      console.log('Jobs query result:', { jobsData, jobsError });
+
+      if (jobsError) {
+        console.error('Error loading jobs:', jobsError);
+        throw jobsError;
+      }
+
       if (session?.user) {
-        // Authenticated users get full job data
-        const { data: jobsData, error: jobsError } = await supabase
-          .from("jobs")
-          .select("*")
-          .order("created_at", { ascending: false });
+        // Only try to get application counts for authenticated users
+        try {
+          const { data: applicationsData, error: appsError } = await supabase
+            .from("applications")
+            .select("job_id");
 
-        console.log('Jobs query result:', { jobsData, jobsError });
+          console.log('Applications query result:', { applicationsData, appsError });
 
-        if (jobsError) {
-          console.error('Error loading jobs:', jobsError);
-          throw jobsError;
+          if (!appsError && applicationsData) {
+            // Count applications per job
+            const applicationCounts = applicationsData.reduce((acc, app) => {
+              acc[app.job_id] = (acc[app.job_id] || 0) + 1;
+              return acc;
+            }, {} as Record<string, number>);
+
+            // Combine jobs with their application counts
+            const jobsWithCounts = jobsData?.map(job => ({
+              ...job,
+              application_count: applicationCounts[job.id] || 0
+            })) as Job[];
+
+            console.log('Final jobs with application counts:', jobsWithCounts);
+            setJobs(jobsWithCounts || []);
+          } else {
+            // If applications query fails, continue with jobs but no counts
+            console.warn('Could not load application counts, continuing with jobs only');
+            const jobsWithoutCounts = jobsData?.map(job => ({
+              ...job,
+              application_count: 0
+            })) as Job[];
+            setJobs(jobsWithoutCounts || []);
+          }
+        } catch (appError) {
+          console.warn('Error loading application counts:', appError);
+          // Continue with jobs but no application counts
+          const jobsWithoutCounts = jobsData?.map(job => ({
+            ...job,
+            application_count: 0
+          })) as Job[];
+          setJobs(jobsWithoutCounts || []);
         }
-
-        // Get application counts for each job
-        const { data: applicationsData, error: appsError } = await supabase
-          .from("applications")
-          .select("job_id");
-
-        console.log('Applications query result:', { applicationsData, appsError });
-
-        if (appsError) {
-          console.error('Error loading applications:', appsError);
-          // Don't throw, continue without application counts
-        }
-
-        // Count applications per job
-        const applicationCounts = applicationsData?.reduce((acc, app) => {
-          acc[app.job_id] = (acc[app.job_id] || 0) + 1;
-          return acc;
-        }, {} as Record<string, number>) || {};
-
-        // Combine jobs with their application counts
-        const jobsWithCounts = jobsData?.map(job => ({
-          ...job,
-          application_count: applicationCounts[job.id] || 0
-        })) as Job[];
-
-        console.log('Final jobs with application counts:', jobsWithCounts);
-        setJobs(jobsWithCounts || []);
       } else {
-        // Unauthenticated users get full job data without application counts
-        const { data: jobsData, error: jobsError } = await supabase
-          .from("jobs")
-          .select("*")
-          .order("created_at", { ascending: false });
-
-        console.log('Jobs query result for unauthenticated user:', { jobsData, jobsError });
-
-        if (jobsError) {
-          console.error('Error loading jobs:', jobsError);
-          throw jobsError;
-        }
-
-        // Add application_count as 0 for unauthenticated users (they don't need to see counts)
+        // Unauthenticated users get jobs without application counts
         const jobsWithoutCounts = jobsData?.map(job => ({
           ...job,
           application_count: 0
         })) as Job[];
 
-        console.log('Full jobs for unauthenticated user:', jobsWithoutCounts);
+        console.log('Jobs for unauthenticated user:', jobsWithoutCounts);
         setJobs(jobsWithoutCounts || []);
       }
     } catch (error) {
