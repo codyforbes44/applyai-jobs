@@ -61,13 +61,19 @@ export const ElevenLabsDirectInterview: React.FC<ElevenLabsDirectInterviewProps>
 
       // Initialize audio context and element for playback
       if (!audioContextRef.current) {
-        audioContextRef.current = new AudioContext();
+        audioContextRef.current = new (window.AudioContext || (window as any).webkitAudioContext)();
+        console.log('Audio context created, state:', audioContextRef.current.state);
       }
       
       if (!audioElementRef.current) {
         audioElementRef.current = new Audio();
         audioElementRef.current.autoplay = true;
         audioElementRef.current.volume = 1.0;
+        audioElementRef.current.preload = 'auto';
+        // Enable playback on mobile
+        audioElementRef.current.setAttribute('playsinline', 'true');
+        audioElementRef.current.setAttribute('webkit-playsinline', 'true');
+        console.log('Audio element created with mobile compatibility');
       }
 
       // Get microphone permission with detailed constraints
@@ -121,6 +127,15 @@ export const ElevenLabsDirectInterview: React.FC<ElevenLabsDirectInterviewProps>
         setIsConnected(true);
         setIsConnecting(false);
         
+        // Resume audio context for mobile compatibility
+        if (audioContextRef.current && audioContextRef.current.state === 'suspended') {
+          audioContextRef.current.resume().then(() => {
+            console.log('Audio context resumed successfully');
+          }).catch(err => {
+            console.error('Failed to resume audio context:', err);
+          });
+        }
+        
         // Send job context to the agent immediately
         if (data.job_context) {
           console.log('Sending job context to agent');
@@ -142,11 +157,17 @@ export const ElevenLabsDirectInterview: React.FC<ElevenLabsDirectInterviewProps>
       ws.onmessage = (event) => {
         try {
           const message = JSON.parse(event.data);
-          console.log('WebSocket message received:', message.type);
+          console.log('WebSocket message received:', message.type, message);
           
           handleWebSocketMessage(message);
         } catch (err) {
           console.error('Error parsing WebSocket message:', err);
+          // Try to handle as raw audio data
+          console.log('Attempting to handle as raw audio data');
+          if (event.data instanceof ArrayBuffer) {
+            console.log('Received ArrayBuffer audio data');
+            handleRawAudioData(event.data);
+          }
         }
       };
 
@@ -242,11 +263,27 @@ export const ElevenLabsDirectInterview: React.FC<ElevenLabsDirectInterviewProps>
   };
 
   const handleWebSocketMessage = async (message: any) => {
+    console.log('Processing message:', message.type, message);
+    
     switch (message.type) {
       case 'audio':
-        // Handle audio data from ElevenLabs
+        // Handle ElevenLabs audio format
         if (message.audio_event && message.audio_event.audio_base_64) {
+          console.log('Playing audio from audio_event');
           await playAudioData(message.audio_event.audio_base_64);
+          setIsSpeaking(true);
+        } else if (message.audio) {
+          console.log('Playing audio from direct audio field');
+          await playAudioData(message.audio);
+          setIsSpeaking(true);
+        }
+        break;
+        
+      case 'conversation.audio':
+        // Alternative audio format
+        if (message.audio) {
+          console.log('Playing conversation audio');
+          await playAudioData(message.audio);
           setIsSpeaking(true);
         }
         break;
@@ -268,15 +305,17 @@ export const ElevenLabsDirectInterview: React.FC<ElevenLabsDirectInterviewProps>
         
       case 'agent_response_end':
       case 'audio_end':
+      case 'conversation.audio.end':
+        console.log('Audio playback ended');
         setIsSpeaking(false);
         break;
         
       case 'user_transcript':
-        if (message.message) {
+        if (message.message || message.text) {
           const entry = {
             id: Date.now().toString(),
             speaker: 'user' as const,
-            text: message.message,
+            text: message.message || message.text,
             timestamp: new Date(),
             isPartial: false
           };
@@ -292,23 +331,65 @@ export const ElevenLabsDirectInterview: React.FC<ElevenLabsDirectInterviewProps>
         
       default:
         console.log('Unhandled message type:', message.type, message);
-        // Handle any audio data that might be in different message formats
+        // Check for any audio data in the message
         if (message.audio_base_64) {
+          console.log('Found audio_base_64 in unknown message type');
           await playAudioData(message.audio_base_64);
+          setIsSpeaking(true);
+        } else if (message.audio) {
+          console.log('Found audio in unknown message type');
+          await playAudioData(message.audio);
           setIsSpeaking(true);
         }
     }
   };
 
-  const playAudioData = async (base64Audio: string) => {
+  const handleRawAudioData = async (arrayBuffer: ArrayBuffer) => {
     try {
+      console.log('Processing raw audio ArrayBuffer, size:', arrayBuffer.byteLength);
+      
       if (!audioContextRef.current || !audioElementRef.current) {
         console.error('Audio context or element not initialized');
         return;
       }
 
-      // Resume audio context if it's suspended
+      // Resume audio context if suspended
       if (audioContextRef.current.state === 'suspended') {
+        await audioContextRef.current.resume();
+      }
+
+      // Create blob and play
+      const audioBlob = new Blob([arrayBuffer], { type: 'audio/mpeg' });
+      const audioUrl = URL.createObjectURL(audioBlob);
+      
+      audioElementRef.current.src = audioUrl;
+      audioElementRef.current.onended = () => {
+        URL.revokeObjectURL(audioUrl);
+        setIsSpeaking(false);
+      };
+      
+      await audioElementRef.current.play();
+      setIsSpeaking(true);
+      console.log('Raw audio playback started');
+      
+    } catch (error) {
+      console.error('Error playing raw audio:', error);
+      setIsSpeaking(false);
+    }
+  };
+
+  const playAudioData = async (base64Audio: string) => {
+    try {
+      console.log('Playing base64 audio, length:', base64Audio.length);
+      
+      if (!audioContextRef.current || !audioElementRef.current) {
+        console.error('Audio context or element not initialized');
+        return;
+      }
+
+      // Resume audio context if it's suspended (important for mobile)
+      if (audioContextRef.current.state === 'suspended') {
+        console.log('Resuming suspended audio context');
         await audioContextRef.current.resume();
       }
 
@@ -319,21 +400,46 @@ export const ElevenLabsDirectInterview: React.FC<ElevenLabsDirectInterviewProps>
         bytes[i] = binaryString.charCodeAt(i);
       }
 
-      // Create blob and object URL
-      const audioBlob = new Blob([bytes], { type: 'audio/mpeg' });
-      const audioUrl = URL.createObjectURL(audioBlob);
-      
-      // Play audio
-      audioElementRef.current.src = audioUrl;
-      
-      // Clean up URL after playing
-      audioElementRef.current.onended = () => {
-        URL.revokeObjectURL(audioUrl);
+      // Try different audio formats
+      const audioTypes = ['audio/mpeg', 'audio/mp3', 'audio/wav', 'audio/ogg'];
+      let playbackSuccess = false;
+
+      for (const audioType of audioTypes) {
+        try {
+          const audioBlob = new Blob([bytes], { type: audioType });
+          const audioUrl = URL.createObjectURL(audioBlob);
+          
+          audioElementRef.current.src = audioUrl;
+          
+          // Set up event handlers
+          audioElementRef.current.onended = () => {
+            URL.revokeObjectURL(audioUrl);
+            setIsSpeaking(false);
+            console.log('Audio playback ended');
+          };
+          
+          audioElementRef.current.onerror = (error) => {
+            console.error('Audio playback error:', error);
+            URL.revokeObjectURL(audioUrl);
+            setIsSpeaking(false);
+          };
+          
+          // Attempt to play
+          await audioElementRef.current.play();
+          console.log('Audio playback started successfully with type:', audioType);
+          playbackSuccess = true;
+          break;
+          
+        } catch (error) {
+          console.warn(`Failed to play audio with type ${audioType}:`, error);
+          continue;
+        }
+      }
+
+      if (!playbackSuccess) {
+        console.error('Failed to play audio with any supported format');
         setIsSpeaking(false);
-      };
-      
-      await audioElementRef.current.play();
-      console.log('Audio playback started');
+      }
       
     } catch (error) {
       console.error('Error playing audio:', error);
