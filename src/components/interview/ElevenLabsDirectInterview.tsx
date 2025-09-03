@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -24,59 +24,95 @@ export const ElevenLabsDirectInterview: React.FC<ElevenLabsDirectInterviewProps>
   const [jobDetails, setJobDetails] = useState<{ title: string; company?: string }>({ title: 'Position' });
   const [currentTranscript, setCurrentTranscript] = useState('');
   const [transcriptEntries, setTranscriptEntries] = useState<any[]>([]);
+  const [conversationId, setConversationId] = useState<string>('');
   
   const socketRef = useRef<WebSocket | null>(null);
-  const mediaRecorderRef = useRef<MediaRecorder | null>(null);
-  const streamRef = useRef<MediaStream | null>(null);
+  const mediaStreamRef = useRef<MediaStream | null>(null);
   const audioContextRef = useRef<AudioContext | null>(null);
-  const audioElementRef = useRef<HTMLAudioElement | null>(null);
+  const audioQueueRef = useRef<HTMLAudioElement[]>([]);
+  const isPlayingRef = useRef<boolean>(false);
+  const processorRef = useRef<ScriptProcessorNode | null>(null);
 
-  const checkMicrophonePermission = async () => {
-    try {
-      // Check if permissions API is available
-      if (navigator.permissions) {
-        const permission = await navigator.permissions.query({ name: 'microphone' as PermissionName });
-        console.log('Microphone permission status:', permission.state);
-        return permission.state;
-      }
-      return 'unknown';
-    } catch (error) {
-      console.log('Permission API not available, will try direct access');
-      return 'unknown';
+  // Audio encoding for ElevenLabs Conversational AI
+  const encodeAudioToBase64 = useCallback((audioData: Float32Array): string => {
+    // Convert Float32 to Int16 PCM
+    const int16Array = new Int16Array(audioData.length);
+    for (let i = 0; i < audioData.length; i++) {
+      const s = Math.max(-1, Math.min(1, audioData[i]));
+      int16Array[i] = s < 0 ? s * 0x8000 : s * 0x7FFF;
     }
-  };
+    
+    // Convert to base64
+    const uint8Array = new Uint8Array(int16Array.buffer);
+    let binary = '';
+    const chunkSize = 0x8000;
+    
+    for (let i = 0; i < uint8Array.length; i += chunkSize) {
+      const chunk = uint8Array.subarray(i, Math.min(i + chunkSize, uint8Array.length));
+      binary += String.fromCharCode.apply(null, Array.from(chunk));
+    }
+    
+    return btoa(binary);
+  }, []);
+
+  // Audio playback queue management
+  const playAudioQueue = useCallback(async () => {
+    if (isPlayingRef.current || audioQueueRef.current.length === 0) {
+      return;
+    }
+
+    isPlayingRef.current = true;
+    setIsSpeaking(true);
+
+    while (audioQueueRef.current.length > 0) {
+      const audioElement = audioQueueRef.current.shift()!;
+      try {
+        await new Promise<void>((resolve, reject) => {
+          audioElement.onended = () => resolve();
+          audioElement.onerror = () => reject(new Error('Audio playback failed'));
+          audioElement.play().catch(reject);
+        });
+      } catch (error) {
+        console.error('Error playing audio chunk:', error);
+      }
+    }
+
+    isPlayingRef.current = false;
+    setIsSpeaking(false);
+  }, []);
+
+  // Convert base64 audio to playable audio element
+  const createAudioFromBase64 = useCallback((base64Audio: string): HTMLAudioElement => {
+    const binaryString = atob(base64Audio);
+    const bytes = new Uint8Array(binaryString.length);
+    for (let i = 0; i < binaryString.length; i++) {
+      bytes[i] = binaryString.charCodeAt(i);
+    }
+    
+    const audioBlob = new Blob([bytes], { type: 'audio/mpeg' });
+    const audioUrl = URL.createObjectURL(audioBlob);
+    
+    const audio = new Audio(audioUrl);
+    audio.preload = 'auto';
+    audio.onended = () => URL.revokeObjectURL(audioUrl);
+    
+    return audio;
+  }, []);
 
   const startInterview = async () => {
     try {
       setIsConnecting(true);
       console.log('Starting ElevenLabs Direct Interview for job:', jobId);
 
-      // Check permission status first
-      const permissionStatus = await checkMicrophonePermission();
-      console.log('Permission status:', permissionStatus);
-
-      if (permissionStatus === 'denied') {
-        throw new Error('PERMISSION_DENIED');
-      }
-
-      // Initialize audio context and element for playback
+      // Initialize audio context
       if (!audioContextRef.current) {
-        audioContextRef.current = new (window.AudioContext || (window as any).webkitAudioContext)();
+        audioContextRef.current = new (window.AudioContext || (window as any).webkitAudioContext)({
+          sampleRate: 16000
+        });
         console.log('Audio context created, state:', audioContextRef.current.state);
       }
-      
-      if (!audioElementRef.current) {
-        audioElementRef.current = new Audio();
-        audioElementRef.current.autoplay = true;
-        audioElementRef.current.volume = 1.0;
-        audioElementRef.current.preload = 'auto';
-        // Enable playback on mobile
-        audioElementRef.current.setAttribute('playsinline', 'true');
-        audioElementRef.current.setAttribute('webkit-playsinline', 'true');
-        console.log('Audio element created with mobile compatibility');
-      }
 
-      // Get microphone permission with detailed constraints
+      // Get microphone access
       console.log('Requesting microphone access...');
       const stream = await navigator.mediaDevices.getUserMedia({ 
         audio: {
@@ -87,7 +123,7 @@ export const ElevenLabsDirectInterview: React.FC<ElevenLabsDirectInterviewProps>
           autoGainControl: true
         } 
       });
-      streamRef.current = stream;
+      mediaStreamRef.current = stream;
       console.log('Microphone access granted successfully');
 
       // Create voice agent session
@@ -99,7 +135,6 @@ export const ElevenLabsDirectInterview: React.FC<ElevenLabsDirectInterviewProps>
         throw new Error(error.message || 'Failed to create voice agent session');
       }
 
-      // Check for success in the response
       if (!data?.success) {
         throw new Error(data?.error || 'Failed to create voice agent session');
       }
@@ -118,12 +153,13 @@ export const ElevenLabsDirectInterview: React.FC<ElevenLabsDirectInterviewProps>
         });
       }
 
-      // Connect to ElevenLabs WebSocket
+      // Connect to ElevenLabs Conversational AI WebSocket
+      console.log('Connecting to ElevenLabs WebSocket...');
       const ws = new WebSocket(data.signed_url);
       socketRef.current = ws;
 
       ws.onopen = () => {
-        console.log('WebSocket connected to ElevenLabs');
+        console.log('WebSocket connected to ElevenLabs Conversational AI');
         setIsConnected(true);
         setIsConnecting(false);
         
@@ -136,16 +172,7 @@ export const ElevenLabsDirectInterview: React.FC<ElevenLabsDirectInterviewProps>
           });
         }
         
-        // Send job context to the agent immediately
-        if (data.job_context) {
-          console.log('Sending job context to agent');
-          ws.send(JSON.stringify({
-            type: 'message',
-            message: `Job Context: ${data.job_context}`
-          }));
-        }
-        
-        // Start recording audio
+        // Start audio recording and processing
         startAudioRecording();
         
         toast({
@@ -157,17 +184,10 @@ export const ElevenLabsDirectInterview: React.FC<ElevenLabsDirectInterviewProps>
       ws.onmessage = (event) => {
         try {
           const message = JSON.parse(event.data);
-          console.log('WebSocket message received:', message.type, message);
-          
-          handleWebSocketMessage(message);
+          console.log('ElevenLabs message received:', message);
+          handleElevenLabsMessage(message);
         } catch (err) {
-          console.error('Error parsing WebSocket message:', err);
-          // Try to handle as raw audio data
-          console.log('Attempting to handle as raw audio data');
-          if (event.data instanceof ArrayBuffer) {
-            console.log('Received ArrayBuffer audio data');
-            handleRawAudioData(event.data);
-          }
+          console.error('Error parsing WebSocket message:', err, event.data);
         }
       };
 
@@ -180,8 +200,8 @@ export const ElevenLabsDirectInterview: React.FC<ElevenLabsDirectInterviewProps>
         });
       };
 
-      ws.onclose = () => {
-        console.log('WebSocket connection closed');
+      ws.onclose = (event) => {
+        console.log('WebSocket connection closed:', event.code, event.reason);
         setIsConnected(false);
         setIsConnecting(false);
         stopAudioRecording();
@@ -195,8 +215,7 @@ export const ElevenLabsDirectInterview: React.FC<ElevenLabsDirectInterviewProps>
       let errorMessage = 'Failed to start voice interview';
       
       if (error instanceof Error) {
-        if (error.message === 'PERMISSION_DENIED' || 
-            error.message.includes('Permission denied') || 
+        if (error.message.includes('Permission denied') || 
             error.message.includes('NotAllowedError') ||
             error.name === 'NotAllowedError') {
           errorTitle = 'Microphone Permission Required';
@@ -222,238 +241,161 @@ export const ElevenLabsDirectInterview: React.FC<ElevenLabsDirectInterviewProps>
   };
 
   const startAudioRecording = () => {
-    if (!streamRef.current) return;
+    if (!mediaStreamRef.current || !audioContextRef.current) return;
 
     try {
-      const mediaRecorder = new MediaRecorder(streamRef.current, {
-        mimeType: 'audio/webm'
-      });
-      mediaRecorderRef.current = mediaRecorder;
+      console.log('Starting audio recording for ElevenLabs...');
+      
+      // Create audio processing chain
+      const source = audioContextRef.current.createMediaStreamSource(mediaStreamRef.current);
+      const processor = audioContextRef.current.createScriptProcessor(4096, 1, 1);
+      processorRef.current = processor;
 
-      mediaRecorder.ondataavailable = (event) => {
-        if (event.data.size > 0 && socketRef.current?.readyState === WebSocket.OPEN) {
-          // Convert blob to base64 and send to WebSocket
-          const reader = new FileReader();
-          reader.onloadend = () => {
-            const base64 = (reader.result as string).split(',')[1];
-            socketRef.current?.send(JSON.stringify({
-              type: 'audio',
-              data: base64
-            }));
-          };
-          reader.readAsDataURL(event.data);
+      processor.onaudioprocess = (e) => {
+        if (socketRef.current?.readyState === WebSocket.OPEN) {
+          const inputData = e.inputBuffer.getChannelData(0);
+          const base64Audio = encodeAudioToBase64(new Float32Array(inputData));
+          
+          // Send audio in ElevenLabs format
+          socketRef.current.send(JSON.stringify({
+            user_audio_chunk: base64Audio
+          }));
         }
       };
 
-      mediaRecorder.start(100); // Send data every 100ms
-      console.log('Audio recording started');
+      source.connect(processor);
+      processor.connect(audioContextRef.current.destination);
+      
+      console.log('Audio recording chain established');
     } catch (error) {
       console.error('Error starting audio recording:', error);
     }
   };
 
   const stopAudioRecording = () => {
-    if (mediaRecorderRef.current && mediaRecorderRef.current.state !== 'inactive') {
-      mediaRecorderRef.current.stop();
+    if (processorRef.current) {
+      processorRef.current.disconnect();
+      processorRef.current = null;
     }
-    if (streamRef.current) {
-      streamRef.current.getTracks().forEach(track => track.stop());
-      streamRef.current = null;
+    if (mediaStreamRef.current) {
+      mediaStreamRef.current.getTracks().forEach(track => track.stop());
+      mediaStreamRef.current = null;
     }
   };
 
-  const handleWebSocketMessage = async (message: any) => {
-    console.log('Processing message:', message.type, message);
+  const handleElevenLabsMessage = async (message: any) => {
+    console.log('Processing ElevenLabs message:', message);
     
-    switch (message.type) {
-      case 'audio':
-        // Handle ElevenLabs audio format
-        if (message.audio_event && message.audio_event.audio_base_64) {
-          console.log('Playing audio from audio_event');
-          await playAudioData(message.audio_event.audio_base_64);
-          setIsSpeaking(true);
-        } else if (message.audio) {
-          console.log('Playing audio from direct audio field');
-          await playAudioData(message.audio);
-          setIsSpeaking(true);
-        }
-        break;
+    // Handle conversation started
+    if (message.type === 'conversation_initiation_metadata') {
+      console.log('Conversation initiated with ID:', message.conversation_id);
+      setConversationId(message.conversation_id);
+      return;
+    }
+    
+    // Handle audio chunks from the agent
+    if (message.type === 'audio' && message.audio_event) {
+      console.log('Received audio chunk from agent');
+      const audioBase64 = message.audio_event.audio_base_64;
+      if (audioBase64) {
+        const audioElement = createAudioFromBase64(audioBase64);
+        audioQueueRef.current.push(audioElement);
+        playAudioQueue();
+      }
+      return;
+    }
+    
+    // Handle agent response with text
+    if (message.type === 'agent_response' && message.agent_response_audio_delta) {
+      console.log('Received agent response with audio');
+      const audioBase64 = message.agent_response_audio_delta.audio_base_64;
+      if (audioBase64) {
+        const audioElement = createAudioFromBase64(audioBase64);
+        audioQueueRef.current.push(audioElement);
+        playAudioQueue();
+      }
+      return;
+    }
+    
+    // Handle transcription
+    if (message.type === 'user_transcript' || message.user_transcription_delta) {
+      const text = message.user_transcription_delta?.text || message.text || message.message;
+      if (text) {
+        console.log('User transcript:', text);
+        setCurrentTranscript(text);
         
-      case 'conversation.audio':
-        // Alternative audio format
-        if (message.audio) {
-          console.log('Playing conversation audio');
-          await playAudioData(message.audio);
-          setIsSpeaking(true);
-        }
-        break;
-        
-      case 'agent_response':
-        setIsSpeaking(true);
-        if (message.message) {
-          const entry = {
-            id: Date.now().toString(),
-            speaker: 'ai' as const,
-            text: message.message,
-            timestamp: new Date(),
-            isPartial: false
-          };
-          setTranscriptEntries(prev => [...prev, entry]);
-          onTranscriptUpdate?.([...transcriptEntries, entry]);
-        }
-        break;
-        
-      case 'agent_response_end':
-      case 'audio_end':
-      case 'conversation.audio.end':
-        console.log('Audio playback ended');
-        setIsSpeaking(false);
-        break;
-        
-      case 'user_transcript':
-        if (message.message || message.text) {
+        if (!message.user_transcription_delta?.is_partial) {
           const entry = {
             id: Date.now().toString(),
             speaker: 'user' as const,
-            text: message.message || message.text,
+            text: text,
             timestamp: new Date(),
             isPartial: false
           };
           setTranscriptEntries(prev => [...prev, entry]);
           onTranscriptUpdate?.([...transcriptEntries, entry]);
-        }
-        break;
-        
-      case 'conversation_ended':
-        console.log('Conversation ended by agent');
-        endInterview();
-        break;
-        
-      default:
-        console.log('Unhandled message type:', message.type, message);
-        // Check for any audio data in the message
-        if (message.audio_base_64) {
-          console.log('Found audio_base_64 in unknown message type');
-          await playAudioData(message.audio_base_64);
-          setIsSpeaking(true);
-        } else if (message.audio) {
-          console.log('Found audio in unknown message type');
-          await playAudioData(message.audio);
-          setIsSpeaking(true);
-        }
-    }
-  };
-
-  const handleRawAudioData = async (arrayBuffer: ArrayBuffer) => {
-    try {
-      console.log('Processing raw audio ArrayBuffer, size:', arrayBuffer.byteLength);
-      
-      if (!audioContextRef.current || !audioElementRef.current) {
-        console.error('Audio context or element not initialized');
-        return;
-      }
-
-      // Resume audio context if suspended
-      if (audioContextRef.current.state === 'suspended') {
-        await audioContextRef.current.resume();
-      }
-
-      // Create blob and play
-      const audioBlob = new Blob([arrayBuffer], { type: 'audio/mpeg' });
-      const audioUrl = URL.createObjectURL(audioBlob);
-      
-      audioElementRef.current.src = audioUrl;
-      audioElementRef.current.onended = () => {
-        URL.revokeObjectURL(audioUrl);
-        setIsSpeaking(false);
-      };
-      
-      await audioElementRef.current.play();
-      setIsSpeaking(true);
-      console.log('Raw audio playback started');
-      
-    } catch (error) {
-      console.error('Error playing raw audio:', error);
-      setIsSpeaking(false);
-    }
-  };
-
-  const playAudioData = async (base64Audio: string) => {
-    try {
-      console.log('Playing base64 audio, length:', base64Audio.length);
-      
-      if (!audioContextRef.current || !audioElementRef.current) {
-        console.error('Audio context or element not initialized');
-        return;
-      }
-
-      // Resume audio context if it's suspended (important for mobile)
-      if (audioContextRef.current.state === 'suspended') {
-        console.log('Resuming suspended audio context');
-        await audioContextRef.current.resume();
-      }
-
-      // Convert base64 to audio blob
-      const binaryString = atob(base64Audio);
-      const bytes = new Uint8Array(binaryString.length);
-      for (let i = 0; i < binaryString.length; i++) {
-        bytes[i] = binaryString.charCodeAt(i);
-      }
-
-      // Try different audio formats
-      const audioTypes = ['audio/mpeg', 'audio/mp3', 'audio/wav', 'audio/ogg'];
-      let playbackSuccess = false;
-
-      for (const audioType of audioTypes) {
-        try {
-          const audioBlob = new Blob([bytes], { type: audioType });
-          const audioUrl = URL.createObjectURL(audioBlob);
-          
-          audioElementRef.current.src = audioUrl;
-          
-          // Set up event handlers
-          audioElementRef.current.onended = () => {
-            URL.revokeObjectURL(audioUrl);
-            setIsSpeaking(false);
-            console.log('Audio playback ended');
-          };
-          
-          audioElementRef.current.onerror = (error) => {
-            console.error('Audio playback error:', error);
-            URL.revokeObjectURL(audioUrl);
-            setIsSpeaking(false);
-          };
-          
-          // Attempt to play
-          await audioElementRef.current.play();
-          console.log('Audio playback started successfully with type:', audioType);
-          playbackSuccess = true;
-          break;
-          
-        } catch (error) {
-          console.warn(`Failed to play audio with type ${audioType}:`, error);
-          continue;
+          setCurrentTranscript('');
         }
       }
-
-      if (!playbackSuccess) {
-        console.error('Failed to play audio with any supported format');
-        setIsSpeaking(false);
-      }
-      
-    } catch (error) {
-      console.error('Error playing audio:', error);
-      setIsSpeaking(false);
+      return;
     }
+    
+    // Handle agent transcript
+    if (message.type === 'agent_response' && message.agent_response) {
+      const text = message.agent_response.text || message.agent_response.message;
+      if (text) {
+        console.log('Agent transcript:', text);
+        const entry = {
+          id: Date.now().toString(),
+          speaker: 'ai' as const,
+          text: text,
+          timestamp: new Date(),
+          isPartial: false
+        };
+        setTranscriptEntries(prev => [...prev, entry]);
+        onTranscriptUpdate?.([...transcriptEntries, entry]);
+      }
+      return;
+    }
+    
+    // Handle conversation end
+    if (message.type === 'conversation_ended') {
+      console.log('Conversation ended by agent');
+      endInterview();
+      return;
+    }
+    
+    console.log('Unhandled ElevenLabs message type:', message.type);
   };
+
+  const sendTextMessage = useCallback((text: string) => {
+    if (socketRef.current?.readyState === WebSocket.OPEN) {
+      console.log('Sending text message to ElevenLabs:', text);
+      socketRef.current.send(JSON.stringify({
+        user_message: text
+      }));
+    }
+  }, []);
 
   const endInterview = () => {
+    console.log('Ending interview session');
+    
     if (socketRef.current) {
       socketRef.current.close();
     }
     stopAudioRecording();
+    
+    // Clear audio queue
+    audioQueueRef.current.forEach(audio => {
+      audio.pause();
+      if (audio.src) URL.revokeObjectURL(audio.src);
+    });
+    audioQueueRef.current = [];
+    isPlayingRef.current = false;
+    
     setIsConnected(false);
     setIsConnecting(false);
+    setIsSpeaking(false);
     
     toast({
       title: "Interview Ended",
@@ -464,6 +406,7 @@ export const ElevenLabsDirectInterview: React.FC<ElevenLabsDirectInterviewProps>
     onComplete?.({
       transcriptEntries,
       jobId,
+      conversationId,
       duration: Math.floor((Date.now() - (transcriptEntries[0]?.timestamp?.getTime() || Date.now())) / 1000)
     });
   };
@@ -476,15 +419,17 @@ export const ElevenLabsDirectInterview: React.FC<ElevenLabsDirectInterviewProps>
       stopAudioRecording();
       
       // Clean up audio resources
-      if (audioElementRef.current) {
-        audioElementRef.current.pause();
-        audioElementRef.current.src = '';
-      }
+      audioQueueRef.current.forEach(audio => {
+        audio.pause();
+        if (audio.src) URL.revokeObjectURL(audio.src);
+      });
+      audioQueueRef.current = [];
+      
       if (audioContextRef.current) {
         audioContextRef.current.close();
       }
     };
-  }, []);
+  }, [encodeAudioToBase64, playAudioQueue, createAudioFromBase64]);
 
   const getStatusBadge = () => {
     if (isConnecting) return <Badge variant="outline">Connecting...</Badge>;
@@ -558,9 +503,7 @@ export const ElevenLabsDirectInterview: React.FC<ElevenLabsDirectInterviewProps>
                   <span className="text-sm font-medium">
                     {isSpeaking ? 'AI is speaking...' : 'Listening for your response'}
                   </span>
-                  {audioElementRef.current && (
-                    <Volume2 className={`h-4 w-4 ${isSpeaking ? 'text-green-600' : 'text-gray-400'}`} />
-                  )}
+                  <Volume2 className={`h-4 w-4 ${isSpeaking ? 'text-green-600' : 'text-gray-400'}`} />
                 </div>
                 <Button variant="outline" onClick={endInterview}>
                   <MicOff className="h-4 w-4 mr-2" />
