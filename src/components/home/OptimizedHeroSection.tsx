@@ -56,7 +56,7 @@ export const OptimizedHeroSection = memo(() => {
               <div className="w-12 h-12 bg-primary/10 rounded-lg flex items-center justify-center mx-auto mb-3">
                 <Play className="h-6 w-6 text-primary" />
               </div>
-              <h3 className="font-semibold mb-2">Instant Interviews</h3>
+              <h2 className="font-semibold mb-2">Instant Interviews</h2>
               <p className="text-sm text-muted-foreground">24/7 availability for job interviews</p>
             </div>
             
@@ -64,7 +64,7 @@ export const OptimizedHeroSection = memo(() => {
               <div className="w-12 h-12 bg-primary/10 rounded-lg flex items-center justify-center mx-auto mb-3">
                 <MessageSquare className="h-6 w-6 text-primary" />
               </div>
-              <h3 className="font-semibold mb-2">AI Feedback</h3>
+              <h2 className="font-semibold mb-2">AI Feedback</h2>
               <p className="text-sm text-muted-foreground">Real-time insights on your responses</p>
             </div>
             
@@ -72,7 +72,7 @@ export const OptimizedHeroSection = memo(() => {
               <div className="w-12 h-12 bg-primary/10 rounded-lg flex items-center justify-center mx-auto mb-3">
                 <ArrowRight className="h-6 w-6 text-primary" />
               </div>
-              <h3 className="font-semibold mb-2">Job Matching</h3>
+              <h2 className="font-semibold mb-2">Job Matching</h2>
               <p className="text-sm text-muted-foreground">Connect with real opportunities</p>
             </div>
           </div>
