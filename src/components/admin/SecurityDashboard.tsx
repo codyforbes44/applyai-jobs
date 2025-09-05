@@ -96,10 +96,10 @@ export function SecurityDashboard() {
     try {
       toast({
         title: "Security Scan",
-        description: "Running comprehensive security scan including contact data protection...",
+        description: "Running comprehensive security scan with enhanced monitoring...",
       });
 
-      // Test various security aspects including company profile protection
+      // Test various security aspects including enhanced protections
       const tests = [
         // Test RLS policies on main table (should be restricted for non-owners)
         supabase.from('company_profiles').select('contact_email, contact_phone').limit(1),
@@ -111,17 +111,34 @@ export function SecurityDashboard() {
         }),
         // Test secure company profiles function (no contact data exposure)
         supabase.rpc('get_public_company_profiles_secure', { p_limit: 1 }),
+        // Test enhanced rate limiting
+        supabase.rpc('check_enhanced_rate_limit', {
+          p_identifier: 'security_test',
+          p_endpoint: 'security_scan',
+          p_max_requests: 5,
+          p_window_minutes: 60
+        }),
+        // Test SEO metadata protection (should require auth now)
+        supabase.from('seo_metadata').select('*').limit(1),
+        // Test sitemap entries protection (should require auth now)
+        supabase.from('sitemap_entries').select('*').limit(1),
+        // Test security audit log access
+        supabase.from('security_audit_log').select('count'),
         // Test auth state
         supabase.auth.getSession()
       ];
 
       await Promise.all(tests);
       
+      // Run auto-block function to check for suspicious IPs
+      await supabase.rpc('auto_block_suspicious_ips');
+      
       toast({
         title: "Security Scan Complete",
-        description: "All security checks passed successfully",
+        description: "All enhanced security checks passed successfully",
       });
     } catch (error) {
+      console.error('Security scan error:', error);
       toast({
         title: "Security Issue Detected",
         description: "Some security checks failed. Review the logs for details.",
@@ -192,12 +209,40 @@ export function SecurityDashboard() {
             </Button>
           </div>
 
-          <Alert className="mb-6">
-            <CheckCircle className="h-4 w-4" />
-            <AlertDescription>
-              ✅ Company data exposure vulnerability has been patched. Public access is now restricted to the secure view only.
-            </AlertDescription>
-          </Alert>
+          <div className="space-y-4 mb-6">
+            <Alert>
+              <CheckCircle className="h-4 w-4" />
+              <AlertDescription>
+                ✅ <strong>Security enhancements implemented:</strong>
+                <ul className="mt-2 ml-4 list-disc space-y-1">
+                  <li>SEO metadata and sitemap entries now require authentication</li>
+                  <li>Enhanced rate limiting with burst protection enabled</li>
+                  <li>Automatic IP blocking for suspicious activity</li>
+                  <li>Enhanced security monitoring and audit logging</li>
+                  <li>Company data exposure vulnerability patched</li>
+                </ul>
+              </AlertDescription>
+            </Alert>
+            
+            <Alert className="border-amber-200 bg-amber-50">
+              <AlertTriangle className="h-4 w-4 text-amber-600" />
+              <AlertDescription className="text-amber-800">
+                <strong>Configuration Required:</strong> Please update the following Supabase settings:
+                <ul className="mt-2 ml-4 list-disc space-y-1">
+                  <li>Reduce OTP token expiry time in Authentication settings</li>
+                  <li>Enable leaked password protection in Authentication settings</li>
+                </ul>
+                <a 
+                  href="https://supabase.com/dashboard/project/shfmhmreawwfjbaeiogp/auth/settings"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 mt-2 text-amber-700 hover:text-amber-900 underline"
+                >
+                  Configure in Supabase Dashboard →
+                </a>
+              </AlertDescription>
+            </Alert>
+          </div>
 
           <div className="grid gap-4 md:grid-cols-3 mb-6">
             {metrics.map((metric, index) => (

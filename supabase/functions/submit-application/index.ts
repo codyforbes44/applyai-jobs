@@ -94,27 +94,28 @@ serve(async (req) => {
     const supabaseKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
     const supabase = createClient(supabaseUrl, supabaseKey);
 
-    // Enhanced rate limiting using new submission limits system
-    const { data: rateLimitCheck } = await supabase.rpc('check_application_submission_rate_limit', {
-      p_email: email.trim().toLowerCase(),
-      p_ip_address: clientIP,
-      p_max_submissions: 3,
-      p_window_hours: 24,
-      p_block_hours: 24
+    // Enhanced rate limiting using new enhanced system with burst protection
+    const { data: rateLimitCheck } = await supabase.rpc('check_enhanced_rate_limit', {
+      p_identifier: email.trim().toLowerCase(),
+      p_endpoint: 'application_submission',
+      p_max_requests: 3,
+      p_window_minutes: 1440, // 24 hours in minutes
+      p_burst_limit: 5 // Allow small burst but strict daily limit
     });
 
     if (!rateLimitCheck) {
-    // Log rate limit violation with enhanced audit trail (hash email for privacy)
-    const emailHash = await hashPII(email.trim().toLowerCase());
-    await supabase.from('data_protection_audit').insert({
-      table_name: 'applications',
-      operation: 'rate_limit_violation',
-      ip_address: clientIP,
-      user_agent: userAgent,
-      data_hash: emailHash,
-      blocked: true,
-      reason: 'Too many application submissions from this email in 24 hours'
-    });
+      // Log rate limit violation with enhanced audit trail (hash email for privacy)
+      const emailHash = await hashPII(email.trim().toLowerCase());
+      await supabase.rpc('log_suspicious_activity', {
+        p_event_type: 'application_rate_limit_exceeded',
+        p_identifier: clientIP,
+        p_details: {
+          email_hash: emailHash,
+          endpoint: 'application_submission',
+          user_agent: userAgent,
+          reason: 'Exceeded application submission rate limit'
+        }
+      });
       
       throw new Error('Too many application attempts. Please try again in 24 hours.');
     }

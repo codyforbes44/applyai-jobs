@@ -1796,6 +1796,45 @@ export type Database = {
         }
         Relationships: []
       }
+      security_audit_log: {
+        Row: {
+          affected_table: string | null
+          after_state: Json | null
+          audit_type: string
+          before_state: Json | null
+          description: string
+          id: string
+          performed_at: string
+          performed_by: string | null
+          remediation_status: string | null
+          severity: string
+        }
+        Insert: {
+          affected_table?: string | null
+          after_state?: Json | null
+          audit_type: string
+          before_state?: Json | null
+          description: string
+          id?: string
+          performed_at?: string
+          performed_by?: string | null
+          remediation_status?: string | null
+          severity?: string
+        }
+        Update: {
+          affected_table?: string | null
+          after_state?: Json | null
+          audit_type?: string
+          before_state?: Json | null
+          description?: string
+          id?: string
+          performed_at?: string
+          performed_by?: string | null
+          remediation_status?: string | null
+          severity?: string
+        }
+        Relationships: []
+      }
       security_events: {
         Row: {
           created_at: string
@@ -2217,12 +2256,26 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      auto_block_suspicious_ips: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       check_embed_rate_limit: {
         Args: {
           p_block_minutes?: number
           p_ip_address?: unknown
           p_max_requests?: number
           p_origin: string
+          p_window_minutes?: number
+        }
+        Returns: boolean
+      }
+      check_enhanced_rate_limit: {
+        Args: {
+          p_burst_limit?: number
+          p_endpoint: string
+          p_identifier: string
+          p_max_requests?: number
           p_window_minutes?: number
         }
         Returns: boolean
@@ -2380,6 +2433,10 @@ export type Database = {
           target_id?: string
           target_table?: string
         }
+        Returns: undefined
+      }
+      log_suspicious_activity: {
+        Args: { p_details?: Json; p_event_type: string; p_identifier: string }
         Returns: undefined
       }
       monitor_public_data_access: {
