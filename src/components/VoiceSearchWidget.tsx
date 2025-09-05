@@ -132,6 +132,7 @@ export const VoiceSearchWidget = ({ position = "bottom-center" }: { position?: "
           disabled={true}
           onMouseDown={(e) => e.stopPropagation()}
           className="relative h-12 w-12 rounded-full p-0 transition-all duration-300 bg-muted hover:bg-muted"
+          aria-label="Voice search (coming soon)"
         >
           <Mic className="h-5 w-5 text-muted-foreground" />
         </Button>
