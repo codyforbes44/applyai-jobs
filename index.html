@@ -19,6 +19,10 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="preconnect" href="https://shfmhmreawwfjbaeiogp.supabase.co" />
     
+    <!-- Preload critical fonts for faster LCP -->
+    <link rel="preload" href="https://fonts.gstatic.com/s/inter/v13/UcCO3FwrK3iLTeHuS_fvQtMwCp50KnMw2boKoduKmMEVuLyfAZ9hiJ-Ek-_EeA.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="https://fonts.gstatic.com/s/inter/v13/UcCO3FwrK3iLTeHuS_fvQtMwCp50KnMw2boKoduKmMEVuFuYAZ9hiJ-Ek-_EeA.woff2" as="font" type="font/woff2" crossorigin />
+    
     <!-- DNS prefetch for external domains -->
     <link rel="dns-prefetch" href="//api.elevenlabs.io" />
     <link rel="dns-prefetch" href="//api.openai.com" />
@@ -65,8 +69,13 @@
         font-display: swap;
         text-rendering: optimizeSpeed;
       }
-      /* Ensure text is visible during font loading */
+      /* Ensure text is visible during font loading - Critical for LCP */
       .text-4xl, .md\\:text-6xl, .font-bold {
+        font-display: swap !important;
+        text-rendering: optimizeSpeed !important;
+      }
+      /* Ensure hero text renders immediately */
+      h1 {
         font-display: swap !important;
       }
     </style>
