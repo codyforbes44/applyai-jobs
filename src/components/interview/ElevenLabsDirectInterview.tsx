@@ -5,6 +5,8 @@ import { Badge } from '@/components/ui/badge';
 import { useToast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
 import { Mic, MicOff, Volume2, VolumeX, Loader2, MessageSquare } from 'lucide-react';
+import { ElevenLabsWebSocketManager } from '@/utils/elevenLabsAudio';
+import { useElevenLabsTranscription } from '@/hooks/useElevenLabsTranscription';
 
 interface ElevenLabsDirectInterviewProps {
   jobId: string;
@@ -22,201 +24,93 @@ export const ElevenLabsDirectInterview: React.FC<ElevenLabsDirectInterviewProps>
   const [isConnected, setIsConnected] = useState(false);
   const [isSpeaking, setIsSpeaking] = useState(false);
   const [jobDetails, setJobDetails] = useState<{ title: string; company?: string }>({ title: 'Position' });
-  const [currentTranscript, setCurrentTranscript] = useState('');
-  const [transcriptEntries, setTranscriptEntries] = useState<any[]>([]);
   const [conversationId, setConversationId] = useState<string>('');
   
-  const socketRef = useRef<WebSocket | null>(null);
-  const mediaStreamRef = useRef<MediaStream | null>(null);
-  const audioContextRef = useRef<AudioContext | null>(null);
-  const audioQueueRef = useRef<HTMLAudioElement[]>([]);
-  const isPlayingRef = useRef<boolean>(false);
-  const processorRef = useRef<ScriptProcessorNode | null>(null);
+  const wsManagerRef = useRef<ElevenLabsWebSocketManager | null>(null);
+  
+  // Enhanced transcription hook
+  const {
+    transcriptEntries,
+    isTranscribing,
+    handleElevenLabsMessage: handleTranscriptMessage,
+    clearTranscripts,
+    getAnalytics
+  } = useElevenLabsTranscription({
+    isActive: isConnected,
+    onTranscriptUpdate,
+    sessionId: `interview-${jobId}`,
+    enableSentimentAnalysis: true,
+    enableSpeakerRecognition: true
+  });
 
-  // Audio encoding for ElevenLabs Conversational AI
-  const encodeAudioToBase64 = useCallback((audioData: Float32Array): string => {
-    // Convert Float32 to Int16 PCM
-    const int16Array = new Int16Array(audioData.length);
-    for (let i = 0; i < audioData.length; i++) {
-      const s = Math.max(-1, Math.min(1, audioData[i]));
-      int16Array[i] = s < 0 ? s * 0x8000 : s * 0x7FFF;
-    }
+  // Handle messages from ElevenLabs
+  const handleElevenLabsMessage = useCallback((message: any) => {
+    console.log('🔄 Processing ElevenLabs message:', message.type || 'unknown');
     
-    // Convert to base64
-    const uint8Array = new Uint8Array(int16Array.buffer);
-    let binary = '';
-    const chunkSize = 0x8000;
-    
-    for (let i = 0; i < uint8Array.length; i += chunkSize) {
-      const chunk = uint8Array.subarray(i, Math.min(i + chunkSize, uint8Array.length));
-      binary += String.fromCharCode.apply(null, Array.from(chunk));
-    }
-    
-    return btoa(binary);
-  }, []);
-
-  // Audio playback queue management
-  const playAudioQueue = useCallback(async () => {
-    if (isPlayingRef.current || audioQueueRef.current.length === 0) {
+    // Handle conversation metadata
+    if (message.type === 'conversation_initiation_metadata') {
+      console.log('✅ Conversation initiated with ID:', message.conversation_id);
+      setConversationId(message.conversation_id || 'unknown');
       return;
     }
-
-    console.log('Starting audio playback queue, items:', audioQueueRef.current.length);
-    isPlayingRef.current = true;
-    setIsSpeaking(true);
-
-    while (audioQueueRef.current.length > 0) {
-      const audioElement = audioQueueRef.current.shift()!;
-      try {
-        console.log('Playing audio chunk...');
-        await new Promise<void>((resolve, reject) => {
-          audioElement.onended = () => {
-            console.log('Audio chunk ended');
-            resolve();
-          };
-          audioElement.onerror = (e) => {
-            console.error('Audio playback error:', e);
-            reject(new Error('Audio playback failed'));
-          };
-          
-          // Start playback
-          audioElement.play().then(() => {
-            console.log('Audio playback started successfully');
-          }).catch((error) => {
-            console.error('Failed to start audio playback:', error);
-            reject(error);
-          });
+    
+    // Handle connection establishment
+    if (message.type === 'connection_established') {
+      console.log('✅ Connection established with job details:', message.job_title);
+      if (message.job_title) {
+        setJobDetails({
+          title: message.job_title,
+          company: message.company_name
         });
-      } catch (error) {
-        console.error('Error playing audio chunk:', error);
-        // Continue with next chunk even if current fails
       }
+      return;
     }
-
-    console.log('Audio playback queue finished');
-    isPlayingRef.current = false;
-    setIsSpeaking(false);
-  }, []);
-
-  // Convert base64 audio to playable audio element
-  const createAudioFromBase64 = useCallback((base64Audio: string): HTMLAudioElement => {
-    try {
-      // ElevenLabs sends MP3 audio data
-      const binaryString = atob(base64Audio);
-      const bytes = new Uint8Array(binaryString.length);
-      for (let i = 0; i < binaryString.length; i++) {
-        bytes[i] = binaryString.charCodeAt(i);
-      }
-      
-      // Create audio blob with correct MIME type for ElevenLabs
-      const audioBlob = new Blob([bytes], { type: 'audio/mp3' });
-      const audioUrl = URL.createObjectURL(audioBlob);
-      
-      const audio = new Audio(audioUrl);
-      audio.preload = 'auto';
-      audio.volume = 1.0;
-      audio.onended = () => {
-        URL.revokeObjectURL(audioUrl);
-        console.log('Audio chunk finished playing');
-      };
-      audio.onerror = (e) => {
-        console.error('Audio playback error:', e);
-        URL.revokeObjectURL(audioUrl);
-      };
-      
-      console.log('Created audio element from base64, duration:', audio.duration);
-      return audio;
-    } catch (error) {
-      console.error('Error creating audio from base64:', error);
-      // Return a dummy audio element to prevent crashes
-      return new Audio();
+    
+    // Handle conversation end
+    if (message.type === 'conversation_ended') {
+      console.log('🏁 Conversation ended by agent');
+      endInterview();
+      return;
     }
-  }, []);
+    
+    // Forward to transcription handler
+    handleTranscriptMessage(message);
+  }, [handleTranscriptMessage]);
 
   const startInterview = async () => {
     try {
       setIsConnecting(true);
-      console.log('Starting ElevenLabs Direct Interview for job:', jobId);
+      console.log('🚀 Starting ElevenLabs Direct Interview for job:', jobId);
 
-      // Initialize audio context
-      if (!audioContextRef.current) {
-        audioContextRef.current = new (window.AudioContext || (window as any).webkitAudioContext)({
-          sampleRate: 16000
-        });
-        console.log('Audio context created, state:', audioContextRef.current.state);
-      }
-
-      // Get microphone access
-      console.log('Requesting microphone access...');
-      const stream = await navigator.mediaDevices.getUserMedia({ 
-        audio: {
-          sampleRate: 16000,
-          channelCount: 1,
-          echoCancellation: true,
-          noiseSuppression: true,
-          autoGainControl: true
-        } 
-      });
-      mediaStreamRef.current = stream;
-      console.log('Microphone access granted successfully');
-
-      // Connect to WebSocket relay instead of direct ElevenLabs
-      console.log('Connecting to ElevenLabs WebSocket relay...');
-      const wsUrl = `wss://shfmhmreawwfjbaeiogp.functions.supabase.co/elevenlabs-websocket-relay?jobId=${jobId}`;
-      const ws = new WebSocket(wsUrl);
-      socketRef.current = ws;
-
-      ws.onopen = () => {
-        console.log('WebSocket connected to ElevenLabs relay');
-        setIsConnected(true);
-        setIsConnecting(false);
-        
-        // Resume audio context for mobile compatibility
-        if (audioContextRef.current && audioContextRef.current.state === 'suspended') {
-          audioContextRef.current.resume().then(() => {
-            console.log('Audio context resumed successfully');
-          }).catch(err => {
-            console.error('Failed to resume audio context:', err);
+      // Initialize WebSocket manager
+      wsManagerRef.current = new ElevenLabsWebSocketManager(
+        handleElevenLabsMessage,
+        (connected) => {
+          setIsConnected(connected);
+          setIsConnecting(false);
+          if (connected) {
+            toast({
+              title: "Voice Interview Started",
+              description: `Connected for ${jobDetails.title} position`,
+            });
+          }
+        },
+        (error) => {
+          console.error('❌ ElevenLabs connection error:', error);
+          setIsConnecting(false);
+          toast({
+            title: "Connection Error",
+            description: error,
+            variant: "destructive",
           });
         }
-        
-        // Start audio recording and processing
-        startAudioRecording();
-        
-        toast({
-          title: "Voice Interview Started",
-          description: `Connected for ${jobDetails.title} position`,
-        });
-      };
+      );
 
-      ws.onmessage = (event) => {
-        try {
-          const message = JSON.parse(event.data);
-          console.log('WebSocket message received:', message.type || 'unknown');
-          handleElevenLabsMessage(message);
-        } catch (err) {
-          console.error('Error parsing WebSocket message:', err, event.data);
-        }
-      };
-
-      ws.onerror = (error) => {
-        console.error('WebSocket error:', error);
-        toast({
-          title: "Connection Error",
-          description: "Lost connection to voice interview service",
-          variant: "destructive",
-        });
-      };
-
-      ws.onclose = (event) => {
-        console.log('WebSocket connection closed:', event.code, event.reason);
-        setIsConnected(false);
-        setIsConnecting(false);
-        stopAudioRecording();
-      };
+      // Connect to ElevenLabs
+      await wsManagerRef.current.connect(jobId);
 
     } catch (error) {
-      console.error('Error starting interview:', error);
+      console.error('❌ Error starting interview:', error);
       setIsConnecting(false);
       
       let errorTitle = 'Error';
@@ -248,181 +142,35 @@ export const ElevenLabsDirectInterview: React.FC<ElevenLabsDirectInterviewProps>
     }
   };
 
-  const startAudioRecording = () => {
-    if (!mediaStreamRef.current || !audioContextRef.current) return;
-
-    try {
-      console.log('Starting audio recording for ElevenLabs...');
-      
-      // Create audio processing chain
-      const source = audioContextRef.current.createMediaStreamSource(mediaStreamRef.current);
-      const processor = audioContextRef.current.createScriptProcessor(4096, 1, 1);
-      processorRef.current = processor;
-
-      processor.onaudioprocess = (e) => {
-        if (socketRef.current?.readyState === WebSocket.OPEN) {
-          const inputData = e.inputBuffer.getChannelData(0);
-          const base64Audio = encodeAudioToBase64(new Float32Array(inputData));
-          
-          // Send audio in ElevenLabs format
-          socketRef.current.send(JSON.stringify({
-            user_audio_chunk: base64Audio
-          }));
-        }
+  // Update speaking state based on WebSocket manager
+  useEffect(() => {
+    if (wsManagerRef.current) {
+      const checkSpeaking = () => {
+        setIsSpeaking(wsManagerRef.current?.isSpeaking || false);
       };
-
-      source.connect(processor);
-      processor.connect(audioContextRef.current.destination);
       
-      console.log('Audio recording chain established');
-    } catch (error) {
-      console.error('Error starting audio recording:', error);
+      const interval = setInterval(checkSpeaking, 100);
+      return () => clearInterval(interval);
     }
-  };
+  }, [isConnected]);
 
-  const stopAudioRecording = () => {
-    if (processorRef.current) {
-      processorRef.current.disconnect();
-      processorRef.current = null;
-    }
-    if (mediaStreamRef.current) {
-      mediaStreamRef.current.getTracks().forEach(track => track.stop());
-      mediaStreamRef.current = null;
-    }
-  };
-
-  const handleElevenLabsMessage = async (message: any) => {
-    console.log('Processing ElevenLabs message:', message);
-    
-    // Handle conversation started
-    if (message.type === 'conversation_initiation_metadata') {
-      console.log('Conversation initiated with ID:', message.conversation_id);
-      setConversationId(message.conversation_id);
-      return;
-    }
-    
-    // Handle audio chunks from the agent (ElevenLabs Conversational AI format)
-    if (message.type === 'audio' && message.audio_event) {
-      console.log('Received audio chunk from agent (audio_event)');
-      const audioBase64 = message.audio_event.audio_base_64;
-      if (audioBase64) {
-        console.log('Processing audio chunk, length:', audioBase64.length);
-        const audioElement = createAudioFromBase64(audioBase64);
-        audioQueueRef.current.push(audioElement);
-        await playAudioQueue();
-      }
-      return;
-    }
-    
-    // Handle agent response audio (alternative format)
-    if (message.type === 'agent_response' && message.agent_response_audio_delta) {
-      console.log('Received agent response with audio (agent_response_audio_delta)');
-      const audioBase64 = message.agent_response_audio_delta.audio_base_64;
-      if (audioBase64) {
-        console.log('Processing agent response audio, length:', audioBase64.length);
-        const audioElement = createAudioFromBase64(audioBase64);
-        audioQueueRef.current.push(audioElement);
-        await playAudioQueue();
-      }
-      return;
-    }
-    
-    // Handle direct audio field (backup format)
-    if (message.audio_base_64 || message.audio) {
-      const audioBase64 = message.audio_base_64 || message.audio;
-      console.log('Received direct audio data, length:', audioBase64.length);
-      const audioElement = createAudioFromBase64(audioBase64);
-      audioQueueRef.current.push(audioElement);
-      await playAudioQueue();
-      return;
-    }
-    // Handle connection establishment from relay
-    if (message.type === 'connection_established') {
-      console.log('Connection established with job details:', message.job_title);
-      if (message.job_title) {
-        setJobDetails({
-          title: message.job_title,
-          company: message.company_name
-        });
-      }
-      return;
-    }
-    
-    // Handle transcription
-    if (message.type === 'user_transcript' || message.user_transcription_delta) {
-      const text = message.user_transcription_delta?.text || message.text || message.message;
-      if (text) {
-        console.log('User transcript:', text);
-        setCurrentTranscript(text);
-        
-        if (!message.user_transcription_delta?.is_partial) {
-          const entry = {
-            id: Date.now().toString(),
-            speaker: 'user' as const,
-            text: text,
-            timestamp: new Date(),
-            isPartial: false
-          };
-          setTranscriptEntries(prev => [...prev, entry]);
-          onTranscriptUpdate?.([...transcriptEntries, entry]);
-          setCurrentTranscript('');
-        }
-      }
-      return;
-    }
-    
-    // Handle agent transcript
-    if (message.type === 'agent_response' && message.agent_response) {
-      const text = message.agent_response.text || message.agent_response.message;
-      if (text) {
-        console.log('Agent transcript:', text);
-        const entry = {
-          id: Date.now().toString(),
-          speaker: 'ai' as const,
-          text: text,
-          timestamp: new Date(),
-          isPartial: false
-        };
-        setTranscriptEntries(prev => [...prev, entry]);
-        onTranscriptUpdate?.([...transcriptEntries, entry]);
-      }
-      return;
-    }
-    
-    // Handle conversation end
-    if (message.type === 'conversation_ended') {
-      console.log('Conversation ended by agent');
-      endInterview();
-      return;
-    }
-    
-    console.log('Unhandled ElevenLabs message type:', message.type);
-  };
 
   const sendTextMessage = useCallback((text: string) => {
-    if (socketRef.current?.readyState === WebSocket.OPEN) {
-      console.log('Sending text message to ElevenLabs:', text);
-      socketRef.current.send(JSON.stringify({
-        user_message: text
-      }));
+    if (wsManagerRef.current?.isConnected) {
+      console.log('📤 Sending text message to ElevenLabs:', text);
+      wsManagerRef.current.sendMessage({
+        type: 'user_message',
+        text: text
+      });
     }
   }, []);
 
   const endInterview = () => {
-    console.log('Ending interview session');
+    console.log('🏁 Ending interview session');
     
-    if (socketRef.current) {
-      socketRef.current.close();
-    }
-    stopAudioRecording();
-    
-    // Clear audio queue
-    audioQueueRef.current.forEach(audio => {
-      audio.pause();
-      if (audio.src) URL.revokeObjectURL(audio.src);
-    });
-    audioQueueRef.current = [];
-    isPlayingRef.current = false;
+    // Disconnect WebSocket manager
+    wsManagerRef.current?.disconnect();
+    wsManagerRef.current = null;
     
     setIsConnected(false);
     setIsConnecting(false);
@@ -433,34 +181,26 @@ export const ElevenLabsDirectInterview: React.FC<ElevenLabsDirectInterviewProps>
       description: "Voice interview session has been completed",
     });
     
-    // Call completion handler with transcript data
+    // Get final analytics
+    const analytics = getAnalytics();
+    
+    // Call completion handler with transcript data and analytics
     onComplete?.({
       transcriptEntries,
       jobId,
       conversationId,
+      analytics,
       duration: Math.floor((Date.now() - (transcriptEntries[0]?.timestamp?.getTime() || Date.now())) / 1000)
     });
   };
 
   useEffect(() => {
     return () => {
-      if (socketRef.current) {
-        socketRef.current.close();
-      }
-      stopAudioRecording();
-      
-      // Clean up audio resources
-      audioQueueRef.current.forEach(audio => {
-        audio.pause();
-        if (audio.src) URL.revokeObjectURL(audio.src);
-      });
-      audioQueueRef.current = [];
-      
-      if (audioContextRef.current) {
-        audioContextRef.current.close();
-      }
+      // Cleanup on unmount
+      wsManagerRef.current?.disconnect();
+      wsManagerRef.current = null;
     };
-  }, [encodeAudioToBase64, playAudioQueue, createAudioFromBase64]);
+  }, []);
 
   const getStatusBadge = () => {
     if (isConnecting) return <Badge variant="outline">Connecting...</Badge>;
@@ -542,9 +282,17 @@ export const ElevenLabsDirectInterview: React.FC<ElevenLabsDirectInterviewProps>
                 </Button>
               </div>
 
-              {currentTranscript && (
+              {/* Transcript entries are handled by the enhanced hook */}
+              {transcriptEntries.length > 0 && (
                 <div className="p-3 bg-muted rounded-lg">
-                  <p className="text-sm">{currentTranscript}</p>
+                  <p className="text-sm font-medium mb-2">Recent Messages:</p>
+                  <div className="space-y-1 max-h-32 overflow-y-auto">
+                    {transcriptEntries.slice(-3).map((entry) => (
+                      <div key={entry.id} className="text-xs">
+                        <span className="font-medium">{entry.speaker === 'user' ? 'You' : 'AI'}:</span> {entry.text}
+                      </div>
+                    ))}
+                  </div>
                 </div>
               )}
 
