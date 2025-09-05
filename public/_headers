@@ -17,10 +17,20 @@
   Cache-Control: public, max-age=31536000, immutable
   Content-Type: application/javascript; charset=utf-8
 
+*.jsx
+  Cache-Control: public, max-age=31536000, immutable
+  Content-Type: application/javascript; charset=utf-8
+
 *.tsx
+  Cache-Control: public, max-age=31536000, immutable
   Content-Type: application/javascript; charset=utf-8
 
 *.ts
+  Cache-Control: public, max-age=31536000, immutable
+  Content-Type: application/javascript; charset=utf-8
+
+# Ensure ES modules have correct MIME type
+/src/*
   Content-Type: application/javascript; charset=utf-8
 
 # Cache images for 1 year
