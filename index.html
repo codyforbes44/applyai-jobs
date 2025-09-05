@@ -59,7 +59,16 @@
         --background: 0 0% 100%;
         --foreground: 215 25% 27%;
       }
-      body { background: hsl(var(--background)); color: hsl(var(--foreground)); }
+      body { 
+        background: hsl(var(--background)); 
+        color: hsl(var(--foreground)); 
+        font-display: swap;
+        text-rendering: optimizeSpeed;
+      }
+      /* Ensure text is visible during font loading */
+      .text-4xl, .md\\:text-6xl, .font-bold {
+        font-display: swap !important;
+      }
     </style>
     
     <!-- Async CSS loading script -->
