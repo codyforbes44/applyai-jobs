@@ -11,33 +11,23 @@ export function useAuth() {
   const [session, setSession] = useState<Session | null>(null);
   const [loading, setLoading] = useState(true);
 
-  // Security: Rate limiting for auth attempts
+  // Security: Rate limiting for auth attempts using secure RPC
   const checkRateLimit = async (identifier: string, attemptType: string): Promise<boolean> => {
     try {
-      const { data, error } = await supabase
-        .from('auth_rate_limits')
-        .select('blocked_until, attempts, first_attempt')
-        .eq('identifier', identifier)
-        .eq('attempt_type', attemptType)
-        .maybeSingle();
+      const { data, error } = await supabase.rpc('check_rate_limit', {
+        p_identifier: identifier,
+        p_attempt_type: attemptType,
+        p_max_attempts: 5,
+        p_window_minutes: 15,
+        p_block_minutes: 30
+      });
 
       if (error) {
         logger.warn('Rate limit check failed', { identifier, attemptType, error: error.message });
         return true; // Allow attempt if check fails
       }
 
-      // Check if blocked
-      if (data?.blocked_until && new Date(data.blocked_until) > new Date()) {
-        return false;
-      }
-
-      // Simple rate limiting logic
-      const fifteenMinutesAgo = new Date(Date.now() - 15 * 60 * 1000);
-      if (data?.first_attempt && new Date(data.first_attempt) > fifteenMinutesAgo && (data.attempts || 0) >= 5) {
-        return false;
-      }
-
-      return true;
+      return data || false;
     } catch (error) {
       logger.error('Rate limit error', { error, identifier, attemptType });
       return true; // Allow attempt if check fails

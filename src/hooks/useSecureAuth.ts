@@ -41,15 +41,16 @@ export function useSecureAuth() {
     };
   };
 
-  // Security: Rate limiting check
+  // Security: Rate limiting check using secure RPC
   const checkRateLimit = async (identifier: string, attemptType: string): Promise<boolean> => {
     try {
-      const { data, error } = await supabase
-        .from('auth_rate_limits')
-        .select('blocked_until, attempts, first_attempt')
-        .eq('identifier', identifier)
-        .eq('attempt_type', attemptType)
-        .maybeSingle();
+      const { data, error } = await supabase.rpc('check_rate_limit', {
+        p_identifier: identifier,
+        p_attempt_type: attemptType,
+        p_max_attempts: 5,
+        p_window_minutes: 15,
+        p_block_minutes: 30
+      });
 
       if (error) {
         console.error('Rate limit check failed:', error);
@@ -57,15 +58,7 @@ export function useSecureAuth() {
         return true; // Allow attempt if check fails
       }
 
-      // Check if blocked
-      if (data?.blocked_until && new Date(data.blocked_until) > new Date()) {
-        addSecurityEvent('Rate limit exceeded');
-        return false;
-      }
-
-      // Simple rate limiting logic
-      const fifteenMinutesAgo = new Date(Date.now() - 15 * 60 * 1000);
-      if (data?.first_attempt && new Date(data.first_attempt) > fifteenMinutesAgo && (data.attempts || 0) >= 5) {
+      if (!data) {
         addSecurityEvent('Rate limit exceeded');
         return false;
       }

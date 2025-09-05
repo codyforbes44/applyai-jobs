@@ -38,24 +38,37 @@ export function SecurityDashboard() {
     try {
       setLoading(true);
       
-      // Load security metrics
+      // Load security metrics - use secure approaches
       const [
-        authAttemptsResult,
-        rateLimitResult,
-        securityEventsResult
+        securityEventsResult,
+        userRoleResult
       ] = await Promise.all([
-        supabase.from('auth_rate_limits').select('*'),
-        sb.from('company_profile_rate_limits').select('*'),
-        supabase.from('security_events').select('*').order('created_at', { ascending: false }).limit(10)
+        supabase.from('security_events').select('*').order('created_at', { ascending: false }).limit(10),
+        supabase.rpc('current_user_has_admin_role')
       ]);
 
-      // Calculate metrics
-      const authAttempts = authAttemptsResult.data?.length || 0;
-      const rateLimitRows = (rateLimitResult.data as any[]) || [];
-      const blockedIPs = rateLimitRows.filter((r: any) => r.blocked_until && new Date(r.blocked_until) > new Date()).length || 0;
-      const recentSecurityEvents = securityEventsResult.data?.filter(e => 
+      // Calculate metrics from security events instead of direct table access
+      const isAdmin = userRoleResult.data || false;
+      const securityEvents = securityEventsResult.data || [];
+      const recentSecurityEvents = securityEvents.filter(e => 
         new Date(e.created_at) > new Date(Date.now() - 24 * 60 * 60 * 1000)
       ).length || 0;
+      
+      const authAttempts = securityEvents.filter(e => 
+        e.event_type === 'failed_login' && 
+        new Date(e.created_at) > new Date(Date.now() - 24 * 60 * 60 * 1000)
+      ).length || 0;
+      
+      // For admin users, we can get additional rate limit data
+      let blockedIPs = 0;
+      if (isAdmin) {
+        try {
+          const { data: rateLimitData } = await supabase.from('auth_rate_limits').select('blocked_until');
+          blockedIPs = rateLimitData?.filter((r: any) => r.blocked_until && new Date(r.blocked_until) > new Date()).length || 0;
+        } catch (error) {
+          console.warn('Admin rate limit data unavailable:', error);
+        }
+      }
 
       const newMetrics: SecurityMetric[] = [
         {
