@@ -1,0 +1,5 @@
+# SPA fallback - handle client-side routing
+/* /index.html 200
+
+# Force HTTPS and canonical URL without redirects
+# This prevents redirect chains that cause the 920ms delay
