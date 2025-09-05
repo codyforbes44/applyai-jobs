@@ -1,5 +1,5 @@
-# SPA fallback - handle client-side routing
-/* /index.html 200
+# Prevent trailing slash redirects
+/index.html / 301!
 
-# Force HTTPS and canonical URL without redirects
-# This prevents redirect chains that cause the 920ms delay
+# Handle trailing slash issues to prevent redirects
+/* /index.html 200
