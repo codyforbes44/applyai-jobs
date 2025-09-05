@@ -52,7 +52,13 @@ serve(async (req) => {
   try {
     const { jobId, name, email, phone, accommodationNeeded } = await req.json();
 
-    console.log('Received application request:', { jobId, name, email, phone, accommodationNeeded });
+    console.log('Received application request:', { 
+      jobId, 
+      nameLength: name?.length || 0, 
+      emailDomain: email?.split('@')[1] || 'unknown',
+      hasPhone: !!phone,
+      accommodationNeeded 
+    });
 
     // Enhanced input validation
     if (!jobId || !name || !email) {
@@ -198,7 +204,11 @@ serve(async (req) => {
       throw new Error('Failed to submit application');
     }
 
-    console.log('Application created successfully:', application);
+    console.log('Application created successfully:', { 
+      applicationId: application.id, 
+      status: application.status,
+      jobId: cleanJobId 
+    });
 
     // Log successful application submission with enhanced audit trail (hash email for privacy)
     const successEmailHash = await hashPII(email.trim().toLowerCase());
