@@ -76,7 +76,6 @@ export default function AccessibilityManager() {
 
   const fetchAccommodations = async (): Promise<void> => {
     try {
-      // @ts-ignore - accessibility_accommodations table exists but types haven't updated yet
       const { data, error } = await supabase
         .from('accessibility_accommodations')
         .select('*')
@@ -128,7 +127,6 @@ export default function AccessibilityManager() {
         }
       }
 
-      // @ts-ignore - accessibility_accommodations table exists but types haven't updated yet
       const { error } = await supabase
         .from('accessibility_accommodations')
         .insert({
