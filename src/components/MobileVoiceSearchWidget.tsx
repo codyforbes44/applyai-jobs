@@ -41,12 +41,12 @@ const MobileVoiceSearchWidget = () => {
         if (response.ok) {
           const data = await response.json();
           if (data.signed_url) {
-            // Open ElevenLabs conversation
-            window.open(data.signed_url, '_blank');
+            // Navigate to ElevenLabs conversation
+            window.location.href = data.signed_url;
             
             toast({
               title: "Voice Assistant Ready",
-              description: "AI voice assistant opened for job search help.",
+              description: "Redirecting to AI voice assistant for job search help.",
             });
             
             track('voice_search_started', { type: 'general', device: 'mobile', method: 'supabase_function' });
@@ -59,11 +59,11 @@ const MobileVoiceSearchWidget = () => {
       
       // Fallback to direct ElevenLabs agent URL
       const agentUrl = "https://elevenlabs.io/convai/conversation/agent_1601k29edesvfd397t2bwesx5me1";
-      window.open(agentUrl, '_blank');
+      window.location.href = agentUrl;
       
       toast({
-        title: "Voice Assistant Ready",
-        description: "AI voice assistant opened for job search help.",
+        title: "Voice Assistant Ready", 
+        description: "Redirecting to AI voice assistant for job search help.",
       });
       
       track('voice_search_started', { type: 'general', device: 'mobile', method: 'direct_agent' });

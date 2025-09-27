@@ -92,12 +92,12 @@ export const VoiceSearchWidget = ({ position = "bottom-center" }: { position?: "
       if (error) throw error;
 
       if (data?.signed_url) {
-        // Open ElevenLabs conversation in new window/tab
-        const conversationWindow = window.open(data.signed_url, '_blank', 'width=800,height=600');
+        // Navigate to ElevenLabs conversation in same tab
+        window.location.href = data.signed_url;
         
         toast({
           title: "Voice Assistant Ready",
-          description: "AI voice assistant opened in new window for job search help.",
+          description: "Redirecting to AI voice assistant for job search help.",
         });
         
         track('voice_search_started', { type: 'general' });

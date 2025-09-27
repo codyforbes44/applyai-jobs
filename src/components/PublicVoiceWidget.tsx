@@ -26,18 +26,16 @@ export const PublicVoiceWidget = ({ position = "bottom-center" }: { position?: "
         if (response.ok) {
           const data = await response.json();
           if (data.signed_url) {
-            // Open ElevenLabs conversation in new window/tab
-            const conversationWindow = window.open(data.signed_url, '_blank', 'width=800,height=600');
+            // Navigate to ElevenLabs conversation in same tab
+            window.location.href = data.signed_url;
             
-            if (conversationWindow) {
-              toast({
-                title: "Voice Assistant Ready",
-                description: "AI voice assistant opened in new window for job search help.",
-              });
-              
-              track('voice_search_started', { type: 'public', authenticated: false, method: 'supabase_function' });
-              return;
-            }
+            toast({
+              title: "Voice Assistant Ready",
+              description: "Redirecting to AI voice assistant for job search help.",
+            });
+            
+            track('voice_search_started', { type: 'public', authenticated: false, method: 'supabase_function' });
+            return;
           }
         }
       } catch (funcError) {
@@ -47,19 +45,15 @@ export const PublicVoiceWidget = ({ position = "bottom-center" }: { position?: "
       // Fallback to direct ElevenLabs agent URL
       const agentUrl = "https://elevenlabs.io/convai/conversation/agent_1601k29edesvfd397t2bwesx5me1";
       
-      // Open ElevenLabs conversation in new window/tab
-      const conversationWindow = window.open(agentUrl, '_blank', 'width=800,height=600');
+      // Navigate to ElevenLabs conversation in same tab
+      window.location.href = agentUrl;
       
-      if (conversationWindow) {
-        toast({
-          title: "Voice Assistant Ready",
-          description: "AI voice assistant opened in new window for job search help.",
-        });
-        
-        track('voice_search_started', { type: 'public', authenticated: false, method: 'direct_agent' });
-      } else {
-        throw new Error('Please allow pop-ups to use the voice assistant');
-      }
+      toast({
+        title: "Voice Assistant Ready", 
+        description: "Redirecting to AI voice assistant for job search help.",
+      });
+      
+      track('voice_search_started', { type: 'public', authenticated: false, method: 'direct_agent' });
     } catch (error) {
       console.error('❌ Public voice search error:', error);
       toast({
