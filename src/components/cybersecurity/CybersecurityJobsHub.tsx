@@ -6,10 +6,12 @@ import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { useCybersecurityInterview } from '@/hooks/useCybersecurityInterview';
 import { useAuth } from '@/hooks/useAuth';
+import { ElevenLabsDirectInterview } from '@/components/interview/ElevenLabsDirectInterview';
 import { 
   Shield, 
   Search, 
@@ -85,6 +87,8 @@ export default function CybersecurityJobsHub() {
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [selectedLevel, setSelectedLevel] = useState<string>('all');
   const [searchTerm, setSearchTerm] = useState('');
+  const [showInterviewModal, setShowInterviewModal] = useState(false);
+  const [selectedJobForInterview, setSelectedJobForInterview] = useState<JobListing | null>(null);
   
   const navigate = useNavigate();
   const { user } = useAuth();
@@ -402,36 +406,17 @@ export default function CybersecurityJobsHub() {
                           {job.salary_range && (
                             <p className="font-semibold text-primary">{job.salary_range}</p>
                           )}
-                          {activeInterview === job.id ? (
-                            <div className="flex flex-col gap-2 mt-2">
-                              <div className="flex items-center gap-2 text-green-600">
-                                <Mic className="h-4 w-4" />
-                                <span className="text-sm font-medium">Interview Active</span>
-                              </div>
-                              <Button size="sm" variant="destructive" onClick={endInterview}>
-                                End Interview
-                              </Button>
-                            </div>
-                          ) : (
-                            <Button 
-                              size="sm" 
-                              className="mt-2"
-                              onClick={() => startInterview(job)}
-                              disabled={isConnecting || activeInterview !== null}
-                            >
-                              {isConnecting ? (
-                                <>
-                                  <div className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent mr-2" />
-                                  Connecting...
-                                </>
-                              ) : (
-                                <>
-                                  <Mic className="h-4 w-4 mr-2" />
-                                  Apply with AI
-                                </>
-                              )}
-                            </Button>
-                          )}
+                          <Button 
+                            size="sm" 
+                            className="mt-2"
+                            onClick={() => {
+                              setSelectedJobForInterview(job);
+                              setShowInterviewModal(true);
+                            }}
+                          >
+                            <Mic className="h-4 w-4 mr-2" />
+                            Voice Interview
+                          </Button>
                         </div>
                       </div>
                     </CardHeader>
@@ -932,6 +917,32 @@ export default function CybersecurityJobsHub() {
           </Card>
         </TabsContent>
       </Tabs>
+
+      {/* Interview Modal */}
+      <Dialog open={showInterviewModal} onOpenChange={setShowInterviewModal}>
+        <DialogContent className="max-w-4xl w-full max-h-[90vh] overflow-auto">
+          <DialogHeader>
+            <DialogTitle>
+              Voice Interview - {selectedJobForInterview?.title}
+            </DialogTitle>
+          </DialogHeader>
+          
+          {selectedJobForInterview && (
+            <ElevenLabsDirectInterview
+              jobId={selectedJobForInterview.id}
+              onComplete={(result) => {
+                console.log('Interview completed:', result);
+                toast.success('Interview completed successfully!');
+                setShowInterviewModal(false);
+                setSelectedJobForInterview(null);
+              }}
+              onTranscriptUpdate={(entries) => {
+                console.log('Transcript updated:', entries);
+              }}
+            />
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

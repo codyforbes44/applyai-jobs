@@ -80,11 +80,41 @@ export const VoiceSearchWidget = ({ position = "bottom-center" }: { position?: "
   };
 
   const startVoiceSearch = async () => {
-    toast({
-      title: "Voice Search Unavailable",
-      description: "Voice search is being updated. Please use the regular search for now.",
-      variant: "default"
-    });
+    try {
+      setIsLoading(true);
+      console.log('🎯 Starting general voice search...');
+      
+      // Call ElevenLabs for general job search
+      const { data, error } = await supabase.functions.invoke('elevenlabs-interview', {
+        body: { jobId: 'general-search' }
+      });
+
+      if (error) throw error;
+
+      if (data?.signed_url) {
+        // Open ElevenLabs conversation in new window/tab
+        const conversationWindow = window.open(data.signed_url, '_blank', 'width=800,height=600');
+        
+        toast({
+          title: "Voice Assistant Ready",
+          description: "AI voice assistant opened in new window for job search help.",
+        });
+        
+        track('voice_search_started', { type: 'general' });
+        setIsConnected(true);
+      } else {
+        throw new Error('Failed to get voice assistant URL');
+      }
+    } catch (error) {
+      console.error('❌ Voice search error:', error);
+      toast({
+        title: "Voice Search Error",
+        description: error instanceof Error ? error.message : "Failed to start voice search",
+        variant: "destructive"
+      });
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   const stopVoiceSearch = async () => {
@@ -129,17 +159,32 @@ export const VoiceSearchWidget = ({ position = "bottom-center" }: { position?: "
         
         <Button
           onClick={startVoiceSearch}
-          disabled={true}
+          disabled={isLoading}
           onMouseDown={(e) => e.stopPropagation()}
-          className="relative h-12 w-12 rounded-full p-0 transition-all duration-300 bg-muted hover:bg-muted"
-          aria-label="Voice search (coming soon)"
+          className={`relative h-12 w-12 rounded-full p-0 transition-all duration-300 ${
+            isConnected 
+              ? 'bg-green-500 hover:bg-green-600 text-white' 
+              : isLoading 
+                ? 'bg-orange-500 text-white cursor-not-allowed' 
+                : 'bg-primary hover:bg-primary/90 text-primary-foreground'
+          }`}
+          aria-label={isConnected ? "Voice assistant active" : isLoading ? "Connecting..." : "Start voice assistant"}
         >
-          <Mic className="h-5 w-5 text-muted-foreground" />
+          {isLoading ? (
+            <div className="h-5 w-5 animate-spin rounded-full border-2 border-white border-t-transparent" />
+          ) : isConnected ? (
+            <Mic className="h-5 w-5 animate-pulse" />
+          ) : (
+            <Mic className="h-5 w-5" />
+          )}
         </Button>
         
         <div className="flex-1 text-sm pr-3">
-          <div className="font-medium text-muted-foreground">
-            Coming Soon
+          <div className={`font-medium ${isConnected ? 'text-green-600' : isLoading ? 'text-orange-600' : 'text-foreground'}`}>
+            {isConnected ? 'Assistant Active' : isLoading ? 'Connecting...' : 'Voice Assistant'}
+          </div>
+          <div className="text-xs text-muted-foreground">
+            {isConnected ? 'Click to open assistant' : isLoading ? 'Please wait...' : 'Click to start'}
           </div>
           {customPosition && (
             <button 
