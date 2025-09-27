@@ -60,19 +60,21 @@ serve(async (req) => {
 
     const { jobId, isDemo } = await req.json();
 
+    // Get ElevenLabs configuration once at the beginning
+    const elevenLabsApiKey = Deno.env.get('ELEVENLABS_API_KEY');
+    const agentId = Deno.env.get('ELEVENLABS_AGENT_ID');
+    
+    if (!elevenLabsApiKey) {
+      throw new Error('ElevenLabs API key not found');
+    }
+    
+    if (!agentId) {
+      throw new Error('ElevenLabs Agent ID not configured');
+    }
+
     // Handle general search case
     if (jobId === "general-search") {
-      // Return a pre-configured agent for general job search
-      const agentId = Deno.env.get('ELEVENLABS_AGENT_ID');
-      if (!agentId) {
-        throw new Error('ElevenLabs Agent ID not configured');
-      }
       console.log('Requesting signed URL for general search agent:', agentId);
-      
-      const elevenLabsApiKey = Deno.env.get('ELEVENLABS_API_KEY');
-      if (!elevenLabsApiKey) {
-        throw new Error('ElevenLabs API key not found');
-      }
       
       const response = await fetch(
         `https://api.elevenlabs.io/v1/convai/conversation/get_signed_url?agent_id=${agentId}`,
@@ -174,10 +176,10 @@ JOB DESCRIPTION:
 ${jobData.description || 'No description provided'}
 
 KEY REQUIREMENTS TO ASSESS:
-${requirements.length > 0 ? requirements.map(req => `• ${String(req).replace(/[^\w\s\-.,]/g, '')}`).join('\n') : '• General qualifications and experience'}
+${requirements.length > 0 ? requirements.map((req: any) => `• ${String(req).replace(/[^\w\s\-.,]/g, '')}`).join('\n') : '• General qualifications and experience'}
 
 BENEFITS & PERKS:
-${benefits.length > 0 ? benefits.map(benefit => `• ${String(benefit).replace(/[^\w\s\-.,]/g, '')}`).join('\n') : '• Standard benefits package'}
+${benefits.length > 0 ? benefits.map((benefit: any) => `• ${String(benefit).replace(/[^\w\s\-.,]/g, '')}`).join('\n') : '• Standard benefits package'}
 
 INTERVIEW INSTRUCTIONS:
 ======================
@@ -219,17 +221,7 @@ IMPORTANT: Reference the specific job description and requirements throughout th
 
     console.log('Job context created for agent - length:', jobContext.length);
 
-    // Get ElevenLabs API key
-    const elevenLabsApiKey = Deno.env.get('ELEVENLABS_API_KEY');
-    if (!elevenLabsApiKey) {
-      throw new Error('ElevenLabs API key not found');
-    }
-
     // Generate signed URL for the agent with error handling
-    const agentId = Deno.env.get('ELEVENLABS_AGENT_ID');
-    if (!agentId) {
-      throw new Error('ElevenLabs Agent ID not configured');
-    }
     console.log('Requesting signed URL for agent:', agentId);
     
     const response = await fetch(
@@ -277,8 +269,9 @@ IMPORTANT: Reference the specific job description and requirements throughout th
 
   } catch (error) {
     console.error('Error in elevenlabs-interview function:', error);
+    const errorMessage = error instanceof Error ? error.message : 'Unknown error occurred';
     return new Response(
-      JSON.stringify({ error: error.message }),
+      JSON.stringify({ error: errorMessage }),
       {
         status: 500,
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
