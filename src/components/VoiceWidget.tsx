@@ -31,28 +31,60 @@ export const VoiceWidget = ({ position = "bottom-center" }: VoiceWidgetProps) =>
       }
 
       if (data?.signed_url) {
-        console.log('✅ Got signed URL, redirecting to voice assistant');
-        // Navigate to ElevenLabs conversation
-        window.location.href = data.signed_url;
+        console.log('✅ Got signed URL, attempting to open voice assistant');
         
-        toast({
-          title: "Voice Assistant Ready",
-          description: "Redirecting to AI voice assistant for job search help.",
-        });
+        // Try to open in new tab first to avoid device restrictions
+        const newWindow = window.open(data.signed_url, '_blank', 'noopener,noreferrer');
+        
+        if (!newWindow || newWindow.closed) {
+          // If popup blocked or failed, show manual link
+          toast({
+            title: "Voice Assistant Ready",
+            description: (
+              <div className="space-y-2">
+                <p>Click the link below to access your AI voice assistant:</p>
+                <a 
+                  href={data.signed_url} 
+                  target="_blank" 
+                  rel="noopener noreferrer"
+                  className="text-blue-400 underline hover:text-blue-300"
+                >
+                  Open Voice Assistant
+                </a>
+                <p className="text-xs text-gray-400">If the link doesn't work, your device may have content restrictions enabled.</p>
+              </div>
+            ),
+            duration: 10000,
+          });
+        } else {
+          toast({
+            title: "Voice Assistant Opened",
+            description: "AI voice assistant opened in new tab. Switch to that tab to start your job search conversation.",
+          });
+        }
         
         track('voice_assistant_started', { 
           type: 'job_search',
-          device: isMobile ? 'mobile' : 'desktop'
+          device: isMobile ? 'mobile' : 'desktop',
+          method: 'new_tab'
         });
       } else {
         throw new Error('No signed URL received from voice assistant service');
       }
     } catch (error) {
       console.error('❌ Voice assistant error:', error);
+      
+      // Provide helpful error message for device restrictions
+      const isDeviceRestricted = error instanceof Error && 
+        (error.message.includes('blocked') || error.message.includes('restricted'));
+      
       toast({
         title: "Voice Assistant Error",
-        description: error instanceof Error ? error.message : "Failed to start voice assistant",
-        variant: "destructive"
+        description: isDeviceRestricted 
+          ? "Your device has content restrictions that are blocking the voice assistant. Please disable content restrictions or try on a different device."
+          : error instanceof Error ? error.message : "Failed to start voice assistant",
+        variant: "destructive",
+        duration: 8000,
       });
     } finally {
       setIsLoading(false);
