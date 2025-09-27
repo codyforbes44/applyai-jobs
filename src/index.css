@@ -47,6 +47,8 @@ All colors MUST be HSL.
     --gradient-primary: linear-gradient(135deg, hsl(217 91% 60%), hsl(217 91% 70%));
     --gradient-secondary: linear-gradient(135deg, hsl(215 25% 27%), hsl(215 25% 35%));
     --gradient-subtle: linear-gradient(180deg, hsl(0 0% 100%), hsl(210 40% 98%));
+    --primary-glow: 217 91% 70%;
+    --primary-rgb: 47, 129, 237;
     
     /* Professional shadows */
     --shadow-elegant: 0 10px 30px -10px hsl(217 91% 60% / 0.3);
@@ -199,4 +201,18 @@ All colors MUST be HSL.
     transition-duration: 0.001ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* Voice widget pulse glow animation */
+@keyframes pulse-glow {
+  0%, 100% {
+    box-shadow: 0 0 20px rgba(47, 129, 237, 0.4);
+  }
+  50% {
+    box-shadow: 0 0 30px rgba(47, 129, 237, 0.6);
+  }
+}
+
+.animate-pulse-glow {
+  animation: pulse-glow 2s ease-in-out infinite;
 }

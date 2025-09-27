@@ -1,7 +1,7 @@
 import { PricingHeader } from "./PricingHeader";
 import { PricingGrid } from "./PricingGrid";
 import { PricingFAQ } from "./PricingFAQ";
-import { VoiceSearchWidget } from "@/components/VoiceSearchWidget";
+import { SmartVoiceWidget } from "@/components/SmartVoiceWidget";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Brain, Mic, Zap, Shield } from "lucide-react";
@@ -65,7 +65,7 @@ export const PricingSection = () => {
         <PricingGrid />
         <PricingFAQ />
       </div>
-      <VoiceSearchWidget position="bottom-right" />
+      <SmartVoiceWidget position="bottom-right" />
     </div>
   );
 };

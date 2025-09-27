@@ -84,9 +84,9 @@ export const VoiceSearchWidget = ({ position = "bottom-center" }: { position?: "
       setIsLoading(true);
       console.log('🎯 Starting general voice search...');
       
-      // Call ElevenLabs for general job search
-      const { data, error } = await supabase.functions.invoke('elevenlabs-interview', {
-        body: { jobId: 'general-search' }
+      // Call ElevenLabs job search agent function
+      const { data, error } = await supabase.functions.invoke('job-search-agent', {
+        body: { mode: 'job-search' }
       });
 
       if (error) throw error;
@@ -142,31 +142,31 @@ export const VoiceSearchWidget = ({ position = "bottom-center" }: { position?: "
   return (
     <div 
       ref={widgetRef}
-      className={`hidden md:block ${isDragging ? 'cursor-grabbing ring-2 ring-primary/30' : 'cursor-grab'} rounded-xl opacity-50`}
+      className={`hidden md:block ${isDragging ? 'cursor-grabbing ring-2 ring-primary/30' : 'cursor-grab'} rounded-xl`}
       style={getPositionStyle()}
       onMouseDown={handleMouseDown}
     >
-      <div className="bg-background/95 backdrop-blur-sm rounded-full shadow-lg border border-border/50 p-2 flex items-center gap-3 min-w-[180px] select-none">
+      <div className="bg-gradient-to-r from-primary/95 to-primary-glow/95 backdrop-blur-sm rounded-full shadow-xl border border-primary/30 p-2 flex items-center gap-3 min-w-[200px] select-none animate-pulse-glow">
         {/* Drag handle */}
         <div 
-          className="p-1 hover:bg-accent/50 rounded cursor-grab active:cursor-grabbing transition-colors" 
+          className="p-1 hover:bg-white/20 rounded cursor-grab active:cursor-grabbing transition-colors" 
           role="button"
           aria-label="Drag to move voice widget"
           tabIndex={0}
         >
-          <Move className="h-3 w-3 text-muted-foreground" />
+          <Move className="h-3 w-3 text-white/80" />
         </div>
         
         <Button
           onClick={startVoiceSearch}
           disabled={isLoading}
           onMouseDown={(e) => e.stopPropagation()}
-          className={`relative h-12 w-12 rounded-full p-0 transition-all duration-300 ${
+          className={`relative h-12 w-12 rounded-full p-0 transition-all duration-300 shadow-lg ${
             isConnected 
-              ? 'bg-green-500 hover:bg-green-600 text-white' 
+              ? 'bg-green-500 hover:bg-green-600 text-white animate-pulse' 
               : isLoading 
-                ? 'bg-orange-500 text-white cursor-not-allowed' 
-                : 'bg-primary hover:bg-primary/90 text-primary-foreground'
+                ? 'bg-orange-500 text-white cursor-not-allowed animate-pulse' 
+                : 'bg-white hover:bg-white/90 text-primary shadow-white/20'
           }`}
           aria-label={isConnected ? "Voice assistant active" : isLoading ? "Connecting..." : "Start voice assistant"}
         >
@@ -180,17 +180,17 @@ export const VoiceSearchWidget = ({ position = "bottom-center" }: { position?: "
         </Button>
         
         <div className="flex-1 text-sm pr-3">
-          <div className={`font-medium ${isConnected ? 'text-green-600' : isLoading ? 'text-orange-600' : 'text-foreground'}`}>
+          <div className={`font-semibold ${isConnected ? 'text-green-200' : isLoading ? 'text-orange-200' : 'text-white'}`}>
             {isConnected ? 'Assistant Active' : isLoading ? 'Connecting...' : 'Voice Assistant'}
           </div>
-          <div className="text-xs text-muted-foreground">
-            {isConnected ? 'Click to open assistant' : isLoading ? 'Please wait...' : 'Click to start'}
+          <div className="text-xs text-white/80">
+            {isConnected ? 'Click to open assistant' : isLoading ? 'Please wait...' : 'Click to start job search'}
           </div>
           {customPosition && (
             <button 
               onClick={resetPosition}
               onMouseDown={(e) => e.stopPropagation()}
-              className="text-xs text-muted-foreground hover:text-foreground transition-colors"
+              className="text-xs text-white/60 hover:text-white transition-colors"
             >
               Reset position
             </button>

@@ -28,26 +28,45 @@ const MobileVoiceSearchWidget = () => {
       setIsLoading(true);
       console.log('📱 Starting mobile voice assistant...');
       
-      // Call ElevenLabs for general job search
-      const { data, error } = await supabase.functions.invoke('elevenlabs-interview', {
-        body: { jobId: 'general-search' }
-      });
-
-      if (error) throw error;
-
-      if (data?.signed_url) {
-        // Open ElevenLabs conversation
-        window.open(data.signed_url, '_blank');
-        
-        toast({
-          title: "Voice Assistant Ready",
-          description: "AI voice assistant opened for job search help.",
+      // Try to use job-search-agent first, fallback to direct URL if needed
+      try {
+        const response = await fetch('https://shfmhmreawwfjbaeiogp.functions.supabase.co/job-search-agent', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({ mode: 'job-search' })
         });
-        
-        track('voice_search_started', { type: 'general', device: 'mobile' });
-      } else {
-        throw new Error('Failed to get voice assistant URL');
+
+        if (response.ok) {
+          const data = await response.json();
+          if (data.signed_url) {
+            // Open ElevenLabs conversation
+            window.open(data.signed_url, '_blank');
+            
+            toast({
+              title: "Voice Assistant Ready",
+              description: "AI voice assistant opened for job search help.",
+            });
+            
+            track('voice_search_started', { type: 'general', device: 'mobile', method: 'supabase_function' });
+            return;
+          }
+        }
+      } catch (funcError) {
+        console.warn('Supabase function failed, trying direct agent:', funcError);
       }
+      
+      // Fallback to direct ElevenLabs agent URL
+      const agentUrl = "https://elevenlabs.io/convai/conversation/agent_1601k29edesvfd397t2bwesx5me1";
+      window.open(agentUrl, '_blank');
+      
+      toast({
+        title: "Voice Assistant Ready",
+        description: "AI voice assistant opened for job search help.",
+      });
+      
+      track('voice_search_started', { type: 'general', device: 'mobile', method: 'direct_agent' });
     } catch (error) {
       console.error('❌ Mobile voice search error:', error);
       toast({
@@ -61,7 +80,7 @@ const MobileVoiceSearchWidget = () => {
   };
 
   return (
-    <Card className="fixed bottom-4 left-1/2 transform -translate-x-1/2 z-50 w-80 bg-primary/95 text-primary-foreground shadow-xl border-primary/20 animate-in slide-in-from-bottom-2">
+    <Card className="fixed bottom-4 left-1/2 transform -translate-x-1/2 z-50 w-80 bg-gradient-to-r from-primary/95 to-primary-glow/95 text-primary-foreground shadow-xl border-primary/20 animate-in slide-in-from-bottom-2 animate-pulse-glow">
       <CardContent className="p-4 space-y-3">
         <Button 
           onClick={startVoiceAssistant}

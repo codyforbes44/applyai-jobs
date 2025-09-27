@@ -13,6 +13,7 @@ import { InterviewProcessSection } from "@/components/home/InterviewProcessSecti
 import { IndustryStatsSection } from "@/components/home/IndustryStatsSection";
 import { CTASection } from "@/components/home/CTASection";
 import { VoiceSearchWidget } from "@/components/VoiceSearchWidget";
+import { PublicVoiceWidget } from "@/components/PublicVoiceWidget";
 import MobileVoiceSearchWidget from "@/components/MobileVoiceSearchWidget";
 
 const ResponsiveIndex = memo(() => {
@@ -27,7 +28,7 @@ const ResponsiveIndex = memo(() => {
   const isMobile = deviceType === 'mobile';
   // Use OptimizedHeroSection for all device types as requested
   const HeroComponent = OptimizedHeroSection;
-  const VoiceWidget = isMobile ? MobileVoiceSearchWidget : VoiceSearchWidget;
+  const VoiceWidget = isMobile ? MobileVoiceSearchWidget : PublicVoiceWidget;
 
   return (
     <Layout>
