@@ -63,7 +63,10 @@ serve(async (req) => {
     // Handle general search case
     if (jobId === "general-search") {
       // Return a pre-configured agent for general job search
-      const agentId = "agent_3001k1v7zbqdf80txwzf51e209rm";
+      const agentId = Deno.env.get('ELEVENLABS_AGENT_ID');
+      if (!agentId) {
+        throw new Error('ElevenLabs Agent ID not configured');
+      }
       console.log('Requesting signed URL for general search agent:', agentId);
       
       const elevenLabsApiKey = Deno.env.get('ELEVENLABS_API_KEY');
@@ -223,7 +226,10 @@ IMPORTANT: Reference the specific job description and requirements throughout th
     }
 
     // Generate signed URL for the agent with error handling
-    const agentId = "agent_3001k1v7zbqdf80txwzf51e209rm";
+    const agentId = Deno.env.get('ELEVENLABS_AGENT_ID');
+    if (!agentId) {
+      throw new Error('ElevenLabs Agent ID not configured');
+    }
     console.log('Requesting signed URL for agent:', agentId);
     
     const response = await fetch(
