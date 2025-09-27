@@ -14,6 +14,7 @@ import CybersecurityJobsHub from "../cybersecurity/CybersecurityJobsHub";
 import AdminContentHeader from "./AdminContentHeader";
 import SIGINTManager from "./SIGINTManager";
 import PartnershipChatManager from "./PartnershipChatManager";
+import { ProductionDashboard } from "./ProductionDashboard";
 import { 
   Settings, 
   Key, 
@@ -28,10 +29,16 @@ import {
   Target, 
   Accessibility, 
   Lock,
-  MessageCircle 
+  MessageCircle,
+  Activity
 } from "lucide-react";
 
 const sectionConfig = {
+  "production": {
+    title: "Production Dashboard",
+    description: "Platform status, readiness, and production metrics",
+    icon: Activity
+  },
   "users": {
     title: "User Management",
     description: "Manage user accounts, permissions, and access controls",
@@ -126,6 +133,8 @@ export default function AdminContentRenderer({ activeTab }: AdminContentRenderer
 
   const renderContent = () => {
     switch (activeTab) {
+      case "production":
+        return <ProductionDashboard />;
       case "users":
         return <UserManager />;
       case "ai-settings":
@@ -157,7 +166,7 @@ export default function AdminContentRenderer({ activeTab }: AdminContentRenderer
       case "partnership-chat":
         return <PartnershipChatManager />;
       default:
-        return <AISettingsManager />;
+        return <ProductionDashboard />;
     }
   };
 

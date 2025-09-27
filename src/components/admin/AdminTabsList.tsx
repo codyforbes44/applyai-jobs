@@ -13,12 +13,17 @@ import {
   Target,
   Accessibility,
   Lock,
-  MessageCircle
+  MessageCircle,
+  Activity
 } from "lucide-react";
 
 export default function AdminTabsList() {
   return (
-    <TabsList className="grid w-full grid-cols-4 lg:grid-cols-14 mb-8 bg-accent/30">
+    <TabsList className="grid w-full grid-cols-4 lg:grid-cols-15 mb-8 bg-accent/30">
+      <TabsTrigger value="production" className="flex items-center gap-2 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
+        <Activity className="h-4 w-4" />
+        <span className="hidden sm:inline">Production</span>
+      </TabsTrigger>
       <TabsTrigger value="ai-settings" className="flex items-center gap-2 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
         <Settings className="h-4 w-4" />
         <span className="hidden sm:inline">AI Settings</span>

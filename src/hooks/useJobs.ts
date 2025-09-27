@@ -24,19 +24,24 @@ export const useJobs = () => {
 
   const loadJobs = useCallback(async () => {
     try {
-      console.log('Loading active jobs from Supabase...');
+      console.log('🔄 Loading active jobs from Supabase...');
 
       // Check if user is authenticated
       const { data: { session } } = await supabase.auth.getSession();
+      console.log('📝 Auth session status:', session ? 'authenticated' : 'anonymous');
       
-      // Load jobs for all users (authenticated and unauthenticated)
+      // Load jobs for all users (authenticated and unauthenticated) with public policy
       const { data: jobsData, error: jobsError } = await supabase
         .from("jobs")
         .select("*")
         .eq("status", "active")
         .order("created_at", { ascending: false });
 
-      console.log('Jobs query result:', { jobsData, jobsError });
+      console.log('📊 Jobs query result:', { 
+        jobsCount: jobsData?.length || 0, 
+        error: jobsError?.message,
+        firstJob: jobsData?.[0]?.title 
+      });
 
       if (jobsError) {
         console.error('Error loading jobs:', jobsError);
