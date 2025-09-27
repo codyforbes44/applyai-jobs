@@ -123,7 +123,7 @@ Start the conversation by greeting the user and asking what they'd like to work 
   } catch (error) {
     console.error("Error creating OpenAI Realtime session:", error);
     return new Response(JSON.stringify({ 
-      error: error.message,
+      error: error instanceof Error ? error.message : 'Unknown error occurred',
       details: 'Failed to create OpenAI Realtime session'
     }), {
       status: 500,

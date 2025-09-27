@@ -180,7 +180,7 @@ Format your response as a JSON array of questions:
 
     // Ensure we have a good mix of question types
     const questionTypes = ['general', 'behavioral', 'technical', 'situational'];
-    const balancedQuestions = [];
+    const balancedQuestions: any[] = [];
     
     // Add at least one of each type if available
     for (const type of questionTypes) {
@@ -217,9 +217,10 @@ Format your response as a JSON array of questions:
 
   } catch (error) {
     console.error('Error in get-interview-questions function:', error);
+    const errorMessage = error instanceof Error ? error.message : 'Unknown error occurred';
     return new Response(
       JSON.stringify({ 
-        error: error.message,
+        error: errorMessage,
         success: false 
       }),
       {

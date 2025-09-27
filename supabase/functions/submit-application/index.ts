@@ -43,7 +43,7 @@ const isValidUUID = (uuid: string): boolean => {
 
 serve(async (req) => {
   const origin = req.headers.get('origin');
-  const secureHeaders = getSecureHeaders(origin);
+  const secureHeaders = getSecureHeaders(origin || undefined);
   
   if (req.method === 'OPTIONS') {
     return new Response(null, { headers: secureHeaders });

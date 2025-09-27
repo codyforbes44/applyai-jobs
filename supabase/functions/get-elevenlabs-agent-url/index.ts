@@ -33,7 +33,7 @@ const getSecureHeaders = (origin?: string) => {
 
 serve(async (req) => {
   const origin = req.headers.get('origin');
-  const secureHeaders = getSecureHeaders(origin);
+  const secureHeaders = getSecureHeaders(origin || undefined);
   
   if (req.method === 'OPTIONS') {
     return new Response(null, { headers: secureHeaders });

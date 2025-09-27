@@ -158,7 +158,7 @@ Remember: Your goal is to help job seekers discover great opportunities and feel
   } catch (error) {
     console.error('Error in job-search-agent function:', error);
     return new Response(
-      JSON.stringify({ error: error.message }),
+      JSON.stringify({ error: error instanceof Error ? error.message : 'Unknown error occurred' }),
       {
         status: 500,
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },

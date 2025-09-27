@@ -141,9 +141,11 @@ serve(async (req) => {
 
   } catch (error) {
     console.error('💥 Error in elevenlabs-text-chat:', error);
-    console.error('💥 Error stack:', error.stack);
+    const errorMessage = error instanceof Error ? error.message : 'Unknown error occurred';
+    const errorStack = error instanceof Error ? error.stack : 'No stack trace available';
+    console.error('💥 Error stack:', errorStack);
     return new Response(JSON.stringify({ 
-      error: error.message,
+      error: errorMessage,
       success: false,
       timestamp: new Date().toISOString()
     }), {
