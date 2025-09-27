@@ -96,7 +96,7 @@ serve(async (req) => {
     
     return new Response(
       JSON.stringify({ 
-        error: error.message || 'Failed to sync ATS data' 
+        error: error instanceof Error ? error.message : 'Failed to sync ATS data' 
       }),
       { 
         status: 400,

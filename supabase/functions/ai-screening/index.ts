@@ -213,7 +213,7 @@ Format your response as JSON:
     console.error('Error in ai-screening function:', error);
     return new Response(
       JSON.stringify({ 
-        error: error.message,
+        error: error instanceof Error ? error.message : 'Unknown error occurred',
         success: false 
       }),
       {

@@ -37,7 +37,6 @@ serve(async (req) => {
     
     openAISocket = new WebSocket(
       `wss://api.openai.com/v1/realtime?model=${model}`,
-      [],
       {
         headers: {
           "Authorization": `Bearer ${OPENAI_API_KEY}`,
@@ -160,7 +159,9 @@ Start by asking what aspect of their profile they'd like to update.`,
           }
         };
         
-        openAISocket.send(JSON.stringify(sessionUpdate));
+        if (openAISocket) {
+          openAISocket.send(JSON.stringify(sessionUpdate));
+        }
       }
       
       // Handle function calls
@@ -182,8 +183,10 @@ Start by asking what aspect of their profile they'd like to update.`,
               output: "Profile data successfully collected and form has been updated."
             }
           };
-          openAISocket.send(JSON.stringify(functionResult));
-          openAISocket.send(JSON.stringify({ type: "response.create" }));
+          if (openAISocket) {
+            openAISocket.send(JSON.stringify(functionResult));
+            openAISocket.send(JSON.stringify({ type: "response.create" }));
+          }
         } catch (error) {
           console.error("Error parsing function arguments:", error);
         }

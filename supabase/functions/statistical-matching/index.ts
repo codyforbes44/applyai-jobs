@@ -25,7 +25,7 @@ serve(async (req) => {
     console.log('Running statistical matching for application:', applicationId);
 
     // Extract features for analysis
-    const extractFeatures = (profile: any, requirements: any) => {
+    const extractFeatures = async (profile: any, requirements: any) => {
       const features = {
         // Skill matching
         skillsMatch: calculateSkillMatch(profile.skills || [], requirements.requirements || []),
@@ -105,7 +105,7 @@ serve(async (req) => {
   } catch (error) {
     console.error('Error in statistical matching:', error);
     return new Response(JSON.stringify({ 
-      error: error.message,
+      error: error instanceof Error ? error.message : 'Unknown error occurred',
       success: false 
     }), {
       status: 500,

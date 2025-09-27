@@ -124,7 +124,7 @@ serve(async (req) => {
         console.error("Error connecting to OpenAI:", error);
         socket.send(JSON.stringify({
           type: "error",
-          message: error.message
+          message: error instanceof Error ? error.message : 'Unknown error occurred'
         }));
       }
     };

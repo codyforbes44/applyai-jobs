@@ -89,7 +89,7 @@ Remember: You are not just answering questions - you are simulating and modeling
   } catch (error) {
     console.error('Error in zephel-gm-chat function:', error);
     return new Response(JSON.stringify({ 
-      error: error.message || 'Internal server error' 
+      error: error instanceof Error ? error.message : 'Internal server error' 
     }), {
       status: 500,
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },

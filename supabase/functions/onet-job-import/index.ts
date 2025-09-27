@@ -441,7 +441,7 @@ serve(async (req) => {
         console.log(`Prepared job data for: ${occupation.title}`);
       } catch (error) {
         console.error(`Error processing occupation ${occupation.code}:`, error);
-        errors.push(`Failed to process ${occupation.title}: ${error.message}`);
+        errors.push(`Failed to process ${occupation.title}: ${error instanceof Error ? error.message : 'Unknown error'}`);
       }
     }
 
@@ -463,7 +463,7 @@ serve(async (req) => {
         }
       } catch (error) {
         console.error(`Unexpected error inserting job ${job.title}:`, error);
-        errors.push(`Unexpected error for ${job.title}: ${error.message}`);
+        errors.push(`Unexpected error for ${job.title}: ${error instanceof Error ? error.message : 'Unknown error'}`);
       }
     }
 
@@ -491,7 +491,7 @@ serve(async (req) => {
         success: false,
         jobs_created: 0,
         message: 'Failed to import jobs from ONET',
-        error: error.message
+        error: error instanceof Error ? error.message : 'Unknown error occurred'
       }),
       {
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
