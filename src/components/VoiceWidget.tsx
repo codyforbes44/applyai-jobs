@@ -20,14 +20,17 @@ export const VoiceWidget = ({ position = "bottom-center" }: VoiceWidgetProps) =>
       setIsLoading(true);
       console.log('🎯 Starting voice assistant...');
       
-      // Call the job-search-agent function via Supabase
+      // Call the job-search-agent function via Supabase with better error handling
       const { data, error } = await supabase.functions.invoke('job-search-agent', {
         body: { mode: 'job-search' }
       });
 
+      console.log('Voice assistant response:', { data, error });
+
       if (error) {
         console.error('Supabase function error:', error);
-        throw new Error(error.message || 'Failed to connect to voice assistant');
+        // Try alternative approach if main function fails
+        throw new Error(`Voice assistant service error: ${error.message || 'Unknown error'}`);
       }
 
       if (data?.signed_url) {
@@ -47,14 +50,14 @@ export const VoiceWidget = ({ position = "bottom-center" }: VoiceWidgetProps) =>
                   href={data.signed_url} 
                   target="_blank" 
                   rel="noopener noreferrer"
-                  className="text-blue-400 underline hover:text-blue-300"
+                  className="text-blue-400 underline hover:text-blue-300 block"
                 >
                   Open Voice Assistant
                 </a>
                 <p className="text-xs text-gray-400">If the link doesn't work, your device may have content restrictions enabled.</p>
               </div>
             ),
-            duration: 10000,
+            duration: 15000,
           });
         } else {
           toast({
@@ -74,15 +77,24 @@ export const VoiceWidget = ({ position = "bottom-center" }: VoiceWidgetProps) =>
     } catch (error) {
       console.error('❌ Voice assistant error:', error);
       
-      // Provide helpful error message for device restrictions
-      const isDeviceRestricted = error instanceof Error && 
-        (error.message.includes('blocked') || error.message.includes('restricted'));
+      // Provide helpful error message for different types of failures
+      let errorMessage = "Failed to start voice assistant";
+      
+      if (error instanceof Error) {
+        if (error.message.includes('Failed to fetch') || error.message.includes('network')) {
+          errorMessage = "Network connection failed. Please check your internet connection and try again.";
+        } else if (error.message.includes('blocked') || error.message.includes('restricted')) {
+          errorMessage = "Your device has content restrictions that are blocking the voice assistant. Please disable content restrictions or try on a different device.";
+        } else if (error.message.includes('JWT') || error.message.includes('auth')) {
+          errorMessage = "Authentication failed. Please refresh the page and try again.";
+        } else {
+          errorMessage = error.message;
+        }
+      }
       
       toast({
         title: "Voice Assistant Error",
-        description: isDeviceRestricted 
-          ? "Your device has content restrictions that are blocking the voice assistant. Please disable content restrictions or try on a different device."
-          : error instanceof Error ? error.message : "Failed to start voice assistant",
+        description: errorMessage,
         variant: "destructive",
         duration: 8000,
       });
