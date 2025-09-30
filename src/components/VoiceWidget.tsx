@@ -98,16 +98,6 @@ export const VoiceWidget = ({ position = "bottom-center" }: VoiceWidgetProps) =>
             
             <div className="space-y-2">
               <a 
-                href="tel:+14782427759" 
-                className="block w-full p-3 bg-white/20 hover:bg-white/30 rounded-lg border border-white/30 transition-colors"
-              >
-                <div className="text-center">
-                  <div className="font-semibold text-white">Voice Interview</div>
-                  <div className="text-sm text-primary-foreground/90">+1 478 242 7759</div>
-                </div>
-              </a>
-              
-              <a 
                 href="tel:+12512775924" 
                 className="block w-full p-3 bg-white/20 hover:bg-white/30 rounded-lg border border-white/30 transition-colors"
               >
