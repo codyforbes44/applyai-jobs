@@ -110,7 +110,7 @@ Remember: Your goal is to help job seekers discover great opportunities and feel
     }
 
     // Use the specific job search agent
-    const agentId = "agent_1601k29edesvfd397t2bwesx5me1";
+    const agentId = "agent_8401k6cbepnmfzp8ydqwszy1svmt";
     console.log('Requesting signed URL for job search agent:', agentId);
     
     const response = await fetch(
