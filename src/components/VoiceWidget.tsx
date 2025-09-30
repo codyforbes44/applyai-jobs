@@ -4,6 +4,7 @@ import { Mic, Move } from "lucide-react";
 import { useToast } from "@/components/ui/use-toast";
 import { track } from "@/utils/analytics";
 import { useIsMobile } from "@/hooks/use-mobile";
+import { supabase } from "@/integrations/supabase/client";
 import VoiceInterface from "./VoiceInterface";
 
 interface VoiceWidgetProps {
@@ -19,22 +20,51 @@ export const VoiceWidget = ({ position = "bottom-center" }: VoiceWidgetProps) =>
   const startVoiceAssistant = async () => {
     try {
       setIsLoading(true);
-      console.log('🎯 Opening in-app voice assistant...');
+      console.log('🎯 Starting voice assistant...');
       
-      // Check for microphone permission first
-      try {
-        await navigator.mediaDevices.getUserMedia({ audio: true });
-        setShowVoiceInterface(true);
-        track('voice_assistant_started', { 
-          type: 'in_app_webrtc',
-          device: isMobile ? 'mobile' : 'desktop'
-        });
-      } catch (micError) {
-        toast({
-          title: "Microphone Access Required",
-          description: "Please allow microphone access to use the voice assistant.",
-          variant: "destructive",
-        });
+      // For desktop, use the in-app interface
+      if (!isMobile) {
+        try {
+          await navigator.mediaDevices.getUserMedia({ audio: true });
+          setShowVoiceInterface(true);
+          track('voice_assistant_started', { 
+            type: 'in_app_webrtc',
+            device: 'desktop'
+          });
+        } catch (micError) {
+          toast({
+            title: "Microphone Access Required",
+            description: "Please allow microphone access to use the voice assistant.",
+            variant: "destructive",
+          });
+        }
+      } else {
+        // For mobile, try to connect to job search agent via ElevenLabs directly
+        try {
+          const { data, error } = await supabase.functions.invoke('job-search-agent', {
+            body: { mode: 'voice_search' }
+          });
+
+          if (error) throw error;
+
+          if (data?.signed_url) {
+            // Open ElevenLabs in new tab for mobile
+            window.open(data.signed_url, '_blank');
+            track('voice_assistant_started', { 
+              type: 'elevenlabs_external',
+              device: 'mobile'
+            });
+          } else {
+            throw new Error('No signed URL received');
+          }
+        } catch (error) {
+          console.error('❌ Failed to connect to voice search:', error);
+          toast({
+            title: "Voice Search Error",
+            description: "Could not connect to voice search. Please try again.",
+            variant: "destructive"
+          });
+        }
       }
     } catch (error) {
       console.error('❌ Voice assistant error:', error);
@@ -57,33 +87,35 @@ export const VoiceWidget = ({ position = "bottom-center" }: VoiceWidgetProps) =>
 
   return (
     <>
-      {/* Mobile version (card style) */}
+      {/* Mobile version (direct dial numbers) */}
       {isMobile ? (
         <div className="fixed bottom-4 left-1/2 transform -translate-x-1/2 z-50 w-80 bg-gradient-to-r from-primary/95 to-primary-glow/95 text-primary-foreground shadow-xl border-primary/20 rounded-lg animate-in slide-in-from-bottom-2">
           <div className="p-4 space-y-3">
-            <Button 
-              onClick={startVoiceAssistant}
-              disabled={isLoading}
-              variant="secondary"
-              size="sm"
-              className="w-full bg-white/20 hover:bg-white/30 text-primary-foreground border-white/30"
-              aria-label="Start AI Voice Assistant"
-            >
-              {isLoading ? (
-                <>
-                  <div className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent mr-2" />
-                  Starting...
-                </>
-              ) : (
-                <>
-                  <Mic className="h-4 w-4 mr-2" />
-                  AI Voice Assistant
-                </>
-              )}
-            </Button>
+            <div className="text-center mb-3">
+              <h3 className="font-semibold text-white mb-1">Voice AI Support</h3>
+              <p className="text-xs text-primary-foreground/80">Call directly for instant voice assistance</p>
+            </div>
             
-            <div className="text-center text-sm text-primary-foreground/80">
-              Talk to our AI in-app - no redirects!
+            <div className="space-y-2">
+              <a 
+                href="tel:+14782427759" 
+                className="block w-full p-3 bg-white/20 hover:bg-white/30 rounded-lg border border-white/30 transition-colors"
+              >
+                <div className="text-center">
+                  <div className="font-semibold text-white">Voice Interview</div>
+                  <div className="text-sm text-primary-foreground/90">+1 478 242 7759</div>
+                </div>
+              </a>
+              
+              <a 
+                href="tel:+12512775924" 
+                className="block w-full p-3 bg-white/20 hover:bg-white/30 rounded-lg border border-white/30 transition-colors"
+              >
+                <div className="text-center">
+                  <div className="font-semibold text-white">Voice Job Search</div>
+                  <div className="text-sm text-primary-foreground/90">+1 251 277 5924</div>
+                </div>
+              </a>
             </div>
           </div>
         </div>

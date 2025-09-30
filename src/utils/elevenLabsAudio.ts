@@ -298,6 +298,7 @@ export class ElevenLabsWebSocketManager {
 
       console.log('🔌 Connecting to ElevenLabs WebSocket for job:', jobId);
       
+      // Use the correct edge function for interviews
       const wsUrl = `wss://shfmhmreawwfjbaeiogp.functions.supabase.co/elevenlabs-websocket-relay?jobId=${jobId}`;
       this.websocket = new WebSocket(wsUrl);
 

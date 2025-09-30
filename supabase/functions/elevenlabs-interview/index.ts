@@ -62,15 +62,13 @@ serve(async (req) => {
 
     // Get ElevenLabs configuration once at the beginning
     const elevenLabsApiKey = Deno.env.get('ELEVENLABS_API_KEY');
-    const agentId = Deno.env.get('ELEVENLABS_AGENT_ID');
     
     if (!elevenLabsApiKey) {
       throw new Error('ElevenLabs API key not found');
     }
-    
-    if (!agentId) {
-      throw new Error('ElevenLabs Agent ID not configured');
-    }
+
+    // Use the correct agent ID for job interviews
+    const agentId = "agent_3001k1v7zbqdf80txwzf51e209rm";
 
     // Handle general search case
     if (jobId === "general-search") {

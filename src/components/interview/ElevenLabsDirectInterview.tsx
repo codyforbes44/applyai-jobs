@@ -106,7 +106,7 @@ export const ElevenLabsDirectInterview: React.FC<ElevenLabsDirectInterviewProps>
         }
       );
 
-      // Connect to ElevenLabs
+      // Connect to ElevenLabs using the interview agent
       await wsManagerRef.current.connect(jobId);
 
     } catch (error) {

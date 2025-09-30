@@ -2,8 +2,9 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { MapPin, Calendar, Users, Zap, ChevronRight } from 'lucide-react';
+import { MapPin, Calendar, Users, Zap, ChevronRight, Mic } from 'lucide-react';
 import { useState } from 'react';
+import { useIsMobile } from '@/hooks/use-mobile';
 import JobBookmarks from './JobBookmarks';
 import { ElevenLabsVoiceInterview } from '@/components/interview/ElevenLabsVoiceInterview';
 
@@ -30,9 +31,15 @@ interface MobileJobCardProps {
 
 export const MobileJobCard = ({ job, onApply, formatTimeAgo }: MobileJobCardProps) => {
   const [isInterviewOpen, setIsInterviewOpen] = useState(false);
+  const isMobile = useIsMobile();
   
   const handleStartInterview = () => {
-    setIsInterviewOpen(true);
+    if (isMobile) {
+      // For mobile, use direct dial number
+      window.location.href = "tel:+14782427759";
+    } else {
+      setIsInterviewOpen(true);
+    }
   };
 
   const handleInterviewComplete = (result: any) => {
@@ -134,8 +141,17 @@ export const MobileJobCard = ({ job, onApply, formatTimeAgo }: MobileJobCardProp
             className="w-full h-10 text-sm font-medium"
             size="sm"
           >
-            <Zap className="h-4 w-4 mr-2" />
-            Start AI Interview
+            {isMobile ? (
+              <>
+                <Mic className="h-4 w-4 mr-2" />
+                Call for Interview
+              </>
+            ) : (
+              <>
+                <Zap className="h-4 w-4 mr-2" />
+                Start AI Interview
+              </>
+            )}
           </Button>
           
           <div className="flex items-center justify-center text-xs text-muted-foreground bg-accent/30 rounded-md py-2 px-3">
