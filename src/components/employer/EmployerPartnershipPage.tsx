@@ -1,7 +1,7 @@
 import Layout from "@/components/Layout";
 import { SEO } from "@/components/SEO";
 import { ContactChatbot } from "./ContactChatbot";
-import { SmartVoiceWidget } from "@/components/SmartVoiceWidget";
+import { VoiceJobSearchWidget } from "@/components/voice/VoiceJobSearchWidget";
 import { useEmployerChat } from "@/hooks/useEmployerChat";
 import EmployerHeroSection from "./sections/EmployerHeroSection";
 import EmployerBenefitsSection from "./sections/EmployerBenefitsSection";
@@ -31,7 +31,7 @@ export default function EmployerPartnershipPage() {
           <ContactChatbot onClose={handleCloseChatbot} />
         )}
         
-        <SmartVoiceWidget position="bottom-right" />
+        <VoiceJobSearchWidget />
       </div>
     </Layout>
   );

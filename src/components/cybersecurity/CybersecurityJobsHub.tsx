@@ -9,10 +9,9 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
-import { useCybersecurityInterview } from '@/hooks/useCybersecurityInterview';
 import { useAuth } from '@/hooks/useAuth';
 import { useIsMobile } from '@/hooks/use-mobile';
-import { ElevenLabsDirectInterview } from '@/components/interview/ElevenLabsDirectInterview';
+import { VoiceInterviewAgent } from '@/components/voice/VoiceInterviewAgent';
 import { 
   Shield, 
   Search, 
@@ -94,7 +93,6 @@ export default function CybersecurityJobsHub() {
   const navigate = useNavigate();
   const { user } = useAuth();
   const isMobile = useIsMobile();
-  const { isConnecting, activeInterview, conversation, startInterview, endInterview } = useCybersecurityInterview();
 
   useEffect(() => {
     fetchData();
@@ -940,16 +938,15 @@ export default function CybersecurityJobsHub() {
           </DialogHeader>
           
           {selectedJobForInterview && (
-            <ElevenLabsDirectInterview
+            <VoiceInterviewAgent
               jobId={selectedJobForInterview.id}
+              jobTitle={selectedJobForInterview.title}
+              companyName={selectedJobForInterview.company}
               onComplete={(result) => {
                 console.log('Interview completed:', result);
                 toast.success('Interview completed successfully!');
                 setShowInterviewModal(false);
                 setSelectedJobForInterview(null);
-              }}
-              onTranscriptUpdate={(entries) => {
-                console.log('Transcript updated:', entries);
               }}
             />
           )}

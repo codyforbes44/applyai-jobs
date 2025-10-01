@@ -6,7 +6,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { Clock, MapPin, DollarSign, Users, ArrowRight, Mic } from "lucide-react";
 import { useIsMobile } from "@/hooks/use-mobile";
 import JobBookmarks from "@/components/jobs/JobBookmarks";
-import { ElevenLabsVoiceInterview } from "@/components/interview/ElevenLabsVoiceInterview";
+import { VoiceInterviewAgent } from "@/components/voice/VoiceInterviewAgent";
 
 interface Job {
   id: string;
@@ -130,10 +130,11 @@ export const OptimizedJobCard = memo(({ job, onApply, formatTimeAgo }: Optimized
           <DialogHeader>
             <DialogTitle>AI Voice Interview - {job.title}</DialogTitle>
           </DialogHeader>
-          <ElevenLabsVoiceInterview
+          <VoiceInterviewAgent
             jobId={job.id}
+            jobTitle={job.title}
+            companyName={job.company}
             onComplete={handleInterviewComplete}
-            questions={[]}
           />
         </DialogContent>
       </Dialog>

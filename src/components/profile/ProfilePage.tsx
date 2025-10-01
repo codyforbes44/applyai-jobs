@@ -1,6 +1,5 @@
 import { User } from 'lucide-react';
 import { type Profile } from '@/types/common';
-import ElevenLabsVoiceProfileFiller from '@/components/ElevenLabsVoiceProfileFiller';
 import { ProfileHeader } from './ProfileHeader';
 import { BasicInformationSection } from './BasicInformationSection';
 import { SkillsSection } from './SkillsSection';

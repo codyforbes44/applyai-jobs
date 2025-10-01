@@ -12,7 +12,7 @@ import { useIsMobile } from "@/hooks/use-mobile";
 import { JobList, JobListSkeleton } from "@/components/jobs/JobList";
 import { MobileJobList, MobileJobListSkeleton } from "@/components/jobs/MobileJobList";
 import { SEO } from "@/components/SEO";
-import { SmartVoiceWidget } from "@/components/SmartVoiceWidget";
+import { VoiceJobSearchWidget } from '@/components/voice/VoiceJobSearchWidget';
 import { useAuth } from "@/hooks/useAuth";
 import { track } from "@/utils/analytics";
 import { 
@@ -330,7 +330,7 @@ const OptimizedJobs = memo(() => {
           </div>
         )}
         
-        <SmartVoiceWidget position="bottom-right" />
+        <VoiceJobSearchWidget />
       </div>
     </Layout>
   );

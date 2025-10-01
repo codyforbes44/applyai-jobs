@@ -1,6 +1,5 @@
 import { User } from 'lucide-react';
 import { type Profile } from '@/types/common';
-import ElevenLabsVoiceProfileFiller from '@/components/ElevenLabsVoiceProfileFiller';
 
 interface ProfileHeaderProps {
   profile: Profile;
@@ -19,10 +18,6 @@ export const ProfileHeader = ({ profile, onVoiceDataCollected }: ProfileHeaderPr
           <p className="text-muted-foreground">Manage your account and preferences</p>
         </div>
       </div>
-      <ElevenLabsVoiceProfileFiller 
-        onDataCollected={onVoiceDataCollected}
-        currentProfile={profile}
-      />
     </div>
   );
 };

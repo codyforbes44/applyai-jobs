@@ -11,7 +11,7 @@ import { useAiSettings } from "@/hooks/useAiSettings";
 import { supabase } from "@/integrations/supabase/client";
 import { useAnonymousUserContext } from "@/components/AnonymousUserProvider";
 import OpenAIRealtimeInterview from "@/components/interview/OpenAIRealtimeInterview";
-import ElevenLabsDirectInterview from "@/components/interview/ElevenLabsDirectInterview";
+import { VoiceInterviewAgent } from "@/components/voice/VoiceInterviewAgent";
 
 interface Message {
   type: 'user' | 'assistant';
@@ -190,10 +190,12 @@ const LiveInterview = () => {
                 <h3 className="text-lg font-semibold mb-2">Interview Ready</h3>
                 <p className="text-muted-foreground text-sm mb-4">Your AI interviewer is prepared and waiting to begin the conversation.</p>
                 
-                {/* Use new ElevenLabs Direct or OpenAI based on preference */}
+                {/* Use new Voice Interview Agent */}
                 {!useOpenAIFallback ? (
-                  <ElevenLabsDirectInterview 
+                  <VoiceInterviewAgent 
                     jobId={jobId || ''}
+                    jobTitle={jobData?.title}
+                    companyName={jobData?.company}
                     onComplete={(result) => {
                       console.log('Interview completed:', result);
                       setInterviewStatus('completed');
@@ -202,16 +204,6 @@ const LiveInterview = () => {
                           state: { jobId, interviewResult: result }
                         });
                       }, 2000);
-                    }}
-                    onTranscriptUpdate={(entries) => {
-                      // Convert transcript entries to messages format
-                      const newMessages = entries.map(entry => ({
-                        type: entry.speaker === 'ai' ? 'assistant' as const : 'user' as const,
-                        content: entry.text,
-                        timestamp: entry.timestamp.getTime(),
-                        isTranscribing: false
-                      }));
-                      setMessages(newMessages);
                     }}
                   />
                 ) : (

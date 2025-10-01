@@ -9,7 +9,7 @@ import { Badge } from '@/components/ui/badge';
 import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/integrations/supabase/client';
 import { Brain, Send, Mic, MicOff, User, Bot } from 'lucide-react';
-import { SmartVoiceWidget } from '@/components/SmartVoiceWidget';
+import { VoiceJobSearchWidget } from '@/components/voice/VoiceJobSearchWidget';
 
 interface ChatMessage {
   id: string;
@@ -192,7 +192,7 @@ const AIChat = () => {
         </Card>
       </div>
       
-      <SmartVoiceWidget position="bottom-right" />
+      <VoiceJobSearchWidget />
     </Layout>
   );
 };

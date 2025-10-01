@@ -6,7 +6,7 @@ import { MapPin, Calendar, Users, Zap, ChevronRight, Mic } from 'lucide-react';
 import { useState } from 'react';
 import { useIsMobile } from '@/hooks/use-mobile';
 import JobBookmarks from './JobBookmarks';
-import { ElevenLabsVoiceInterview } from '@/components/interview/ElevenLabsVoiceInterview';
+import { VoiceInterviewAgent } from '@/components/voice/VoiceInterviewAgent';
 
 interface Job {
   id: string;
@@ -54,13 +54,14 @@ export const MobileJobCard = ({ job, onApply, formatTimeAgo }: MobileJobCardProp
           <DialogHeader>
             <DialogTitle>AI Voice Interview - {job.title}</DialogTitle>
           </DialogHeader>
-          <ElevenLabsVoiceInterview
+          <VoiceInterviewAgent
             jobId={job.id}
+            jobTitle={job.title}
+            companyName={job.company}
             onComplete={(result) => {
               setIsInterviewOpen(false);
               console.log('Interview completed:', result);
             }}
-            questions={[]}
           />
         </DialogContent>
       </Dialog>
