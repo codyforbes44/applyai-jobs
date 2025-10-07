@@ -1,4 +1,5 @@
 import { TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useNavigate } from "react-router-dom";
 import { 
   Settings, 
   Key, 
@@ -14,12 +15,14 @@ import {
   Accessibility,
   Lock,
   MessageCircle,
-  Activity
+  Activity,
+  ShieldCheck
 } from "lucide-react";
 
 export default function AdminTabsList() {
+  const navigate = useNavigate();
   return (
-    <TabsList className="grid w-full grid-cols-4 lg:grid-cols-15 mb-8 bg-accent/30">
+    <TabsList className="grid w-full grid-cols-4 lg:grid-cols-16 mb-8 bg-accent/30">
       <TabsTrigger value="production" className="flex items-center gap-2 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
         <Activity className="h-4 w-4" />
         <span className="hidden sm:inline">Production</span>
@@ -79,6 +82,14 @@ export default function AdminTabsList() {
       <TabsTrigger value="partnership-chat" className="flex items-center gap-2">
         <MessageCircle className="h-4 w-4" />
         <span className="hidden sm:inline">Partnership Chat</span>
+      </TabsTrigger>
+      <TabsTrigger 
+        value="soc2" 
+        className="flex items-center gap-2"
+        onClick={() => navigate('/soc2-compliance')}
+      >
+        <ShieldCheck className="h-4 w-4" />
+        <span className="hidden sm:inline">SOC2</span>
       </TabsTrigger>
     </TabsList>
   );

@@ -25,6 +25,7 @@ import Guide from "@/pages/Guide";
 import InterviewPrep from "@/pages/InterviewPrep";
 import Security from "@/pages/Security";
 import SIGINT from "@/pages/SIGINT";
+import SOC2Compliance from "@/pages/SOC2Compliance";
 import ApplyAIGM from "@/pages/ApplyAIGM";
 import NotFound from "@/pages/NotFound";
 import { ATSIntegrationDashboard } from "@/components/ats/ATSIntegrationDashboard";
@@ -175,6 +176,11 @@ export function AppRoutes() {
       <Route path="/sigint" element={
         <PageErrorBoundary>
           <SIGINT />
+        </PageErrorBoundary>
+      } />
+      <Route path="/soc2-compliance" element={
+        <PageErrorBoundary>
+          <SOC2Compliance />
         </PageErrorBoundary>
       } />
       <Route path="/applyai-gm" element={

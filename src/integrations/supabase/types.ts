@@ -1997,6 +1997,188 @@ export type Database = {
         }
         Relationships: []
       }
+      soc2_access_reviews: {
+        Row: {
+          actions_taken: string[] | null
+          anomalies_found: number | null
+          completed_at: string | null
+          created_at: string | null
+          id: string
+          review_data: Json | null
+          review_period_end: string
+          review_period_start: string
+          reviewed_by: string | null
+          roles_reviewed: number | null
+          status: string
+          users_reviewed: number | null
+        }
+        Insert: {
+          actions_taken?: string[] | null
+          anomalies_found?: number | null
+          completed_at?: string | null
+          created_at?: string | null
+          id?: string
+          review_data?: Json | null
+          review_period_end: string
+          review_period_start: string
+          reviewed_by?: string | null
+          roles_reviewed?: number | null
+          status?: string
+          users_reviewed?: number | null
+        }
+        Update: {
+          actions_taken?: string[] | null
+          anomalies_found?: number | null
+          completed_at?: string | null
+          created_at?: string | null
+          id?: string
+          review_data?: Json | null
+          review_period_end?: string
+          review_period_start?: string
+          reviewed_by?: string | null
+          roles_reviewed?: number | null
+          status?: string
+          users_reviewed?: number | null
+        }
+        Relationships: []
+      }
+      soc2_audit_events: {
+        Row: {
+          action: string
+          control_id: string | null
+          created_at: string | null
+          details: Json | null
+          event_type: string
+          id: string
+          ip_address: unknown | null
+          resource_id: string | null
+          resource_type: string | null
+          status: string
+          user_agent: string | null
+          user_id: string | null
+        }
+        Insert: {
+          action: string
+          control_id?: string | null
+          created_at?: string | null
+          details?: Json | null
+          event_type: string
+          id?: string
+          ip_address?: unknown | null
+          resource_id?: string | null
+          resource_type?: string | null
+          status: string
+          user_agent?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          action?: string
+          control_id?: string | null
+          created_at?: string | null
+          details?: Json | null
+          event_type?: string
+          id?: string
+          ip_address?: unknown | null
+          resource_id?: string | null
+          resource_type?: string | null
+          status?: string
+          user_agent?: string | null
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "soc2_audit_events_control_id_fkey"
+            columns: ["control_id"]
+            isOneToOne: false
+            referencedRelation: "soc2_controls"
+            referencedColumns: ["control_id"]
+          },
+        ]
+      }
+      soc2_controls: {
+        Row: {
+          automated_check: boolean | null
+          category: string
+          control_id: string
+          control_name: string
+          created_at: string | null
+          description: string
+          evidence_required: string[] | null
+          id: string
+          implementation_status: string
+          last_verified_at: string | null
+          last_verified_by: string | null
+          updated_at: string | null
+        }
+        Insert: {
+          automated_check?: boolean | null
+          category: string
+          control_id: string
+          control_name: string
+          created_at?: string | null
+          description: string
+          evidence_required?: string[] | null
+          id?: string
+          implementation_status?: string
+          last_verified_at?: string | null
+          last_verified_by?: string | null
+          updated_at?: string | null
+        }
+        Update: {
+          automated_check?: boolean | null
+          category?: string
+          control_id?: string
+          control_name?: string
+          created_at?: string | null
+          description?: string
+          evidence_required?: string[] | null
+          id?: string
+          implementation_status?: string
+          last_verified_at?: string | null
+          last_verified_by?: string | null
+          updated_at?: string | null
+        }
+        Relationships: []
+      }
+      soc2_reports: {
+        Row: {
+          compliance_score: number | null
+          created_at: string | null
+          findings: string[] | null
+          generated_by: string | null
+          id: string
+          recommendations: string[] | null
+          report_data: Json
+          report_period_end: string
+          report_period_start: string
+          report_type: string
+        }
+        Insert: {
+          compliance_score?: number | null
+          created_at?: string | null
+          findings?: string[] | null
+          generated_by?: string | null
+          id?: string
+          recommendations?: string[] | null
+          report_data: Json
+          report_period_end: string
+          report_period_start: string
+          report_type: string
+        }
+        Update: {
+          compliance_score?: number | null
+          created_at?: string | null
+          findings?: string[] | null
+          generated_by?: string | null
+          id?: string
+          recommendations?: string[] | null
+          report_data?: Json
+          report_period_end?: string
+          report_period_start?: string
+          report_type?: string
+        }
+        Relationships: []
+      }
       user_integrations: {
         Row: {
           config: Json | null
@@ -2443,6 +2625,18 @@ export type Database = {
           position_title: string
         }[]
       }
+      get_soc2_compliance_status: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          compliance_percentage: number
+          critical_findings: number
+          implemented_controls: number
+          in_progress_controls: number
+          last_audit_date: string
+          not_implemented_controls: number
+          total_controls: number
+        }[]
+      }
       get_user_role: {
         Args: { user_id: string }
         Returns: string
@@ -2464,6 +2658,18 @@ export type Database = {
           target_table?: string
         }
         Returns: undefined
+      }
+      log_soc2_audit_event: {
+        Args: {
+          p_action?: string
+          p_control_id?: string
+          p_details?: Json
+          p_event_type: string
+          p_resource_id?: string
+          p_resource_type?: string
+          p_status?: string
+        }
+        Returns: string
       }
       log_suspicious_activity: {
         Args: { p_details?: Json; p_event_type: string; p_identifier: string }
