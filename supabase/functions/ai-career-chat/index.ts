@@ -70,6 +70,7 @@ Remember: You're here to empower job seekers to achieve their career goals throu
         messages: messages,
         temperature: 0.7,
         max_completion_tokens: 1000,
+        stream: true, // Enable streaming
       }),
     });
 
@@ -79,16 +80,66 @@ Remember: You're here to empower job seekers to achieve their career goals throu
       throw new Error(`OpenAI API error: ${response.status}`);
     }
 
-    const data = await response.json();
-    console.log('OpenAI response received successfully');
+    console.log('Streaming OpenAI response');
 
-    const assistantMessage = data.choices[0].message.content;
+    // Return streaming response
+    const stream = new ReadableStream({
+      async start(controller) {
+        const reader = response.body?.getReader();
+        const decoder = new TextDecoder();
 
-    return new Response(JSON.stringify({ 
-      response: assistantMessage,
-      usage: data.usage 
-    }), {
-      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        if (!reader) {
+          controller.close();
+          return;
+        }
+
+        try {
+          while (true) {
+            const { done, value } = await reader.read();
+            
+            if (done) {
+              controller.close();
+              break;
+            }
+
+            const chunk = decoder.decode(value);
+            const lines = chunk.split('\n').filter(line => line.trim() !== '');
+
+            for (const line of lines) {
+              if (line.startsWith('data: ')) {
+                const data = line.slice(6);
+                
+                if (data === '[DONE]') {
+                  continue;
+                }
+
+                try {
+                  const parsed = JSON.parse(data);
+                  const content = parsed.choices[0]?.delta?.content;
+                  
+                  if (content) {
+                    controller.enqueue(new TextEncoder().encode(`data: ${JSON.stringify({ content })}\n\n`));
+                  }
+                } catch (e) {
+                  console.error('Error parsing SSE data:', e);
+                }
+              }
+            }
+          }
+        } catch (error) {
+          console.error('Stream error:', error);
+          controller.error(error);
+        }
+      },
+    });
+
+    return new Response(stream, {
+      headers: {
+        ...corsHeaders,
+        'Content-Type': 'text/event-stream',
+        'Cache-Control': 'no-cache',
+        'Connection': 'keep-alive',
+      },
     });
 
   } catch (error) {

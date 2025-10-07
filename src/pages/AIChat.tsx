@@ -46,8 +46,19 @@ const AIChat = () => {
     };
 
     setMessages(prev => [...prev, userMessage]);
+    const currentInput = input;
     setInput('');
     setIsLoading(true);
+
+    // Create assistant message placeholder
+    const assistantId = (Date.now() + 1).toString();
+    const assistantMessage: ChatMessage = {
+      id: assistantId,
+      role: 'assistant',
+      content: '',
+      timestamp: new Date()
+    };
+    setMessages(prev => [...prev, assistantMessage]);
 
     try {
       // Prepare conversation history for context
@@ -56,32 +67,81 @@ const AIChat = () => {
         content: msg.content
       }));
 
-      const { data, error } = await supabase.functions.invoke('ai-career-chat', {
-        body: {
-          message: input,
-          conversationHistory
+      const response = await fetch(
+        `https://shfmhmreawwfjbaeiogp.supabase.co/functions/v1/ai-career-chat`,
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNoZm1obXJlYXd3ZmpiYWVpb2dwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTQyODIxOTIsImV4cCI6MjA2OTg1ODE5Mn0.ptJjvowTS0WFTqA5awKHHi6Rm-3kPs_tWxdJ3-QWwaM`,
+          },
+          body: JSON.stringify({
+            message: currentInput,
+            conversationHistory
+          }),
         }
-      });
+      );
 
-      if (error) throw error;
+      if (!response.ok) throw new Error('Failed to get response');
 
-      const assistantMessage: ChatMessage = {
-        id: (Date.now() + 1).toString(),
-        role: 'assistant',
-        content: data.response || "I apologize, but I'm having trouble processing your request right now. Please try again.",
-        timestamp: new Date()
-      };
+      const reader = response.body?.getReader();
+      const decoder = new TextDecoder();
 
-      setMessages(prev => [...prev, assistantMessage]);
+      if (!reader) throw new Error('No reader available');
+
+      let accumulatedContent = '';
+
+      while (true) {
+        const { done, value } = await reader.read();
+        
+        if (done) break;
+
+        const chunk = decoder.decode(value);
+        const lines = chunk.split('\n').filter(line => line.trim() !== '');
+
+        for (const line of lines) {
+          if (line.startsWith('data: ')) {
+            try {
+              const data = JSON.parse(line.slice(6));
+              if (data.content) {
+                accumulatedContent += data.content;
+                
+                // Update the assistant message with accumulated content
+                setMessages(prev => 
+                  prev.map(msg => 
+                    msg.id === assistantId 
+                      ? { ...msg, content: accumulatedContent }
+                      : msg
+                  )
+                );
+              }
+            } catch (e) {
+              console.error('Error parsing stream data:', e);
+            }
+          }
+        }
+      }
+
+      // Ensure we have content, fallback if empty
+      if (!accumulatedContent) {
+        setMessages(prev => 
+          prev.map(msg => 
+            msg.id === assistantId 
+              ? { ...msg, content: "I apologize, but I'm having trouble processing your request right now. Please try again." }
+              : msg
+          )
+        );
+      }
+
     } catch (error) {
       console.error('AI Chat error:', error);
-      const errorMessage: ChatMessage = {
-        id: (Date.now() + 1).toString(),
-        role: 'assistant',
-        content: "I'm experiencing some technical difficulties. Please try again in a moment.",
-        timestamp: new Date()
-      };
-      setMessages(prev => [...prev, errorMessage]);
+      setMessages(prev => 
+        prev.map(msg => 
+          msg.id === assistantId 
+            ? { ...msg, content: "I'm experiencing some technical difficulties. Please try again in a moment." }
+            : msg
+        )
+      );
     } finally {
       setIsLoading(false);
     }
