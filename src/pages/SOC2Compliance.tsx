@@ -5,7 +5,7 @@ import { usePageAuth } from "@/hooks/usePageAuth";
 import { LoadingSpinner } from "@/components/common/LoadingSpinner";
 
 const SOC2Compliance = () => {
-  const { loading } = usePageAuth({ 
+  const { loading, isAuthorized } = usePageAuth({ 
     requireAuth: true, 
     allowedRoles: ['admin'] 
   });
@@ -15,6 +15,19 @@ const SOC2Compliance = () => {
       <Layout>
         <div className="flex items-center justify-center min-h-[60vh]">
           <LoadingSpinner />
+        </div>
+      </Layout>
+    );
+  }
+
+  if (!isAuthorized) {
+    return (
+      <Layout>
+        <div className="flex items-center justify-center min-h-[60vh]">
+          <div className="text-center">
+            <h2 className="text-2xl font-bold mb-2">Access Denied</h2>
+            <p className="text-muted-foreground">You need admin privileges to access this page.</p>
+          </div>
         </div>
       </Layout>
     );
