@@ -50,11 +50,16 @@ const AIChat = () => {
     setIsLoading(true);
 
     try {
-      const { data, error } = await supabase.functions.invoke('ai-interview', {
+      // Prepare conversation history for context
+      const conversationHistory = messages.map(msg => ({
+        role: msg.role === 'user' ? 'user' : 'assistant',
+        content: msg.content
+      }));
+
+      const { data, error } = await supabase.functions.invoke('ai-career-chat', {
         body: {
           message: input,
-          context: 'career_assistance',
-          userId: user?.id
+          conversationHistory
         }
       });
 
