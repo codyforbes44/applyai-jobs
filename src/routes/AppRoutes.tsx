@@ -9,7 +9,6 @@ import OptimizedJobs from "@/pages/OptimizedJobs";
 import OptimizedDashboard from "@/pages/OptimizedDashboard";
 import Profile from "@/pages/Profile";
 import Auth from "@/pages/Auth";
-import AdminAuth from "@/pages/AdminAuth";
 import Interview from "@/pages/Interview";
 import InterviewComplete from "@/pages/InterviewComplete";
 import InterviewScheduled from "@/pages/InterviewScheduled";
@@ -80,11 +79,7 @@ export function AppRoutes() {
       {/* Redirect common auth routes to /auth using simple Navigate */}
       <Route path="/login" element={<Navigate to="/auth" replace />} />
       <Route path="/signup" element={<Navigate to="/auth" replace />} />
-      <Route path="/admin/auth" element={
-        <PageErrorBoundary>
-          <AdminAuth />
-        </PageErrorBoundary>
-      } />
+      <Route path="/admin/auth" element={<Navigate to="/auth?mode=admin" replace />} />
 
       {/* Protected Routes */}
       <Route path="/dashboard" element={

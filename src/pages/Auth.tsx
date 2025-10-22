@@ -7,9 +7,13 @@ import { Label } from '@/components/ui/label';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useToast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
-import { User, Eye, EyeOff, ArrowLeft, Mail, Lock, UserCircle, AlertCircle } from 'lucide-react';
+import { UserCircle, AlertCircle, AlertTriangle, Lock } from 'lucide-react';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { z } from 'zod';
+import { AuthFormLayout } from '@/components/auth/AuthFormLayout';
+import { EmailPasswordForm } from '@/components/auth/EmailPasswordForm';
+import { useAuthSignIn } from '@/hooks/useAuthSignIn';
+import { SEO } from '@/components/SEO';
 
 // Validation schemas
 const emailSchema = z.string().email('Please enter a valid email address').min(1, 'Email is required');
@@ -39,6 +43,10 @@ export default function Auth() {
   const navigate = useNavigate();
   const { toast } = useToast();
   const [searchParams] = useSearchParams();
+  const { signIn: authSignIn, loading: signInLoading } = useAuthSignIn();
+
+  // Check if admin mode
+  const isAdminMode = searchParams.get('mode') === 'admin';
 
   // Password strength calculator
   useEffect(() => {
@@ -76,25 +84,34 @@ export default function Auth() {
     const checkAuth = async () => {
       const { data: { session } } = await supabase.auth.getSession();
       if (session) {
-        navigate('/dashboard', { replace: true });
+        // If admin mode, verify admin role
+        if (isAdminMode) {
+          const { data: roles } = await supabase
+            .from('user_roles')
+            .select('role')
+            .eq('user_id', session.user.id)
+            .in('role', ['admin', 'hr'])
+            .maybeSingle();
+          
+          if (roles) {
+            navigate('/admin', { replace: true });
+          } else {
+            // User is logged in but not admin, sign them out
+            await supabase.auth.signOut();
+            toast({
+              title: "Access Denied",
+              description: "Your account does not have administrator privileges.",
+              variant: "destructive",
+            });
+          }
+        } else {
+          navigate('/dashboard', { replace: true });
+        }
       }
     };
     checkAuth();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []); // navigate is stable from react-router-dom
-
-  const cleanupAuthState = () => {
-    Object.keys(localStorage).forEach((key) => {
-      if (key.startsWith('supabase.auth.') || key.includes('sb-')) {
-        localStorage.removeItem(key);
-      }
-    });
-    Object.keys(sessionStorage || {}).forEach((key) => {
-      if (key.startsWith('supabase.auth.') || key.includes('sb-')) {
-        sessionStorage.removeItem(key);
-      }
-    });
-  };
+  }, [isAdminMode]); // navigate and toast are stable
 
   const validateEmail = (email: string): boolean => {
     try {
@@ -135,46 +152,14 @@ export default function Auth() {
       return;
     }
 
-    setLoading(true);
     try {
-      cleanupAuthState();
-      try {
-        await supabase.auth.signOut({ scope: 'global' });
-      } catch (err) {
-        // Continue even if this fails
-      }
-
-      const { data, error } = await supabase.auth.signInWithPassword({
-        email: email.trim().toLowerCase(),
+      await authSignIn({
+        email,
         password,
+        requireAdminRole: isAdminMode,
       });
-
-      if (error) {
-        if (error.message.includes('Invalid login credentials')) {
-          throw new Error('Invalid email or password. Please check your credentials and try again.');
-        }
-        if (error.message.includes('Email not confirmed')) {
-          throw new Error('Please verify your email address before signing in. Check your inbox for the verification link.');
-        }
-        throw error;
-      }
-
-      if (data.user) {
-        toast({
-          title: "Welcome back!",
-          description: "Successfully signed in.",
-        });
-        navigate('/dashboard');
-      }
-    } catch (error: any) {
-      console.error('Sign in error:', error);
-      toast({
-        title: "Sign In Failed",
-        description: error.message || "Failed to sign in. Please try again.",
-        variant: "destructive",
-      });
-    } finally {
-      setLoading(false);
+    } catch (error) {
+      // Error is already handled in useAuthSignIn
     }
   };
 
@@ -243,8 +228,6 @@ export default function Auth() {
 
     setLoading(true);
     try {
-      cleanupAuthState();
-      
       const redirectUrl = `${window.location.origin}/dashboard`;
       
       const { data, error } = await supabase.auth.signUp({
@@ -315,34 +298,72 @@ export default function Auth() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-background via-accent/30 to-background flex flex-col">
-      <div className="container mx-auto px-4 py-8 flex-1 flex items-center justify-center">
-        <div className="w-full max-w-md">
-          <div className="mb-8 text-center">
-            <Link 
-              to="/" 
-              className="inline-flex items-center text-sm text-muted-foreground hover:text-foreground mb-6 transition-colors"
-            >
-              <ArrowLeft className="h-4 w-4 mr-2" />
-              Back to Home
-            </Link>
-            <div className="flex justify-center mb-4">
-              <div className="p-3 bg-primary/10 rounded-full">
-                <User className="h-8 w-8 text-primary" />
-              </div>
-            </div>
-            <h1 className="text-2xl font-bold text-foreground">Welcome to Apply AI</h1>
-            <p className="text-muted-foreground mt-2">Sign in to access your account</p>
-          </div>
+    <>
+      <SEO
+        title={isAdminMode ? "Administrator Login" : "Sign In"}
+        description={isAdminMode 
+          ? "Secure administrator access portal for Apply AI" 
+          : "Sign in to your Apply AI account to access personalized job matching and AI-powered career tools"}
+      />
+      <AuthFormLayout isAdminMode={isAdminMode}>
+        {isAdminMode && (
+          <Alert className="mb-6 border-destructive/50">
+            <AlertTriangle className="h-4 w-4" />
+            <AlertDescription>
+              This portal is restricted to authorized administrators only. All access attempts are logged and monitored.
+            </AlertDescription>
+          </Alert>
+        )}
 
-          <Card>
-            <CardHeader className="space-y-1">
-              <CardTitle className="text-center">Authentication</CardTitle>
-              <CardDescription className="text-center">
-                Choose an option below to continue
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
+        <Card>
+          <CardHeader className="space-y-1">
+            <CardTitle className="text-center">
+              {isAdminMode ? 'Admin Sign In' : 'Authentication'}
+            </CardTitle>
+            <CardDescription className="text-center">
+              {isAdminMode 
+                ? 'Enter your administrator credentials' 
+                : 'Choose an option below to continue'}
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            {isAdminMode ? (
+              // Admin mode - sign in only
+              <form onSubmit={handleSignIn} className="space-y-4" noValidate>
+                <EmailPasswordForm
+                  email={email}
+                  password={password}
+                  onEmailChange={(value) => {
+                    setEmail(value);
+                    if (errors.email) validateEmail(value);
+                  }}
+                  onPasswordChange={setPassword}
+                  emailError={errors.email}
+                  showPassword={showPassword}
+                  onTogglePassword={() => setShowPassword(!showPassword)}
+                  loading={loading || signInLoading}
+                  emailId="admin-email"
+                  passwordId="admin-password"
+                  onEmailBlur={() => email && validateEmail(email)}
+                />
+                <Button 
+                  type="submit" 
+                  className="w-full" 
+                  disabled={loading || signInLoading}
+                  variant="destructive"
+                >
+                  {loading || signInLoading ? "Verifying..." : "Sign In as Administrator"}
+                </Button>
+
+                <div className="mt-6 text-center text-sm text-muted-foreground">
+                  <p>Not an administrator?</p>
+                  <Link to="/auth" className="text-primary hover:underline">
+                    Go to regular sign in
+                  </Link>
+                </div>
+              </form>
+            ) : (
+              // Regular mode - tabs with sign in and sign up
               <Tabs defaultValue="signin" className="w-full">
                 <TabsList className="grid w-full grid-cols-2">
                   <TabsTrigger value="signin">Sign In</TabsTrigger>
@@ -351,67 +372,24 @@ export default function Auth() {
                 
                 <TabsContent value="signin" className="space-y-4 mt-6">
                   <form onSubmit={handleSignIn} className="space-y-4" noValidate>
-                    <div className="space-y-2">
-                      <Label htmlFor="signin-email" className="flex items-center gap-2">
-                        <Mail className="h-4 w-4" />
-                        Email Address
-                      </Label>
-                      <Input
-                        id="signin-email"
-                        type="email"
-                        placeholder="you@example.com"
-                        value={email}
-                        onChange={(e) => {
-                          setEmail(e.target.value);
-                          if (errors.email) validateEmail(e.target.value);
-                        }}
-                        onBlur={() => email && validateEmail(email)}
-                        className={errors.email ? 'border-destructive' : ''}
-                        required
-                        autoComplete="email"
-                        disabled={loading}
-                      />
-                      {errors.email && (
-                        <p className="text-sm text-destructive flex items-center gap-1">
-                          <AlertCircle className="h-3 w-3" />
-                          {errors.email}
-                        </p>
-                      )}
-                    </div>
-                    <div className="space-y-2">
-                      <Label htmlFor="signin-password" className="flex items-center gap-2">
-                        <Lock className="h-4 w-4" />
-                        Password
-                      </Label>
-                      <div className="relative">
-                        <Input
-                          id="signin-password"
-                          type={showPassword ? "text" : "password"}
-                          placeholder="Enter your password"
-                          value={password}
-                          onChange={(e) => setPassword(e.target.value)}
-                          required
-                          autoComplete="current-password"
-                          disabled={loading}
-                        />
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="sm"
-                          className="absolute right-0 top-0 h-full px-3 py-2 hover:bg-transparent"
-                          onClick={() => setShowPassword(!showPassword)}
-                          tabIndex={-1}
-                        >
-                          {showPassword ? (
-                            <EyeOff className="h-4 w-4" />
-                          ) : (
-                            <Eye className="h-4 w-4" />
-                          )}
-                        </Button>
-                      </div>
-                    </div>
-                    <Button type="submit" className="w-full" disabled={loading}>
-                      {loading ? "Signing in..." : "Sign In"}
+                    <EmailPasswordForm
+                      email={email}
+                      password={password}
+                      onEmailChange={(value) => {
+                        setEmail(value);
+                        if (errors.email) validateEmail(value);
+                      }}
+                      onPasswordChange={setPassword}
+                      emailError={errors.email}
+                      showPassword={showPassword}
+                      onTogglePassword={() => setShowPassword(!showPassword)}
+                      loading={loading || signInLoading}
+                      emailId="signin-email"
+                      passwordId="signin-password"
+                      onEmailBlur={() => email && validateEmail(email)}
+                    />
+                    <Button type="submit" className="w-full" disabled={loading || signInLoading}>
+                      {loading || signInLoading ? "Signing in..." : "Sign In"}
                     </Button>
                     
                     <div className="text-center mt-4">
@@ -455,121 +433,79 @@ export default function Auth() {
                         </p>
                       )}
                     </div>
-                    <div className="space-y-2">
-                      <Label htmlFor="signup-email" className="flex items-center gap-2">
-                        <Mail className="h-4 w-4" />
-                        Email Address
-                      </Label>
-                      <Input
-                        id="signup-email"
-                        type="email"
-                        placeholder="you@example.com"
-                        value={email}
-                        onChange={(e) => {
-                          setEmail(e.target.value);
-                          if (errors.email) validateEmail(e.target.value);
-                        }}
-                        onBlur={() => email && validateEmail(email)}
-                        className={errors.email ? 'border-destructive' : ''}
-                        required
-                        autoComplete="email"
-                        disabled={loading}
-                      />
-                      {errors.email && (
-                        <p className="text-sm text-destructive flex items-center gap-1">
-                          <AlertCircle className="h-3 w-3" />
-                          {errors.email}
-                        </p>
-                      )}
-                    </div>
-                    <div className="space-y-2">
-                      <Label htmlFor="signup-password" className="flex items-center gap-2">
-                        <Lock className="h-4 w-4" />
-                        Password
-                      </Label>
-                      <div className="relative">
-                        <Input
-                          id="signup-password"
-                          type={showPassword ? "text" : "password"}
-                          placeholder="Create a strong password"
-                          value={password}
-                          onChange={(e) => {
-                            setPassword(e.target.value);
-                            if (errors.password) validatePassword(e.target.value);
-                          }}
-                          onBlur={() => password && validatePassword(password)}
-                          className={errors.password ? 'border-destructive' : ''}
-                          required
-                          autoComplete="new-password"
-                          disabled={loading}
-                         />
-                         <Button
-                           type="button"
-                           variant="ghost"
-                           size="sm"
-                           className="absolute right-0 top-0 h-full px-3 py-2 hover:bg-transparent"
-                           onClick={() => setShowPassword(!showPassword)}
-                           tabIndex={-1}
-                         >
-                           {showPassword ? (
-                             <EyeOff className="h-4 w-4" />
-                           ) : (
-                             <Eye className="h-4 w-4" />
-                           )}
-                         </Button>
-                       </div>
-                       {password && (
-                         <div className="space-y-2">
-                           {/* Password Strength Indicator */}
-                           <div className="flex items-center gap-2">
-                             <div className="flex-1 h-1.5 bg-muted rounded-full overflow-hidden">
-                               <div 
-                                 className={`h-full transition-all duration-300 ${
-                                   passwordStrength === 5 ? 'bg-green-500 w-full' :
-                                   passwordStrength === 4 ? 'bg-blue-500 w-4/5' :
-                                   passwordStrength === 3 ? 'bg-yellow-500 w-3/5' :
-                                   passwordStrength === 2 ? 'bg-orange-500 w-2/5' :
-                                   'bg-red-500 w-1/5'
-                                 }`}
-                               />
-                             </div>
-                             <span className="text-xs font-medium">
-                               {passwordStrength === 5 ? 'Strong' :
-                                passwordStrength >= 3 ? 'Good' :
-                                passwordStrength >= 2 ? 'Fair' : 'Weak'}
-                             </span>
-                           </div>
-                           
-                           {/* Requirements List */}
-                           <div className="text-xs space-y-1 text-muted-foreground">
-                             <p className="font-medium">Password must include:</p>
-                             <ul className="space-y-1">
-                               <li className={password.length >= 8 ? "text-green-600" : "text-red-500"}>
-                                 • At least 8 characters
-                               </li>
-                               <li className={/[A-Z]/.test(password) ? "text-green-600" : "text-red-500"}>
-                                 • One uppercase letter
-                               </li>
-                               <li className={/[a-z]/.test(password) ? "text-green-600" : "text-red-500"}>
-                                 • One lowercase letter
-                               </li>
-                               <li className={/\d/.test(password) ? "text-green-600" : "text-red-500"}>
-                                 • One number
-                               </li>
-                               <li className={/[!@#$%^&*(),.?":{}|<>]/.test(password) ? "text-green-600" : "text-red-500"}>
-                                 • One special character
-                               </li>
-                             </ul>
-                           </div>
-                         </div>
-                       )}
-                       {errors.password && (
-                         <p className="text-sm text-destructive flex items-center gap-1">
-                           <AlertCircle className="h-3 w-3" />
-                           {errors.password}
-                         </p>
-                       )}
-                     </div>
+                    
+                    <EmailPasswordForm
+                      email={email}
+                      password={password}
+                      onEmailChange={(value) => {
+                        setEmail(value);
+                        if (errors.email) validateEmail(value);
+                      }}
+                      onPasswordChange={(value) => {
+                        setPassword(value);
+                        if (errors.password) validatePassword(value);
+                      }}
+                      emailError={errors.email}
+                      showPassword={showPassword}
+                      onTogglePassword={() => setShowPassword(!showPassword)}
+                      loading={loading}
+                      emailId="signup-email"
+                      passwordId="signup-password"
+                      onEmailBlur={() => email && validateEmail(email)}
+                    />
+
+                    {password && (
+                      <div className="space-y-2">
+                        {/* Password Strength Indicator */}
+                        <div className="flex items-center gap-2">
+                          <div className="flex-1 h-1.5 bg-muted rounded-full overflow-hidden">
+                            <div 
+                              className={`h-full transition-all duration-300 ${
+                                passwordStrength === 5 ? 'bg-green-500 w-full' :
+                                passwordStrength === 4 ? 'bg-blue-500 w-4/5' :
+                                passwordStrength === 3 ? 'bg-yellow-500 w-3/5' :
+                                passwordStrength === 2 ? 'bg-orange-500 w-2/5' :
+                                'bg-red-500 w-1/5'
+                              }`}
+                            />
+                          </div>
+                          <span className="text-xs font-medium">
+                            {passwordStrength === 5 ? 'Strong' :
+                             passwordStrength >= 3 ? 'Good' :
+                             passwordStrength >= 2 ? 'Fair' : 'Weak'}
+                          </span>
+                        </div>
+                        
+                        {/* Requirements List */}
+                        <div className="text-xs space-y-1 text-muted-foreground">
+                          <p className="font-medium">Password must include:</p>
+                          <ul className="space-y-1">
+                            <li className={password.length >= 8 ? "text-green-600" : "text-red-500"}>
+                              • At least 8 characters
+                            </li>
+                            <li className={/[A-Z]/.test(password) ? "text-green-600" : "text-red-500"}>
+                              • One uppercase letter
+                            </li>
+                            <li className={/[a-z]/.test(password) ? "text-green-600" : "text-red-500"}>
+                              • One lowercase letter
+                            </li>
+                            <li className={/\d/.test(password) ? "text-green-600" : "text-red-500"}>
+                              • One number
+                            </li>
+                            <li className={/[!@#$%^&*(),.?":{}|<>]/.test(password) ? "text-green-600" : "text-red-500"}>
+                              • One special character
+                            </li>
+                          </ul>
+                        </div>
+                      </div>
+                    )}
+                    {errors.password && (
+                      <p className="text-sm text-destructive flex items-center gap-1">
+                        <AlertCircle className="h-3 w-3" />
+                        {errors.password}
+                      </p>
+                    )}
+
                     <Button type="submit" className="w-full" disabled={loading || passwordStrength < 3}>
                       {loading ? "Creating account..." : "Create Account"}
                     </Button>
@@ -585,14 +521,16 @@ export default function Auth() {
                   </form>
                 </TabsContent>
               </Tabs>
-            </CardContent>
-          </Card>
+            )}
+          </CardContent>
+        </Card>
 
+        {!isAdminMode && (
           <p className="text-center text-sm text-muted-foreground mt-6">
             By continuing, you agree to our Terms of Service and Privacy Policy.
           </p>
-        </div>
-      </div>
+        )}
+      </AuthFormLayout>
       
       {/* Password Reset Dialog */}
       {showPasswordReset && (
@@ -635,6 +573,6 @@ export default function Auth() {
           </Card>
         </div>
       )}
-    </div>
+    </>
   );
 }
