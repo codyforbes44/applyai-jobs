@@ -34,22 +34,22 @@ export default function PublicNavigation({ isMobile = false, onNavigate }: Publi
       {/* Auth Section */}
       <div className="space-y-2">
         <div className="px-2 text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3">
-          Access
+          Get Started
         </div>
         <Button 
           variant="default" 
           size="sm" 
           asChild 
-          className="w-full justify-start"
+          className="w-full justify-start font-semibold"
           onClick={onNavigate}
         >
           <Link to="/auth" className="flex items-center space-x-3">
             <User className="h-4 w-4 flex-shrink-0" />
             <div className="flex-1 text-left">
-              <div className="font-medium">Sign In</div>
+              <div className="font-semibold">Sign In / Sign Up</div>
               {isMobile && (
-                <div className="text-xs text-muted-foreground mt-0.5">
-                  Job seekers and employers
+                <div className="text-xs opacity-90 mt-0.5">
+                  Access your account or create new
                 </div>
               )}
             </div>
@@ -65,10 +65,10 @@ export default function PublicNavigation({ isMobile = false, onNavigate }: Publi
           <Link to="/admin/auth" className="flex items-center space-x-3">
             <Shield className="h-4 w-4 flex-shrink-0 text-destructive" />
             <div className="flex-1 text-left">
-              <div className="font-medium">Administrator</div>
+              <div className="font-medium">Administrator Login</div>
               {isMobile && (
                 <div className="text-xs text-muted-foreground mt-0.5">
-                  Secure admin access
+                  Secure admin access only
                 </div>
               )}
             </div>

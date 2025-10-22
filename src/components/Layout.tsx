@@ -55,18 +55,22 @@ const Layout = ({ children }: LayoutProps) => {
               </nav>
               <div className="flex items-center space-x-2">
                 <ModeToggle />
-                {!isAuthenticated && (
+                {!isAuthenticated ? (
                   <>
-                    <Button asChild variant="default" size="sm" className="text-sm lg:text-base">
-                      <Link to="/auth">Sign In</Link>
+                    <Button asChild variant="default" size="sm" className="text-sm lg:text-base font-semibold">
+                      <Link to="/auth">Sign In / Sign Up</Link>
                     </Button>
-                    <Button asChild variant="ghost" size="sm" className="text-sm lg:text-base">
+                    <Button asChild variant="outline" size="sm" className="text-xs lg:text-sm">
                       <Link to="/admin/auth" className="flex items-center gap-1">
-                        <Shield className="h-4 w-4" />
+                        <Shield className="h-3 w-3 lg:h-4 lg:w-4" />
                         Admin
                       </Link>
                     </Button>
                   </>
+                ) : (
+                  <Button asChild variant="default" size="sm" className="text-sm lg:text-base">
+                    <Link to="/dashboard">Dashboard</Link>
+                  </Button>
                 )}
               </div>
             </div>
