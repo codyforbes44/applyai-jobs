@@ -644,8 +644,22 @@ export type Database = {
             foreignKeyName: "applications_job_id_fkey"
             columns: ["job_id"]
             isOneToOne: false
+            referencedRelation: "employer_application_metrics"
+            referencedColumns: ["job_id"]
+          },
+          {
+            foreignKeyName: "applications_job_id_fkey"
+            columns: ["job_id"]
+            isOneToOne: false
             referencedRelation: "jobs"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "fk_applications_job"
+            columns: ["job_id"]
+            isOneToOne: false
+            referencedRelation: "employer_application_metrics"
+            referencedColumns: ["job_id"]
           },
           {
             foreignKeyName: "fk_applications_job"
@@ -1029,6 +1043,13 @@ export type Database = {
           updated_at?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "company_role_customizations_job_id_fkey"
+            columns: ["job_id"]
+            isOneToOne: false
+            referencedRelation: "employer_application_metrics"
+            referencedColumns: ["job_id"]
+          },
           {
             foreignKeyName: "company_role_customizations_job_id_fkey"
             columns: ["job_id"]
@@ -1546,6 +1567,13 @@ export type Database = {
             foreignKeyName: "interviews_job_id_fkey"
             columns: ["job_id"]
             isOneToOne: false
+            referencedRelation: "employer_application_metrics"
+            referencedColumns: ["job_id"]
+          },
+          {
+            foreignKeyName: "interviews_job_id_fkey"
+            columns: ["job_id"]
+            isOneToOne: false
             referencedRelation: "jobs"
             referencedColumns: ["id"]
           },
@@ -1571,6 +1599,13 @@ export type Database = {
           user_id?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "job_bookmarks_job_id_fkey"
+            columns: ["job_id"]
+            isOneToOne: false
+            referencedRelation: "employer_application_metrics"
+            referencedColumns: ["job_id"]
+          },
           {
             foreignKeyName: "job_bookmarks_job_id_fkey"
             columns: ["job_id"]
@@ -1610,6 +1645,13 @@ export type Database = {
             foreignKeyName: "job_recommendations_job_id_fkey"
             columns: ["job_id"]
             isOneToOne: false
+            referencedRelation: "employer_application_metrics"
+            referencedColumns: ["job_id"]
+          },
+          {
+            foreignKeyName: "job_recommendations_job_id_fkey"
+            columns: ["job_id"]
+            isOneToOne: false
             referencedRelation: "jobs"
             referencedColumns: ["id"]
           },
@@ -1619,7 +1661,9 @@ export type Database = {
         Row: {
           benefits: string[]
           company: string
+          company_id: string | null
           created_at: string
+          created_by_user_id: string | null
           description: string
           id: string
           job_type: string
@@ -1633,7 +1677,9 @@ export type Database = {
         Insert: {
           benefits?: string[]
           company: string
+          company_id?: string | null
           created_at?: string
+          created_by_user_id?: string | null
           description: string
           id?: string
           job_type?: string
@@ -1647,7 +1693,9 @@ export type Database = {
         Update: {
           benefits?: string[]
           company?: string
+          company_id?: string | null
           created_at?: string
+          created_by_user_id?: string | null
           description?: string
           id?: string
           job_type?: string
@@ -1658,7 +1706,15 @@ export type Database = {
           title?: string
           updated_at?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "jobs_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "company_profiles"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       page_access_logs: {
         Row: {
@@ -2708,7 +2764,28 @@ export type Database = {
       }
     }
     Views: {
-      [_ in never]: never
+      employer_application_metrics: {
+        Row: {
+          accepted_count: number | null
+          company_id: string | null
+          interview_scheduled_count: number | null
+          job_id: string | null
+          job_title: string | null
+          latest_application_date: string | null
+          pending_count: number | null
+          rejected_count: number | null
+          total_applications: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "jobs_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "company_profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Functions: {
       auto_block_suspicious_ips: { Args: never; Returns: undefined }
@@ -2882,6 +2959,10 @@ export type Database = {
             }
             Returns: boolean
           }
+      is_job_owner: {
+        Args: { p_job_id: string; p_user_id: string }
+        Returns: boolean
+      }
       log_admin_action: {
         Args: {
           action_type: string
