@@ -3,7 +3,7 @@ import { ReactNode, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
-import { BrainCircuit, Menu } from "lucide-react";
+import { BrainCircuit, Menu, Shield } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { ModeToggle } from "@/components/ui/mode-toggle";
 import SecuredNavigation from "@/components/navigation/SecuredNavigation";
@@ -11,6 +11,7 @@ import PublicNavigation from "@/components/navigation/PublicNavigation";
 import NavigationLink from "@/components/navigation/NavigationLink";
 import Footer from "@/components/Footer";
 import { publicNavigation } from "@/config/navigation";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, DropdownMenuSeparator } from "@/components/ui/dropdown-menu";
 
 interface LayoutProps {
   children: ReactNode;
@@ -27,8 +28,8 @@ const Layout = ({ children }: LayoutProps) => {
     return seg.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
   };
 
-  // Show key navigation items in desktop/tablet header
-  const desktopNavItems = publicNavigation.slice(0, 4); // Show Jobs, Pricing, How It Works, Employers
+  // Show all public navigation items in desktop/tablet header
+  const desktopNavItems = publicNavigation;
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-background via-accent/20 to-background">
@@ -55,9 +56,36 @@ const Layout = ({ children }: LayoutProps) => {
               <div className="flex items-center space-x-2">
                 <ModeToggle />
                 {!isAuthenticated && (
-                  <Button asChild variant="default" size="sm" className="text-sm lg:text-base">
-                    <Link to="/auth">Sign In</Link>
-                  </Button>
+                  <>
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <Button variant="default" size="sm" className="text-sm lg:text-base">
+                          Sign In
+                        </Button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end" className="w-56">
+                        <DropdownMenuItem asChild>
+                          <Link to="/auth" className="flex items-center cursor-pointer">
+                            <BrainCircuit className="h-4 w-4 mr-2" />
+                            <div>
+                              <div className="font-medium">User Sign In</div>
+                              <div className="text-xs text-muted-foreground">Job seekers & employers</div>
+                            </div>
+                          </Link>
+                        </DropdownMenuItem>
+                        <DropdownMenuSeparator />
+                        <DropdownMenuItem asChild>
+                          <Link to="/admin/auth" className="flex items-center cursor-pointer">
+                            <Shield className="h-4 w-4 mr-2 text-destructive" />
+                            <div>
+                              <div className="font-medium">Administrator</div>
+                              <div className="text-xs text-muted-foreground">Secure admin access</div>
+                            </div>
+                          </Link>
+                        </DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                  </>
                 )}
               </div>
             </div>
