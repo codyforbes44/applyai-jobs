@@ -40,7 +40,9 @@ export default function Recommendations() {
       loadRecommendations();
       loadUserPreferences();
     }
-  }, [user, authLoading, navigate]);
+    // navigate is stable from react-router-dom, doesn't need to be in deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user, authLoading]);
 
   const loadUserPreferences = async () => {
     if (!user) return;

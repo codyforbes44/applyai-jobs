@@ -38,7 +38,9 @@ export default function IntegrationsPage() {
     if (user) {
       loadData();
     }
-  }, [user, authLoading, navigate]);
+    // navigate is stable from react-router-dom, doesn't need to be in deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user, authLoading]);
 
   const loadData = async () => {
     try {

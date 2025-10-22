@@ -21,9 +21,11 @@ const OptimizedDashboard = () => {
 
   useEffect(() => {
     if (!user) {
-      navigate('/login');
+      navigate('/auth');
     }
-  }, [user, navigate]);
+    // navigate is stable from react-router-dom, doesn't need to be in deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user]);
 
   // Mock job recommendations from the jobs data
   const jobRecommendations = jobs.slice(0, 3);
