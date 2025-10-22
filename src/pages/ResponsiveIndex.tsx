@@ -5,8 +5,8 @@ import { useDeviceType } from "@/hooks/use-mobile";
 import { SEO } from "@/components/SEO";
 import { usePerformanceTracking } from "@/hooks/usePerformanceMonitoring";
 
-// Device-specific home page components
-import { OptimizedHeroSection } from "@/components/home/OptimizedHeroSection";
+// Home page components
+import { HeroSection } from "@/components/home/HeroSection";
 import { ValuePropositionSection } from "@/components/home/ValuePropositionSection";
 import { TestimonialsSection } from "@/components/home/TestimonialsSection";
 import { EnhancedAICapabilitiesSection } from "@/components/home/EnhancedAICapabilitiesSection";
@@ -24,22 +24,19 @@ const ResponsiveIndex = memo(() => {
   const { recordCustomMetric } = usePerformanceTracking();
 
   React.useEffect(() => {
-    recordCustomMetric('responsive_home_page_load', 1);
-    recordCustomMetric(`${deviceType}_home_page_load`, 1);
+    recordCustomMetric('home_page_load', 1);
+    recordCustomMetric(`${deviceType}_view`, 1);
   }, [recordCustomMetric, deviceType]);
-
-  const isMobile = deviceType === 'mobile';
-  const HeroComponent = OptimizedHeroSection;
 
   return (
     <Layout>
       <SEO 
-        title="AI Apply - Revolutionary AI-Powered Job Interviews" 
-        description="Skip traditional applications. Start instant AI voice interviews 24/7. Experience the future of hiring with real-time feedback and personalized job matching."
+        title="AI Apply - Find Your Next Career with AI-Powered Interviews" 
+        description="Skip traditional applications. Start instant AI voice interviews 24/7. Get real-time feedback and connect with top employers faster through AI-powered matching."
       />
       
-      <div className={`min-h-screen ${deviceType === 'mobile' ? 'mobile-optimized' : ''}`}>
-        <HeroComponent />
+      <div className="min-h-screen">
+        <HeroSection />
         <ValuePropositionSection />
         <TestimonialsSection />
         <EnhancedAICapabilitiesSection />
