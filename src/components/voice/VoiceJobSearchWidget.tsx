@@ -1,10 +1,11 @@
 import React, { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
-import { Mic, MicOff, Loader2 } from 'lucide-react';
+import { Mic, MicOff, Loader2, Phone } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
 import { createComponentLogger } from '@/utils/logger';
+import { useIsMobile, useIsTablet } from '@/hooks/use-mobile';
 
 const logger = createComponentLogger('VoiceJobSearchWidget');
 
@@ -12,6 +13,19 @@ export const VoiceJobSearchWidget: React.FC = () => {
   const [isConnecting, setIsConnecting] = useState(false);
   const [isConnected, setIsConnected] = useState(false);
   const { toast } = useToast();
+  const isMobile = useIsMobile();
+  const isTablet = useIsTablet();
+  const isNonDesktop = isMobile || isTablet;
+
+  const handleVoiceSearch = () => {
+    if (isNonDesktop) {
+      // Direct phone call for mobile/tablet
+      window.location.href = "tel:+12512775924";
+    } else {
+      // Desktop: use voice connect
+      startVoiceSearch();
+    }
+  };
 
   const startVoiceSearch = async () => {
     try {
@@ -83,12 +97,17 @@ export const VoiceJobSearchWidget: React.FC = () => {
     <Card className="p-4 bg-card/50 backdrop-blur-sm border-border/50">
       <div className="flex items-center gap-3">
         <Button
-          onClick={startVoiceSearch}
+          onClick={handleVoiceSearch}
           disabled={isConnecting}
           size="lg"
           className="flex-1"
         >
-          {isConnecting ? (
+          {isNonDesktop ? (
+            <>
+              <Phone className="h-5 w-5 mr-2" />
+              Call for Voice Job Search
+            </>
+          ) : isConnecting ? (
             <>
               <Loader2 className="h-5 w-5 mr-2 animate-spin" />
               Connecting...
@@ -107,7 +126,7 @@ export const VoiceJobSearchWidget: React.FC = () => {
         </Button>
       </div>
       <p className="text-xs text-muted-foreground mt-2 text-center">
-        Search for jobs using your voice
+        {isNonDesktop ? 'Call to search for jobs using your voice' : 'Search for jobs using your voice'}
       </p>
     </Card>
   );
