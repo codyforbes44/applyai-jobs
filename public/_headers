@@ -4,6 +4,22 @@
 /assets/*
   Cache-Control: public, max-age=31536000, immutable
 
+# Cache images (including OG image) for 1 week
+*.png
+  Cache-Control: public, max-age=604800
+*.jpg
+  Cache-Control: public, max-age=604800
+*.jpeg
+  Cache-Control: public, max-age=604800
+*.svg
+  Cache-Control: public, max-age=604800
+*.webp
+  Cache-Control: public, max-age=604800
+
+/og-image.png
+  Cache-Control: public, max-age=604800
+  Content-Type: image/png
+
 # Cache CSS files for 1 year  
 /css/*
   Cache-Control: public, max-age=31536000, immutable

@@ -1,45 +1,55 @@
 
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- Static sitemap; for dynamic entries, sync from the sitemap_entries table or regenerate during deploy -->
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
-    <loc>https://aiapply.example.com/</loc>
+    <loc>https://applyai.jobs/</loc>
     <changefreq>daily</changefreq>
     <priority>1.0</priority>
+    <image:image>
+      <image:loc>https://applyai.jobs/og-image.png</image:loc>
+      <image:title>AI Apply - AI-Powered Cybersecurity Careers</image:title>
+    </image:image>
   </url>
   <url>
-    <loc>https://aiapply.example.com/jobs</loc>
+    <loc>https://applyai.jobs/jobs</loc>
     <changefreq>hourly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://aiapply.example.com/profile</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://aiapply.example.com/interview</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.9</priority>
-  </url>
-  <url>
-    <loc>https://aiapply.example.com/cybersecurity</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://aiapply.example.com/employer-partnership</loc>
+    <loc>https://applyai.jobs/pricing</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://aiapply.example.com/auth</loc>
+    <loc>https://applyai.jobs/cybersecurity</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://applyai.jobs/guide</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://applyai.jobs/employer-partnership</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://applyai.jobs/profile</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://applyai.jobs/interview</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://applyai.jobs/auth</loc>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://aiapply.example.com/pricing</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
   </url>
 </urlset>
