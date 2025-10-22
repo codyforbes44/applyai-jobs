@@ -13,17 +13,15 @@ import {
   Users,
   ShieldCheck,
   Lock,
-  Globe,
-  LogIn
+  Globe
 } from 'lucide-react';
 import { type NavigationItem, type AppRole } from '@/types/common';
 
-// Public navigation - accessible to all users
+// Public navigation - accessible to all users (excluding auth buttons)
 export const publicNavigation: NavigationItem[] = [
   { name: "Jobs", href: "/jobs", icon: FileText, description: "Browse open positions" },
   { name: "How It Works", href: "/guide", icon: MessageCircle, description: "Learn about our platform" },
   { name: "Employers", href: "/employer-partnership", icon: Building2, description: "Partner with us" },
-  { name: "Sign In", href: "/auth", icon: LogIn, description: "Access your account" },
 ];
 
 // Authenticated user navigation - organized by function

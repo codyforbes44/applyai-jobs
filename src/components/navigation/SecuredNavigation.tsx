@@ -1,4 +1,3 @@
-import { Link, useLocation } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
@@ -16,25 +15,10 @@ interface SecuredNavigationProps {
 }
 
 export default function SecuredNavigation({ isMobile = false, onNavigate }: SecuredNavigationProps) {
-  const location = useLocation();
   const { user, signOut } = useAuth();
-  const { hasAnyRole, getPrimaryRole, loading } = useUserRoles();
+  const { hasAnyRole, getPrimaryRole } = useUserRoles();
 
   const userRole = getPrimaryRole() || 'candidate';
-  
-  const hasRole = (roles?: AppRole[]) => {
-    if (!roles) return true;
-    return hasAnyRole(roles);
-  };
-
-  const isActive = (href: string) => {
-    // Handle query parameter navigation for admin tabs
-    if (href.includes('?tab=')) {
-      const [path, query] = href.split('?');
-      return location.pathname === path && location.search.includes(query);
-    }
-    return location.pathname === href;
-  };
 
   const getUserInitials = () => {
     if (user?.user_metadata?.full_name) {
@@ -53,7 +37,7 @@ export default function SecuredNavigation({ isMobile = false, onNavigate }: Secu
   };
 
   const renderNavigationSection = (title: string, items: NavigationItem[]) => {
-    const filteredItems = items.filter(item => hasRole(item.roles));
+    const filteredItems = items.filter(item => !item.roles || hasAnyRole(item.roles));
     
     if (filteredItems.length === 0) return null;
 
@@ -105,7 +89,7 @@ export default function SecuredNavigation({ isMobile = false, onNavigate }: Secu
       <div className="space-y-6">
         {renderNavigationSection("Dashboard", navigationSections.main)}
         {renderNavigationSection("Tools", navigationSections.tools)}
-        {hasRole(["admin", "hr"] as AppRole[]) && renderNavigationSection("Administration", navigationSections.admin)}
+        {hasAnyRole(["admin", "hr"] as AppRole[]) && renderNavigationSection("Administration", navigationSections.admin)}
         {renderNavigationSection("Account", navigationSections.account)}
       </div>
 

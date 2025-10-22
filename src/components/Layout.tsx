@@ -11,7 +11,6 @@ import PublicNavigation from "@/components/navigation/PublicNavigation";
 import NavigationLink from "@/components/navigation/NavigationLink";
 import Footer from "@/components/Footer";
 import { publicNavigation } from "@/config/navigation";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, DropdownMenuSeparator } from "@/components/ui/dropdown-menu";
 
 interface LayoutProps {
   children: ReactNode;
