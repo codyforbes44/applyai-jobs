@@ -38,6 +38,7 @@ export default function Auth() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [fullName, setFullName] = useState('');
+  const [userType, setUserType] = useState<'jobseeker' | 'employer'>('jobseeker');
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [passwordStrength, setPasswordStrength] = useState(0);
   const navigate = useNavigate();
@@ -228,7 +229,9 @@ export default function Auth() {
 
     setLoading(true);
     try {
-      const redirectUrl = `${window.location.origin}/dashboard`;
+      const redirectUrl = userType === 'employer' 
+        ? `${window.location.origin}/pricing`
+        : `${window.location.origin}/dashboard`;
       
       const { data, error } = await supabase.auth.signUp({
         email: email.trim().toLowerCase(),
@@ -237,6 +240,7 @@ export default function Auth() {
           emailRedirectTo: redirectUrl,
           data: {
             full_name: fullName.trim(),
+            user_type: userType,
           }
         }
       });
@@ -273,7 +277,12 @@ export default function Auth() {
             .select()
             .single();
 
-          navigate('/dashboard');
+          // Redirect based on user type
+          if (userType === 'employer') {
+            navigate('/pricing');
+          } else {
+            navigate('/dashboard');
+          }
         } else {
           // Email confirmation required
           toast({
@@ -283,6 +292,7 @@ export default function Auth() {
           setEmail('');
           setPassword('');
           setFullName('');
+          setUserType('jobseeker');
         }
       }
     } catch (error: any) {
@@ -407,6 +417,43 @@ export default function Auth() {
                 
                 <TabsContent value="signup" className="space-y-4 mt-6">
                   <form onSubmit={handleSignUp} className="space-y-4" noValidate>
+                    {/* User Type Selection */}
+                    <div className="space-y-2">
+                      <Label className="text-sm font-medium">I am a...</Label>
+                      <div className="grid grid-cols-2 gap-3">
+                        <button
+                          type="button"
+                          onClick={() => setUserType('jobseeker')}
+                          className={`flex flex-col items-center gap-2 p-4 rounded-lg border-2 transition-all ${
+                            userType === 'jobseeker'
+                              ? 'border-primary bg-primary/5'
+                              : 'border-muted hover:border-primary/50'
+                          }`}
+                        >
+                          <UserCircle className="h-6 w-6" />
+                          <span className="font-medium">Job Seeker</span>
+                          <span className="text-xs text-muted-foreground text-center">
+                            Looking for opportunities
+                          </span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setUserType('employer')}
+                          className={`flex flex-col items-center gap-2 p-4 rounded-lg border-2 transition-all ${
+                            userType === 'employer'
+                              ? 'border-primary bg-primary/5'
+                              : 'border-muted hover:border-primary/50'
+                          }`}
+                        >
+                          <Lock className="h-6 w-6" />
+                          <span className="font-medium">Employer</span>
+                          <span className="text-xs text-muted-foreground text-center">
+                            Hiring talent
+                          </span>
+                        </button>
+                      </div>
+                    </div>
+
                     <div className="space-y-2">
                       <Label htmlFor="signup-name" className="flex items-center gap-2">
                         <UserCircle className="h-4 w-4" />

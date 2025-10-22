@@ -58,6 +58,7 @@ Deno.serve(async (req) => {
       jobTitleFromApplicant,
       adSource,
       referenceNumber,
+      anonymousUserId, // Optional: for anonymous applications
     } = await req.json();
 
     console.log('Received application request:', { 
@@ -210,10 +211,13 @@ Deno.serve(async (req) => {
     }
 
     // Create application record with applicant-provided details
+    // Support both authenticated and anonymous applications
     const { data: application, error: appError } = await supabase
       .from('applications')
       .insert({
         job_id: cleanJobId,
+        user_id: null, // Will be set by auth or remain null for anonymous
+        anonymous_user_id: anonymousUserId || null,
         name: name.trim(),
         email: email.trim().toLowerCase(),
         phone: phone?.trim() || null,

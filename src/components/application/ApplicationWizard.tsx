@@ -58,18 +58,43 @@ export default function ApplicationWizard({
 
   const handleJobDetailsSubmit = async (details: JobDetails) => {
     try {
-      // Create application in database
+      // Check if user is authenticated
       const { data: { user } } = await supabase.auth.getUser();
       
+      // Get or create anonymous user session if not authenticated
+      let anonymousUserId: string | null = null;
       if (!user) {
-        toast.error('Please sign in to continue');
-        return;
+        const anonymousSessionId = localStorage.getItem('anonymous_session_id');
+        const { data: anonymousData, error: anonymousError } = await supabase.functions.invoke(
+          'manage-anonymous-user',
+          {
+            body: {
+              sessionId: anonymousSessionId,
+              interactionData: {
+                type: 'job_application_start',
+                pageUrl: window.location.href,
+                data: { jobId, jobTitle }
+              }
+            }
+          }
+        );
+
+        if (anonymousError || !anonymousData?.success) {
+          logger.error('Failed to create anonymous session', { error: anonymousError });
+          toast.error('Failed to initialize application session');
+          return;
+        }
+
+        anonymousUserId = anonymousData.anonymousUserId;
+        localStorage.setItem('anonymous_session_id', anonymousData.sessionId);
       }
 
       const { data: application, error } = await supabase
         .from('applications')
         .insert({
           job_id: jobId,
+          user_id: user?.id || null,
+          anonymous_user_id: anonymousUserId,
           name: details.fullName,
           email: details.email,
           phone: details.phone,
@@ -91,7 +116,14 @@ export default function ApplicationWizard({
       // In secure mode, go to MFA verification (step 2 of 4)
       setCurrentStep(2);
       
-      toast.success('Application details saved');
+      // Show encouragement to register if anonymous
+      if (!user) {
+        toast.success('Application details saved', {
+          description: 'Create a free account after your interview to track this application!'
+        });
+      } else {
+        toast.success('Application details saved');
+      }
     } catch (error) {
       logger.error('Error creating application', { error, jobId });
       toast.error('Failed to save application details');
