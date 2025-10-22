@@ -18,6 +18,12 @@ export const VoiceJobSearchWidget: React.FC = () => {
       setIsConnecting(true);
       logger.info('Starting voice job search');
       
+      // Check authentication
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session) {
+        throw new Error('Please sign in to use voice search');
+      }
+      
       // Request microphone permission
       await navigator.mediaDevices.getUserMedia({ audio: true });
       
@@ -25,11 +31,14 @@ export const VoiceJobSearchWidget: React.FC = () => {
       const { data, error } = await supabase.functions.invoke('voice-job-search', {
         body: { 
           action: 'start',
-          mode: 'exploratory' // No specific job required
+          mode: 'exploratory'
         }
       });
 
-      if (error) throw error;
+      if (error) {
+        logger.error('Edge function error', { error });
+        throw error;
+      }
 
       if (data?.signed_url) {
         // Open ElevenLabs conversation in optimized window
@@ -47,8 +56,8 @@ export const VoiceJobSearchWidget: React.FC = () => {
       logger.error('Error starting voice search', { error });
       toast({
         title: "Connection Error",
-        description: error instanceof Error && error.message.includes('Permission denied')
-          ? "Microphone access is required"
+        description: error instanceof Error 
+          ? error.message
           : "Failed to start voice search. Please try again.",
         variant: "destructive"
       });
