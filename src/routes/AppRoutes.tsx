@@ -17,6 +17,7 @@ import LiveInterview from "@/pages/LiveInterview";
 import Admin from "@/pages/Admin";
 import Recommendations from "@/pages/Recommendations";
 import Pricing from "@/pages/Pricing";
+import Features from "@/pages/Features";
 import Cybersecurity from "@/pages/Cybersecurity";
 import AIChat from "@/pages/AIChat";
 import Integrations from "@/pages/Integrations";
@@ -49,6 +50,11 @@ export function AppRoutes() {
       <Route path="/pricing" element={
         <PageErrorBoundary>
           <Pricing />
+        </PageErrorBoundary>
+      } />
+      <Route path="/features" element={
+        <PageErrorBoundary>
+          <Features />
         </PageErrorBoundary>
       } />
       <Route path="/cybersecurity" element={

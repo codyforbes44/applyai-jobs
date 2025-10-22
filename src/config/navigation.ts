@@ -14,13 +14,15 @@ import {
   ShieldCheck,
   Lock,
   Globe,
-  DollarSign
+  DollarSign,
+  Sparkles
 } from 'lucide-react';
 import { type NavigationItem, type AppRole } from '@/types/common';
 
 // Public navigation - accessible to all users (excluding auth buttons)
 export const publicNavigation: NavigationItem[] = [
   { name: "Jobs", href: "/jobs", icon: FileText, description: "Browse open positions" },
+  { name: "Features", href: "/features", icon: Sparkles, description: "Discover platform capabilities" },
   { name: "Pricing", href: "/pricing", icon: DollarSign, description: "View our pricing plans" },
   { name: "Cybersecurity", href: "/cybersecurity", icon: ShieldCheck, description: "Cybersecurity careers & resources" },
   { name: "How It Works", href: "/guide", icon: MessageCircle, description: "Learn about our platform" },
