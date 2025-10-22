@@ -5,13 +5,15 @@ import { type NavigationItem } from '@/types/common';
 interface NavigationLinkProps {
   item: NavigationItem;
   isMobile?: boolean;
+  isCollapsed?: boolean;
   variant?: 'default' | 'sidebar';
   onNavigate?: () => void;
 }
 
 export default function NavigationLink({ 
   item, 
-  isMobile = false, 
+  isMobile = false,
+  isCollapsed = false,
   variant = 'default',
   onNavigate 
 }: NavigationLinkProps) {
@@ -30,6 +32,25 @@ export default function NavigationLink({
   const active = isActive(item.href);
 
   if (variant === 'sidebar') {
+    // Collapsed state - icon only with tooltip
+    if (isCollapsed) {
+      return (
+        <Button
+          variant={active ? "default" : "ghost"}
+          size="sm"
+          asChild
+          className="w-full justify-center p-2 transition-all duration-200"
+          onClick={onNavigate}
+          title={item.name}
+        >
+          <Link to={item.href}>
+            <Icon className="h-4 w-4" />
+          </Link>
+        </Button>
+      );
+    }
+
+    // Full sidebar state
     return (
       <Button
         variant={active ? "default" : "ghost"}

@@ -11,10 +11,11 @@ import { type NavigationItem } from '@/types/common';
 
 interface SecuredNavigationProps {
   isMobile?: boolean;
+  isCollapsed?: boolean;
   onNavigate?: () => void;
 }
 
-export default function SecuredNavigation({ isMobile = false, onNavigate }: SecuredNavigationProps) {
+export default function SecuredNavigation({ isMobile = false, isCollapsed = false, onNavigate }: SecuredNavigationProps) {
   const { user, signOut } = useAuth();
   const { hasAnyRole, getPrimaryRole, userRoles, isAdmin, loading } = useUserRoles();
 
@@ -78,54 +79,105 @@ export default function SecuredNavigation({ isMobile = false, onNavigate }: Secu
 
   return (
     <div className="space-y-6">
-      {/* User Profile Section */}
-      <div className="space-y-3">
-        <div className="flex items-center space-x-3 px-2">
-          <Avatar className="h-10 w-10">
-            <AvatarFallback className="text-sm font-medium">
+      {/* User Profile Section - hide when collapsed */}
+      {!isCollapsed && (
+        <div className="space-y-3">
+          <div className="flex items-center space-x-3 px-2">
+            <Avatar className="h-10 w-10">
+              <AvatarFallback className="text-sm font-medium">
+                {getUserInitials()}
+              </AvatarFallback>
+            </Avatar>
+            <div className="flex-1 min-w-0">
+              <div className="text-sm font-medium truncate">
+                {user?.user_metadata?.full_name || user?.email || 'User'}
+              </div>
+              <div className="flex items-center space-x-2 mt-1">
+                <Badge variant={getRoleBadgeVariant(userRole)} className="text-xs">
+                  {userRole === 'admin' && <Shield className="h-3 w-3 mr-1" />}
+                  {userRole === 'hr' && <Building2 className="h-3 w-3 mr-1" />}
+                  {userRole.charAt(0).toUpperCase() + userRole.slice(1)}
+                </Badge>
+              </div>
+            </div>
+          </div>
+          <Separator />
+        </div>
+      )}
+
+      {/* Collapsed state - just show avatar */}
+      {isCollapsed && (
+        <div className="flex justify-center pb-3">
+          <Avatar className="h-8 w-8">
+            <AvatarFallback className="text-xs font-medium">
               {getUserInitials()}
             </AvatarFallback>
           </Avatar>
-          <div className="flex-1 min-w-0">
-            <div className="text-sm font-medium truncate">
-              {user?.user_metadata?.full_name || user?.email || 'User'}
-            </div>
-            <div className="flex items-center space-x-2 mt-1">
-              <Badge variant={getRoleBadgeVariant(userRole)} className="text-xs">
-                {userRole === 'admin' && <Shield className="h-3 w-3 mr-1" />}
-                {userRole === 'hr' && <Building2 className="h-3 w-3 mr-1" />}
-                {userRole.charAt(0).toUpperCase() + userRole.slice(1)}
-              </Badge>
-            </div>
-          </div>
         </div>
-        <Separator />
-      </div>
+      )}
 
       {/* Navigation Sections */}
       <div className="space-y-6">
-        {renderNavigationSection("Dashboard", navigationSections.main)}
-        {renderNavigationSection("Tools", navigationSections.tools)}
-        {hasAnyRole(["admin", "hr"] as AppRole[]) && renderNavigationSection("Administration", navigationSections.admin)}
-        {renderNavigationSection("Account", navigationSections.account)}
+        {!isCollapsed && renderNavigationSection("Dashboard", navigationSections.main)}
+        {!isCollapsed && renderNavigationSection("Tools", navigationSections.tools)}
+        {!isCollapsed && hasAnyRole(["admin", "hr"] as AppRole[]) && renderNavigationSection("Administration", navigationSections.admin)}
+        {!isCollapsed && renderNavigationSection("Account", navigationSections.account)}
+        
+        {/* Collapsed state - show only icons */}
+        {isCollapsed && (
+          <div className="space-y-1">
+            {[...navigationSections.main, ...navigationSections.tools, ...(hasAnyRole(["admin", "hr"] as AppRole[]) ? navigationSections.admin : []), ...navigationSections.account]
+              .filter(item => !item.roles || hasAnyRole(item.roles))
+              .map((item) => (
+                <NavigationLink
+                  key={item.name}
+                  item={item}
+                  isMobile={false}
+                  isCollapsed={true}
+                  variant="sidebar"
+                  onNavigate={onNavigate}
+                />
+              ))
+            }
+          </div>
+        )}
       </div>
 
       {/* Sign Out */}
-      <div className="space-y-2">
-        <Separator />
-        <Button 
-          variant="outline" 
-          size="sm" 
-          onClick={() => {
-            signOut();
-            onNavigate?.();
-          }}
-          className="w-full justify-start text-muted-foreground hover:text-foreground"
-        >
-          <LogOut className="h-4 w-4 mr-3" />
-          Sign Out
-        </Button>
-      </div>
+      {!isCollapsed && (
+        <div className="space-y-2">
+          <Separator />
+          <Button 
+            variant="outline" 
+            size="sm" 
+            onClick={() => {
+              signOut();
+              onNavigate?.();
+            }}
+            className="w-full justify-start text-muted-foreground hover:text-foreground"
+          >
+            <LogOut className="h-4 w-4 mr-3" />
+            Sign Out
+          </Button>
+        </div>
+      )}
+      
+      {isCollapsed && (
+        <div className="flex justify-center pt-2">
+          <Button 
+            variant="ghost" 
+            size="sm" 
+            onClick={() => {
+              signOut();
+              onNavigate?.();
+            }}
+            className="p-2"
+            title="Sign Out"
+          >
+            <LogOut className="h-4 w-4" />
+          </Button>
+        </div>
+      )}
     </div>
   );
 }
