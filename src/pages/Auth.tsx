@@ -24,7 +24,7 @@ export default function Auth() {
     const checkAuth = async () => {
       const { data: { session } } = await supabase.auth.getSession();
       if (session) {
-        navigate('/');
+        navigate('/dashboard');
       }
     };
     checkAuth();
@@ -80,7 +80,7 @@ export default function Auth() {
           title: "Success",
           description: "Successfully signed in!",
         });
-        window.location.href = '/';
+        navigate('/dashboard');
       }
     } catch (error: any) {
       console.error('Sign in error:', error);
@@ -193,7 +193,7 @@ export default function Auth() {
     try {
       cleanupAuthState();
       
-      const redirectUrl = `${window.location.origin}/`;
+      const redirectUrl = `${window.location.origin}/dashboard`;
       
       const { data, error } = await supabase.auth.signUp({
         email,

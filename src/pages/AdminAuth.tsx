@@ -88,7 +88,7 @@ export default function AdminAuth() {
           description: "Administrator access granted",
         });
         
-        window.location.href = '/admin';
+        navigate('/admin');
       }
     } catch (error: any) {
       console.error('Admin sign in error:', error);
