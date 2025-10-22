@@ -5,6 +5,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/integrations/supabase/client';
 import { ProfilePage } from '@/components/profile/ProfilePage';
 import PageContainer from '@/components/layout/PageContainer';
+import { SEO } from '@/components/SEO';
 import { type Profile } from '@/types/common';
 
 export default function Profile() {

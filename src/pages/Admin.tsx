@@ -1,5 +1,6 @@
 import { useState } from "react";
 import Layout from "@/components/Layout";
+import { SEO } from "@/components/SEO";
 import { useIsMobile } from "@/hooks/use-mobile";
 import AdminLayout from "@/components/admin/AdminLayout";
 import AdminMobileView from "@/components/admin/AdminMobileView";
@@ -20,6 +21,10 @@ const Admin = () => {
   if (isMobile) {
     return (
       <Layout>
+        <SEO 
+          title="Admin Dashboard - AI Apply"
+          description="Manage platform settings, users, jobs, and system configuration."
+        />
         <AdminMobileView
           activeSection={activeSection}
           onSelectTab={handleSelectTab}
@@ -31,6 +36,10 @@ const Admin = () => {
 
   return (
     <Layout>
+      <SEO 
+        title="Admin Dashboard - AI Apply"
+        description="Manage platform settings, users, jobs, and system configuration."
+      />
       <AdminLayout />
     </Layout>
   );

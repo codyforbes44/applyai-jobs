@@ -1,5 +1,6 @@
 import { useNavigate } from "react-router-dom";
 import Layout from "@/components/Layout";
+import { SEO } from "@/components/SEO";
 import { InterviewPage } from "@/components/interview/InterviewPage";
 import { useInterview } from "@/hooks/useInterview";
 
@@ -24,6 +25,15 @@ const Interview = () => {
 
   return (
     <Layout>
+      <SEO 
+        title="AI Interview - AI Apply"
+        description="Complete your AI-powered interview with real-time questions and instant feedback."
+        structuredData={{
+          '@type': 'WebPage',
+          name: 'AI Interview Session',
+          description: 'Real-time AI-powered job interview'
+        }}
+      />
       <InterviewPage />
     </Layout>
   );

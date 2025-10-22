@@ -5,6 +5,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/integrations/supabase/client';
 import { AIService } from '@/utils/aiService';
 import Layout from '@/components/Layout';
+import { SEO } from '@/components/SEO';
 import { RecommendationsPage } from '@/components/recommendations/RecommendationsPage';
 
 export interface JobRecommendation {
@@ -272,6 +273,10 @@ export default function Recommendations() {
   if (authLoading || loading) {
     return (
       <Layout>
+        <SEO 
+          title="Job Recommendations - AI Apply"
+          description="AI-powered job recommendations matched to your skills and preferences."
+        />
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
           <div className="flex items-center justify-center min-h-[400px]">
             <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
@@ -283,6 +288,15 @@ export default function Recommendations() {
 
   return (
     <Layout>
+      <SEO 
+        title="Job Recommendations - AI Apply"
+        description="Discover AI-powered job recommendations perfectly matched to your skills, experience, and career preferences."
+        structuredData={{
+          '@type': 'WebPage',
+          name: 'Job Recommendations',
+          description: 'AI-powered job recommendations and matching'
+        }}
+      />
       <RecommendationsPage
         recommendations={recommendations}
         generating={generating}
