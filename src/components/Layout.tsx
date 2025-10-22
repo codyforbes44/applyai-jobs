@@ -19,6 +19,7 @@ interface LayoutProps {
 const Layout = ({ children }: LayoutProps) => {
   const location = useLocation();
   const [isOpen, setIsOpen] = useState(false);
+  const [isSidebarOpen, setIsSidebarOpen] = useState(true);
   const { isAuthenticated } = useAuth();
 
   const pathnames = location.pathname.split("/").filter(Boolean);
@@ -36,10 +37,22 @@ const Layout = ({ children }: LayoutProps) => {
       <header className="border-b border-border/50 bg-background/80 backdrop-blur-sm sticky top-0 z-50">
         <div className="max-w-7xl mx-auto px-3 sm:px-4 md:px-6 lg:px-8">
           <div className="flex justify-between items-center h-14 sm:h-16">
-            <Link to="/" className="flex items-center space-x-2">
-              <BrainCircuit className="h-6 w-6 sm:h-7 sm:w-7 lg:h-8 lg:w-8 text-primary" />
-              <span className="text-lg sm:text-xl lg:text-2xl font-bold text-foreground">Apply AI</span>
-            </Link>
+            <div className="flex items-center space-x-3">
+              {isAuthenticated && (
+                <Button 
+                  variant="ghost" 
+                  size="sm" 
+                  className="hidden lg:flex p-2"
+                  onClick={() => setIsSidebarOpen(!isSidebarOpen)}
+                >
+                  <Menu className="h-5 w-5" />
+                </Button>
+              )}
+              <Link to="/" className="flex items-center space-x-2">
+                <BrainCircuit className="h-6 w-6 sm:h-7 sm:w-7 lg:h-8 lg:w-8 text-primary" />
+                <span className="text-lg sm:text-xl lg:text-2xl font-bold text-foreground">Apply AI</span>
+              </Link>
+            </div>
             
             {/* Desktop/Tablet Navigation */}
             <div className="hidden md:flex items-center space-x-3 lg:space-x-4">
@@ -109,10 +122,26 @@ const Layout = ({ children }: LayoutProps) => {
         </div>
       </header>
 
-      {/* Main Content */}
-      <main className="flex-1">
-        {children}
-      </main>
+      {/* Main Content with Sidebar for Authenticated Users */}
+      <div className="flex">
+        {/* Desktop Sidebar */}
+        {isAuthenticated && (
+          <aside 
+            className={`hidden lg:block sticky top-16 h-[calc(100vh-4rem)] border-r bg-background/95 backdrop-blur-sm transition-all duration-300 ${
+              isSidebarOpen ? 'w-64' : 'w-0 border-0'
+            } overflow-hidden`}
+          >
+            <div className="h-full overflow-y-auto p-6">
+              <SecuredNavigation />
+            </div>
+          </aside>
+        )}
+
+        {/* Main Content */}
+        <main className="flex-1">
+          {children}
+        </main>
+      </div>
 
       <Footer />
     </div>
