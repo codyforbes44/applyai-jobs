@@ -2620,6 +2620,62 @@ export type Database = {
         }
         Relationships: []
       }
+      xml_job_feeds: {
+        Row: {
+          company_id: string | null
+          created_at: string
+          feed_name: string
+          feed_url: string
+          field_mappings: Json
+          id: string
+          is_active: boolean
+          jobs_imported: number | null
+          last_sync_at: string | null
+          last_sync_error: string | null
+          last_sync_status: string | null
+          sync_frequency_hours: number
+          updated_at: string
+        }
+        Insert: {
+          company_id?: string | null
+          created_at?: string
+          feed_name: string
+          feed_url: string
+          field_mappings?: Json
+          id?: string
+          is_active?: boolean
+          jobs_imported?: number | null
+          last_sync_at?: string | null
+          last_sync_error?: string | null
+          last_sync_status?: string | null
+          sync_frequency_hours?: number
+          updated_at?: string
+        }
+        Update: {
+          company_id?: string | null
+          created_at?: string
+          feed_name?: string
+          feed_url?: string
+          field_mappings?: Json
+          id?: string
+          is_active?: boolean
+          jobs_imported?: number | null
+          last_sync_at?: string | null
+          last_sync_error?: string | null
+          last_sync_status?: string | null
+          sync_frequency_hours?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "xml_job_feeds_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "company_profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       zapier_webhooks: {
         Row: {
           created_at: string

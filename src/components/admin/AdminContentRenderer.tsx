@@ -17,6 +17,7 @@ import PartnershipChatManager from "./PartnershipChatManager";
 import { ProductionDashboard } from "./ProductionDashboard";
 import PageAccessManager from "./PageAccessManager";
 import ElevenLabsWebhookManager from "./ElevenLabsWebhookManager";
+import { XMLJobFeedManager } from "./XMLJobFeedManager";
 import { findSectionItem } from "@/config/adminSections";
 
 interface AdminContentRendererProps {
@@ -72,6 +73,8 @@ export default function AdminContentRenderer({ activeTab }: AdminContentRenderer
         return <PageAccessManager />;
       case "elevenlabs-webhooks":
         return <ElevenLabsWebhookManager />;
+      case "xml-job-feeds":
+        return <XMLJobFeedManager />;
       default:
         return <ProductionDashboard />;
     }

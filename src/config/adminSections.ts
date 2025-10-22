@@ -17,6 +17,7 @@ import {
   MessageCircle,
   Activity,
   ShieldCheck,
+  Download,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
@@ -169,6 +170,12 @@ export const adminSections: AdminSection[] = [
         title: "ElevenLabs Webhooks",
         icon: MessageCircle,
         description: "Manage ElevenLabs voice agent webhook integrations",
+      },
+      {
+        id: "xml-job-feeds",
+        title: "XML Job Feeds",
+        icon: Download,
+        description: "Import job listings from external XML feeds with field mapping",
       },
       {
         id: "partnership-chat",
