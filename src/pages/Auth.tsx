@@ -75,7 +75,8 @@ export default function Auth() {
       }
     };
     checkAuth();
-  }, [navigate]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []); // navigate is stable from react-router-dom
 
   const cleanupAuthState = () => {
     Object.keys(localStorage).forEach((key) => {
