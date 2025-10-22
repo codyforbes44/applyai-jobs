@@ -42,11 +42,6 @@ export const navigationSections = {
   // Administrative functions - role-restricted
   admin: [
     { name: "Admin Panel", href: "/admin", icon: Settings, roles: ["admin", "hr"] as AppRole[], description: "System administration" },
-    { name: "User Management", href: "/admin?tab=users", icon: Users, roles: ["admin", "hr"] as AppRole[], description: "Manage users and roles" },
-    { name: "Applications", href: "/admin?tab=applications", icon: FileText, roles: ["admin", "hr"] as AppRole[], description: "View applications" },
-    { name: "Jobs Manager", href: "/admin?tab=jobs", icon: Target, roles: ["admin", "hr"] as AppRole[], description: "Manage job postings" },
-    { name: "Analytics", href: "/admin?tab=analytics", icon: BarChart3, roles: ["admin", "hr"] as AppRole[], description: "System analytics" },
-    { name: "Integrations", href: "/admin?tab=integrations", icon: Puzzle, roles: ["admin"] as AppRole[], description: "ATS & webhooks" },
     { name: "Security", href: "/security", icon: ShieldCheck, roles: ["admin"] as AppRole[], description: "Security dashboard" },
     { name: "SIGINT", href: "/sigint", icon: Globe, roles: ["admin"] as AppRole[], description: "Security intelligence" },
     { name: "SOC2 Compliance", href: "/soc2-compliance", icon: Lock, roles: ["admin"] as AppRole[], description: "Compliance monitoring" },
