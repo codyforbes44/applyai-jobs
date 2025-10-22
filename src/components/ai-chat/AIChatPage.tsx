@@ -55,13 +55,13 @@ export default function AIChatPage() {
   return (
     <Layout>
       <SEO 
-        title="AI Chat - AI Apply" 
+        title="AI Chat - Apply AI" 
         description="Experience our AI-powered conversation assistant. Start a voice conversation to see how our advanced AI interview technology works in real-time." 
         structuredData={{
           '@type': 'WebPage',
-          name: 'AI Chat - AI Apply',
+          name: 'AI Chat - Apply AI',
           description: 'AI-powered conversation assistant for interviews and job matching',
-          url: typeof window !== 'undefined' ? `${window.location.origin}/ai-chat` : 'https://ai-apply.example/ai-chat'
+          url: typeof window !== 'undefined' ? `${window.location.origin}/ai-chat` : 'https://applyai.jobs/ai-chat'
         }}
       />
       

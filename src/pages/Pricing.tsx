@@ -6,11 +6,11 @@ const Pricing = () => {
   return (
     <Layout>
       <SEO 
-        title="Pricing Plans - AI Apply" 
+        title="Pricing Plans - Apply AI" 
         description="Choose the perfect plan for your AI-powered recruitment needs. Start free or upgrade to unlock advanced features." 
         structuredData={{
           '@type': 'Product',
-          name: 'AI Apply Pricing Plans',
+          name: 'Apply AI Pricing Plans',
           description: 'AI-powered recruitment subscription plans',
           offers: {
             '@type': 'AggregateOffer',

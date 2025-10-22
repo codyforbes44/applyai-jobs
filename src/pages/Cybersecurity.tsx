@@ -4,7 +4,7 @@ import CybersecurityJobsHub from "@/components/cybersecurity/CybersecurityJobsHu
 export default function CybersecurityPage() {
   return (
     <PageContainer
-      title="Cybersecurity Career Hub - AI Apply"
+      title="Cybersecurity Career Hub - Apply AI"
       description="Explore cybersecurity career paths with AI-powered job matching, comprehensive skill taxonomies, and industry-specific opportunities."
     >
       <CybersecurityJobsHub />

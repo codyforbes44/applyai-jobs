@@ -12,7 +12,7 @@ export default function SecurityExplanation() {
           <h2 className="text-3xl font-bold">Your Security & Privacy</h2>
         </div>
         <p className="text-muted-foreground">
-          Understanding how AI Apply protects your data and ensures secure interactions
+          Understanding how Apply AI protects your data and ensures secure interactions
         </p>
       </div>
 

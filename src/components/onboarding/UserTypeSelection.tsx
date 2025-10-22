@@ -68,7 +68,7 @@ export default function UserTypeSelection() {
   return (
     <div className="max-w-6xl mx-auto px-4 py-12">
       <div className="text-center mb-12">
-        <h1 className="text-4xl font-bold mb-4">Welcome to AI Apply</h1>
+        <h1 className="text-4xl font-bold mb-4">Welcome to Apply AI</h1>
         <p className="text-xl text-muted-foreground max-w-3xl mx-auto">
           Choose your path to get started with our AI-powered cybersecurity hiring and career platform
         </p>

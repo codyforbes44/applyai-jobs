@@ -6,7 +6,7 @@ const SOC2Compliance = () => {
   return (
     <Layout>
       <SEO 
-        title="SOC2 Compliance - AI Apply" 
+        title="SOC2 Compliance - Apply AI" 
         description="SOC2 compliance monitoring and reporting dashboard for security controls and audit management." 
       />
       <div className="container mx-auto py-8 px-4">

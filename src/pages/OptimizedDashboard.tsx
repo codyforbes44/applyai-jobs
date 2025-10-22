@@ -22,7 +22,7 @@ const OptimizedDashboard = () => {
   return (
     <Layout>
       <SEO 
-        title="Dashboard - AI Apply" 
+        title="Dashboard - Apply AI" 
         description="Your personalized job search dashboard with AI-powered recommendations and insights." 
       />
       

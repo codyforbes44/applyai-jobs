@@ -6,8 +6,8 @@ const Security = () => {
   return (
     <Layout>
       <SEO 
-        title="Security & Privacy - AI Apply" 
-        description="Learn how AI Apply protects your data with enterprise-grade security." 
+        title="Security & Privacy - Apply AI" 
+        description="Learn how Apply AI protects your data with enterprise-grade security."
       />
       <SecurityExplanation />
     </Layout>

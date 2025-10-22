@@ -7,7 +7,7 @@ export default function EmployerLeadSection() {
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid lg:grid-cols-2 gap-8 items-start">
           <div>
-            <h2 className="text-3xl font-bold mb-4">See AI Apply in action</h2>
+            <h2 className="text-3xl font-bold mb-4">See Apply AI in action</h2>
             <p className="text-muted-foreground mb-6">Share your hiring goals and we'll tailor a short demo. No commitment.</p>
             <ul className="space-y-3 text-sm">
               <li className="flex items-center gap-2">

@@ -5,7 +5,7 @@ export const ValuePropositionSection = () => {
   const comparisons = [
     {
       problem: "Traditional job applications take 6-8 weeks",
-      solution: "AI Apply takes 48 hours",
+      solution: "Apply AI takes 48 hours",
       icon: Clock,
     },
     {
@@ -63,9 +63,9 @@ export const ValuePropositionSection = () => {
         <div className="mt-12 bg-primary/5 rounded-xl p-8 border border-primary/20">
           <div className="flex flex-col md:flex-row items-center justify-between gap-6">
             <div className="flex-1">
-              <h3 className="text-2xl font-bold mb-2">The AI Apply Difference</h3>
+              <h3 className="text-2xl font-bold mb-2">The Apply AI Difference</h3>
               <p className="text-muted-foreground">
-                Traditional hiring takes months. AI Apply connects you with opportunities in days, 
+                Traditional hiring takes months. Apply AI connects you with opportunities in days,
                 not weeks. Experience the future of job hunting.
               </p>
             </div>

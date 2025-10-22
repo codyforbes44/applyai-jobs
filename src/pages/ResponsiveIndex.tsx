@@ -31,7 +31,7 @@ const ResponsiveIndex = memo(() => {
   return (
     <Layout>
       <SEO 
-        title="AI Apply - Find Your Next Career with AI-Powered Interviews" 
+        title="Apply AI - Find Your Next Career with AI-Powered Interviews" 
         description="Skip traditional applications. Start instant AI voice interviews 24/7. Get real-time feedback and connect with top employers faster through AI-powered matching."
       />
       

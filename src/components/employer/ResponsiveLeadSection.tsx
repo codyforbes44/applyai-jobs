@@ -32,7 +32,7 @@ export default function ResponsiveLeadSection() {
               weight="bold"
               className="text-foreground"
             >
-              See AI Apply in action
+              See Apply AI in action
             </ResponsiveText>
             
             <ResponsiveText

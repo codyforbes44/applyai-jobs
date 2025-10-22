@@ -44,7 +44,7 @@ export default function ResponsiveBenefitsSection() {
             align={{ mobile: 'center' }}
             className="text-foreground mb-4"
           >
-            Why Partner with AI Apply?
+            Why Partner with Apply AI?
           </ResponsiveText>
           <ResponsiveText
             size={{ mobile: 'base', tabletPortrait: 'lg' }}

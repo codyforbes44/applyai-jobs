@@ -157,7 +157,7 @@ const OptimizedJobs = memo(() => {
   if (loading) {
     return (
       <Layout>
-        <SEO title="Jobs - AI Apply" description="Browse AI-matched jobs and start instant AI interviews." />
+        <SEO title="Jobs - Apply AI" description="Browse AI-matched jobs and start instant AI interviews." />
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
           <div className="space-y-4">
             {Array.from({ length: isMobile ? 5 : 10 }).map((_, i) => (
@@ -171,7 +171,7 @@ const OptimizedJobs = memo(() => {
 
   return (
     <Layout>
-      <SEO title="Jobs - AI Apply" description="Browse AI-matched jobs and start instant AI interviews." />
+      <SEO title="Jobs - Apply AI" description="Browse AI-matched jobs and start instant AI interviews." />
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
 
         {/* Enhanced Mobile Header */}

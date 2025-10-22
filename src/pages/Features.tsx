@@ -12,12 +12,12 @@ const Features = () => {
   return (
     <Layout>
       <SEO 
-        title="Features - AI Apply" 
-        description="Discover AI-powered interviews, intelligent job matching, real-time feedback, and enterprise-grade security. Transform your hiring and job search experience with AI Apply."
+        title="Features - Apply AI" 
+        description="Discover AI-powered interviews, intelligent job matching, real-time feedback, and enterprise-grade security. Transform your hiring and job search experience with Apply AI."
         structuredData={{
           '@type': 'WebPage',
           name: 'Platform Features',
-          description: 'Comprehensive overview of AI Apply features and capabilities'
+          description: 'Comprehensive overview of Apply AI features and capabilities'
         }}
       />
       

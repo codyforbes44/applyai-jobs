@@ -19,7 +19,7 @@ export const OpenAIEmployerModal = ({ isOpen, onClose }: OpenAIEmployerModalProp
   const [messages, setMessages] = useState<Message[]>([
     {
       role: 'assistant',
-      content: 'Hello! I\'m here to help you learn about our employer partnership opportunities. How can AI Apply help transform your hiring process?'
+      content: "Hello! I'm here to help you learn about our employer partnership opportunities. How can Apply AI help transform your hiring process?"
     }
   ]);
   const [input, setInput] = useState('');

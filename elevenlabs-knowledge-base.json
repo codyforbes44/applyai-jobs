@@ -1,6 +1,6 @@
 {
   "company_info": {
-    "name": "AI Apply",
+    "name": "Apply AI",
     "location": "Dallas, TX",
     "description": "Leading AI-powered recruiting platform that helps candidates find their perfect job match through advanced AI screening and interview processes",
     "mission": "Connecting talented professionals with great opportunities using cutting-edge AI technology",
@@ -230,7 +230,7 @@
     }
   },
   "common_questions_responses": {
-    "about_ai_apply": "AI Apply is a cutting-edge recruiting platform that uses artificial intelligence to match candidates with their ideal jobs. We're based in Dallas, Texas, and we specialize in making the job search process more efficient and personalized through AI technology.",
+    "about_ai_apply": "Apply AI is a cutting-edge recruiting platform that uses artificial intelligence to match candidates with their ideal jobs. We're based in Dallas, Texas, and we specialize in making the job search process more efficient and personalized through AI technology.",
     "how_ai_works": "Our AI system analyzes your skills, experience, and preferences to match you with the most suitable job opportunities. It also conducts initial interviews to assess your fit for specific roles, making the process faster and more accurate.",
     "interview_scheduling": "Once we collect your information, our AI will review your profile and match you with suitable positions. If there's a good match, you'll receive an invitation for an AI interview within 24-48 hours.",
     "what_to_expect": "After our conversation today, our AI will analyze your profile against current job openings. If we find good matches, you'll receive an email with interview details and preparation materials.",
@@ -263,9 +263,9 @@
     "candidate_not_ready": "That's perfectly fine. When would be a better time for us to collect this information? I can call you back at your convenience."
   },
   "closing_scripts": {
-    "successful_collection": "Perfect! I have all the information I need. Our AI system will now match your profile with our current job opportunities. You should hear from us within 24-48 hours with potential matches and next steps. Thank you for your interest in AI Apply!",
+    "successful_collection": "Perfect! I have all the information I need. Our AI system will now match your profile with our current job opportunities. You should hear from us within 24-48 hours with potential matches and next steps. Thank you for your interest in Apply AI!",
     "follow_up_needed": "Thank you for your time today. I've noted that we need to follow up on [specific items]. I'll call you back [timeframe] to complete your profile. In the meantime, feel free to call us if you have any questions.",
-    "not_qualified": "Thank you for your interest in AI Apply. Based on our current openings, we don't have immediate matches for your background, but we'll keep your information on file for future opportunities. We'll contact you if something suitable becomes available."
+    "not_qualified": "Thank you for your interest in Apply AI. Based on our current openings, we don't have immediate matches for your background, but we'll keep your information on file for future opportunities. We'll contact you if something suitable becomes available."
   },
   "technical_requirements": {
     "ai_interview": {

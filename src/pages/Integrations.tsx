@@ -6,7 +6,7 @@ export default function Integrations() {
   return (
     <Layout>
       <SEO 
-        title="Integrations - AI Apply"
+        title="Integrations - Apply AI"
         description="Connect your favorite tools and services to streamline your job search and application process."
         structuredData={{
           '@type': 'WebPage',

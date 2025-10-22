@@ -25,7 +25,7 @@ export default function EmployerFeaturesSection({ onStartChat }: EmployerFeature
               Comprehensive Partnership Benefits
             </h3>
             <p className="text-lg text-muted-foreground mb-8">
-              As an AI Apply community partner, you'll gain access to exclusive features 
+              As an Apply AI community partner, you'll gain access to exclusive features 
               and services designed to streamline your hiring process.
             </p>
             

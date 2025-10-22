@@ -81,7 +81,7 @@ export default function EmployerBenefitsSection() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center mb-16">
           <h2 className="text-4xl font-bold text-foreground mb-6">
-            Why Partner with AI Apply?
+            Why Partner with Apply AI?
           </h2>
           <p className="text-xl text-muted-foreground max-w-3xl mx-auto">
             Transform your hiring process with our comprehensive AI-powered solutions

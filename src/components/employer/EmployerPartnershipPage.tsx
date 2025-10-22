@@ -17,8 +17,8 @@ export default function EmployerPartnershipPage() {
   return (
     <Layout>
       <SEO 
-        title="For Employers - AI Apply" 
-        description="Partner with AI Apply to accelerate hiring with AI-powered screening." 
+        title="For Employers - Apply AI" 
+        description="Partner with Apply AI to accelerate hiring with AI-powered screening."
       />
       
       <div className="min-h-screen">

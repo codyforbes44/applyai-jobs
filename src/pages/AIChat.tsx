@@ -162,7 +162,7 @@ const AIChat = () => {
   return (
     <Layout>
       <SEO 
-        title="AI Career Assistant - AI Apply" 
+        title="AI Career Assistant - Apply AI" 
         description="Get personalized career advice from our advanced AI assistant powered by OpenAI and Anthropic. Improve your job search strategy with intelligent recommendations." 
       />
       

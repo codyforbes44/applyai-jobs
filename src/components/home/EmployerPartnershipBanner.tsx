@@ -84,7 +84,7 @@ export const EmployerPartnershipBanner = () => {
         <div className="mt-16 text-center">
           <p className="text-sm text-muted-foreground mb-6 flex items-center justify-center gap-2">
             <Briefcase className="h-4 w-4" />
-            Top companies hiring through AI Apply
+            Top companies hiring through Apply AI
           </p>
           <div className="flex flex-wrap justify-center gap-8 items-center opacity-60">
             {companies.slice(0, 6).map((company, index) => (

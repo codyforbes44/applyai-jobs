@@ -11,10 +11,10 @@ interface SEOProps {
 
 export function SEO({ 
   title, 
-  description = "AI Apply - Transform your cybersecurity career with AI-powered job matching, interview preparation, and personalized recommendations.",
+  description = "Apply AI - Transform your cybersecurity career with AI-powered job matching, interview preparation, and personalized recommendations.",
   canonical, 
   structuredData,
-  ogImage = "/og-image.png",
+  ogImage = "/og-image-apply-ai.png",
   ogType = "website"
 }: SEOProps) {
   const siteUrl = typeof window !== 'undefined' ? window.location.origin : 'https://applyai.jobs';
@@ -45,7 +45,7 @@ export function SEO({
     setOrUpdateMeta('meta[property="og:image"]', 'og:image', fullOgImage, 'property');
     setOrUpdateMeta('meta[property="og:url"]', 'og:url', pageUrl, 'property');
     setOrUpdateMeta('meta[property="og:type"]', 'og:type', ogType, 'property');
-    setOrUpdateMeta('meta[property="og:site_name"]', 'og:site_name', 'AI Apply', 'property');
+    setOrUpdateMeta('meta[property="og:site_name"]', 'og:site_name', 'Apply AI', 'property');
 
     // Twitter Card tags
     setOrUpdateMeta('meta[name="twitter:card"]', 'twitter:card', 'summary_large_image');

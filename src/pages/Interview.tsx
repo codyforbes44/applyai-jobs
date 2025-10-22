@@ -26,7 +26,7 @@ const Interview = () => {
   return (
     <Layout>
       <SEO 
-        title="AI Interview - AI Apply"
+        title="AI Interview - Apply AI"
         description="Complete your AI-powered interview with real-time questions and instant feedback."
         structuredData={{
           '@type': 'WebPage',

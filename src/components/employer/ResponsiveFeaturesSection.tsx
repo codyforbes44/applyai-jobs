@@ -95,7 +95,7 @@ export default function ResponsiveFeaturesSection({ onStartChat }: ResponsiveFea
                     align={{ mobile: 'center' }}
                     className="text-muted-foreground"
                   >
-                    Let's discuss how AI Apply can transform your hiring process
+                    Let's discuss how Apply AI can transform your hiring process
                   </ResponsiveText>
                 </div>
                 

@@ -32,7 +32,7 @@ export default function PlatformGuide() {
   return (
     <div className="max-w-6xl mx-auto px-4 py-8">
       <div className="text-center mb-8">
-        <h1 className="text-3xl font-bold mb-4">How AI Apply Works</h1>
+        <h1 className="text-3xl font-bold mb-4">How Apply AI Works</h1>
         <p className="text-muted-foreground max-w-2xl mx-auto">
           Learn how our AI-powered platform revolutionizes hiring 
           through voice interactions and intelligent matching across all industries
@@ -112,7 +112,7 @@ export default function PlatformGuide() {
 
           <Card>
             <CardHeader>
-              <CardTitle>The AI Apply Process</CardTitle>
+              <CardTitle>The Apply AI Process</CardTitle>
               <CardDescription>How our platform works end-to-end</CardDescription>
             </CardHeader>
             <CardContent>
@@ -286,7 +286,7 @@ export default function PlatformGuide() {
               <CardContent>
                 <div className="space-y-3">
                   <p className="text-sm text-muted-foreground">
-                    AI Apply specializes in high-volume, critical cybersecurity positions 
+                    Apply AI specializes in high-volume, critical cybersecurity positions 
                     that require continuous hiring and retention focus.
                   </p>
                   <div className="space-y-2">

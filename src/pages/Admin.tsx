@@ -22,7 +22,7 @@ const Admin = () => {
     return (
       <Layout>
         <SEO 
-          title="Admin Dashboard - AI Apply"
+          title="Admin Dashboard - Apply AI"
           description="Manage platform settings, users, jobs, and system configuration."
         />
         <AdminMobileView
@@ -37,7 +37,7 @@ const Admin = () => {
   return (
     <Layout>
       <SEO 
-        title="Admin Dashboard - AI Apply"
+        title="Admin Dashboard - Apply AI"
         description="Manage platform settings, users, jobs, and system configuration."
       />
       <AdminLayout />

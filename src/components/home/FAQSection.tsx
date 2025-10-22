@@ -13,8 +13,8 @@ export const FAQSection = () => {
 
   const faqs = [
     {
-      question: "Is AI Apply really free for job seekers?",
-      answer: "Yes! AI Apply is 100% free for job seekers, always. We believe everyone deserves access to cutting-edge AI interview technology. Employers pay to post jobs and access our talent pool, which allows us to keep the platform free for candidates.",
+      question: "Is Apply AI really free for job seekers?",
+      answer: "Yes! Apply AI is 100% free for job seekers, always. We believe everyone deserves access to cutting-edge AI interview technology. Employers pay to post jobs and access our talent pool, which allows us to keep the platform free for candidates.",
     },
     {
       question: "How accurate is the AI interviewer?",
@@ -37,12 +37,12 @@ export const FAQSection = () => {
       answer: "Absolutely! That's one of the best features. Use our Interview Prep Academy to practice unlimited times with AI feedback. Practice different types of questions, industries, and difficulty levels. When you're confident, apply for real jobs.",
     },
     {
-      question: "How does AI Apply match me with jobs?",
+      question: "How does Apply AI match me with jobs?",
       answer: "Our matching algorithm analyzes your skills, experience, preferences, and interview performance. It then compares this with job requirements and company culture to generate personalized recommendations. The more you use the platform, the smarter the recommendations become.",
     },
     {
       question: "What if I don't have much work experience?",
-      answer: "AI Apply is perfect for early-career professionals! The AI interviewer focuses on your potential, skills, and how you think—not just your years of experience. Many entry-level and junior roles are specifically looking for candidates with strong fundamentals, which our AI helps you demonstrate.",
+      answer: "Apply AI is perfect for early-career professionals! The AI interviewer focuses on your potential, skills, and how you think—not just your years of experience. Many entry-level and junior roles are specifically looking for candidates with strong fundamentals, which our AI helps you demonstrate.",
     },
   ];
 

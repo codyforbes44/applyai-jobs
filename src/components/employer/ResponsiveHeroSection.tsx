@@ -39,7 +39,7 @@ export default function ResponsiveHeroSection({ onStartChat }: ResponsiveHeroSec
             >
               Partner with{" "}
               <span className="bg-gradient-to-r from-primary to-primary-hover bg-clip-text text-transparent">
-                AI Apply
+                Apply AI
               </span>
             </ResponsiveText>
             

@@ -274,7 +274,7 @@ export default function Recommendations() {
     return (
       <Layout>
         <SEO 
-          title="Job Recommendations - AI Apply"
+          title="Job Recommendations - Apply AI"
           description="AI-powered job recommendations matched to your skills and preferences."
         />
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
@@ -289,7 +289,7 @@ export default function Recommendations() {
   return (
     <Layout>
       <SEO 
-        title="Job Recommendations - AI Apply"
+        title="Job Recommendations - Apply AI"
         description="Discover AI-powered job recommendations perfectly matched to your skills, experience, and career preferences."
         structuredData={{
           '@type': 'WebPage',
