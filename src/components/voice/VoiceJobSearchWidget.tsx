@@ -54,11 +54,24 @@ export const VoiceJobSearchWidget: React.FC = () => {
       }
     } catch (error) {
       logger.error('Error starting voice search', { error });
+      
+      let errorMessage = "Failed to start voice search. Please try again.";
+      
+      if (error instanceof Error) {
+        if (error.message.includes('Authentication required') || error.message.includes('sign in')) {
+          errorMessage = "Please sign in to use voice search";
+        } else if (error.message.includes('ELEVENLABS_API_KEY')) {
+          errorMessage = "Voice service not configured. Please contact support.";
+        } else if (error.message.includes('rate limit')) {
+          errorMessage = "Daily voice session limit reached. Please try again tomorrow.";
+        } else {
+          errorMessage = error.message;
+        }
+      }
+      
       toast({
         title: "Connection Error",
-        description: error instanceof Error 
-          ? error.message
-          : "Failed to start voice search. Please try again.",
+        description: errorMessage,
         variant: "destructive"
       });
     } finally {

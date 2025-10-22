@@ -72,11 +72,13 @@ Deno.serve(async (req) => {
 
     const elevenLabsApiKey = Deno.env.get('ELEVENLABS_API_KEY');
     if (!elevenLabsApiKey) {
+      console.error('❌ ELEVENLABS_API_KEY not configured');
       throw new Error('ELEVENLABS_API_KEY not configured');
     }
 
     // Job search agent ID
     const agentId = "agent_8401k6cbepnmfzp8ydqwszy1svmt";
+    console.log('✅ Using agent ID:', agentId);
 
     console.log('🔍 Fetching active jobs for job search context...');
 
@@ -108,6 +110,7 @@ Your role: Help candidates explore these opportunities through natural conversat
 ` : 'Currently loading job opportunities. Please help the candidate explore their career interests.';
 
     console.log('📞 Requesting signed URL from ElevenLabs...');
+    console.log('Using API key:', elevenLabsApiKey ? `${elevenLabsApiKey.substring(0, 10)}...` : 'NOT SET');
 
     // Get signed URL from ElevenLabs
     const response = await fetch(
@@ -120,9 +123,11 @@ Your role: Help candidates explore these opportunities through natural conversat
       }
     );
 
+    console.log('ElevenLabs response status:', response.status);
+
     if (!response.ok) {
       const errorText = await response.text();
-      console.error('ElevenLabs API error:', errorText);
+      console.error('❌ ElevenLabs API error:', response.status, errorText);
       throw new Error(`ElevenLabs API error: ${response.status} - ${errorText}`);
     }
 
