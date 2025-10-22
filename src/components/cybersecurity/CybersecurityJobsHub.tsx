@@ -19,7 +19,6 @@ import {
   Brain, 
   Award, 
   Building, 
-  MapPin, 
   Clock,
   ChevronRight,
   TrendingUp,
@@ -56,9 +55,7 @@ interface JobListing {
   id: string;
   title: string;
   company: string;
-  location: string;
   job_type: string;
-  salary_range: string | null;
   description: string;
   requirements: string[];
   benefits: string[];
@@ -154,8 +151,7 @@ export default function CybersecurityJobsHub() {
           ...job,
           description: 'Sign in to view full job description',
           requirements: ['Sign in to view requirements'],
-          benefits: ['Sign in to view benefits'],
-          salary_range: 'Sign in to view salary'
+          benefits: ['Sign in to view benefits']
         }));
 
         setTaxonomyData(limitedTaxonomy);
@@ -393,19 +389,12 @@ export default function CybersecurityJobsHub() {
                               {job.company}
                             </span>
                             <span className="flex items-center gap-1">
-                              <MapPin className="h-3 w-3" />
-                              {job.location}
-                            </span>
-                            <span className="flex items-center gap-1">
                               <Clock className="h-3 w-3" />
                               {job.job_type}
                             </span>
                           </CardDescription>
                         </div>
                         <div className="text-right">
-                          {job.salary_range && (
-                            <p className="font-semibold text-primary">{job.salary_range}</p>
-                          )}
                           {isMobile ? (
                             <a 
                               href="tel:+14782427759"

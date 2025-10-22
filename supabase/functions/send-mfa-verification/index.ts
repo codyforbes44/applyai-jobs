@@ -81,18 +81,33 @@ serve(async (req) => {
       // Use Supabase Auth to send email
       const emailBody = `Your verification code is: ${code}\n\nThis code will expire in 10 minutes.\n\nIf you did not request this code, please ignore this email.`;
       
-      // Note: In production, use a proper email service like SendGrid, Resend, etc.
-      console.log(`Sending MFA code to ${email}: ${code}`);
+      // TODO: In production, use Resend or SendGrid email service
+      // For now, log to console for development
+      console.log(`📧 MFA Email would be sent to ${email}`);
+      console.log(`   Code: ${code}`);
+      console.log(`   Expires: ${expiresAt.toISOString()}`);
+      console.log(`   Verification ID: ${verification.id}`);
       
-      // For now, we'll use a simple fetch to a hypothetical email service
-      // In production, integrate with your email provider
-      console.log('MFA Code:', code, 'for', email);
+      // In production, integrate with email provider:
+      // await resend.emails.send({
+      //   from: 'AI Apply <security@aiapply.com>',
+      //   to: [email],
+      //   subject: 'Your Application Verification Code',
+      //   html: emailBody
+      // });
     } else if (method === 'sms') {
       // Use SMS service like Twilio
-      console.log(`Sending MFA code to ${phone}: ${code}`);
+      console.log(`📱 MFA SMS would be sent to ${phone}`);
+      console.log(`   Code: ${code}`);
+      console.log(`   Expires: ${expiresAt.toISOString()}`);
+      console.log(`   Verification ID: ${verification.id}`);
       
-      // Note: Integrate with Twilio or similar SMS provider
-      console.log('MFA Code:', code, 'for', phone);
+      // TODO: Integrate with Twilio or similar SMS provider
+      // await twilioClient.messages.create({
+      //   body: `Your AI Apply verification code is: ${code}. Valid for 10 minutes.`,
+      //   to: phone,
+      //   from: twilioPhoneNumber
+      // });
     }
 
     return new Response(

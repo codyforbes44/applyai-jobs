@@ -4,8 +4,6 @@ interface Job {
   id: string;
   title: string;
   company: string;
-  location: string;
-  salary_range?: string;
   job_type: string;
   description: string;
   requirements: string[];

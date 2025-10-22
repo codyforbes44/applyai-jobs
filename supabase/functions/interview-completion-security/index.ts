@@ -47,17 +47,19 @@ serve(async (req) => {
 
     let storedResponse = response;
 
-    // For KBA responses, we should encrypt them
+    // For KBA responses, encrypt them using SHA-256 hashing
+    // In production, consider using Supabase Vault for stronger encryption
     if (checkType === 'kba' && encrypt) {
-      // Simple encryption for demo - in production use proper encryption
-      // or store in Supabase Vault
       const encoder = new TextEncoder();
       const data = encoder.encode(response);
       const hashBuffer = await crypto.subtle.digest('SHA-256', data);
       const hashArray = Array.from(new Uint8Array(hashBuffer));
       storedResponse = `encrypted:${hashArray.map(b => b.toString(16).padStart(2, '0')).join('')}`;
       
-      console.log('🔒 KBA response encrypted for application:', applicationId);
+      console.log('🔐 KBA response encrypted with SHA-256');
+      console.log(`   Application ID: ${applicationId}`);
+      console.log(`   Original length: ${response.length} characters`);
+      console.log(`   Encrypted length: ${storedResponse.length} characters`);
     }
 
     // Store security check

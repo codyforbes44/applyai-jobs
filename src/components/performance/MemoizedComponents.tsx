@@ -7,14 +7,12 @@ import { Badge } from '@/components/ui/badge';
 import JobFiltersComponent from '@/components/jobs/JobFilters';
 import { MobileJobFilters } from '@/components/jobs/MobileJobFilters';
 import { useIsMobile } from '@/hooks/use-mobile';
-import { MapPin, Briefcase, Clock, Bookmark, BookmarkCheck } from 'lucide-react';
+import { Briefcase, Clock, Bookmark, BookmarkCheck } from 'lucide-react';
 
 interface Job {
   id: string;
   title: string;
   company: string;
-  location: string;
-  salary_range?: string;
   job_type: string;
   description: string;
   requirements: string[];
@@ -221,10 +219,6 @@ export const MemoizedJobCard = memo(({
 
         <div className="flex items-center gap-4 text-sm text-muted-foreground mb-4">
           <div className="flex items-center gap-1">
-            <MapPin className="h-4 w-4" />
-            <span>{job.location}</span>
-          </div>
-          <div className="flex items-center gap-1">
             <Briefcase className="h-4 w-4" />
             <span className="capitalize">{job.job_type.replace('_', ' ')}</span>
           </div>
@@ -233,14 +227,6 @@ export const MemoizedJobCard = memo(({
             <span>{formatTimeAgo(job.created_at)}</span>
           </div>
         </div>
-
-        {job.salary_range && (
-          <div className="mb-4">
-            <Badge variant="secondary" className="bg-green-50 text-green-700 hover:bg-green-100">
-              {job.salary_range}
-            </Badge>
-          </div>
-        )}
 
         <p className="text-sm text-muted-foreground mb-4 line-clamp-3">
           {job.description}
