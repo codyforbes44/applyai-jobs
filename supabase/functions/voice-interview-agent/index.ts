@@ -86,11 +86,12 @@ Deno.serve(async (req) => {
     });
 
     const elevenLabsApiKey = Deno.env.get('ELEVENLABS_API_KEY');
-    const agentId = Deno.env.get('ELEVENLABS_AGENT_ID');
-
-    if (!elevenLabsApiKey || !agentId) {
-      throw new Error('ElevenLabs credentials not configured');
+    if (!elevenLabsApiKey) {
+      throw new Error('ELEVENLABS_API_KEY not configured');
     }
+
+    // Interview agent ID
+    const agentId = "agent_3001k1v7zbqdf80txwzf51e209rm";
 
     console.log('🎤 Fetching job details for interview:', jobId);
 
