@@ -35,12 +35,26 @@ export function useAuth() {
   };
 
   useEffect(() => {
-    // Set up auth state listener FIRST
+    let initialized = false;
+
+    // Get initial session
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      if (!initialized) {
+        setSession(session);
+        setUser(session?.user ?? null);
+        setLoading(false);
+        initialized = true;
+      }
+    });
+
+    // Set up auth state listener for changes
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
       (event, session) => {
         setSession(session);
         setUser(session?.user ?? null);
-        setLoading(false);
+        if (initialized) {
+          setLoading(false);
+        }
         
         // Defer profile loading to prevent deadlocks
         if (event === 'SIGNED_IN' && session?.user) {
@@ -50,13 +64,6 @@ export function useAuth() {
         }
       }
     );
-
-    // THEN check for existing session
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      setSession(session);
-      setUser(session?.user ?? null);
-      setLoading(false);
-    });
 
     return () => subscription.unsubscribe();
   }, []);
