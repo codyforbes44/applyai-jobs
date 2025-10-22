@@ -2,7 +2,6 @@
 import { Routes, Route, Navigate } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
 import { PageErrorBoundary } from "@/components/PageErrorBoundary";
-import { RedirectOnce } from "@/components/RedirectOnce";
 
 // Pages
 import ResponsiveIndex from "@/pages/ResponsiveIndex";
@@ -73,9 +72,9 @@ export function AppRoutes() {
           <Auth />
         </PageErrorBoundary>
       } />
-      {/* Redirect common auth routes to /auth */}
-      <Route path="/login" element={<RedirectOnce to="/auth" />} />
-      <Route path="/signup" element={<RedirectOnce to="/auth" />} />
+      {/* Redirect common auth routes to /auth using simple Navigate */}
+      <Route path="/login" element={<Navigate to="/auth" replace />} />
+      <Route path="/signup" element={<Navigate to="/auth" replace />} />
       <Route path="/admin/auth" element={
         <PageErrorBoundary>
           <AdminAuth />

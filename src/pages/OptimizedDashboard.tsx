@@ -1,5 +1,5 @@
 
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Layout from '@/components/Layout';
 import { SEO } from '@/components/SEO';
@@ -14,18 +14,24 @@ import { useJobs } from '@/hooks/useJobs';
 import { useDashboardData } from '@/hooks/useDashboardData';
 
 const OptimizedDashboard = () => {
-  const { user } = useAuth();
+  const { user, loading: authLoading } = useAuth();
   const navigate = useNavigate();
   const { jobs } = useJobs();
   const { stats, loading } = useDashboardData();
 
+  const checkUserRef = useRef(false);
+
   useEffect(() => {
-    if (!user) {
-      navigate('/auth');
+    // Only check once to prevent redirect loops
+    if (checkUserRef.current) return;
+    
+    if (!user && !authLoading) {
+      checkUserRef.current = true;
+      navigate('/auth', { replace: true });
     }
     // navigate is stable from react-router-dom, doesn't need to be in deps
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [user]);
+  }, [user, authLoading]);
 
   // Mock job recommendations from the jobs data
   const jobRecommendations = jobs.slice(0, 3);

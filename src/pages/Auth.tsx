@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useNavigate, Link, useSearchParams } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -66,12 +66,17 @@ export default function Auth() {
     }
   }, [searchParams, toast]);
 
+  const checkAuthRef = useRef(false);
+
   useEffect(() => {
-    // Check if user is already authenticated
+    // Check if user is already authenticated - but only once
+    if (checkAuthRef.current) return;
+    checkAuthRef.current = true;
+
     const checkAuth = async () => {
       const { data: { session } } = await supabase.auth.getSession();
       if (session) {
-        navigate('/dashboard');
+        navigate('/dashboard', { replace: true });
       }
     };
     checkAuth();
