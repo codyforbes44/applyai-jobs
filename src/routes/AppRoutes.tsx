@@ -24,10 +24,10 @@ import CompanyProfile from "@/pages/CompanyProfile";
 import EmployerPartnership from "@/pages/EmployerPartnership";
 import Guide from "@/pages/Guide";
 import InterviewPrep from "@/pages/InterviewPrep";
-import Security from "@/pages/Security";
-import SIGINT from "@/pages/SIGINT";
-import SOC2Compliance from "@/pages/SOC2Compliance";
-import ApplyAIGM from "@/pages/ApplyAIGM";
+import SecurityAdmin from "@/pages/SecurityAdmin";
+import SIGINTAdmin from "@/pages/SIGINTAdmin";
+import SOC2ComplianceAdmin from "@/pages/SOC2ComplianceAdmin";
+import ApplyAIGMAdmin from "@/pages/ApplyAIGMAdmin";
 import NotFound from "@/pages/NotFound";
 import { ATSIntegrationDashboard } from "@/components/ats/ATSIntegrationDashboard";
 
@@ -171,7 +171,7 @@ export function AppRoutes() {
         )
       } />
 
-      {/* Admin Routes */}
+      {/* Admin Routes - Protected */}
       <Route path="/admin" element={
         <PageErrorBoundary>
           <Admin />
@@ -179,22 +179,22 @@ export function AppRoutes() {
       } />
       <Route path="/security" element={
         <PageErrorBoundary>
-          <Security />
+          <SecurityAdmin />
         </PageErrorBoundary>
       } />
       <Route path="/sigint" element={
         <PageErrorBoundary>
-          <SIGINT />
+          <SIGINTAdmin />
         </PageErrorBoundary>
       } />
       <Route path="/soc2-compliance" element={
         <PageErrorBoundary>
-          <SOC2Compliance />
+          <SOC2ComplianceAdmin />
         </PageErrorBoundary>
       } />
       <Route path="/applyai-gm" element={
         <PageErrorBoundary>
-          <ApplyAIGM />
+          <ApplyAIGMAdmin />
         </PageErrorBoundary>
       } />
 
