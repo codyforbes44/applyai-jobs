@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { useNavigate, Link, useSearchParams } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -7,7 +7,25 @@ import { Label } from '@/components/ui/label';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useToast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
-import { User, Eye, EyeOff, ArrowLeft } from 'lucide-react';
+import { User, Eye, EyeOff, ArrowLeft, Mail, Lock, UserCircle, AlertCircle } from 'lucide-react';
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { z } from 'zod';
+
+// Validation schemas
+const emailSchema = z.string().email('Please enter a valid email address').min(1, 'Email is required');
+
+const passwordSchema = z.string()
+  .min(8, 'Password must be at least 8 characters')
+  .regex(/[A-Z]/, 'Password must contain at least one uppercase letter')
+  .regex(/[a-z]/, 'Password must contain at least one lowercase letter')
+  .regex(/\d/, 'Password must contain at least one number')
+  .regex(/[!@#$%^&*(),.?":{}|<>]/, 'Password must contain at least one special character');
+
+const signUpSchema = z.object({
+  fullName: z.string().min(2, 'Name must be at least 2 characters').max(100, 'Name is too long'),
+  email: emailSchema,
+  password: passwordSchema,
+});
 
 export default function Auth() {
   const [loading, setLoading] = useState(false);
@@ -16,8 +34,37 @@ export default function Auth() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [fullName, setFullName] = useState('');
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [passwordStrength, setPasswordStrength] = useState(0);
   const navigate = useNavigate();
   const { toast } = useToast();
+  const [searchParams] = useSearchParams();
+
+  // Password strength calculator
+  useEffect(() => {
+    if (!password) {
+      setPasswordStrength(0);
+      return;
+    }
+    let strength = 0;
+    if (password.length >= 8) strength++;
+    if (/[A-Z]/.test(password)) strength++;
+    if (/[a-z]/.test(password)) strength++;
+    if (/\d/.test(password)) strength++;
+    if (/[!@#$%^&*(),.?":{}|<>]/.test(password)) strength++;
+    setPasswordStrength(strength);
+  }, [password]);
+
+  // Handle password reset token from URL
+  useEffect(() => {
+    const resetToken = searchParams.get('reset');
+    if (resetToken === 'true') {
+      toast({
+        title: "Check your email",
+        description: "Password reset link has been sent to your email.",
+      });
+    }
+  }, [searchParams, toast]);
 
   useEffect(() => {
     // Check if user is already authenticated
@@ -43,12 +90,40 @@ export default function Auth() {
     });
   };
 
+  const validateEmail = (email: string): boolean => {
+    try {
+      emailSchema.parse(email);
+      setErrors(prev => ({ ...prev, email: '' }));
+      return true;
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        setErrors(prev => ({ ...prev, email: error.errors[0].message }));
+      }
+      return false;
+    }
+  };
+
+  const validatePassword = (password: string): boolean => {
+    try {
+      passwordSchema.parse(password);
+      setErrors(prev => ({ ...prev, password: '' }));
+      return true;
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        setErrors(prev => ({ ...prev, password: error.errors[0].message }));
+      }
+      return false;
+    }
+  };
+
   const handleSignIn = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!email || !password) {
+    setErrors({});
+
+    if (!validateEmail(email) || !password) {
       toast({
-        title: "Error",
-        description: "Please fill in all fields",
+        title: "Validation Error",
+        description: "Please check your email and password",
         variant: "destructive",
       });
       return;
@@ -64,7 +139,7 @@ export default function Auth() {
       }
 
       const { data, error } = await supabase.auth.signInWithPassword({
-        email,
+        email: email.trim().toLowerCase(),
         password,
       });
 
@@ -72,13 +147,16 @@ export default function Auth() {
         if (error.message.includes('Invalid login credentials')) {
           throw new Error('Invalid email or password. Please check your credentials and try again.');
         }
+        if (error.message.includes('Email not confirmed')) {
+          throw new Error('Please verify your email address before signing in. Check your inbox for the verification link.');
+        }
         throw error;
       }
 
       if (data.user) {
         toast({
-          title: "Success",
-          description: "Successfully signed in!",
+          title: "Welcome back!",
+          description: "Successfully signed in.",
         });
         navigate('/dashboard');
       }
@@ -134,59 +212,27 @@ export default function Auth() {
 
   const handleSignUp = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!email || !password || !fullName) {
-      toast({
-        title: "Error",
-        description: "Please fill in all fields",
-        variant: "destructive",
-      });
-      return;
-    }
+    setErrors({});
 
-    // Enhanced password validation
-    if (password.length < 8) {
-      toast({
-        title: "Error",
-        description: "Password must be at least 8 characters long",
-        variant: "destructive",
-      });
-      return;
-    }
-    
-    if (!/[A-Z]/.test(password)) {
-      toast({
-        title: "Error", 
-        description: "Password must contain at least one uppercase letter",
-        variant: "destructive",
-      });
-      return;
-    }
-    
-    if (!/[a-z]/.test(password)) {
-      toast({
-        title: "Error",
-        description: "Password must contain at least one lowercase letter", 
-        variant: "destructive",
-      });
-      return;
-    }
-    
-    if (!/\d/.test(password)) {
-      toast({
-        title: "Error",
-        description: "Password must contain at least one number",
-        variant: "destructive",
-      });
-      return;
-    }
-    
-    if (!/[!@#$%^&*(),.?":{}|<>]/.test(password)) {
-      toast({
-        title: "Error",
-        description: "Password must contain at least one special character",
-        variant: "destructive",
-      });
-      return;
+    // Validate all fields
+    try {
+      signUpSchema.parse({ fullName, email, password });
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        const fieldErrors: Record<string, string> = {};
+        error.errors.forEach(err => {
+          if (err.path[0]) {
+            fieldErrors[err.path[0] as string] = err.message;
+          }
+        });
+        setErrors(fieldErrors);
+        toast({
+          title: "Validation Error",
+          description: "Please check all fields and try again",
+          variant: "destructive",
+        });
+        return;
+      }
     }
 
     setLoading(true);
@@ -196,12 +242,12 @@ export default function Auth() {
       const redirectUrl = `${window.location.origin}/dashboard`;
       
       const { data, error } = await supabase.auth.signUp({
-        email,
+        email: email.trim().toLowerCase(),
         password,
         options: {
           emailRedirectTo: redirectUrl,
           data: {
-            full_name: fullName,
+            full_name: fullName.trim(),
           }
         }
       });
@@ -210,28 +256,44 @@ export default function Auth() {
         if (error.message.includes('User already registered')) {
           throw new Error('An account with this email already exists. Please sign in instead.');
         }
+        if (error.message.includes('Password should be')) {
+          throw new Error('Password does not meet security requirements. Please try a stronger password.');
+        }
         throw error;
       }
 
       if (data.user) {
-        toast({
-          title: "Account Created",
-          description: "Please check your email to verify your account.",
-        });
+        // Check if email confirmation is required
+        const { data: { session } } = await supabase.auth.getSession();
         
-        // Create profile entry
-        const { error: profileError } = await supabase
-          .from('profiles')
-          .insert([
-            {
+        if (session) {
+          // User is automatically logged in (email confirmation disabled)
+          toast({
+            title: "Account Created!",
+            description: "Welcome to Apply AI. Let's get started!",
+          });
+          
+          // Create profile entry
+          await supabase
+            .from('profiles')
+            .insert([{
               user_id: data.user.id,
-              full_name: fullName,
-              email: email,
-            }
-          ]);
+              full_name: fullName.trim(),
+              email: email.trim().toLowerCase(),
+            }])
+            .select()
+            .single();
 
-        if (profileError) {
-          console.error('Profile creation error:', profileError);
+          navigate('/dashboard');
+        } else {
+          // Email confirmation required
+          toast({
+            title: "Verify Your Email",
+            description: "Please check your email and click the verification link to complete registration.",
+          });
+          setEmail('');
+          setPassword('');
+          setFullName('');
         }
       }
     } catch (error: any) {
@@ -282,20 +344,39 @@ export default function Auth() {
                 </TabsList>
                 
                 <TabsContent value="signin" className="space-y-4 mt-6">
-                  <form onSubmit={handleSignIn} className="space-y-4">
+                  <form onSubmit={handleSignIn} className="space-y-4" noValidate>
                     <div className="space-y-2">
-                      <Label htmlFor="signin-email">Email</Label>
+                      <Label htmlFor="signin-email" className="flex items-center gap-2">
+                        <Mail className="h-4 w-4" />
+                        Email Address
+                      </Label>
                       <Input
                         id="signin-email"
                         type="email"
-                        placeholder="Enter your email"
+                        placeholder="you@example.com"
                         value={email}
-                        onChange={(e) => setEmail(e.target.value)}
+                        onChange={(e) => {
+                          setEmail(e.target.value);
+                          if (errors.email) validateEmail(e.target.value);
+                        }}
+                        onBlur={() => email && validateEmail(email)}
+                        className={errors.email ? 'border-destructive' : ''}
                         required
+                        autoComplete="email"
+                        disabled={loading}
                       />
+                      {errors.email && (
+                        <p className="text-sm text-destructive flex items-center gap-1">
+                          <AlertCircle className="h-3 w-3" />
+                          {errors.email}
+                        </p>
+                      )}
                     </div>
                     <div className="space-y-2">
-                      <Label htmlFor="signin-password">Password</Label>
+                      <Label htmlFor="signin-password" className="flex items-center gap-2">
+                        <Lock className="h-4 w-4" />
+                        Password
+                      </Label>
                       <div className="relative">
                         <Input
                           id="signin-password"
@@ -304,6 +385,8 @@ export default function Auth() {
                           value={password}
                           onChange={(e) => setPassword(e.target.value)}
                           required
+                          autoComplete="current-password"
+                          disabled={loading}
                         />
                         <Button
                           type="button"
@@ -311,6 +394,7 @@ export default function Auth() {
                           size="sm"
                           className="absolute right-0 top-0 h-full px-3 py-2 hover:bg-transparent"
                           onClick={() => setShowPassword(!showPassword)}
+                          tabIndex={-1}
                         >
                           {showPassword ? (
                             <EyeOff className="h-4 w-4" />
@@ -328,7 +412,7 @@ export default function Auth() {
                       <Button
                         type="button"
                         variant="link"
-                        className="text-sm text-muted-foreground"
+                        className="text-sm text-muted-foreground hover:text-foreground"
                         onClick={() => setShowPasswordReset(true)}
                       >
                         Forgot your password?
@@ -338,39 +422,80 @@ export default function Auth() {
                 </TabsContent>
                 
                 <TabsContent value="signup" className="space-y-4 mt-6">
-                  <form onSubmit={handleSignUp} className="space-y-4">
+                  <form onSubmit={handleSignUp} className="space-y-4" noValidate>
                     <div className="space-y-2">
-                      <Label htmlFor="signup-name">Full Name</Label>
+                      <Label htmlFor="signup-name" className="flex items-center gap-2">
+                        <UserCircle className="h-4 w-4" />
+                        Full Name
+                      </Label>
                       <Input
                         id="signup-name"
                         type="text"
-                        placeholder="Enter your full name"
+                        placeholder="John Doe"
                         value={fullName}
-                        onChange={(e) => setFullName(e.target.value)}
+                        onChange={(e) => {
+                          setFullName(e.target.value);
+                          if (errors.fullName) setErrors(prev => ({ ...prev, fullName: '' }));
+                        }}
+                        className={errors.fullName ? 'border-destructive' : ''}
                         required
+                        autoComplete="name"
+                        disabled={loading}
                       />
+                      {errors.fullName && (
+                        <p className="text-sm text-destructive flex items-center gap-1">
+                          <AlertCircle className="h-3 w-3" />
+                          {errors.fullName}
+                        </p>
+                      )}
                     </div>
                     <div className="space-y-2">
-                      <Label htmlFor="signup-email">Email</Label>
+                      <Label htmlFor="signup-email" className="flex items-center gap-2">
+                        <Mail className="h-4 w-4" />
+                        Email Address
+                      </Label>
                       <Input
                         id="signup-email"
                         type="email"
-                        placeholder="Enter your email"
+                        placeholder="you@example.com"
                         value={email}
-                        onChange={(e) => setEmail(e.target.value)}
+                        onChange={(e) => {
+                          setEmail(e.target.value);
+                          if (errors.email) validateEmail(e.target.value);
+                        }}
+                        onBlur={() => email && validateEmail(email)}
+                        className={errors.email ? 'border-destructive' : ''}
                         required
+                        autoComplete="email"
+                        disabled={loading}
                       />
+                      {errors.email && (
+                        <p className="text-sm text-destructive flex items-center gap-1">
+                          <AlertCircle className="h-3 w-3" />
+                          {errors.email}
+                        </p>
+                      )}
                     </div>
                     <div className="space-y-2">
-                      <Label htmlFor="signup-password">Password</Label>
+                      <Label htmlFor="signup-password" className="flex items-center gap-2">
+                        <Lock className="h-4 w-4" />
+                        Password
+                      </Label>
                       <div className="relative">
                         <Input
                           id="signup-password"
                           type={showPassword ? "text" : "password"}
-                          placeholder="Create a strong password (min. 8 characters)"
+                          placeholder="Create a strong password"
                           value={password}
-                          onChange={(e) => setPassword(e.target.value)}
+                          onChange={(e) => {
+                            setPassword(e.target.value);
+                            if (errors.password) validatePassword(e.target.value);
+                          }}
+                          onBlur={() => password && validatePassword(password)}
+                          className={errors.password ? 'border-destructive' : ''}
                           required
+                          autoComplete="new-password"
+                          disabled={loading}
                          />
                          <Button
                            type="button"
@@ -378,6 +503,7 @@ export default function Auth() {
                            size="sm"
                            className="absolute right-0 top-0 h-full px-3 py-2 hover:bg-transparent"
                            onClick={() => setShowPassword(!showPassword)}
+                           tabIndex={-1}
                          >
                            {showPassword ? (
                              <EyeOff className="h-4 w-4" />
@@ -387,31 +513,69 @@ export default function Auth() {
                          </Button>
                        </div>
                        {password && (
-                         <div className="text-xs text-muted-foreground space-y-1">
-                           <p className="font-medium">Password must include:</p>
-                           <ul className="space-y-1">
-                             <li className={password.length >= 8 ? "text-green-600" : "text-red-500"}>
-                               • At least 8 characters
-                             </li>
-                             <li className={/[A-Z]/.test(password) ? "text-green-600" : "text-red-500"}>
-                               • One uppercase letter
-                             </li>
-                             <li className={/[a-z]/.test(password) ? "text-green-600" : "text-red-500"}>
-                               • One lowercase letter
-                             </li>
-                             <li className={/\d/.test(password) ? "text-green-600" : "text-red-500"}>
-                               • One number
-                             </li>
-                             <li className={/[!@#$%^&*(),.?":{}|<>]/.test(password) ? "text-green-600" : "text-red-500"}>
-                               • One special character
-                             </li>
-                           </ul>
+                         <div className="space-y-2">
+                           {/* Password Strength Indicator */}
+                           <div className="flex items-center gap-2">
+                             <div className="flex-1 h-1.5 bg-muted rounded-full overflow-hidden">
+                               <div 
+                                 className={`h-full transition-all duration-300 ${
+                                   passwordStrength === 5 ? 'bg-green-500 w-full' :
+                                   passwordStrength === 4 ? 'bg-blue-500 w-4/5' :
+                                   passwordStrength === 3 ? 'bg-yellow-500 w-3/5' :
+                                   passwordStrength === 2 ? 'bg-orange-500 w-2/5' :
+                                   'bg-red-500 w-1/5'
+                                 }`}
+                               />
+                             </div>
+                             <span className="text-xs font-medium">
+                               {passwordStrength === 5 ? 'Strong' :
+                                passwordStrength >= 3 ? 'Good' :
+                                passwordStrength >= 2 ? 'Fair' : 'Weak'}
+                             </span>
+                           </div>
+                           
+                           {/* Requirements List */}
+                           <div className="text-xs space-y-1 text-muted-foreground">
+                             <p className="font-medium">Password must include:</p>
+                             <ul className="space-y-1">
+                               <li className={password.length >= 8 ? "text-green-600" : "text-red-500"}>
+                                 • At least 8 characters
+                               </li>
+                               <li className={/[A-Z]/.test(password) ? "text-green-600" : "text-red-500"}>
+                                 • One uppercase letter
+                               </li>
+                               <li className={/[a-z]/.test(password) ? "text-green-600" : "text-red-500"}>
+                                 • One lowercase letter
+                               </li>
+                               <li className={/\d/.test(password) ? "text-green-600" : "text-red-500"}>
+                                 • One number
+                               </li>
+                               <li className={/[!@#$%^&*(),.?":{}|<>]/.test(password) ? "text-green-600" : "text-red-500"}>
+                                 • One special character
+                               </li>
+                             </ul>
+                           </div>
                          </div>
                        )}
+                       {errors.password && (
+                         <p className="text-sm text-destructive flex items-center gap-1">
+                           <AlertCircle className="h-3 w-3" />
+                           {errors.password}
+                         </p>
+                       )}
                      </div>
-                    <Button type="submit" className="w-full" disabled={loading}>
+                    <Button type="submit" className="w-full" disabled={loading || passwordStrength < 3}>
                       {loading ? "Creating account..." : "Create Account"}
                     </Button>
+                    
+                    {passwordStrength < 3 && password && (
+                      <Alert>
+                        <AlertCircle className="h-4 w-4" />
+                        <AlertDescription className="text-xs">
+                          Please create a stronger password to continue
+                        </AlertDescription>
+                      </Alert>
+                    )}
                   </form>
                 </TabsContent>
               </Tabs>
