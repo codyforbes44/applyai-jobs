@@ -16,15 +16,15 @@ interface MobileJobCardProps {
 
 export const MobileJobCard = ({ job, onApply, formatTimeAgo }: MobileJobCardProps) => {
   const isMobile = useIsMobile();
-  const { isOpen, selectedJob, openWizard, closeWizard } = useApplicationWizard();
+  const { isOpen, mode, selectedJob, openWizard, closeWizard } = useApplicationWizard();
   
-  const handleStartApplication = () => {
+  const handleQuickApply = () => {
     if (isMobile) {
       // For mobile, use direct dial number for voice interview
       window.location.href = "tel:+14782427759";
     } else {
-      // Open application wizard
-      openWizard(job.id, job.title, job.company);
+      // Open application wizard in quick mode
+      openWizard(job.id, job.title, job.company, 'quick');
     }
   };
 
@@ -37,6 +37,7 @@ export const MobileJobCard = ({ job, onApply, formatTimeAgo }: MobileJobCardProp
           jobId={selectedJob.id}
           jobTitle={selectedJob.title}
           company={selectedJob.company}
+          mode={mode}
         />
       )}
       
@@ -94,7 +95,7 @@ export const MobileJobCard = ({ job, onApply, formatTimeAgo }: MobileJobCardProp
         {/* Action Buttons */}
         <div className="space-y-2">
           <Button 
-            onClick={handleStartApplication} 
+            onClick={handleQuickApply} 
             className="w-full h-10 text-sm font-medium"
             size="sm"
           >
@@ -112,7 +113,7 @@ export const MobileJobCard = ({ job, onApply, formatTimeAgo }: MobileJobCardProp
           </Button>
           
           <div className="flex items-center justify-center text-xs text-muted-foreground bg-accent/30 rounded-md py-2 px-3">
-            <span>Secure verification • MFA protected • Fast application</span>
+            <span>Quick application • No verification required</span>
           </div>
         </div>
       </CardContent>

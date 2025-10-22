@@ -17,6 +17,7 @@ interface ApplicationWizardProps {
   jobId: string;
   jobTitle: string;
   company: string;
+  mode?: 'quick' | 'secure';
 }
 
 interface JobDetails {
@@ -34,7 +35,8 @@ export default function ApplicationWizard({
   onClose, 
   jobId, 
   jobTitle, 
-  company 
+  company,
+  mode = 'secure'
 }: ApplicationWizardProps) {
   const [currentStep, setCurrentStep] = useState(1);
   const [jobDetails, setJobDetails] = useState<JobDetails>({
@@ -50,7 +52,8 @@ export default function ApplicationWizard({
   const [mfaVerified, setMfaVerified] = useState(false);
   const [securityAcknowledged, setSecurityAcknowledged] = useState(false);
 
-  const totalSteps = 4;
+  const isQuickMode = mode === 'quick';
+  const totalSteps = isQuickMode ? 2 : 4;
   const progress = (currentStep / totalSteps) * 100;
 
   const handleJobDetailsSubmit = async (details: JobDetails) => {
@@ -70,7 +73,7 @@ export default function ApplicationWizard({
           name: details.fullName,
           email: details.email,
           phone: details.phone,
-          status: 'pending_mfa',
+          status: isQuickMode ? 'quick_apply' : 'pending_mfa',
           company_from_applicant: details.companyName,
           job_title_from_applicant: details.jobTitle,
           ad_source: details.adSource,
@@ -83,7 +86,11 @@ export default function ApplicationWizard({
 
       setApplicationId(application.id);
       setJobDetails(details);
+      
+      // In quick mode, skip to interview (step 2 = final step)
+      // In secure mode, go to MFA verification (step 2 of 4)
       setCurrentStep(2);
+      
       toast.success('Application details saved');
     } catch (error) {
       logger.error('Error creating application', { error, jobId });
@@ -145,12 +152,9 @@ export default function ApplicationWizard({
     setSecurityAcknowledged(false);
   };
 
-  const stepTitles = [
-    'Job Application Details',
-    'Identity Verification',
-    'Security Acknowledgment',
-    'Complete'
-  ];
+  const stepTitles = isQuickMode 
+    ? ['Job Application Details', 'Voice Interview']
+    : ['Job Application Details', 'Identity Verification', 'Security Acknowledgment', 'Complete'];
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
@@ -173,7 +177,33 @@ export default function ApplicationWizard({
             />
           )}
 
-          {currentStep === 2 && applicationId && (
+          {/* Quick mode: Step 2 = Interview */}
+          {isQuickMode && currentStep === 2 && (
+            <div className="space-y-6">
+              <div className="text-center py-4">
+                <div className="w-16 h-16 bg-success/10 rounded-full flex items-center justify-center mx-auto mb-4">
+                  <svg className="w-8 h-8 text-success" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+                  </svg>
+                </div>
+                <h3 className="text-xl font-semibold mb-2">Application Submitted!</h3>
+                <p className="text-muted-foreground mb-6">
+                  Your application has been successfully submitted. Start your voice interview below.
+                </p>
+              </div>
+              
+              <VoiceInterviewAgent
+                jobId={jobId}
+                jobTitle={jobTitle}
+                companyName={company}
+                mode="specific"
+                onComplete={handleInterviewComplete}
+              />
+            </div>
+          )}
+
+          {/* Secure mode: Step 2 = MFA */}
+          {!isQuickMode && currentStep === 2 && applicationId && (
             <MFAVerificationStep
               applicationId={applicationId}
               email={jobDetails.email}
@@ -182,14 +212,16 @@ export default function ApplicationWizard({
             />
           )}
 
-          {currentStep === 3 && applicationId && (
+          {/* Secure mode: Step 3 = Security Acknowledgment */}
+          {!isQuickMode && currentStep === 3 && applicationId && (
             <SecurityAcknowledgmentStep
               applicationId={applicationId}
               onComplete={handleSecurityComplete}
             />
           )}
 
-          {currentStep === 4 && (
+          {/* Secure mode: Step 4 = Interview */}
+          {!isQuickMode && currentStep === 4 && (
             <div className="space-y-6">
               <div className="text-center py-4">
                 <div className="w-16 h-16 bg-success/10 rounded-full flex items-center justify-center mx-auto mb-4">

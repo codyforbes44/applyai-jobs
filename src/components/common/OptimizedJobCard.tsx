@@ -67,15 +67,25 @@ BenefitsList.displayName = 'BenefitsList';
 
 export const OptimizedJobCard = memo(({ job, onApply, formatTimeAgo }: OptimizedJobCardProps) => {
   const isMobile = useIsMobile();
-  const { isOpen, selectedJob, openWizard, closeWizard } = useApplicationWizard();
+  const { isOpen, mode, selectedJob, openWizard, closeWizard } = useApplicationWizard();
   
-  const handleStartApplication = useCallback(() => {
+  const handleQuickApply = useCallback(() => {
     if (isMobile) {
       // For mobile, use direct dial number for voice interview
       window.location.href = "tel:+14782427759";
     } else {
-      // Open application wizard
-      openWizard(job.id, job.title, job.company);
+      // Open application wizard in quick mode
+      openWizard(job.id, job.title, job.company, 'quick');
+    }
+  }, [isMobile, job.id, job.title, job.company, openWizard]);
+
+  const handleSecureApply = useCallback(() => {
+    if (isMobile) {
+      // For mobile, use direct dial number for voice interview
+      window.location.href = "tel:+14782427759";
+    } else {
+      // Open application wizard in secure mode
+      openWizard(job.id, job.title, job.company, 'secure');
     }
   }, [isMobile, job.id, job.title, job.company, openWizard]);
 
@@ -90,6 +100,7 @@ export const OptimizedJobCard = memo(({ job, onApply, formatTimeAgo }: Optimized
           jobId={selectedJob.id}
           jobTitle={selectedJob.title}
           company={selectedJob.company}
+          mode={mode}
         />
       )}
 
@@ -111,7 +122,7 @@ export const OptimizedJobCard = memo(({ job, onApply, formatTimeAgo }: Optimized
                   {formattedJobType}
                 </Badge>
               </div>
-              <Button onClick={handleStartApplication} size="lg" className="w-full sm:w-auto bg-gradient-to-r from-primary to-secondary hover:from-primary/90 hover:to-secondary/90">
+              <Button onClick={handleQuickApply} size="lg" className="w-full sm:w-auto bg-gradient-to-r from-primary to-secondary hover:from-primary/90 hover:to-secondary/90">
                 {isMobile ? (
                   <>
                     <Mic className="h-4 w-4 mr-1" />
@@ -147,7 +158,7 @@ export const OptimizedJobCard = memo(({ job, onApply, formatTimeAgo }: Optimized
             <div className="text-sm text-muted-foreground text-center lg:text-left">
               <span className="font-medium">Secure Application:</span> MFA verification • Identity protection • Background checks • AI-powered matching
             </div>
-            <Button onClick={handleStartApplication} size="lg" className="w-full lg:w-auto bg-gradient-to-r from-primary to-secondary hover:from-primary/90 hover:to-secondary/90">
+            <Button onClick={handleSecureApply} size="lg" className="w-full lg:w-auto bg-gradient-to-r from-primary to-secondary hover:from-primary/90 hover:to-secondary/90">
               {isMobile ? 'Call for Interview' : 'Apply with Security Verification'}
             </Button>
           </div>

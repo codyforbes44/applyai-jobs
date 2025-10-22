@@ -6,6 +6,7 @@ interface UseApplicationWizardProps {
 
 interface ApplicationWizardState {
   isOpen: boolean;
+  mode: 'quick' | 'secure';
   selectedJob: {
     id: string;
     title: string;
@@ -16,12 +17,14 @@ interface ApplicationWizardState {
 export const useApplicationWizard = ({ onComplete }: UseApplicationWizardProps = {}) => {
   const [wizardState, setWizardState] = useState<ApplicationWizardState>({
     isOpen: false,
+    mode: 'secure',
     selectedJob: null
   });
 
-  const openWizard = useCallback((jobId: string, jobTitle: string, company: string) => {
+  const openWizard = useCallback((jobId: string, jobTitle: string, company: string, mode: 'quick' | 'secure' = 'secure') => {
     setWizardState({
       isOpen: true,
+      mode,
       selectedJob: { id: jobId, title: jobTitle, company }
     });
   }, []);
@@ -29,6 +32,7 @@ export const useApplicationWizard = ({ onComplete }: UseApplicationWizardProps =
   const closeWizard = useCallback(() => {
     setWizardState({
       isOpen: false,
+      mode: 'secure',
       selectedJob: null
     });
     onComplete?.();
@@ -36,6 +40,7 @@ export const useApplicationWizard = ({ onComplete }: UseApplicationWizardProps =
 
   return {
     isOpen: wizardState.isOpen,
+    mode: wizardState.mode,
     selectedJob: wizardState.selectedJob,
     openWizard,
     closeWizard
