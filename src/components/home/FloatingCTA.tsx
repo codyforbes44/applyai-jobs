@@ -1,9 +1,10 @@
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
-import { Mic, X, Loader2 } from "lucide-react";
+import { Mic, X, Loader2, Phone } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { createComponentLogger } from "@/utils/logger";
+import { useIsMobile, useIsTablet } from "@/hooks/use-mobile";
 
 const logger = createComponentLogger('FloatingCTA');
 
@@ -12,6 +13,9 @@ export const FloatingCTA = () => {
   const [isDismissed, setIsDismissed] = useState(false);
   const [isStarting, setIsStarting] = useState(false);
   const { toast } = useToast();
+  const isMobile = useIsMobile();
+  const isTablet = useIsTablet();
+  const isNonDesktop = isMobile || isTablet;
 
   useEffect(() => {
     const handleScroll = () => {
@@ -26,6 +30,16 @@ export const FloatingCTA = () => {
     window.addEventListener('scroll', handleScroll);
     return () => window.removeEventListener('scroll', handleScroll);
   }, [isDismissed]);
+
+  const handleVoiceSearch = () => {
+    if (isNonDesktop) {
+      // Direct phone call for mobile/tablet
+      window.location.href = "tel:+12512775924";
+    } else {
+      // Desktop: use voice connect
+      startVoiceJobSearch();
+    }
+  };
 
   const startVoiceJobSearch = async () => {
     try {
@@ -94,12 +108,17 @@ export const FloatingCTA = () => {
         </div>
         
         <Button 
-          onClick={startVoiceJobSearch}
+          onClick={handleVoiceSearch}
           disabled={isStarting}
           size="lg"
           className="w-full bg-gradient-to-r from-primary to-primary-hover hover:from-primary-hover hover:to-primary shadow-lg"
         >
-          {isStarting ? (
+          {isNonDesktop ? (
+            <>
+              <Phone className="h-5 w-5 mr-2" />
+              Call for Voice Job Search
+            </>
+          ) : isStarting ? (
             <>
               <Loader2 className="h-5 w-5 mr-2 animate-spin" />
               Connecting...
@@ -113,7 +132,7 @@ export const FloatingCTA = () => {
         </Button>
         
         <p className="text-[10px] text-muted-foreground mt-3 text-center">
-          💬 Explore jobs, get recommendations, or apply - all through conversation
+          💬 {isNonDesktop ? 'Call to explore jobs and opportunities' : 'Explore jobs, get recommendations, or apply - all through conversation'}
         </p>
       </div>
     </div>
