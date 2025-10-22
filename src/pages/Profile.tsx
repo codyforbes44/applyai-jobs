@@ -1,14 +1,14 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useToast } from '@/hooks/use-toast';
+import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/integrations/supabase/client';
 import { ProfilePage } from '@/components/profile/ProfilePage';
 import PageContainer from '@/components/layout/PageContainer';
-import { usePageAuth } from '@/hooks/usePageAuth';
 import { type Profile } from '@/types/common';
 
 export default function Profile() {
-  const { user, loading: authLoading } = usePageAuth({ requireAuth: true });
+  const { user, loading: authLoading } = useAuth();
   const navigate = useNavigate();
   const { toast } = useToast();
   const [loading, setLoading] = useState(true);

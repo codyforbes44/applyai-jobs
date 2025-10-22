@@ -1,7 +1,7 @@
 
 import { Routes, Route, Navigate } from "react-router-dom";
-import { useAuth } from "@/hooks/useAuth";
 import { PageErrorBoundary } from "@/components/PageErrorBoundary";
+import { ProtectedRoute } from "@/components/routing/ProtectedRoute";
 
 // Pages
 import ResponsiveIndex from "@/pages/ResponsiveIndex";
@@ -32,7 +32,6 @@ import NotFound from "@/pages/NotFound";
 import { ATSIntegrationDashboard } from "@/components/ats/ATSIntegrationDashboard";
 
 export function AppRoutes() {
-  const { isAuthenticated } = useAuth();
 
   return (
     <Routes>
@@ -83,119 +82,125 @@ export function AppRoutes() {
 
       {/* Protected Routes */}
       <Route path="/dashboard" element={
-        isAuthenticated ? (
+        <ProtectedRoute>
           <PageErrorBoundary>
             <OptimizedDashboard />
           </PageErrorBoundary>
-        ) : (
-          <Navigate to="/auth" replace />
-        )
+        </ProtectedRoute>
       } />
       <Route path="/profile" element={
-        isAuthenticated ? (
+        <ProtectedRoute>
           <PageErrorBoundary>
             <Profile />
           </PageErrorBoundary>
-        ) : (
-          <Navigate to="/auth" replace />
-        )
+        </ProtectedRoute>
       } />
       <Route path="/interview" element={
-        <PageErrorBoundary>
-          <Interview />
-        </PageErrorBoundary>
+        <ProtectedRoute>
+          <PageErrorBoundary>
+            <Interview />
+          </PageErrorBoundary>
+        </ProtectedRoute>
       } />
       <Route path="/interview/complete" element={
-        <PageErrorBoundary>
-          <InterviewComplete />
-        </PageErrorBoundary>
+        <ProtectedRoute>
+          <PageErrorBoundary>
+            <InterviewComplete />
+          </PageErrorBoundary>
+        </ProtectedRoute>
       } />
       <Route path="/interview/scheduled" element={
-        <PageErrorBoundary>
-          <InterviewScheduled />
-        </PageErrorBoundary>
+        <ProtectedRoute>
+          <PageErrorBoundary>
+            <InterviewScheduled />
+          </PageErrorBoundary>
+        </ProtectedRoute>
       } />
       <Route path="/interview/live/:id" element={
-        <PageErrorBoundary>
-          <LiveInterview />
-        </PageErrorBoundary>
+        <ProtectedRoute>
+          <PageErrorBoundary>
+            <LiveInterview />
+          </PageErrorBoundary>
+        </ProtectedRoute>
       } />
       <Route path="/interview-prep" element={
-        isAuthenticated ? (
+        <ProtectedRoute>
           <PageErrorBoundary>
             <InterviewPrep />
           </PageErrorBoundary>
-        ) : (
-          <Navigate to="/auth" replace />
-        )
+        </ProtectedRoute>
       } />
       <Route path="/recommendations" element={
-        isAuthenticated ? (
+        <ProtectedRoute>
           <PageErrorBoundary>
             <Recommendations />
           </PageErrorBoundary>
-        ) : (
-          <Navigate to="/auth" replace />
-        )
+        </ProtectedRoute>
       } />
       <Route path="/ai-chat" element={
-        <PageErrorBoundary>
-          <AIChat />
-        </PageErrorBoundary>
+        <ProtectedRoute>
+          <PageErrorBoundary>
+            <AIChat />
+          </PageErrorBoundary>
+        </ProtectedRoute>
       } />
       <Route path="/integrations" element={
-        isAuthenticated ? (
+        <ProtectedRoute>
           <PageErrorBoundary>
             <Integrations />
           </PageErrorBoundary>
-        ) : (
-          <Navigate to="/auth" replace />
-        )
+        </ProtectedRoute>
       } />
       <Route path="/company-profile" element={
-        isAuthenticated ? (
+        <ProtectedRoute>
           <PageErrorBoundary>
             <CompanyProfile />
           </PageErrorBoundary>
-        ) : (
-          <Navigate to="/auth" replace />
-        )
+        </ProtectedRoute>
       } />
       <Route path="/ats-integrations" element={
-        isAuthenticated ? (
+        <ProtectedRoute>
           <PageErrorBoundary>
             <ATSIntegrationDashboard />
           </PageErrorBoundary>
-        ) : (
-          <Navigate to="/auth" replace />
-        )
+        </ProtectedRoute>
       } />
 
-      {/* Admin Routes - Protected */}
+      {/* Admin Routes - Protected with Role Requirements */}
       <Route path="/admin" element={
-        <PageErrorBoundary>
-          <Admin />
-        </PageErrorBoundary>
+        <ProtectedRoute allowedRoles={["admin", "hr"]}>
+          <PageErrorBoundary>
+            <Admin />
+          </PageErrorBoundary>
+        </ProtectedRoute>
       } />
       <Route path="/security" element={
-        <PageErrorBoundary>
-          <SecurityAdmin />
-        </PageErrorBoundary>
+        <ProtectedRoute allowedRoles={["admin"]}>
+          <PageErrorBoundary>
+            <SecurityAdmin />
+          </PageErrorBoundary>
+        </ProtectedRoute>
       } />
       <Route path="/sigint" element={
-        <PageErrorBoundary>
-          <SIGINTAdmin />
-        </PageErrorBoundary>
+        <ProtectedRoute allowedRoles={["admin"]}>
+          <PageErrorBoundary>
+            <SIGINTAdmin />
+          </PageErrorBoundary>
+        </ProtectedRoute>
       } />
       <Route path="/soc2-compliance" element={
-        <PageErrorBoundary>
-          <SOC2ComplianceAdmin />
-        </PageErrorBoundary>
+        <ProtectedRoute allowedRoles={["admin"]}>
+          <PageErrorBoundary>
+            <SOC2ComplianceAdmin />
+          </PageErrorBoundary>
+        </ProtectedRoute>
       } />
       <Route path="/applyai-gm" element={
-        <PageErrorBoundary>
-          <ApplyAIGMAdmin />
-        </PageErrorBoundary>
+        <ProtectedRoute allowedRoles={["admin"]}>
+          <PageErrorBoundary>
+            <ApplyAIGMAdmin />
+          </PageErrorBoundary>
+        </ProtectedRoute>
       } />
 
       {/* 404 Route */}
