@@ -5,19 +5,30 @@ import { Badge } from '@/components/ui/badge';
 import { Mic, MicOff, Loader2, CheckCircle } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
+import { createComponentLogger } from '@/utils/logger';
+
+const logger = createComponentLogger('VoiceInterviewAgent');
+
+interface InterviewResult {
+  jobId: string;
+  completed: boolean;
+  [key: string]: unknown;
+}
 
 interface VoiceInterviewAgentProps {
-  jobId: string;
+  jobId?: string; // Now optional for exploratory mode
   jobTitle?: string;
   companyName?: string;
-  onComplete?: (result: any) => void;
+  onComplete?: (result: InterviewResult) => void;
+  mode?: 'exploratory' | 'specific'; // Add mode for different flows
 }
 
 export const VoiceInterviewAgent: React.FC<VoiceInterviewAgentProps> = ({
   jobId,
   jobTitle = 'Position',
   companyName,
-  onComplete
+  onComplete,
+  mode = 'specific'
 }) => {
   const [isConnecting, setIsConnecting] = useState(false);
   const [isConnected, setIsConnected] = useState(false);
@@ -27,12 +38,17 @@ export const VoiceInterviewAgent: React.FC<VoiceInterviewAgentProps> = ({
   const startInterview = async () => {
     try {
       setIsConnecting(true);
-      console.log('🎤 Starting voice interview for job:', jobId);
       
-      // Get signed URL with job context from edge function
+      // Request microphone permission first
+      await navigator.mediaDevices.getUserMedia({ audio: true });
+      
+      logger.info('Starting voice interview', { jobId, mode });
+      
+      // Get signed URL with optional job context from edge function
       const { data, error } = await supabase.functions.invoke('voice-interview-agent', {
         body: { 
-          jobId,
+          jobId: jobId || null,
+          mode, // exploratory or specific
           action: 'start'
         }
       });
@@ -40,28 +56,36 @@ export const VoiceInterviewAgent: React.FC<VoiceInterviewAgentProps> = ({
       if (error) throw error;
 
       if (data?.signed_url) {
-        // Open ElevenLabs conversation with job context
-        window.open(data.signed_url, '_blank', 'width=800,height=600');
+        // Open ElevenLabs conversation with appropriate context
+        window.open(data.signed_url, 'AI Interview', 'width=700,height=850,popup');
         setIsConnected(true);
         
+        const description = mode === 'exploratory'
+          ? "Chat naturally about your career goals and preferences"
+          : `Voice interview for ${jobTitle} is now active`;
+        
         toast({
-          title: "Interview Started",
-          description: `Voice interview for ${jobTitle} is now active`,
+          title: "🎙️ AI Agent Connected",
+          description,
         });
 
-        // Poll for completion (optional - can be improved with webhooks)
+        // Poll for completion (can be improved with webhooks)
         setTimeout(() => {
           setInterviewComplete(true);
           if (onComplete) {
-            onComplete({ jobId, completed: true });
+            onComplete({ jobId: jobId || 'exploratory', completed: true });
           }
-        }, 30000); // Example: Mark as complete after 30s
+        }, 30000);
+      } else {
+        throw new Error('No signed URL received');
       }
     } catch (error) {
-      console.error('❌ Error starting interview:', error);
+      logger.error('Error starting interview', { error, jobId, mode });
       toast({
         title: "Connection Error",
-        description: "Failed to start voice interview. Please try again.",
+        description: error instanceof Error && error.message.includes('Permission denied')
+          ? "Microphone access is required for voice interviews"
+          : "Failed to start voice interview. Please try again.",
         variant: "destructive"
       });
     } finally {
@@ -84,16 +108,20 @@ export const VoiceInterviewAgent: React.FC<VoiceInterviewAgentProps> = ({
   };
 
   if (interviewComplete) {
+    const completionMessage = mode === 'exploratory'
+      ? "Thank you for chatting with our AI job agent!"
+      : `Thank you for completing the voice interview for ${jobTitle}`;
+    
     return (
       <Card className="border-success/50 bg-success/5">
         <CardContent className="p-6 text-center">
           <CheckCircle className="h-12 w-12 mx-auto mb-4 text-success" />
-          <h3 className="text-lg font-semibold mb-2">Interview Complete!</h3>
+          <h3 className="text-lg font-semibold mb-2">Session Complete!</h3>
           <p className="text-sm text-muted-foreground mb-4">
-            Thank you for completing the voice interview for {jobTitle}
+            {completionMessage}
           </p>
           <Button onClick={() => setInterviewComplete(false)} variant="outline">
-            Start New Interview
+            Start New Session
           </Button>
         </CardContent>
       </Card>
@@ -104,7 +132,7 @@ export const VoiceInterviewAgent: React.FC<VoiceInterviewAgentProps> = ({
     <Card>
       <CardHeader>
         <CardTitle className="flex items-center justify-between">
-          <span>Voice Interview</span>
+          <span>{mode === 'exploratory' ? 'Voice Job Search' : 'Voice Interview'}</span>
           {isConnected && (
             <Badge variant="default" className="animate-pulse">
               <Mic className="h-3 w-3 mr-1" />
@@ -114,29 +142,40 @@ export const VoiceInterviewAgent: React.FC<VoiceInterviewAgentProps> = ({
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">
-        <div>
-          <p className="text-sm font-medium mb-1">Position: {jobTitle}</p>
-          {companyName && (
-            <p className="text-sm text-muted-foreground">Company: {companyName}</p>
-          )}
-        </div>
+        {mode === 'specific' && (
+          <div>
+            <p className="text-sm font-medium mb-1">Position: {jobTitle}</p>
+            {companyName && (
+              <p className="text-sm text-muted-foreground">Company: {companyName}</p>
+            )}
+          </div>
+        )}
+        
+        {mode === 'exploratory' && (
+          <div className="bg-primary/5 rounded-lg p-3">
+            <p className="text-sm font-medium mb-1">💬 Conversational Job Search</p>
+            <p className="text-xs text-muted-foreground">
+              Talk naturally with our AI agent about your career goals, preferences, and explore opportunities
+            </p>
+          </div>
+        )}
 
         {!isConnected ? (
           <Button
             onClick={startInterview}
             disabled={isConnecting}
             size="lg"
-            className="w-full"
+            className="w-full bg-gradient-to-r from-primary to-primary-hover"
           >
             {isConnecting ? (
               <>
                 <Loader2 className="h-5 w-5 mr-2 animate-spin" />
-                Connecting to AI Interviewer...
+                Connecting to AI Agent...
               </>
             ) : (
               <>
                 <Mic className="h-5 w-5 mr-2" />
-                Start Voice Interview
+                {mode === 'exploratory' ? 'Start Voice Conversation' : 'Start Voice Interview'}
               </>
             )}
           </Button>
@@ -148,16 +187,25 @@ export const VoiceInterviewAgent: React.FC<VoiceInterviewAgentProps> = ({
             className="w-full"
           >
             <MicOff className="h-5 w-5 mr-2" />
-            End Interview
+            End Session
           </Button>
         )}
 
         <div className="bg-muted/50 rounded-lg p-3 text-xs space-y-2">
-          <p className="font-medium">Interview Tips:</p>
+          <p className="font-medium">{mode === 'exploratory' ? 'Conversation Tips:' : 'Interview Tips:'}</p>
           <ul className="list-disc list-inside space-y-1 text-muted-foreground">
             <li>Speak clearly and naturally</li>
-            <li>Answer questions thoroughly</li>
-            <li>Be yourself and authentic</li>
+            {mode === 'exploratory' ? (
+              <>
+                <li>Share what you're looking for</li>
+                <li>Ask about specific roles or companies</li>
+              </>
+            ) : (
+              <>
+                <li>Answer questions thoroughly</li>
+                <li>Be yourself and authentic</li>
+              </>
+            )}
           </ul>
         </div>
       </CardContent>

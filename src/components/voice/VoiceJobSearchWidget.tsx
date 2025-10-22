@@ -4,6 +4,9 @@ import { Card } from '@/components/ui/card';
 import { Mic, MicOff, Loader2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
+import { createComponentLogger } from '@/utils/logger';
+
+const logger = createComponentLogger('VoiceJobSearchWidget');
 
 export const VoiceJobSearchWidget: React.FC = () => {
   const [isConnecting, setIsConnecting] = useState(false);
@@ -13,29 +16,40 @@ export const VoiceJobSearchWidget: React.FC = () => {
   const startVoiceSearch = async () => {
     try {
       setIsConnecting(true);
+      logger.info('Starting voice job search');
       
-      // Get signed URL for job search agent
+      // Request microphone permission
+      await navigator.mediaDevices.getUserMedia({ audio: true });
+      
+      // Get signed URL for conversational job search agent
       const { data, error } = await supabase.functions.invoke('voice-job-search', {
-        body: { action: 'start' }
+        body: { 
+          action: 'start',
+          mode: 'exploratory' // No specific job required
+        }
       });
 
       if (error) throw error;
 
       if (data?.signed_url) {
-        // Open ElevenLabs conversation in new window
-        window.open(data.signed_url, '_blank');
+        // Open ElevenLabs conversation in optimized window
+        window.open(data.signed_url, 'AI Job Search', 'width=600,height=800,popup');
         setIsConnected(true);
         
         toast({
-          title: "Voice Search Started",
-          description: "Conversation opened in new window",
+          title: "🎙️ Voice Agent Connected",
+          description: "Start talking to explore job opportunities",
         });
+      } else {
+        throw new Error('No signed URL received');
       }
     } catch (error) {
-      console.error('Error starting voice search:', error);
+      logger.error('Error starting voice search', { error });
       toast({
         title: "Connection Error",
-        description: "Failed to start voice search. Please try again.",
+        description: error instanceof Error && error.message.includes('Permission denied')
+          ? "Microphone access is required"
+          : "Failed to start voice search. Please try again.",
         variant: "destructive"
       });
     } finally {

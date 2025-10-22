@@ -1,12 +1,17 @@
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
-import { ArrowRight, X } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { Mic, X, Loader2 } from "lucide-react";
+import { useToast } from "@/hooks/use-toast";
+import { supabase } from "@/integrations/supabase/client";
+import { createComponentLogger } from "@/utils/logger";
+
+const logger = createComponentLogger('FloatingCTA');
 
 export const FloatingCTA = () => {
   const [isVisible, setIsVisible] = useState(false);
   const [isDismissed, setIsDismissed] = useState(false);
-  const navigate = useNavigate();
+  const [isStarting, setIsStarting] = useState(false);
+  const { toast } = useToast();
 
   useEffect(() => {
     const handleScroll = () => {
@@ -22,34 +27,94 @@ export const FloatingCTA = () => {
     return () => window.removeEventListener('scroll', handleScroll);
   }, [isDismissed]);
 
+  const startVoiceJobSearch = async () => {
+    try {
+      setIsStarting(true);
+      logger.info('Starting voice job search');
+      
+      // Request microphone permission first
+      await navigator.mediaDevices.getUserMedia({ audio: true });
+      
+      // Get signed URL for conversational job search agent
+      const { data, error } = await supabase.functions.invoke('voice-job-search', {
+        body: { 
+          action: 'start',
+          mode: 'exploratory' // No specific job, just conversational search
+        }
+      });
+
+      if (error) throw error;
+
+      if (data?.signed_url) {
+        // Open AI voice agent in modal or redirect
+        window.open(data.signed_url, 'AI Job Search', 'width=600,height=800,popup');
+        
+        toast({
+          title: "🎙️ Voice Agent Started",
+          description: "Chat with our AI to explore job opportunities",
+        });
+      } else {
+        throw new Error('No signed URL received');
+      }
+    } catch (error) {
+      logger.error('Error starting voice search', { error });
+      toast({
+        title: "Connection Error",
+        description: error instanceof Error && error.message.includes('Permission denied')
+          ? "Microphone access is required for voice search"
+          : "Failed to start voice agent. Please try again.",
+        variant: "destructive"
+      });
+    } finally {
+      setIsStarting(false);
+    }
+  };
+
   if (!isVisible || isDismissed) return null;
 
   return (
-    <div className="fixed bottom-6 right-6 z-50 animate-slide-in-right">
-      <div className="bg-card border shadow-2xl rounded-lg p-4 max-w-sm relative">
+    <div className="fixed bottom-6 right-6 z-50 animate-fade-in">
+      <div className="bg-gradient-to-br from-primary/10 to-primary-hover/10 backdrop-blur-lg border border-primary/20 shadow-2xl rounded-xl p-5 max-w-sm relative">
         <button
           onClick={() => setIsDismissed(true)}
-          className="absolute -top-2 -right-2 w-6 h-6 bg-destructive text-destructive-foreground rounded-full flex items-center justify-center hover:bg-destructive/90 transition-colors"
+          className="absolute -top-2 -right-2 w-7 h-7 bg-destructive text-destructive-foreground rounded-full flex items-center justify-center hover:bg-destructive/90 transition-colors shadow-lg"
           aria-label="Dismiss"
         >
-          <X className="h-3 w-3" />
+          <X className="h-4 w-4" />
         </button>
         
-        <div className="mb-3">
-          <h4 className="font-bold text-sm mb-1">Ready to get started?</h4>
-          <p className="text-xs text-muted-foreground">
-            Join 50,000+ professionals who landed jobs faster with AI
+        <div className="mb-4">
+          <h4 className="font-bold text-base mb-2 flex items-center gap-2">
+            <Mic className="h-5 w-5 text-primary animate-pulse" />
+            Talk to Our AI Job Agent
+          </h4>
+          <p className="text-xs text-muted-foreground leading-relaxed">
+            Start a voice conversation to explore opportunities. No application needed - just chat naturally about what you're looking for.
           </p>
         </div>
         
         <Button 
-          onClick={() => navigate('/interview')}
-          size="sm"
-          className="w-full bg-gradient-to-r from-primary to-primary-hover hover:from-primary-hover hover:to-primary"
+          onClick={startVoiceJobSearch}
+          disabled={isStarting}
+          size="lg"
+          className="w-full bg-gradient-to-r from-primary to-primary-hover hover:from-primary-hover hover:to-primary shadow-lg"
         >
-          Start Free AI Interview
-          <ArrowRight className="ml-2 h-4 w-4" />
+          {isStarting ? (
+            <>
+              <Loader2 className="h-5 w-5 mr-2 animate-spin" />
+              Connecting...
+            </>
+          ) : (
+            <>
+              <Mic className="h-5 w-5 mr-2" />
+              Start Voice Job Search
+            </>
+          )}
         </Button>
+        
+        <p className="text-[10px] text-muted-foreground mt-3 text-center">
+          💬 Explore jobs, get recommendations, or apply - all through conversation
+        </p>
       </div>
     </div>
   );

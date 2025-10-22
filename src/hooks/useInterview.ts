@@ -2,6 +2,9 @@ import { useState, useEffect } from "react";
 import { useParams, useLocation } from "react-router-dom";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
+import { createComponentLogger } from "@/utils/logger";
+
+const logger = createComponentLogger('useInterview');
 
 export const useInterview = () => {
   const { jobId } = useParams();
@@ -55,7 +58,7 @@ export const useInterview = () => {
           throw new Error(result.error || 'Failed to load interview questions');
         }
       } catch (error) {
-        console.error('Error loading interview data:', error);
+        logger.error('Error loading interview data', { error, jobId });
         toast({
           title: "Setup Error",
           description: "Failed to load interview questions. Please try again.",
@@ -161,7 +164,7 @@ export const useInterview = () => {
         throw new Error(result.error || 'Failed to submit interview');
       }
     } catch (error) {
-      console.error('Error submitting interview:', error);
+      logger.error('Error submitting interview', { error, applicationId });
       toast({
         title: "Submission Error",
         description: "Interview recorded but submission failed. We'll contact you soon.",
