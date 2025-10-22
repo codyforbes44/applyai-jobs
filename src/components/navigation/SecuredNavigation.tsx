@@ -16,9 +16,22 @@ interface SecuredNavigationProps {
 
 export default function SecuredNavigation({ isMobile = false, onNavigate }: SecuredNavigationProps) {
   const { user, signOut } = useAuth();
-  const { hasAnyRole, getPrimaryRole } = useUserRoles();
+  const { hasAnyRole, getPrimaryRole, userRoles, isAdmin, loading } = useUserRoles();
 
   const userRole = getPrimaryRole() || 'candidate';
+
+  console.log('SecuredNavigation - User roles:', userRoles, 'Is Admin:', isAdmin, 'Loading:', loading);
+
+  // Don't render navigation sections until roles are loaded
+  if (loading) {
+    return (
+      <div className="space-y-6">
+        <div className="px-2">
+          <div className="h-10 bg-muted animate-pulse rounded"></div>
+        </div>
+      </div>
+    );
+  }
 
   const getUserInitials = () => {
     if (user?.user_metadata?.full_name) {
@@ -37,7 +50,11 @@ export default function SecuredNavigation({ isMobile = false, onNavigate }: Secu
   };
 
   const renderNavigationSection = (title: string, items: NavigationItem[]) => {
-    const filteredItems = items.filter(item => !item.roles || hasAnyRole(item.roles));
+    // For admins, show all items. For others, filter by roles
+    const filteredItems = items.filter(item => {
+      if (!item.roles) return true; // No role restriction
+      return hasAnyRole(item.roles);
+    });
     
     if (filteredItems.length === 0) return null;
 
