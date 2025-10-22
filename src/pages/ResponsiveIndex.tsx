@@ -7,11 +7,16 @@ import { usePerformanceTracking } from "@/hooks/usePerformanceMonitoring";
 
 // Device-specific home page components
 import { OptimizedHeroSection } from "@/components/home/OptimizedHeroSection";
-import { MobileHeroSection } from "@/components/home/MobileHeroSection";
-import { AICapabilitiesSection } from "@/components/home/AICapabilitiesSection";
+import { ValuePropositionSection } from "@/components/home/ValuePropositionSection";
+import { TestimonialsSection } from "@/components/home/TestimonialsSection";
+import { EnhancedAICapabilitiesSection } from "@/components/home/EnhancedAICapabilitiesSection";
 import { InterviewProcessSection } from "@/components/home/InterviewProcessSection";
 import { IndustryStatsSection } from "@/components/home/IndustryStatsSection";
+import { PlatformCapabilitiesSection } from "@/components/home/PlatformCapabilitiesSection";
+import { EmployerPartnershipBanner } from "@/components/home/EmployerPartnershipBanner";
+import { FAQSection } from "@/components/home/FAQSection";
 import { CTASection } from "@/components/home/CTASection";
+import { FloatingCTA } from "@/components/home/FloatingCTA";
 import { VoiceJobSearchWidget } from "@/components/voice/VoiceJobSearchWidget";
 
 const ResponsiveIndex = memo(() => {
@@ -35,10 +40,16 @@ const ResponsiveIndex = memo(() => {
       
       <div className={`min-h-screen ${deviceType === 'mobile' ? 'mobile-optimized' : ''}`}>
         <HeroComponent />
-        <AICapabilitiesSection />
+        <ValuePropositionSection />
+        <TestimonialsSection />
+        <EnhancedAICapabilitiesSection />
         <IndustryStatsSection />
         <InterviewProcessSection />
+        <PlatformCapabilitiesSection />
+        <EmployerPartnershipBanner />
+        <FAQSection />
         <CTASection />
+        <FloatingCTA />
         <VoiceJobSearchWidget />
       </div>
     </Layout>
