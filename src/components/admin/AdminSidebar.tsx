@@ -136,7 +136,7 @@ export default function AdminSidebar({ activeTab, onTabChange }: AdminSidebarPro
   };
 
   return (
-    <Sidebar className={collapsed ? "w-14" : "w-64"} collapsible="icon">
+    <Sidebar side="right" className={collapsed ? "w-14" : "w-64"} collapsible="icon">
       
       <SidebarHeader className="border-b border-sidebar-border bg-sidebar">
         <div className="flex items-center gap-3 px-3 py-2">

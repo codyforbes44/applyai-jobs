@@ -17,8 +17,6 @@ export default function AdminLayout() {
   return (
     <SidebarProvider defaultOpen={true}>
       <div className="flex w-full">
-        <AdminSidebar activeTab={activeTab} onTabChange={(tab) => { setActiveTab(tab); setSearchParams({ tab }); }} />
-        
         <div className="flex-1 flex flex-col">
           {/* Header with sidebar trigger */}
           <div className="h-14 flex items-center border-b px-6">
@@ -35,6 +33,8 @@ export default function AdminLayout() {
             </div>
           </div>
         </div>
+        
+        <AdminSidebar activeTab={activeTab} onTabChange={(tab) => { setActiveTab(tab); setSearchParams({ tab }); }} />
       </div>
     </SidebarProvider>
   );
