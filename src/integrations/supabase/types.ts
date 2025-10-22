@@ -235,7 +235,7 @@ export type Database = {
           event_type: string
           event_value: number | null
           id: string
-          ip_address: unknown | null
+          ip_address: unknown
           os: string | null
           page_url: string | null
           properties: Json | null
@@ -259,7 +259,7 @@ export type Database = {
           event_type: string
           event_value?: number | null
           id?: string
-          ip_address?: unknown | null
+          ip_address?: unknown
           os?: string | null
           page_url?: string | null
           properties?: Json | null
@@ -283,7 +283,7 @@ export type Database = {
           event_type?: string
           event_value?: number | null
           id?: string
-          ip_address?: unknown | null
+          ip_address?: unknown
           os?: string | null
           page_url?: string | null
           properties?: Json | null
@@ -364,7 +364,7 @@ export type Database = {
           browser_fingerprint: string | null
           created_at: string
           id: string
-          ip_address: unknown | null
+          ip_address: unknown
           last_activity: string | null
           session_id: string | null
           updated_at: string
@@ -374,7 +374,7 @@ export type Database = {
           browser_fingerprint?: string | null
           created_at?: string
           id?: string
-          ip_address?: unknown | null
+          ip_address?: unknown
           last_activity?: string | null
           session_id?: string | null
           updated_at?: string
@@ -384,7 +384,7 @@ export type Database = {
           browser_fingerprint?: string | null
           created_at?: string
           id?: string
-          ip_address?: unknown | null
+          ip_address?: unknown
           last_activity?: string | null
           session_id?: string | null
           updated_at?: string
@@ -399,7 +399,7 @@ export type Database = {
           endpoint: string
           error_message: string | null
           id: string
-          ip_address: unknown | null
+          ip_address: unknown
           method: string
           response_time_ms: number | null
           success: boolean
@@ -411,7 +411,7 @@ export type Database = {
           endpoint: string
           error_message?: string | null
           id?: string
-          ip_address?: unknown | null
+          ip_address?: unknown
           method: string
           response_time_ms?: number | null
           success?: boolean
@@ -423,7 +423,7 @@ export type Database = {
           endpoint?: string
           error_message?: string | null
           id?: string
-          ip_address?: unknown | null
+          ip_address?: unknown
           method?: string
           response_time_ms?: number | null
           success?: boolean
@@ -756,7 +756,7 @@ export type Database = {
           interaction_payload: Json
           interaction_sequence: number
           interaction_subcategory: string | null
-          ip_address: unknown | null
+          ip_address: unknown
           session_id: string | null
           source_page: string | null
           target_entity_id: string | null
@@ -778,7 +778,7 @@ export type Database = {
           interaction_payload?: Json
           interaction_sequence?: number
           interaction_subcategory?: string | null
-          ip_address?: unknown | null
+          ip_address?: unknown
           session_id?: string | null
           source_page?: string | null
           target_entity_id?: string | null
@@ -800,7 +800,7 @@ export type Database = {
           interaction_payload?: Json
           interaction_sequence?: number
           interaction_subcategory?: string | null
-          ip_address?: unknown | null
+          ip_address?: unknown
           session_id?: string | null
           source_page?: string | null
           target_entity_id?: string | null
@@ -864,7 +864,7 @@ export type Database = {
           company_profile_id: string
           created_at: string
           id: string
-          ip_address: unknown | null
+          ip_address: unknown
           user_agent: string | null
         }
         Insert: {
@@ -874,7 +874,7 @@ export type Database = {
           company_profile_id: string
           created_at?: string
           id?: string
-          ip_address?: unknown | null
+          ip_address?: unknown
           user_agent?: string | null
         }
         Update: {
@@ -884,7 +884,7 @@ export type Database = {
           company_profile_id?: string
           created_at?: string
           id?: string
-          ip_address?: unknown | null
+          ip_address?: unknown
           user_agent?: string | null
         }
         Relationships: []
@@ -1167,7 +1167,7 @@ export type Database = {
           blocked_until: string | null
           created_at: string
           id: string
-          ip_address: unknown | null
+          ip_address: unknown
           origin: string
           request_count: number
           updated_at: string
@@ -1177,7 +1177,7 @@ export type Database = {
           blocked_until?: string | null
           created_at?: string
           id?: string
-          ip_address?: unknown | null
+          ip_address?: unknown
           origin: string
           request_count?: number
           updated_at?: string
@@ -1187,7 +1187,7 @@ export type Database = {
           blocked_until?: string | null
           created_at?: string
           id?: string
-          ip_address?: unknown | null
+          ip_address?: unknown
           origin?: string
           request_count?: number
           updated_at?: string
@@ -1202,7 +1202,7 @@ export type Database = {
           created_at: string
           email: string
           id: string
-          ip_address: unknown | null
+          ip_address: unknown
           name: string
           needs: string
           submitted_at: string
@@ -1215,7 +1215,7 @@ export type Database = {
           created_at?: string
           email: string
           id?: string
-          ip_address?: unknown | null
+          ip_address?: unknown
           name: string
           needs: string
           submitted_at?: string
@@ -1228,7 +1228,7 @@ export type Database = {
           created_at?: string
           email?: string
           id?: string
-          ip_address?: unknown | null
+          ip_address?: unknown
           name?: string
           needs?: string
           submitted_at?: string
@@ -1245,7 +1245,7 @@ export type Database = {
           error_stack: string | null
           error_type: string
           id: string
-          ip_address: unknown | null
+          ip_address: unknown
           page_url: string | null
           resolved: boolean | null
           session_id: string | null
@@ -1260,7 +1260,7 @@ export type Database = {
           error_stack?: string | null
           error_type: string
           id?: string
-          ip_address?: unknown | null
+          ip_address?: unknown
           page_url?: string | null
           resolved?: boolean | null
           session_id?: string | null
@@ -1275,7 +1275,7 @@ export type Database = {
           error_stack?: string | null
           error_type?: string
           id?: string
-          ip_address?: unknown | null
+          ip_address?: unknown
           page_url?: string | null
           resolved?: boolean | null
           session_id?: string | null
@@ -1666,7 +1666,7 @@ export type Database = {
           anonymous_user_id: string | null
           created_at: string
           id: string
-          ip_address: unknown | null
+          ip_address: unknown
           message_type: string
           session_id: string
           timestamp: string
@@ -1681,7 +1681,7 @@ export type Database = {
           anonymous_user_id?: string | null
           created_at?: string
           id?: string
-          ip_address?: unknown | null
+          ip_address?: unknown
           message_type?: string
           session_id: string
           timestamp?: string
@@ -1696,7 +1696,7 @@ export type Database = {
           anonymous_user_id?: string | null
           created_at?: string
           id?: string
-          ip_address?: unknown | null
+          ip_address?: unknown
           message_type?: string
           session_id?: string
           timestamp?: string
@@ -1986,7 +1986,7 @@ export type Database = {
           event_details: Json | null
           event_type: string
           id: string
-          ip_address: unknown | null
+          ip_address: unknown
           user_agent: string | null
           user_id: string | null
         }
@@ -1995,7 +1995,7 @@ export type Database = {
           event_details?: Json | null
           event_type: string
           id?: string
-          ip_address?: unknown | null
+          ip_address?: unknown
           user_agent?: string | null
           user_id?: string | null
         }
@@ -2004,7 +2004,7 @@ export type Database = {
           event_details?: Json | null
           event_type?: string
           id?: string
-          ip_address?: unknown | null
+          ip_address?: unknown
           user_agent?: string | null
           user_id?: string | null
         }
@@ -2165,7 +2165,7 @@ export type Database = {
           details: Json | null
           event_type: string
           id: string
-          ip_address: unknown | null
+          ip_address: unknown
           resource_id: string | null
           resource_type: string | null
           status: string
@@ -2179,7 +2179,7 @@ export type Database = {
           details?: Json | null
           event_type: string
           id?: string
-          ip_address?: unknown | null
+          ip_address?: unknown
           resource_id?: string | null
           resource_type?: string | null
           status: string
@@ -2193,7 +2193,7 @@ export type Database = {
           details?: Json | null
           event_type?: string
           id?: string
-          ip_address?: unknown | null
+          ip_address?: unknown
           resource_id?: string | null
           resource_type?: string | null
           status?: string
@@ -2328,7 +2328,7 @@ export type Database = {
           id: string
           interaction_data: Json | null
           interaction_type: string
-          ip_address: unknown | null
+          ip_address: unknown
           page_url: string | null
           session_duration: number | null
           user_agent: string | null
@@ -2340,7 +2340,7 @@ export type Database = {
           id?: string
           interaction_data?: Json | null
           interaction_type: string
-          ip_address?: unknown | null
+          ip_address?: unknown
           page_url?: string | null
           session_duration?: number | null
           user_agent?: string | null
@@ -2352,7 +2352,7 @@ export type Database = {
           id?: string
           interaction_data?: Json | null
           interaction_type?: string
-          ip_address?: unknown | null
+          ip_address?: unknown
           page_url?: string | null
           session_duration?: number | null
           user_agent?: string | null
@@ -2583,10 +2583,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      auto_block_suspicious_ips: {
-        Args: Record<PropertyKey, never>
-        Returns: undefined
-      }
+      auto_block_suspicious_ips: { Args: never; Returns: undefined }
       check_embed_rate_limit: {
         Args: {
           p_block_minutes?: number
@@ -2626,14 +2623,8 @@ export type Database = {
         }
         Returns: boolean
       }
-      current_user_has_admin_role: {
-        Args: Record<PropertyKey, never>
-        Returns: boolean
-      }
-      generate_api_key: {
-        Args: Record<PropertyKey, never>
-        Returns: string
-      }
+      current_user_has_admin_role: { Args: never; Returns: boolean }
+      generate_api_key: { Args: never; Returns: string }
       get_company_profiles_authenticated: {
         Args: { p_limit?: number; p_offset?: number }
         Returns: {
@@ -2670,10 +2661,7 @@ export type Database = {
           website: string
         }[]
       }
-      get_current_user_role_secure: {
-        Args: Record<PropertyKey, never>
-        Returns: string
-      }
+      get_current_user_role_secure: { Args: never; Returns: string }
       get_public_company_profiles_safe: {
         Args: { p_limit?: number; p_offset?: number }
         Returns: {
@@ -2741,7 +2729,7 @@ export type Database = {
         }[]
       }
       get_soc2_compliance_status: {
-        Args: Record<PropertyKey, never>
+        Args: never
         Returns: {
           compliance_percentage: number
           critical_findings: number
@@ -2752,19 +2740,16 @@ export type Database = {
           total_controls: number
         }[]
       }
-      get_user_role: {
-        Args: { user_id: string }
-        Returns: string
-      }
-      has_role: {
-        Args:
-          | {
+      get_user_role: { Args: { user_id: string }; Returns: string }
+      has_role:
+        | { Args: { required_role: string }; Returns: boolean }
+        | {
+            Args: {
               required_role: Database["public"]["Enums"]["app_role"]
               user_id: string
             }
-          | { required_role: string }
-        Returns: boolean
-      }
+            Returns: boolean
+          }
       log_admin_action: {
         Args: {
           action_type: string
@@ -2790,14 +2775,8 @@ export type Database = {
         Args: { p_details?: Json; p_event_type: string; p_identifier: string }
         Returns: undefined
       }
-      monitor_public_data_access: {
-        Args: Record<PropertyKey, never>
-        Returns: undefined
-      }
-      validate_admin_access: {
-        Args: Record<PropertyKey, never>
-        Returns: boolean
-      }
+      monitor_public_data_access: { Args: never; Returns: undefined }
+      validate_admin_access: { Args: never; Returns: boolean }
       validate_api_key: {
         Args: { p_api_key: string }
         Returns: {
