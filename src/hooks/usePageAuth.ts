@@ -19,14 +19,22 @@ export function usePageAuth({
   const { hasAnyRole, loading: rolesLoading, isAdmin } = useUserRoles();
   const navigate = useNavigate();
 
+  // Calculate if we're ready to make authorization decisions
+  const isReady = !authLoading && !rolesLoading;
+
   useEffect(() => {
-    // Don't redirect while loading
-    if (authLoading || rolesLoading) {
-      console.log('🔄 usePageAuth loading...', { authLoading, rolesLoading });
+    // Don't redirect while loading - wait for BOTH auth and roles
+    if (!isReady) {
+      console.log('🔄 usePageAuth loading...', { 
+        authLoading, 
+        rolesLoading,
+        user: user?.email,
+        isAdmin 
+      });
       return;
     }
 
-    console.log('🔐 usePageAuth check:', { 
+    console.log('🔐 usePageAuth ready - performing authorization check:', { 
       user: user?.email, 
       requireAuth, 
       allowedRoles, 
@@ -52,11 +60,11 @@ export function usePageAuth({
     console.log('✅ Access granted');
     // navigate, hasAnyRole, and isAdmin are stable and don't need to be in deps
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [user, authLoading, rolesLoading, requireAuth, allowedRoles, redirectTo]);
+  }, [user, isReady, requireAuth, allowedRoles, redirectTo]);
 
   return {
     user,
-    loading: authLoading || rolesLoading,
+    loading: !isReady, // Only consider ready when BOTH are loaded
     isAuthorized: !requireAuth || (user && (isAdmin || !allowedRoles || hasAnyRole(allowedRoles || [])))
   };
 }
