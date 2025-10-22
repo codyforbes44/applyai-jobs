@@ -1,18 +1,10 @@
-import { useEffect, useState } from "react";
 import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
-import { useSearchParams } from "react-router-dom";
 import AdminSidebar from "./AdminSidebar";
 import AdminContentRenderer from "./AdminContentRenderer";
-import AdminHeader from "./AdminHeader";
+import { useAdminNavigation } from "@/hooks/useAdminNavigation";
 
 export default function AdminLayout() {
-  const [searchParams, setSearchParams] = useSearchParams();
-  const [activeTab, setActiveTab] = useState<string>(searchParams.get("tab") || "ai-settings");
-
-  useEffect(() => {
-    const tab = searchParams.get("tab") || "ai-settings";
-    setActiveTab((prev) => (prev !== tab ? tab : prev));
-  }, [searchParams]);
+  const { activeTab, changeTab } = useAdminNavigation();
 
   return (
     <SidebarProvider defaultOpen={true}>
@@ -34,7 +26,7 @@ export default function AdminLayout() {
           </div>
         </div>
         
-        <AdminSidebar activeTab={activeTab} onTabChange={(tab) => { setActiveTab(tab); setSearchParams({ tab }); }} />
+        <AdminSidebar activeTab={activeTab} onTabChange={changeTab} />
       </div>
     </SidebarProvider>
   );

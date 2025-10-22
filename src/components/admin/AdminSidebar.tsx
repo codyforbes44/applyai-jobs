@@ -1,27 +1,5 @@
 import { useState } from "react";
-import { NavLink, useLocation } from "react-router-dom";
-import {
-  Settings,
-  Key,
-  Users,
-  BarChart3,
-  Briefcase,
-  Zap,
-  Calendar,
-  FileCheck,
-  Cog,
-  Shield,
-  Target,
-  Accessibility,
-  Lock,
-  ChevronDown,
-  ChevronRight,
-  Brain,
-  Database,
-  Building2,
-  Plug,
-  Search
-} from "lucide-react";
+import { Settings, ChevronDown, ChevronRight, Search } from "lucide-react";
 import {
   Sidebar,
   SidebarContent,
@@ -38,52 +16,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
-
-const adminSections = [
-  {
-    title: "Core AI",
-    icon: Brain,
-    items: [
-      { id: "ai-settings", title: "AI Configuration", icon: Settings, description: "Configure AI models and parameters" },
-      { id: "ai-access", title: "API Keys & Access", icon: Key, description: "Manage AI service credentials" },
-      { id: "advanced", title: "Advanced Controls", icon: Cog, description: "Fine-tune AI behavior" },
-    ]
-  },
-  {
-    title: "User & Analytics", 
-    icon: Users,
-    items: [
-      { id: "users", title: "User Management", icon: Users, description: "Manage user accounts and permissions" },
-      { id: "analytics", title: "Analytics Dashboard", icon: BarChart3, description: "View usage statistics and insights" },
-    ]
-  },
-  {
-    title: "Job Management",
-    icon: Building2,
-    items: [
-      { id: "jobs", title: "Job Postings", icon: Briefcase, description: "Manage job listings and requirements" },
-      { id: "interviews", title: "Interview System", icon: Calendar, description: "Schedule and manage interviews" },
-      { id: "applications", title: "Applications", icon: FileCheck, description: "Review candidate applications" },
-    ]
-  },
-  {
-    title: "Specialized Tools",
-    icon: Target,
-    items: [
-      { id: "taxonomy", title: "Job Taxonomy", icon: Target, description: "Manage cybersecurity position categories" },
-      { id: "accessibility", title: "Accessibility", icon: Accessibility, description: "Accessibility management tools" },
-      { id: "cybersecurity", title: "Cybersecurity Hub", icon: Lock, description: "Specialized cybersecurity features" },
-    ]
-  },
-  {
-    title: "Security & Compliance",
-    icon: Shield,
-    items: [
-      { id: "security", title: "Security Testing", icon: Shield, description: "Run security scans and tests" },
-      { id: "sigint", title: "SIGINT", icon: Shield, description: "Signals collection & analysis" },
-    ]
-  }
-];
+import { adminSections } from "@/config/adminSections";
 
 interface AdminSidebarProps {
   activeTab: string;
