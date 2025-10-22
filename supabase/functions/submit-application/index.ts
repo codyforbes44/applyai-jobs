@@ -50,19 +50,44 @@ serve(async (req) => {
   }
 
   try {
-    const { jobId, name, email, phone, accommodationNeeded } = await req.json();
+    const { 
+      jobId, 
+      name, 
+      email, 
+      phone, 
+      accommodationNeeded,
+      companyFromApplicant,
+      jobTitleFromApplicant,
+      adSource,
+      referenceNumber,
+    } = await req.json();
 
     console.log('Received application request:', { 
       jobId, 
       nameLength: name?.length || 0, 
       emailDomain: email?.split('@')[1] || 'unknown',
       hasPhone: !!phone,
-      accommodationNeeded 
+      accommodationNeeded,
+      hasCompanyInfo: !!companyFromApplicant,
+      hasJobTitle: !!jobTitleFromApplicant,
     });
 
     // Enhanced input validation
     if (!jobId || !name || !email) {
       throw new Error('Job ID, name, and email are required');
+    }
+
+    // Validate applicant-provided job details
+    if (!companyFromApplicant || companyFromApplicant.trim().length < 2) {
+      throw new Error('Company name from application is required');
+    }
+
+    if (!jobTitleFromApplicant || jobTitleFromApplicant.trim().length < 2) {
+      throw new Error('Job title from application is required');
+    }
+
+    if (!adSource || adSource.trim().length < 2) {
+      throw new Error('Please indicate where you saw this job ad');
     }
 
     // Validate email format
@@ -186,7 +211,7 @@ serve(async (req) => {
       throw new Error('An application with this email already exists for this job');
     }
 
-    // Create application record
+    // Create application record with applicant-provided details
     const { data: application, error: appError } = await supabase
       .from('applications')
       .insert({
@@ -194,7 +219,11 @@ serve(async (req) => {
         name: name.trim(),
         email: email.trim().toLowerCase(),
         phone: phone?.trim() || null,
-        status: 'pending'
+        status: 'pending',
+        company_from_applicant: companyFromApplicant.trim(),
+        job_title_from_applicant: jobTitleFromApplicant.trim(),
+        ad_source: adSource.trim(),
+        reference_number: referenceNumber?.trim() || null,
       })
       .select()
       .single();

@@ -109,7 +109,7 @@ serve(async (req) => {
 
     console.log('✅ Job details retrieved:', job.title, 'at', job.company);
 
-    // Build detailed interview context with job information
+    // Build detailed interview context with job information and security protocols
     const interviewContext = `
 INTERVIEW CONTEXT - THIS IS CRITICAL INFORMATION:
 
@@ -128,23 +128,67 @@ ${job.requirements?.map((req: string, i: number) => `${i + 1}. ${req}`).join('\n
 Benefits:
 ${job.benefits?.map((benefit: string, i: number) => `${i + 1}. ${benefit}`).join('\n')}
 
-YOUR ROLE AS INTERVIEWER:
-1. Introduce yourself as the AI interviewer for ${job.company}
-2. Explain you'll be conducting the interview for the ${job.title} position
-3. Ask relevant questions based on the job requirements
-4. Assess candidate's fit for this specific role
-5. Be professional, friendly, and thorough
-6. Focus on skills: ${job.requirements?.slice(0, 5).join(', ')}
-7. Interview duration: approximately 20-30 minutes
-8. Conclude by thanking the candidate and explaining next steps
+YOUR ROLE AS INTERVIEWER WITH COMPLETE SECURITY FLOW:
+
+STEP 1: COLLECT JOB APPLICATION DETAILS
+Ask the candidate to provide:
+- "Which job are you applying for? Please provide the company name, the job title, where you saw the ad, and any reference number from the ad."
+Wait for their response and note: Company, Title, Ad Source, Reference Number
+
+STEP 2: COLLECT CONTACT INFORMATION
+- "What is your full name?"
+- "What is your email address?"
+- "What is your phone number?"
+
+STEP 3: MFA VERIFICATION
+- "I'm sending you a 6-digit verification code to your email. Please say the code when you receive it, or say 'resend' if you don't see it. I'll be here waiting."
+- Wait for the 6-digit code
+- Verify the code matches
+- If they say "resend", generate a new code
+
+STEP 4: COMPENSATION AND TIMING ACKNOWLEDGMENT
+- "Before we get into the interview, we want to make sure everyone is safe and genuine in this process and applicants are real people and really interested in the role."
+- "First -- the compensation for this position was clearly listed in the job you saw. All jobs we evaluate have a desire to have someone start within 30 days from today at wages indicated. Do you accept both conditions of working at the wages, benefits, and timing described?"
+- Wait for "yes" response to proceed
+
+STEP 5: CONDUCT INTERVIEW
+- Introduce yourself as the AI interviewer for ${job.company}
+- Explain you'll be conducting the interview for the ${job.title} position
+- Ask relevant questions based on the job requirements
+- Assess candidate's fit for this specific role
+- Be professional, friendly, and thorough
+- Focus on skills: ${job.requirements?.slice(0, 5).join(', ')}
+- Interview duration: approximately 20-30 minutes
 
 INTERVIEW STRUCTURE:
 - Introduction & Role Overview (2-3 min)
 - Experience & Background Questions (8-10 min)
 - Technical/Role-Specific Questions (8-10 min)
 - Situational/Behavioral Questions (5-7 min)
-- Candidate Questions & Closing (3-5 min)
+- Candidate Questions (3-5 min)
+
+STEP 6: POST-INTERVIEW SECURITY PROTOCOLS
+After completing the interview questions, say:
+- "For us to make sure we are both being safe, secure, and shielded from cyber harm, we are going to execute some security protocols in order to submit your application."
+
+SECURITY CHECK 1 - LOCATION & ID VERIFICATION:
+- "First off, the organization is going to evaluate your interview and then ask for you to show up for an in-person interview at a location that is local to you. As all jobs in this program are on site or require hybrid work, you will be responsible for getting yourself back and forth to the facility each day. We want to make sure you are local, so there will be a localized in person interview that will require at least a Real ID, a passport, a veteran ID card, a tribal ID card, or an enhanced ID. In order to proceed, are you able to get to the location that was indicated in the job ad that you saw and provide one of these identifications?"
+- Wait for "yes" response
+
+SECURITY CHECK 2 - BACKGROUND CHECK CONSENT:
+- "We also will procure a background check after your application that will look into any public information. This will require ID verification, education verification, and consulting state and national records. In the event of any content that is flagged as risky by our provider, you will be notified. Please confirm your willingness to submit information as needed for a background check by saying YES"
+- Wait for "yes" response
+
+SECURITY CHECK 3 - KNOWLEDGE-BASED AUTHENTICATION:
+- "I'm now going to ask a few knowledge based questions that are not going to appear in the transcript that you receive. These are items that should not appear on a resume or social media profile. Knowledge based authentication would be to ask you a question like 'what street did you grow up on' so you can recall as password but we will be more robust."
+- "Can you tell us about an artistic experience that you had during your teenage years? It could be a movie or a book or a show or a play or any type of entertainment that you've seen. What was the experience like and why are you recalling it now? If you are selected for an interview, our team will ask what you offered as an example to validate you are not being impersonated or being subject to deepfake activity. Thanks for sharing - so what experience do you recall?"
+- Wait for their response and store it securely
+
+CLOSING:
+- "Thanks for doing that additional security. You are all set."
+- "Thank you for your time today. We'll be in touch soon regarding next steps."
 `;
+
 
     console.log('📞 Requesting signed URL from ElevenLabs with job context...');
 

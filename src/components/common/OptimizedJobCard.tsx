@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Clock, MapPin, DollarSign, Users, ArrowRight, Mic } from "lucide-react";
+import { Clock, ArrowRight, Mic } from "lucide-react";
 import { useIsMobile } from "@/hooks/use-mobile";
 import JobBookmarks from "@/components/jobs/JobBookmarks";
 import { VoiceInterviewAgent } from "@/components/voice/VoiceInterviewAgent";
@@ -31,36 +31,16 @@ interface OptimizedJobCardProps {
 
 // Memoized sub-components to prevent unnecessary re-renders
 const JobMetadata = memo(({ 
-  location, 
-  salary_range, 
   created_at, 
-  application_count, 
   formatTimeAgo 
 }: {
-  location: string;
-  salary_range?: string;
   created_at: string;
-  application_count?: number;
   formatTimeAgo: (dateString: string) => string;
 }) => (
-  <div className="grid grid-cols-2 sm:flex sm:flex-wrap gap-3 sm:gap-4 text-sm text-muted-foreground mt-4">
-    <div className="flex items-center gap-1">
-      <MapPin className="h-4 w-4" />
-      {location}
-    </div>
-    {salary_range && (
-      <div className="flex items-center gap-1">
-        <DollarSign className="h-4 w-4" />
-        {salary_range}
-      </div>
-    )}
+  <div className="flex items-center gap-2 text-sm text-muted-foreground mt-4">
     <div className="flex items-center gap-1">
       <Clock className="h-4 w-4" />
       {formatTimeAgo(created_at)}
-    </div>
-    <div className="flex items-center gap-1">
-      <Users className="h-4 w-4" />
-      {application_count || 0} applicants
     </div>
   </div>
 ));
@@ -174,10 +154,7 @@ export const OptimizedJobCard = memo(({ job, onApply, formatTimeAgo }: Optimized
           </div>
           
           <JobMetadata
-            location={job.location}
-            salary_range={job.salary_range}
             created_at={job.created_at}
-            application_count={job.application_count}
             formatTimeAgo={formatTimeAgo}
           />
         </CardHeader>

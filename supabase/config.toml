@@ -100,3 +100,13 @@ verify_jwt = false
 
 [functions.openai-realtime-session]
 verify_jwt = false
+
+# MFA and security check functions - no JWT required for public access
+[functions.send-mfa-verification]
+verify_jwt = false
+
+[functions.verify-mfa-code]
+verify_jwt = false
+
+[functions.interview-completion-security]
+verify_jwt = false

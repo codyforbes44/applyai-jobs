@@ -2,7 +2,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { MapPin, Calendar, Users, Zap, ChevronRight, Mic } from 'lucide-react';
+import { Calendar, Zap, ChevronRight, Mic } from 'lucide-react';
 import { useState } from 'react';
 import { useIsMobile } from '@/hooks/use-mobile';
 import JobBookmarks from './JobBookmarks';
@@ -83,32 +83,13 @@ export const MobileJobCard = ({ job, onApply, formatTimeAgo }: MobileJobCardProp
           <JobBookmarks jobId={job.id} />
         </div>
 
-        {/* Location and Meta */}
+        {/* Meta */}
         <div className="flex items-center gap-4 text-xs text-muted-foreground mb-3">
-          <div className="flex items-center gap-1">
-            <MapPin className="h-3 w-3" />
-            <span className="truncate">{job.location}</span>
-          </div>
           <div className="flex items-center gap-1">
             <Calendar className="h-3 w-3" />
             <span>{formatTimeAgo(job.created_at)}</span>
           </div>
-          {job.application_count !== undefined && (
-            <div className="flex items-center gap-1">
-              <Users className="h-3 w-3" />
-              <span>{job.application_count}</span>
-            </div>
-          )}
         </div>
-
-        {/* Salary */}
-        {job.salary_range && (
-          <div className="mb-3">
-            <Badge variant="outline" className="text-xs font-medium">
-              {job.salary_range}
-            </Badge>
-          </div>
-        )}
 
         {/* Description (truncated) */}
         <p className="text-sm text-muted-foreground line-clamp-2 mb-4">

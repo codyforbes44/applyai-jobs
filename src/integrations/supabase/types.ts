@@ -481,45 +481,160 @@ export type Database = {
         }
         Relationships: []
       }
+      application_mfa_verifications: {
+        Row: {
+          application_id: string | null
+          attempts: number
+          code_sent_at: string
+          contact_info: string
+          created_at: string
+          expires_at: string
+          id: string
+          updated_at: string
+          verification_code_hash: string
+          verification_method: string
+          verified_at: string | null
+        }
+        Insert: {
+          application_id?: string | null
+          attempts?: number
+          code_sent_at?: string
+          contact_info: string
+          created_at?: string
+          expires_at: string
+          id?: string
+          updated_at?: string
+          verification_code_hash: string
+          verification_method: string
+          verified_at?: string | null
+        }
+        Update: {
+          application_id?: string | null
+          attempts?: number
+          code_sent_at?: string
+          contact_info?: string
+          created_at?: string
+          expires_at?: string
+          id?: string
+          updated_at?: string
+          verification_code_hash?: string
+          verification_method?: string
+          verified_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "application_mfa_verifications_application_id_fkey"
+            columns: ["application_id"]
+            isOneToOne: false
+            referencedRelation: "applications"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      application_security_checks: {
+        Row: {
+          applicant_response: string
+          application_id: string
+          approved: boolean | null
+          approved_at: string | null
+          check_type: string
+          created_at: string
+          id: string
+          updated_at: string
+        }
+        Insert: {
+          applicant_response: string
+          application_id: string
+          approved?: boolean | null
+          approved_at?: string | null
+          check_type: string
+          created_at?: string
+          id?: string
+          updated_at?: string
+        }
+        Update: {
+          applicant_response?: string
+          application_id?: string
+          approved?: boolean | null
+          approved_at?: string | null
+          check_type?: string
+          created_at?: string
+          id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "application_security_checks_application_id_fkey"
+            columns: ["application_id"]
+            isOneToOne: false
+            referencedRelation: "applications"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       applications: {
         Row: {
+          ad_source: string | null
           ai_feedback: string | null
           ai_score: number | null
+          company_from_applicant: string | null
+          compensation_acknowledged: boolean | null
+          compensation_acknowledged_at: string | null
           created_at: string
           email: string
           id: string
           interview_date: string | null
           job_id: string
+          job_title_from_applicant: string | null
+          mfa_verified: boolean | null
+          mfa_verified_at: string | null
           name: string
           phone: string | null
+          reference_number: string | null
           resume_url: string | null
           status: string
           updated_at: string
         }
         Insert: {
+          ad_source?: string | null
           ai_feedback?: string | null
           ai_score?: number | null
+          company_from_applicant?: string | null
+          compensation_acknowledged?: boolean | null
+          compensation_acknowledged_at?: string | null
           created_at?: string
           email: string
           id?: string
           interview_date?: string | null
           job_id: string
+          job_title_from_applicant?: string | null
+          mfa_verified?: boolean | null
+          mfa_verified_at?: string | null
           name: string
           phone?: string | null
+          reference_number?: string | null
           resume_url?: string | null
           status?: string
           updated_at?: string
         }
         Update: {
+          ad_source?: string | null
           ai_feedback?: string | null
           ai_score?: number | null
+          company_from_applicant?: string | null
+          compensation_acknowledged?: boolean | null
+          compensation_acknowledged_at?: string | null
           created_at?: string
           email?: string
           id?: string
           interview_date?: string | null
           job_id?: string
+          job_title_from_applicant?: string | null
+          mfa_verified?: boolean | null
+          mfa_verified_at?: string | null
           name?: string
           phone?: string | null
+          reference_number?: string | null
           resume_url?: string | null
           status?: string
           updated_at?: string
