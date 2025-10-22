@@ -4,6 +4,7 @@ import { Progress } from '@/components/ui/progress';
 import JobDetailsStep from './JobDetailsStep';
 import MFAVerificationStep from './MFAVerificationStep';
 import SecurityAcknowledgmentStep from './SecurityAcknowledgmentStep';
+import { VoiceInterviewAgent } from '@/components/voice/VoiceInterviewAgent';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { createComponentLogger } from '@/utils/logger';
@@ -112,17 +113,20 @@ export default function ApplicationWizard({
       if (error) throw error;
 
       setSecurityAcknowledged(true);
+      setCurrentStep(4);
       toast.success('Application submitted successfully!');
-      
-      // Close after a brief delay
-      setTimeout(() => {
-        onClose();
-        resetWizard();
-      }, 2000);
     } catch (error) {
       console.error('Error completing application:', error);
       toast.error('Failed to submit application');
     }
+  };
+
+  const handleInterviewComplete = () => {
+    toast.success('Interview session completed!');
+    setTimeout(() => {
+      onClose();
+      resetWizard();
+    }, 2000);
   };
 
   const resetWizard = () => {
@@ -186,16 +190,26 @@ export default function ApplicationWizard({
           )}
 
           {currentStep === 4 && (
-            <div className="text-center py-8">
-              <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                <svg className="w-8 h-8 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-                </svg>
+            <div className="space-y-6">
+              <div className="text-center py-4">
+                <div className="w-16 h-16 bg-success/10 rounded-full flex items-center justify-center mx-auto mb-4">
+                  <svg className="w-8 h-8 text-success" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+                  </svg>
+                </div>
+                <h3 className="text-xl font-semibold mb-2">Application Submitted!</h3>
+                <p className="text-muted-foreground mb-6">
+                  Your application has been successfully submitted. Complete your voice interview below.
+                </p>
               </div>
-              <h3 className="text-xl font-semibold mb-2">Application Submitted!</h3>
-              <p className="text-muted-foreground">
-                Your application has been successfully submitted and will be reviewed shortly.
-              </p>
+              
+              <VoiceInterviewAgent
+                jobId={jobId}
+                jobTitle={jobTitle}
+                companyName={company}
+                mode="specific"
+                onComplete={handleInterviewComplete}
+              />
             </div>
           )}
         </div>

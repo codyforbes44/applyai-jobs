@@ -63,7 +63,7 @@ export default function ElevenLabsWebhookManager() {
         <div>
           <h2 className="text-3xl font-bold tracking-tight">ElevenLabs Webhook Integration</h2>
           <p className="text-muted-foreground">
-            Manage webhook endpoints for ElevenLabs voice agent integrations
+            Outbound webhook automatically sends job details (title, description, requirements) to ElevenLabs when users start interviews
           </p>
         </div>
         <MessageCircle className="h-8 w-8 text-muted-foreground" />
@@ -121,23 +121,32 @@ export default function ElevenLabsWebhookManager() {
               <CardDescription>How to integrate with ElevenLabs</CardDescription>
             </CardHeader>
             <CardContent>
-              <ol className="space-y-3 list-decimal list-inside">
-                <li className="text-sm">
-                  Copy the webhook URL above
-                </li>
-                <li className="text-sm">
-                  Go to your ElevenLabs voice agent configuration
-                </li>
-                <li className="text-sm">
-                  Add the webhook URL as a client tool or integration endpoint
-                </li>
-                <li className="text-sm">
-                  Configure the agent to send <code className="text-xs bg-muted px-1 py-0.5 rounded">job_id</code> when requesting job information
-                </li>
-                <li className="text-sm">
-                  Test the integration using the Testing tab
-                </li>
-              </ol>
+              <div className="bg-primary/10 p-4 rounded-lg mb-4">
+                <p className="text-sm font-medium text-primary">✅ Automated Integration - No Manual Setup Required!</p>
+                <p className="text-xs text-muted-foreground mt-1">
+                  Job context is automatically delivered to ElevenLabs when users start voice interviews
+                </p>
+              </div>
+              
+              <div className="space-y-3">
+                <h4 className="font-medium text-sm">How It Works:</h4>
+                <ol className="space-y-2 list-decimal list-inside text-sm text-muted-foreground">
+                  <li>User clicks "Apply Now" on a job listing</li>
+                  <li>User completes security verification steps</li>
+                  <li>Voice interview agent starts with job ID</li>
+                  <li>System fetches complete job details:
+                    <ul className="list-disc list-inside ml-6 mt-1 space-y-1 text-xs">
+                      <li>Job Title & Company</li>
+                      <li>Full Job Description</li>
+                      <li>Requirements List</li>
+                      <li>Benefits & Compensation</li>
+                      <li>Location & Job Type</li>
+                    </ul>
+                  </li>
+                  <li>Job context injected into ElevenLabs agent via overrides</li>
+                  <li>AI conducts personalized, job-specific interview</li>
+                </ol>
+              </div>
             </CardContent>
           </Card>
 
@@ -259,36 +268,52 @@ Content-Type: application/json
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="space-y-3">
-                <h3 className="font-semibold">Use Cases</h3>
-                <ul className="space-y-2 list-disc list-inside text-sm">
-                  <li>Voice-based job search and recommendations</li>
-                  <li>Interactive job description delivery</li>
-                  <li>Real-time job information queries</li>
-                  <li>Voice-enabled application assistance</li>
+                <h3 className="font-semibold">What Gets Sent to ElevenLabs</h3>
+                <ul className="space-y-2 list-disc list-inside text-sm text-muted-foreground">
+                  <li><strong>Job Identification:</strong> Job ID, Title, Company Name</li>
+                  <li><strong>Job Details:</strong> Full description, location, type, salary range</li>
+                  <li><strong>Requirements:</strong> Complete list of technical and experience requirements</li>
+                  <li><strong>Benefits:</strong> Compensation packages and perks</li>
+                  <li><strong>Interview Protocol:</strong> 6-step structured interview flow with built-in security checks</li>
+                  <li><strong>Context Instructions:</strong> AI agent receives tailored prompts and questions for the specific role</li>
                 </ul>
               </div>
 
               <div className="space-y-3">
-                <h3 className="font-semibold">Webhook Capabilities</h3>
-                <ul className="space-y-2 list-disc list-inside text-sm">
-                  <li>Retrieve detailed job information by ID</li>
-                  <li>Access job requirements, qualifications, and benefits</li>
-                  <li>Get salary range and location information</li>
-                  <li>Track conversation context with optional conversation_id</li>
-                  <li>Automatic logging of all voice interactions</li>
-                </ul>
+                <h3 className="font-semibold">Integration Flow</h3>
+                <div className="bg-muted/50 p-3 rounded-lg space-y-2 text-sm text-muted-foreground">
+                  <div><strong>1. Trigger:</strong> User initiates voice interview from job listing</div>
+                  <div><strong>2. Function:</strong> <code className="bg-background px-1 py-0.5 rounded text-xs">voice-interview-agent</code> edge function processes request</div>
+                  <div><strong>3. Database:</strong> Fetches complete job record from <code className="bg-background px-1 py-0.5 rounded text-xs">jobs</code> table</div>
+                  <div><strong>4. Validation:</strong> UUID format check + rate limiting (5 interviews/day per user)</div>
+                  <div><strong>5. ElevenLabs API:</strong> Sends job context via agent overrides to signed URL endpoint</div>
+                  <div><strong>6. Logging:</strong> Records session start in <code className="bg-background px-1 py-0.5 rounded text-xs">voice_interactions</code> table</div>
+                </div>
               </div>
 
               <div className="space-y-3">
-                <h3 className="font-semibold">Data Returned</h3>
-                <ul className="space-y-2 list-disc list-inside text-sm">
-                  <li>Job title, company, and description</li>
-                  <li>Required skills and qualifications</li>
-                  <li>Salary range and employment type</li>
-                  <li>Location and remote work options</li>
-                  <li>Application instructions and deadlines</li>
-                  <li>Company information and benefits</li>
-                </ul>
+                <h3 className="font-semibold">Technical Implementation</h3>
+                <div className="space-y-2 text-sm text-muted-foreground">
+                  <div><strong>Edge Function:</strong> <code className="bg-muted px-1 py-0.5 rounded text-xs">supabase/functions/voice-interview-agent/index.ts</code></div>
+                  <div><strong>Agent ID:</strong> <code className="bg-muted px-1 py-0.5 rounded text-xs">agent_3001k1v7zbqdf80txwzf51e209rm</code></div>
+                  <div>
+                    <strong>Database Tables:</strong>
+                    <ul className="list-disc list-inside ml-4 mt-1 space-y-1">
+                      <li><code className="bg-muted px-1 py-0.5 rounded text-xs">jobs</code> - Source for all job details</li>
+                      <li><code className="bg-muted px-1 py-0.5 rounded text-xs">voice_interactions</code> - Interview session logs</li>
+                      <li><code className="bg-muted px-1 py-0.5 rounded text-xs">embed_rate_limits</code> - Rate limiting tracking</li>
+                    </ul>
+                  </div>
+                  <div>
+                    <strong>Security Features:</strong>
+                    <ul className="list-disc list-inside ml-4 mt-1 space-y-1">
+                      <li>JWT authentication required</li>
+                      <li>UUID validation for job IDs</li>
+                      <li>Rate limiting: 5 interviews/user/day</li>
+                      <li>Admin client for secure database queries</li>
+                    </ul>
+                  </div>
+                </div>
               </div>
 
               <Button variant="outline" className="w-full" asChild>
@@ -312,23 +337,42 @@ Content-Type: application/json
                 Example client tool configuration for your voice agent
               </CardDescription>
             </CardHeader>
-            <CardContent>
-              <pre className="text-xs overflow-x-auto bg-muted p-4 rounded-lg">
-{`// In your ElevenLabs agent configuration
-clientTools: {
-  getJobInformation: async (params: { jobId: string }) => {
-    const response = await fetch(
-      '${webhookUrl || getWebhookUrl()}',
-      {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ job_id: params.jobId })
-      }
-    );
-    return await response.json();
+            <CardContent className="space-y-4">
+              <div>
+                <h4 className="font-medium mb-2">Automatic Agent Context Injection</h4>
+                <p className="text-sm text-muted-foreground mb-3">
+                  The system automatically sends job context to ElevenLabs using agent overrides:
+                </p>
+                <pre className="text-xs overflow-x-auto bg-muted p-4 rounded-lg">
+{`// Automatic payload sent to ElevenLabs API
+{
+  "agent": {
+    "prompt": {
+      "prompt": "INTERVIEW CONTEXT:\\n\\nPosition: Senior Software Engineer\\nCompany: Tech Corp\\nLocation: San Francisco, CA\\nJob Type: full-time\\nSalary Range: $150k-$200k\\n\\nJob Description:\\n[Full description]\\n\\nKey Requirements:\\n1. 5+ years React experience\\n2. TypeScript expertise\\n3. Cloud platform experience\\n...\\n\\nYOUR ROLE AS INTERVIEWER WITH COMPLETE SECURITY FLOW:\\n[6-step interview protocol with security checks]"
+    },
+    "first_message": "Hello! I'm the AI interviewer for the Senior Software Engineer position at Tech Corp. Before we begin..."
   }
 }`}
-              </pre>
+                </pre>
+              </div>
+              
+              <div>
+                <h4 className="font-medium mb-2">Frontend Integration Example</h4>
+                <pre className="text-xs overflow-x-auto bg-muted p-4 rounded-lg">
+{`import { VoiceInterviewAgent } from '@/components/voice/VoiceInterviewAgent';
+
+// In your application flow after user applies
+<VoiceInterviewAgent
+  jobId={selectedJob.id}
+  jobTitle={selectedJob.title}
+  companyName={selectedJob.company}
+  mode="specific"
+  onComplete={(result) => {
+    console.log('Interview completed:', result);
+  }}
+/>`}
+                </pre>
+              </div>
             </CardContent>
           </Card>
         </TabsContent>
