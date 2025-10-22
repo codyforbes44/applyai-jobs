@@ -1,4 +1,7 @@
 import { supabase } from '@/integrations/supabase/client';
+import { createComponentLogger } from '@/utils/logger';
+
+const logger = createComponentLogger('AIService');
 
 export interface AIAnalysisResult {
   score: number;
@@ -19,8 +22,49 @@ export interface JobMatchAnalysis {
   confidence: number;
 }
 
+interface ApplicationData {
+  [key: string]: unknown;
+}
+
+interface JobDetails {
+  [key: string]: unknown;
+}
+
+interface InterviewAnswer {
+  question: string;
+  answer: string;
+  [key: string]: unknown;
+}
+
+interface CandidateProfile {
+  skills?: string[];
+  experience_years?: number;
+  [key: string]: unknown;
+}
+
+interface JobRequirements {
+  title?: string;
+  requirements?: string[];
+  company?: string;
+  [key: string]: unknown;
+}
+
+interface NormalizedData {
+  normalizedContent: string;
+  detectedFields: string[];
+  [key: string]: unknown;
+}
+
+interface StatisticalMatchResult {
+  logisticScore: number;
+  randomForestScore: number;
+  gradientBoostScore: number;
+  ensembleScore: number;
+  [key: string]: unknown;
+}
+
 export class AIService {
-  static async analyzeResume(applicationData: any, jobDetails: any): Promise<AIAnalysisResult> {
+  static async analyzeResume(applicationData: ApplicationData, jobDetails: JobDetails): Promise<AIAnalysisResult> {
     try {
       const { data, error } = await supabase.functions.invoke('ai-screening', {
         body: { applicationData, jobDetails }
@@ -29,12 +73,12 @@ export class AIService {
       if (error) throw error;
       return data;
     } catch (error) {
-      console.error('Resume analysis failed:', error);
+      logger.error('Resume analysis failed', { error });
       throw new Error('Failed to analyze resume');
     }
   }
 
-  static async evaluateInterview(answers: any[], applicationId: string): Promise<AIAnalysisResult> {
+  static async evaluateInterview(answers: InterviewAnswer[], applicationId: string): Promise<AIAnalysisResult> {
     try {
       const { data, error } = await supabase.functions.invoke('ai-interview', {
         body: { answers, applicationId }
@@ -43,12 +87,12 @@ export class AIService {
       if (error) throw error;
       return data;
     } catch (error) {
-      console.error('Interview evaluation failed:', error);
+      logger.error('Interview evaluation failed', { error, applicationId });
       throw new Error('Failed to evaluate interview');
     }
   }
 
-  static async generateQuestions(jobId: string, difficulty?: string): Promise<any[]> {
+  static async generateQuestions(jobId: string, difficulty?: string): Promise<InterviewAnswer[]> {
     try {
       const { data, error } = await supabase.functions.invoke('get-interview-questions', {
         body: { jobId, difficulty }
@@ -57,12 +101,12 @@ export class AIService {
       if (error) throw error;
       return data.questions || [];
     } catch (error) {
-      console.error('Question generation failed:', error);
+      logger.error('Question generation failed', { error, jobId, difficulty });
       throw new Error('Failed to generate questions');
     }
   }
 
-  static async performJobMatch(candidateProfile: any, jobRequirements: any): Promise<JobMatchAnalysis> {
+  static async performJobMatch(candidateProfile: CandidateProfile, jobRequirements: JobRequirements): Promise<JobMatchAnalysis> {
     try {
       const { data, error } = await supabase.functions.invoke('ai-job-matching', {
         body: { candidateProfile, jobRequirements }
@@ -71,7 +115,7 @@ export class AIService {
       if (error) throw error;
       return data;
     } catch (error) {
-      console.error('Job matching failed:', error);
+      logger.error('Job matching failed', { error });
       throw new Error('Failed to perform job matching');
     }
   }
@@ -85,12 +129,12 @@ export class AIService {
       if (error) throw error;
       return data.optimizedDescription;
     } catch (error) {
-      console.error('Job description optimization failed:', error);
+      logger.error('Job description optimization failed', { error, industry });
       throw new Error('Failed to optimize job description');
     }
   }
 
-  static async normalizeApplicationData(applicationContent: string, applicationId: string): Promise<any> {
+  static async normalizeApplicationData(applicationContent: string, applicationId: string): Promise<NormalizedData> {
     try {
       const { data, error } = await supabase.functions.invoke('data-normalization', {
         body: { applicationContent, applicationId }
@@ -99,12 +143,17 @@ export class AIService {
       if (error) throw error;
       return data;
     } catch (error) {
-      console.error('Data normalization failed:', error);
+      logger.error('Data normalization failed', { error, applicationId });
       throw new Error('Failed to normalize application data');
     }
   }
 
-  static async runStatisticalMatching(applicationId: string, jobId: string, candidateProfile: any, jobRequirements: any): Promise<any> {
+  static async runStatisticalMatching(
+    applicationId: string, 
+    jobId: string, 
+    candidateProfile: CandidateProfile, 
+    jobRequirements: JobRequirements
+  ): Promise<StatisticalMatchResult> {
     try {
       const { data, error } = await supabase.functions.invoke('statistical-matching', {
         body: { applicationId, jobId, candidateProfile, jobRequirements }
@@ -113,7 +162,7 @@ export class AIService {
       if (error) throw error;
       return data;
     } catch (error) {
-      console.error('Statistical matching failed:', error);
+      logger.error('Statistical matching failed', { error, applicationId, jobId });
       throw new Error('Failed to run statistical matching');
     }
   }

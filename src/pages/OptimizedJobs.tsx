@@ -76,7 +76,8 @@ const OptimizedJobs = memo(() => {
 
     // Apply sorting
     processed.sort((a, b) => {
-      let aValue: any, bValue: any;
+      let aValue: string | number;
+      let bValue: string | number;
       
       switch (filters.sortBy) {
         case 'title':

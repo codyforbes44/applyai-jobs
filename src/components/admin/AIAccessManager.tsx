@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { createComponentLogger } from "@/utils/logger";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -12,11 +13,13 @@ import { Switch } from "@/components/ui/switch";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Checkbox } from "@/components/ui/checkbox";
 
+const logger = createComponentLogger('AIAccessManager');
+
 interface ApiKey {
   id: string;
   name: string;
   key_prefix: string;
-  permissions: any; // Will be parsed from JSON
+  permissions: string[];
   expires_at: string | null;
   last_used_at: string | null;
   is_active: boolean;
@@ -55,10 +58,18 @@ export const AIAccessManager = () => {
       if (keysResponse.error) throw keysResponse.error;
       if (permissionsResponse.error) throw permissionsResponse.error;
 
-      setApiKeys(keysResponse.data || []);
+      // Cast permissions from Json to string[] for type safety
+      const keys: ApiKey[] = (keysResponse.data || []).map(key => ({
+        ...key,
+        permissions: Array.isArray(key.permissions) 
+          ? (key.permissions as string[]) 
+          : []
+      }));
+      
+      setApiKeys(keys);
       setPermissions(permissionsResponse.data || []);
     } catch (error) {
-      console.error("Error loading data:", error);
+      logger.error("Error loading data", { error });
       toast({
         title: "Error",
         description: "Failed to load API keys and permissions",
@@ -120,7 +131,7 @@ export const AIAccessManager = () => {
         description: "API key generated successfully",
       });
     } catch (error) {
-      console.error("Error generating API key:", error);
+      logger.error("Error generating API key", { error });
       toast({
         title: "Error",
         description: "Failed to generate API key",
@@ -154,7 +165,7 @@ export const AIAccessManager = () => {
         description: `API key ${!isActive ? "activated" : "deactivated"}`,
       });
     } catch (error) {
-      console.error("Error updating key status:", error);
+      logger.error("Error updating key status", { error, keyId });
       toast({
         title: "Error",
         description: "Failed to update API key status",
@@ -175,7 +186,7 @@ export const AIAccessManager = () => {
         description: "API key deleted successfully",
       });
     } catch (error) {
-      console.error("Error deleting API key:", error);
+      logger.error("Error deleting API key", { error, keyId });
       toast({
         title: "Error",
         description: "Failed to delete API key",

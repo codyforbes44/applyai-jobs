@@ -6,6 +6,9 @@ import MFAVerificationStep from './MFAVerificationStep';
 import SecurityAcknowledgmentStep from './SecurityAcknowledgmentStep';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
+import { createComponentLogger } from '@/utils/logger';
+
+const logger = createComponentLogger('ApplicationWizard');
 
 interface ApplicationWizardProps {
   isOpen: boolean;
@@ -82,7 +85,7 @@ export default function ApplicationWizard({
       setCurrentStep(2);
       toast.success('Application details saved');
     } catch (error) {
-      console.error('Error creating application:', error);
+      logger.error('Error creating application', { error, jobId });
       toast.error('Failed to save application details');
     }
   };

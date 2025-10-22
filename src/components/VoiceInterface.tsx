@@ -4,9 +4,19 @@ import { useToast } from '@/components/ui/use-toast';
 import { RealtimeChat } from '@/utils/RealtimeAudio';
 import { Mic, MicOff, Phone, PhoneOff } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
+import { createComponentLogger } from '@/utils/logger';
+
+const logger = createComponentLogger('VoiceInterface');
 
 interface VoiceInterfaceProps {
   onClose: () => void;
+}
+
+interface VoiceEvent {
+  type: string;
+  delta?: string;
+  transcript?: string;
+  [key: string]: unknown;
 }
 
 const VoiceInterface: React.FC<VoiceInterfaceProps> = ({ onClose }) => {
@@ -17,8 +27,8 @@ const VoiceInterface: React.FC<VoiceInterfaceProps> = ({ onClose }) => {
   const [transcript, setTranscript] = useState<string[]>([]);
   const chatRef = useRef<RealtimeChat | null>(null);
 
-  const handleMessage = (event: any) => {
-    console.log('Received message:', event);
+  const handleMessage = (event: VoiceEvent) => {
+    logger.debug('Received message', { eventType: event.type });
     
     // Handle different event types
     if (event.type === 'response.audio.delta') {
@@ -54,7 +64,7 @@ const VoiceInterface: React.FC<VoiceInterfaceProps> = ({ onClose }) => {
         description: "Voice interface is ready. You can start speaking!",
       });
     } catch (error) {
-      console.error('Error starting conversation:', error);
+      logger.error('Error starting conversation', { error });
       toast({
         title: "Connection Error",
         description: error instanceof Error ? error.message : 'Failed to start voice conversation',

@@ -7,6 +7,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useToast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
+import { createComponentLogger } from '@/utils/logger';
 import { 
   Calendar, 
   Clock, 
@@ -19,6 +20,14 @@ import {
   XCircle,
   AlertCircle
 } from 'lucide-react';
+
+const logger = createComponentLogger('InterviewManager');
+
+type BadgeVariant = 'default' | 'secondary' | 'destructive' | 'outline';
+
+interface IconComponent {
+  className?: string;
+}
 
 interface Interview {
   id: string;
@@ -70,7 +79,7 @@ export default function InterviewManager() {
         .order('scheduled_at', { ascending: true });
 
       if (error) {
-        console.error('Error loading interviews:', error);
+        logger.error('Error loading interviews', { error });
         throw error;
       }
 
@@ -92,7 +101,7 @@ export default function InterviewManager() {
 
       setInterviews(interviewsWithRelations as Interview[]);
     } catch (error) {
-      console.error('Error loading interviews:', error);
+      logger.error('Error loading interviews', { error });
       toast({
         title: "Error",
         description: "Failed to load interviews",
@@ -152,7 +161,7 @@ export default function InterviewManager() {
   });
 
   const getStatusBadge = (status: string) => {
-    const variants: Record<string, { variant: any; icon: any }> = {
+    const variants: Record<string, { variant: BadgeVariant; icon: React.ComponentType<IconComponent> }> = {
       scheduled: { variant: 'default', icon: Clock },
       in_progress: { variant: 'secondary', icon: Video },
       completed: { variant: 'default', icon: CheckCircle },

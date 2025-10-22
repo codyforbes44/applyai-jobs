@@ -11,6 +11,9 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { Plus, Edit, Trash2, Eye, Users, Calendar } from "lucide-react";
+import { createComponentLogger } from "@/utils/logger";
+
+const logger = createComponentLogger('JobsManager');
 
 interface Job {
   id: string;
@@ -174,7 +177,7 @@ const JobsManager = () => {
       resetForm();
       loadJobs(); // Refresh the jobs list
     } catch (error) {
-      console.error('Error saving job:', error);
+      logger.error('Error saving job', { error, editingJob: !!editingJob });
       toast({
         title: "Error",
         description: `Failed to ${editingJob ? 'update' : 'create'} job`,
@@ -201,7 +204,7 @@ const JobsManager = () => {
 
       loadJobs(); // Refresh the jobs list
     } catch (error) {
-      console.error('Error deleting job:', error);
+      logger.error('Error deleting job', { error, jobId });
       toast({
         title: "Error",
         description: "Failed to delete job",

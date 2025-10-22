@@ -12,6 +12,9 @@ import { useAiSettings } from "@/hooks/useAiSettings";
 import { Brain, Settings, Save, Eye, TestTube, Zap, Plus, Trash2, Edit } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { supabase } from "@/integrations/supabase/client";
+import { createComponentLogger } from "@/utils/logger";
+
+const logger = createComponentLogger('AISettingsManager');
 
 interface PromptTemplate {
   id: string;
@@ -78,7 +81,7 @@ const AISettingsManager = () => {
         .order('created_at', { ascending: false });
 
       if (error) {
-        console.error('Error loading prompt templates:', error);
+        logger.error('Error loading prompt templates', { error });
         toast({
           title: "Error",
           description: "Failed to load prompt templates",
@@ -88,7 +91,7 @@ const AISettingsManager = () => {
         setPromptTemplates((templates || []) as PromptTemplate[]);
       }
     } catch (error) {
-      console.error('Error loading prompt templates:', error);
+      logger.error('Error loading prompt templates', { error });
       toast({
         title: "Error",
         description: "Failed to load prompt templates",
@@ -162,7 +165,7 @@ const AISettingsManager = () => {
         description: `Template ${!currentStatus ? 'activated' : 'deactivated'}`
       });
     } catch (error) {
-      console.error('Error toggling template:', error);
+      logger.error('Error toggling template', { error, templateId: id });
       toast({
         title: "Error",
         description: "Failed to update template status",
@@ -210,7 +213,7 @@ const AISettingsManager = () => {
         throw new Error(data.error || 'Connection test failed');
       }
     } catch (error) {
-      console.error('AI connection test failed:', error);
+      logger.error('AI connection test failed', { error, provider: formData.default_ai_provider });
       toast({
         title: "Connection Failed",
         description: `Unable to connect to ${formData.default_ai_provider.toUpperCase()}. Check your API keys.`,
@@ -232,7 +235,7 @@ const AISettingsManager = () => {
         throw new Error('Failed to update settings');
       }
     } catch (e) {
-      console.error(e);
+      logger.error('Failed to force OpenAI', { error: e });
       toast({ title: "Error", description: "Could not set provider to OpenAI.", variant: "destructive" });
     } finally {
       setForcingOpenAI(false);
@@ -267,7 +270,7 @@ const AISettingsManager = () => {
 
       toast({ title: "Diagnostics complete", description: "All core AI functions responded successfully." });
     } catch (e) {
-      console.error('Diagnostics failed:', e);
+      logger.error('Diagnostics failed', { error: e });
       toast({ title: "Diagnostics failed", description: e instanceof Error ? e.message : 'Unknown error', variant: "destructive" });
     } finally {
       setDiagnosticsRunning(false);
