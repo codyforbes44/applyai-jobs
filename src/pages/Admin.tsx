@@ -16,6 +16,7 @@ const Admin = () => {
     setActiveSection(null);
   };
 
+  // Always wrap with Layout for consistent header/footer
   if (isMobile) {
     return (
       <Layout>
@@ -28,8 +29,11 @@ const Admin = () => {
     );
   }
 
-  // Desktop view - use AdminLayout directly without wrapper
-  return <AdminLayout />;
+  return (
+    <Layout>
+      <AdminLayout />
+    </Layout>
+  );
 };
 
 export default Admin;
