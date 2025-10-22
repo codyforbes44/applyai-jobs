@@ -2,7 +2,7 @@ export interface PricingPlan {
   id: string;
   name: string;
   description: string;
-  price: number;
+  price: number | null;
   originalPrice?: number;
   interval: string;
   features: string[];
@@ -11,6 +11,8 @@ export interface PricingPlan {
   highlighted?: boolean;
   badge?: string;
   aiFeatures?: string[];
+  stripeUrl?: string;
+  isContact?: boolean;
 }
 
 export const pricingPlans: PricingPlan[] = [
@@ -21,6 +23,7 @@ export const pricingPlans: PricingPlan[] = [
     price: 199,
     originalPrice: 249,
     interval: 'month',
+    stripeUrl: 'https://buy.stripe.com/eVqaEQbTU2IBdvQ2BkaAw03',
     features: [
       '10 active job postings',
       'AI-powered candidate screening',
@@ -47,6 +50,7 @@ export const pricingPlans: PricingPlan[] = [
     price: 399,
     originalPrice: 499,
     interval: 'month',
+    stripeUrl: 'https://buy.stripe.com/5kQaEQcXYbf71N85NwaAw04',
     features: [
       'Everything in Professional',
       '25 active job postings',
@@ -71,8 +75,9 @@ export const pricingPlans: PricingPlan[] = [
     id: 'enterprise',
     name: 'Enterprise',
     description: 'Complete hiring solution for large organizations',
-    price: 799,
+    price: null,
     interval: 'month',
+    isContact: true,
     features: [
       'Everything in Premium',
       'Unlimited job postings',

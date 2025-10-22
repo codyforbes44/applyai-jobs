@@ -7,7 +7,7 @@ export interface PricingPlan {
   id: string;
   name: string;
   description: string;
-  price: number;
+  price: number | null;
   originalPrice?: number;
   interval: string;
   features: string[];
@@ -16,6 +16,8 @@ export interface PricingPlan {
   highlighted?: boolean;
   badge?: string;
   aiFeatures?: string[];
+  stripeUrl?: string;
+  isContact?: boolean;
 }
 
 interface PricingCardProps {
@@ -55,20 +57,28 @@ export const PricingCard = ({ plan, isPopular = false }: PricingCardProps) => {
         </div>
         
         <div className="space-y-2">
-          <div className="flex items-center justify-center gap-2">
-            <span className="text-4xl font-bold">${plan.price}</span>
-            <span className="text-muted-foreground">/{plan.interval}</span>
-          </div>
-          
-          {plan.originalPrice && (
-            <div className="flex items-center justify-center gap-2">
-              <span className="text-lg line-through text-muted-foreground">
-                ${plan.originalPrice}
-              </span>
-              <Badge variant="destructive">
-                Save {savingsPercent}%
-              </Badge>
+          {plan.isContact ? (
+            <div className="flex items-center justify-center">
+              <span className="text-3xl font-bold">Contact Sales</span>
             </div>
+          ) : (
+            <>
+              <div className="flex items-center justify-center gap-2">
+                <span className="text-4xl font-bold">${plan.price}</span>
+                <span className="text-muted-foreground">/{plan.interval}</span>
+              </div>
+              
+              {plan.originalPrice && (
+                <div className="flex items-center justify-center gap-2">
+                  <span className="text-lg line-through text-muted-foreground">
+                    ${plan.originalPrice}
+                  </span>
+                  <Badge variant="destructive">
+                    Save {savingsPercent}%
+                  </Badge>
+                </div>
+              )}
+            </>
           )}
         </div>
       </CardHeader>
@@ -78,8 +88,18 @@ export const PricingCard = ({ plan, isPopular = false }: PricingCardProps) => {
           className="w-full" 
           variant={isPopular ? "default" : "outline"}
           size="lg"
+          onClick={() => {
+            if (plan.stripeUrl) {
+              window.location.href = plan.stripeUrl;
+            }
+          }}
+          asChild={!plan.stripeUrl}
         >
-          {plan.cta}
+          {plan.stripeUrl ? (
+            plan.cta
+          ) : (
+            <a href="mailto:sales@applyai.com">{plan.cta}</a>
+          )}
         </Button>
         
         {plan.aiFeatures && plan.aiFeatures.length > 0 && (
