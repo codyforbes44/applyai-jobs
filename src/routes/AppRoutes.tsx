@@ -72,6 +72,9 @@ export function AppRoutes() {
           <Auth />
         </PageErrorBoundary>
       } />
+      {/* Redirect common auth routes to /auth */}
+      <Route path="/login" element={<Navigate to="/auth" replace />} />
+      <Route path="/signup" element={<Navigate to="/auth" replace />} />
       <Route path="/admin/auth" element={
         <PageErrorBoundary>
           <AdminAuth />
