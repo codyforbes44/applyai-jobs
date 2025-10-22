@@ -1,61 +1,147 @@
-import { ReactNode } from "react";
-
-interface SocialLink {
-  name: string;
-  href: string;
-  icon: ReactNode;
-  ariaLabel: string;
-}
-
-const socialLinks: SocialLink[] = [
-  {
-    name: "LinkedIn",
-    href: "https://www.linkedin.com/company/108142287",
-    ariaLabel: "LinkedIn",
-    icon: (
-      <svg className="h-5 w-5" fill="currentColor" viewBox="0 0 24 24">
-        <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/>
-      </svg>
-    ),
-  },
-  {
-    name: "X",
-    href: "https://x.com/applyai_jobs",
-    ariaLabel: "X (Twitter)",
-    icon: (
-      <svg className="h-5 w-5" fill="currentColor" viewBox="0 0 24 24">
-        <path d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z"/>
-      </svg>
-    ),
-  },
-];
+import { Link } from "react-router-dom";
+import { BrainCircuit, Mail, Linkedin } from "lucide-react";
 
 const Footer = () => {
   const currentYear = new Date().getFullYear();
 
+  const footerSections = {
+    product: [
+      { name: "Jobs", href: "/jobs" },
+      { name: "AI Chat", href: "/ai-chat" },
+      { name: "Interview Prep", href: "/interview-prep" },
+      { name: "Integrations", href: "/integrations" },
+    ],
+    company: [
+      { name: "About Us", href: "/guide" },
+      { name: "Employer Partnership", href: "/employer-partnership" },
+      { name: "Pricing", href: "/pricing" },
+      { name: "Cybersecurity Jobs", href: "/cybersecurity" },
+    ],
+    support: [
+      { name: "Help Center", href: "/guide" },
+      { name: "Contact Support", href: "mailto:support@aiapply.dev" },
+    ],
+  };
+
   return (
-    <footer className="bg-secondary/10 border-t border-border/50 mt-auto">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <div className="flex flex-col items-center space-y-4">
-          <div className="flex items-center space-x-6">
-            {socialLinks.map((link) => (
+    <footer className="bg-secondary/5 border-t border-border/50 mt-auto">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 lg:gap-12">
+          {/* Brand Section */}
+          <div className="space-y-4">
+            <Link to="/" className="flex items-center space-x-2 group">
+              <BrainCircuit className="h-8 w-8 text-primary group-hover:scale-110 transition-transform" />
+              <span className="text-xl font-bold text-foreground">Apply AI</span>
+            </Link>
+            <p className="text-sm text-muted-foreground leading-relaxed">
+              Revolutionizing hiring with AI-powered interviews and intelligent job matching.
+            </p>
+            <div className="flex items-center space-x-4 pt-2">
               <a
-                key={link.name}
-                href={link.href}
+                href="https://www.linkedin.com/company/108142287"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-muted-foreground hover:text-primary transition-colors duration-200"
-                aria-label={link.ariaLabel}
+                className="text-muted-foreground hover:text-primary transition-colors"
+                aria-label="LinkedIn"
               >
-                {link.icon}
+                <Linkedin className="h-5 w-5" />
               </a>
-            ))}
+              <a
+                href="https://x.com/applyai_jobs"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-muted-foreground hover:text-primary transition-colors"
+                aria-label="X (Twitter)"
+              >
+                <svg className="h-5 w-5" fill="currentColor" viewBox="0 0 24 24">
+                  <path d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z"/>
+                </svg>
+              </a>
+            </div>
           </div>
-          <div className="text-center text-sm text-muted-foreground space-y-1">
-            <p>&copy; {currentYear} Apply AI. Revolutionizing hiring with AI-powered interviews.</p>
-            <p>
-              Support: <a href="mailto:support@aiapply.dev" className="text-primary hover:underline">support@aiapply.dev</a>
+
+          {/* Product Links */}
+          <div>
+            <h3 className="text-sm font-semibold text-foreground uppercase tracking-wider mb-4">
+              Product
+            </h3>
+            <ul className="space-y-3">
+              {footerSections.product.map((link) => (
+                <li key={link.name}>
+                  <Link
+                    to={link.href}
+                    className="text-sm text-muted-foreground hover:text-primary transition-colors"
+                  >
+                    {link.name}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          {/* Company Links */}
+          <div>
+            <h3 className="text-sm font-semibold text-foreground uppercase tracking-wider mb-4">
+              Company
+            </h3>
+            <ul className="space-y-3">
+              {footerSections.company.map((link) => (
+                <li key={link.name}>
+                  <Link
+                    to={link.href}
+                    className="text-sm text-muted-foreground hover:text-primary transition-colors"
+                  >
+                    {link.name}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          {/* Support Links */}
+          <div>
+            <h3 className="text-sm font-semibold text-foreground uppercase tracking-wider mb-4">
+              Support
+            </h3>
+            <ul className="space-y-3">
+              {footerSections.support.map((link) => (
+                <li key={link.name}>
+                  {link.href.startsWith("mailto:") ? (
+                    <a
+                      href={link.href}
+                      className="text-sm text-muted-foreground hover:text-primary transition-colors inline-flex items-center gap-2"
+                    >
+                      {link.name === "Contact Support" && <Mail className="h-4 w-4" />}
+                      {link.name}
+                    </a>
+                  ) : (
+                    <Link
+                      to={link.href}
+                      className="text-sm text-muted-foreground hover:text-primary transition-colors"
+                    >
+                      {link.name}
+                    </Link>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+
+        {/* Bottom Bar */}
+        <div className="mt-12 pt-8 border-t border-border/50">
+          <div className="flex flex-col md:flex-row justify-between items-center gap-4">
+            <p className="text-sm text-muted-foreground">
+              &copy; {currentYear} Apply AI. All rights reserved.
             </p>
+            <div className="flex items-center gap-6">
+              <a
+                href="mailto:support@aiapply.dev"
+                className="text-sm text-muted-foreground hover:text-primary transition-colors"
+              >
+                support@aiapply.dev
+              </a>
+            </div>
           </div>
         </div>
       </div>
