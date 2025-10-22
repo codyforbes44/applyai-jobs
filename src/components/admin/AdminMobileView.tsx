@@ -25,7 +25,8 @@ export default function AdminMobileView({ activeSection, onSelectTab, onBack }: 
       'cybersecurity': 'Cybersecurity Hub',
       'security': 'Security Testing',
       'sigint': 'SIGINT',
-      'page-access': 'Page Access Control'
+      'page-access': 'Page Access Control',
+      'elevenlabs-webhooks': 'ElevenLabs Webhooks'
     };
     return titles[section] || section;
   };

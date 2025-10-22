@@ -139,6 +139,12 @@ export const pageAccessConfigs: PageAccessConfig[] = [
     defaultRoles: ['admin'],
     description: 'Production Dashboard',
   },
+  {
+    path: '/admin/elevenlabs-webhooks',
+    adminSectionId: 'elevenlabs-webhooks',
+    defaultRoles: ['admin'],
+    description: 'ElevenLabs Webhook Integration',
+  },
 ];
 
 /**

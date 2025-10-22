@@ -160,9 +160,15 @@ export const adminSections: AdminSection[] = [
       },
       {
         id: "webhooks",
-        title: "Webhooks & APIs",
+        title: "Zapier Webhooks",
         icon: Zap,
-        description: "Configure external integrations and webhook endpoints",
+        description: "Configure Zapier integrations and webhook endpoints",
+      },
+      {
+        id: "elevenlabs-webhooks",
+        title: "ElevenLabs Webhooks",
+        icon: MessageCircle,
+        description: "Manage ElevenLabs voice agent webhook integrations",
       },
       {
         id: "partnership-chat",

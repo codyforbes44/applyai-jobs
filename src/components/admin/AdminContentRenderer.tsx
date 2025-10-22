@@ -16,6 +16,7 @@ import SIGINTManager from "./SIGINTManager";
 import PartnershipChatManager from "./PartnershipChatManager";
 import { ProductionDashboard } from "./ProductionDashboard";
 import PageAccessManager from "./PageAccessManager";
+import ElevenLabsWebhookManager from "./ElevenLabsWebhookManager";
 import { findSectionItem } from "@/config/adminSections";
 
 interface AdminContentRendererProps {
@@ -69,6 +70,8 @@ export default function AdminContentRenderer({ activeTab }: AdminContentRenderer
         return <PartnershipChatManager />;
       case "page-access":
         return <PageAccessManager />;
+      case "elevenlabs-webhooks":
+        return <ElevenLabsWebhookManager />;
       default:
         return <ProductionDashboard />;
     }

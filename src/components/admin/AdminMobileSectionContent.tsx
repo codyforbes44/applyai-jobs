@@ -66,6 +66,19 @@ export default function AdminMobileSectionContent({ activeSection }: AdminMobile
         </div>
       );
     
+    case 'elevenlabs-webhooks':
+      return (
+        <div className="space-y-4">
+          <Card>
+            <CardContent className="p-4">
+              <p className="text-sm text-muted-foreground">
+                ElevenLabs Webhook Integration is best viewed on desktop for full functionality.
+              </p>
+            </CardContent>
+          </Card>
+        </div>
+      );
+    
     default:
       return (
         <div className="space-y-4">
