@@ -45,7 +45,7 @@ const Layout = ({ children }: LayoutProps) => {
             {/* Desktop/Tablet Navigation */}
             <div className="hidden md:flex items-center space-x-3 lg:space-x-4">
               <nav className="flex space-x-1">
-                {desktopNavItems.map((item) => (
+                {desktopNavItems.filter(item => item.name !== 'Sign In').map((item) => (
                   <NavigationLink 
                     key={item.name} 
                     item={item} 
@@ -57,34 +57,15 @@ const Layout = ({ children }: LayoutProps) => {
                 <ModeToggle />
                 {!isAuthenticated && (
                   <>
-                    <DropdownMenu>
-                      <DropdownMenuTrigger asChild>
-                        <Button variant="default" size="sm" className="text-sm lg:text-base">
-                          Sign In
-                        </Button>
-                      </DropdownMenuTrigger>
-                      <DropdownMenuContent align="end" className="w-56">
-                        <DropdownMenuItem asChild>
-                          <Link to="/auth" className="flex items-center cursor-pointer">
-                            <BrainCircuit className="h-4 w-4 mr-2" />
-                            <div>
-                              <div className="font-medium">User Sign In</div>
-                              <div className="text-xs text-muted-foreground">Job seekers & employers</div>
-                            </div>
-                          </Link>
-                        </DropdownMenuItem>
-                        <DropdownMenuSeparator />
-                        <DropdownMenuItem asChild>
-                          <Link to="/admin/auth" className="flex items-center cursor-pointer">
-                            <Shield className="h-4 w-4 mr-2 text-destructive" />
-                            <div>
-                              <div className="font-medium">Administrator</div>
-                              <div className="text-xs text-muted-foreground">Secure admin access</div>
-                            </div>
-                          </Link>
-                        </DropdownMenuItem>
-                      </DropdownMenuContent>
-                    </DropdownMenu>
+                    <Button asChild variant="default" size="sm" className="text-sm lg:text-base">
+                      <Link to="/auth">Sign In</Link>
+                    </Button>
+                    <Button asChild variant="ghost" size="sm" className="text-sm lg:text-base">
+                      <Link to="/admin/auth" className="flex items-center gap-1">
+                        <Shield className="h-4 w-4" />
+                        Admin
+                      </Link>
+                    </Button>
                   </>
                 )}
               </div>
