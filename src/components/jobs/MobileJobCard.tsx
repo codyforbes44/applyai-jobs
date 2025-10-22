@@ -4,36 +4,37 @@ import { Button } from '@/components/ui/button';
 import { Calendar, Zap, Mic } from 'lucide-react';
 import { useIsMobile } from '@/hooks/use-mobile';
 import JobBookmarks from './JobBookmarks';
-import ApplicationWizard from '@/components/application/ApplicationWizard';
-import { useApplicationWizard } from '@/hooks/useApplicationWizard';
+import { InterviewLauncher } from '@/components/interview/InterviewLauncher';
+import { useInterviewLauncher } from '@/hooks/useInterviewLauncher';
 import type { Job } from '@/types/job';
 
 interface MobileJobCardProps {
   job: Job;
-  onApply?: (jobId: string) => void;
+  onStartInterview?: (jobId: string) => void;
   formatTimeAgo: (dateString: string) => string;
 }
 
-export const MobileJobCard = ({ job, onApply, formatTimeAgo }: MobileJobCardProps) => {
+export const MobileJobCard = ({ job, onStartInterview, formatTimeAgo }: MobileJobCardProps) => {
   const isMobile = useIsMobile();
-  const { isOpen, mode, selectedJob, openWizard, closeWizard } = useApplicationWizard();
+  const { isOpen, mode, selectedJob, openLauncher, closeLauncher } = useInterviewLauncher();
   
-  const handleQuickApply = () => {
+  const handleInstantInterview = () => {
     if (isMobile) {
       // For mobile, use direct dial number for voice interview
       window.location.href = "tel:+14782427759";
     } else {
-      // Open application wizard in quick mode
-      openWizard(job.id, job.title, job.company, 'quick');
+      // Open interview launcher in instant mode
+      openLauncher(job.id, job.title, job.company, 'instant');
+      onStartInterview?.(job.id);
     }
   };
 
   return (
     <>
       {selectedJob && (
-        <ApplicationWizard
+        <InterviewLauncher
           isOpen={isOpen}
-          onClose={closeWizard}
+          onClose={closeLauncher}
           jobId={selectedJob.id}
           jobTitle={selectedJob.title}
           company={selectedJob.company}
@@ -95,7 +96,7 @@ export const MobileJobCard = ({ job, onApply, formatTimeAgo }: MobileJobCardProp
         {/* Action Buttons */}
         <div className="space-y-2">
           <Button 
-            onClick={handleQuickApply} 
+            onClick={handleInstantInterview} 
             className="w-full h-10 text-sm font-medium"
             size="sm"
           >
@@ -107,13 +108,13 @@ export const MobileJobCard = ({ job, onApply, formatTimeAgo }: MobileJobCardProp
             ) : (
               <>
                 <Zap className="h-4 w-4 mr-2" />
-                Apply Now
+                Start Interview
               </>
             )}
           </Button>
           
           <div className="flex items-center justify-center text-xs text-muted-foreground bg-accent/30 rounded-md py-2 px-3">
-            <span>Quick application • No verification required</span>
+            <span>Direct interview • Start immediately</span>
           </div>
         </div>
       </CardContent>

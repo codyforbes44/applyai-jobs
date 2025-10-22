@@ -10,7 +10,7 @@ interface Job {
   benefits: string[];
   status: string;
   created_at: string;
-  application_count?: number;
+  interview_count?: number;
 }
 
 interface JobStatsProps {
@@ -18,7 +18,7 @@ interface JobStatsProps {
 }
 
 export const JobStats = ({ jobs }: JobStatsProps) => {
-  const avgApplications = Math.round(jobs.reduce((acc, job) => acc + (job.application_count || 0), 0) / jobs.length) || 0;
+  const avgInterviews = Math.round(jobs.reduce((acc, job) => acc + (job.interview_count || 0), 0) / jobs.length) || 0;
 
   return (
     <Card className="bg-gradient-to-br from-primary/10 to-secondary/10 border-0">
@@ -32,8 +32,8 @@ export const JobStats = ({ jobs }: JobStatsProps) => {
             <div className="text-xs text-muted-foreground">Available Jobs</div>
           </div>
           <div className="text-center">
-            <div className="text-2xl font-bold text-secondary">{avgApplications}</div>
-            <div className="text-xs text-muted-foreground">Avg. Applications</div>
+            <div className="text-2xl font-bold text-secondary">{avgInterviews}</div>
+            <div className="text-xs text-muted-foreground">Avg. Interviews</div>
           </div>
         </div>
         

@@ -9,11 +9,11 @@ interface JobListProps {
   currentPage: number;
   totalPages: number;
   onPageChange: (page: number) => void;
-  onApply: (jobId: string) => void;
+  onStartInterview?: (jobId: string) => void;
   formatTimeAgo: (dateString: string) => string;
 }
 
-export const JobList = ({ jobs, currentPage, totalPages, onPageChange, onApply, formatTimeAgo }: JobListProps) => {
+export const JobList = ({ jobs, currentPage, totalPages, onPageChange, onStartInterview, formatTimeAgo }: JobListProps) => {
   // Compute unique pages to show
   const pages = new Set<number>();
   pages.add(1);
@@ -29,7 +29,7 @@ export const JobList = ({ jobs, currentPage, totalPages, onPageChange, onApply, 
         <JobCard 
           key={job.id} 
           job={job} 
-          onApply={onApply}
+          onStartInterview={onStartInterview}
           formatTimeAgo={formatTimeAgo}
         />
       ))}

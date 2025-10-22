@@ -5,13 +5,13 @@ import { Badge } from "@/components/ui/badge";
 import { Clock, ArrowRight, Mic } from "lucide-react";
 import { useIsMobile } from "@/hooks/use-mobile";
 import JobBookmarks from "@/components/jobs/JobBookmarks";
-import ApplicationWizard from "@/components/application/ApplicationWizard";
-import { useApplicationWizard } from "@/hooks/useApplicationWizard";
+import { InterviewLauncher } from "@/components/interview/InterviewLauncher";
+import { useInterviewLauncher } from "@/hooks/useInterviewLauncher";
 import type { Job } from "@/types/job";
 
 interface OptimizedJobCardProps {
   job: Job;
-  onApply?: (jobId: string) => void;
+  onStartInterview?: (jobId: string) => void;
   formatTimeAgo: (dateString: string) => string;
 }
 
@@ -65,38 +65,40 @@ const BenefitsList = memo(({ benefits }: { benefits: string[] }) => (
 
 BenefitsList.displayName = 'BenefitsList';
 
-export const OptimizedJobCard = memo(({ job, onApply, formatTimeAgo }: OptimizedJobCardProps) => {
+export const OptimizedJobCard = memo(({ job, onStartInterview, formatTimeAgo }: OptimizedJobCardProps) => {
   const isMobile = useIsMobile();
-  const { isOpen, mode, selectedJob, openWizard, closeWizard } = useApplicationWizard();
+  const { isOpen, mode, selectedJob, openLauncher, closeLauncher } = useInterviewLauncher();
   
-  const handleQuickApply = useCallback(() => {
+  const handleInstantInterview = useCallback(() => {
     if (isMobile) {
       // For mobile, use direct dial number for voice interview
       window.location.href = "tel:+14782427759";
     } else {
-      // Open application wizard in quick mode
-      openWizard(job.id, job.title, job.company, 'quick');
+      // Open interview launcher in instant mode
+      openLauncher(job.id, job.title, job.company, 'instant');
+      onStartInterview?.(job.id);
     }
-  }, [isMobile, job.id, job.title, job.company, openWizard]);
+  }, [isMobile, job.id, job.title, job.company, openLauncher, onStartInterview]);
 
-  const handleSecureApply = useCallback(() => {
+  const handleScheduledInterview = useCallback(() => {
     if (isMobile) {
       // For mobile, use direct dial number for voice interview
       window.location.href = "tel:+14782427759";
     } else {
-      // Open application wizard in secure mode
-      openWizard(job.id, job.title, job.company, 'secure');
+      // Open interview launcher in scheduled mode
+      openLauncher(job.id, job.title, job.company, 'scheduled');
+      onStartInterview?.(job.id);
     }
-  }, [isMobile, job.id, job.title, job.company, openWizard]);
+  }, [isMobile, job.id, job.title, job.company, openLauncher, onStartInterview]);
 
   const formattedJobType = job.job_type.replace("_", " ");
 
   return (
     <>
       {selectedJob && (
-        <ApplicationWizard
+        <InterviewLauncher
           isOpen={isOpen}
-          onClose={closeWizard}
+          onClose={closeLauncher}
           jobId={selectedJob.id}
           jobTitle={selectedJob.title}
           company={selectedJob.company}
@@ -122,7 +124,7 @@ export const OptimizedJobCard = memo(({ job, onApply, formatTimeAgo }: Optimized
                   {formattedJobType}
                 </Badge>
               </div>
-              <Button onClick={handleQuickApply} size="lg" className="w-full sm:w-auto bg-gradient-to-r from-primary to-secondary hover:from-primary/90 hover:to-secondary/90">
+              <Button onClick={handleInstantInterview} size="lg" className="w-full sm:w-auto bg-gradient-to-r from-primary to-secondary hover:from-primary/90 hover:to-secondary/90">
                 {isMobile ? (
                   <>
                     <Mic className="h-4 w-4 mr-1" />
@@ -130,7 +132,7 @@ export const OptimizedJobCard = memo(({ job, onApply, formatTimeAgo }: Optimized
                   </>
                 ) : (
                   <>
-                    Apply Now
+                    Start Interview
                     <ArrowRight className="h-4 w-4 ml-1" />
                   </>
                 )}
@@ -156,10 +158,10 @@ export const OptimizedJobCard = memo(({ job, onApply, formatTimeAgo }: Optimized
         <CardFooter className="bg-gradient-to-r from-primary/5 to-secondary/5 border-t border-border/30">
           <div className="flex flex-col lg:flex-row lg:justify-between lg:items-center w-full gap-4">
             <div className="text-sm text-muted-foreground text-center lg:text-left">
-              <span className="font-medium">Secure Application:</span> MFA verification • Identity protection • Background checks • AI-powered matching
+              <span className="font-medium">Secure Interview Process:</span> MFA verification • Identity protection • Background checks • AI-powered interview
             </div>
-            <Button onClick={handleSecureApply} size="lg" className="w-full lg:w-auto bg-gradient-to-r from-primary to-secondary hover:from-primary/90 hover:to-secondary/90">
-              {isMobile ? 'Call for Interview' : 'Apply with Security Verification'}
+            <Button onClick={handleScheduledInterview} size="lg" className="w-full lg:w-auto bg-gradient-to-r from-primary to-secondary hover:from-primary/90 hover:to-secondary/90">
+              {isMobile ? 'Call for Interview' : 'Schedule Secure Interview'}
             </Button>
           </div>
         </CardFooter>

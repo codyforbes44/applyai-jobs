@@ -1,21 +1,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
-
-interface Job {
-  id: string;
-  title: string;
-  company: string;
-  location: string;
-  salary_range?: string;
-  job_type: string;
-  description: string;
-  requirements: string[];
-  benefits: string[];
-  status: string;
-  created_at: string;
-  application_count?: number;
-}
+import type { Job } from "@/types/job";
 
 export const useJobs = () => {
   const [jobs, setJobs] = useState<Job[]>([]);
@@ -64,10 +50,11 @@ export const useJobs = () => {
               return acc;
             }, {} as Record<string, number>);
 
-            // Combine jobs with their application counts
+            // Combine jobs with their interview counts
             const jobsWithCounts = jobsData?.map(job => ({
               ...job,
-              application_count: applicationCounts[job.id] || 0
+              application_count: applicationCounts[job.id] || 0,
+              interview_count: job.interview_count || 0
             })) as Job[];
 
             console.log('Final jobs with application counts:', jobsWithCounts);
@@ -77,7 +64,8 @@ export const useJobs = () => {
             console.warn('Could not load application counts, continuing with jobs only');
             const jobsWithoutCounts = jobsData?.map(job => ({
               ...job,
-              application_count: 0
+              application_count: 0,
+              interview_count: job.interview_count || 0
             })) as Job[];
             setJobs(jobsWithoutCounts || []);
           }
@@ -86,7 +74,8 @@ export const useJobs = () => {
           // Continue with jobs but no application counts
           const jobsWithoutCounts = jobsData?.map(job => ({
             ...job,
-            application_count: 0
+            application_count: 0,
+            interview_count: job.interview_count || 0
           })) as Job[];
           setJobs(jobsWithoutCounts || []);
         }
@@ -94,7 +83,8 @@ export const useJobs = () => {
         // Unauthenticated users get jobs without application counts
         const jobsWithoutCounts = jobsData?.map(job => ({
           ...job,
-          application_count: 0
+          application_count: 0,
+          interview_count: job.interview_count || 0
         })) as Job[];
 
         console.log('Jobs for unauthenticated user:', jobsWithoutCounts);

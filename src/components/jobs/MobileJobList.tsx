@@ -9,7 +9,7 @@ interface MobileJobListProps {
   currentPage: number;
   totalPages: number;
   onPageChange: (page: number) => void;
-  onApply: (jobId: string) => void;
+  onStartInterview?: (jobId: string) => void;
   formatTimeAgo: (dateString: string) => string;
 }
 
@@ -18,7 +18,7 @@ export const MobileJobList = ({
   currentPage, 
   totalPages, 
   onPageChange, 
-  onApply, 
+  onStartInterview, 
   formatTimeAgo 
 }: MobileJobListProps) => {
   return (
@@ -29,7 +29,7 @@ export const MobileJobList = ({
           <MobileJobCard
             key={job.id}
             job={job}
-            onApply={onApply}
+            onStartInterview={onStartInterview}
             formatTimeAgo={formatTimeAgo}
           />
         ))}

@@ -1,0 +1,139 @@
+import { useState } from 'react';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Button } from '@/components/ui/button';
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Shield, Mic, Zap, Info } from 'lucide-react';
+import { VoiceInterviewAgent } from '@/components/voice/VoiceInterviewAgent';
+
+interface InterviewLauncherProps {
+  isOpen: boolean;
+  onClose: () => void;
+  jobId: string;
+  jobTitle: string;
+  company: string;
+  mode: 'instant' | 'scheduled'; // instant = start now, scheduled = with security checks
+}
+
+export const InterviewLauncher = ({
+  isOpen,
+  onClose,
+  jobId,
+  jobTitle,
+  company,
+  mode
+}: InterviewLauncherProps) => {
+  const [step, setStep] = useState<'intro' | 'interview'>('intro');
+
+  const handleStartInterview = () => {
+    setStep('interview');
+  };
+
+  const handleInterviewComplete = () => {
+    onClose();
+    setStep('intro');
+  };
+
+  return (
+    <Dialog open={isOpen} onOpenChange={onClose}>
+      <DialogContent className="sm:max-w-[600px]">
+        {step === 'intro' ? (
+          <>
+            <DialogHeader>
+              <DialogTitle className="text-2xl flex items-center gap-2">
+                <Mic className="h-6 w-6 text-primary" />
+                AI Voice Interview
+              </DialogTitle>
+              <DialogDescription className="text-base">
+                {jobTitle} at {company}
+              </DialogDescription>
+            </DialogHeader>
+
+            <div className="space-y-4 py-4">
+              {/* Mode Badge */}
+              <Alert className={mode === 'instant' ? 'border-primary bg-primary/5' : 'border-secondary bg-secondary/5'}>
+                <div className="flex items-start gap-2">
+                  {mode === 'instant' ? (
+                    <Zap className="h-5 w-5 text-primary mt-0.5" />
+                  ) : (
+                    <Shield className="h-5 w-5 text-secondary mt-0.5" />
+                  )}
+                  <div>
+                    <p className="font-medium">
+                      {mode === 'instant' ? 'Instant Interview' : 'Secure Interview Process'}
+                    </p>
+                    <AlertDescription className="text-sm">
+                      {mode === 'instant' 
+                        ? 'Start your interview immediately with our AI agent'
+                        : 'Complete this interview with identity verification and security protocols'
+                      }
+                    </AlertDescription>
+                  </div>
+                </div>
+              </Alert>
+
+              {/* Interview Details */}
+              <div className="bg-muted/50 rounded-lg p-4 space-y-3">
+                <h4 className="font-semibold flex items-center gap-2">
+                  <Info className="h-4 w-4" />
+                  What to Expect
+                </h4>
+                <ul className="text-sm space-y-2 text-muted-foreground">
+                  <li className="flex items-start gap-2">
+                    <span className="text-primary mt-1">•</span>
+                    <span>20-30 minute voice conversation with AI interviewer</span>
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <span className="text-primary mt-1">•</span>
+                    <span>Questions tailored to the {jobTitle} role</span>
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <span className="text-primary mt-1">•</span>
+                    <span>Natural conversation - speak authentically</span>
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <span className="text-primary mt-1">•</span>
+                    <span>Your responses will be analyzed by AI for best fit</span>
+                  </li>
+                </ul>
+              </div>
+
+              {/* Tips */}
+              <div className="bg-accent/30 rounded-lg p-4 space-y-2">
+                <p className="text-sm font-medium">💡 Interview Tips</p>
+                <ul className="text-xs space-y-1 text-muted-foreground">
+                  <li>• Find a quiet space with good internet connection</li>
+                  <li>• Speak clearly and take your time</li>
+                  <li>• Be honest about your skills and experience</li>
+                  <li>• Ask questions if something isn't clear</li>
+                </ul>
+              </div>
+            </div>
+
+            <div className="flex gap-3">
+              <Button variant="outline" onClick={onClose} className="flex-1">
+                Cancel
+              </Button>
+              <Button onClick={handleStartInterview} className="flex-1 bg-gradient-to-r from-primary to-secondary hover:from-primary/90 hover:to-secondary/90">
+                <Mic className="h-4 w-4 mr-2" />
+                Start Interview
+              </Button>
+            </div>
+          </>
+        ) : (
+          <>
+            <DialogHeader>
+              <DialogTitle>Voice Interview Active</DialogTitle>
+            </DialogHeader>
+            <VoiceInterviewAgent
+              jobId={jobId}
+              jobTitle={jobTitle}
+              companyName={company}
+              onComplete={handleInterviewComplete}
+              mode="specific"
+            />
+          </>
+        )}
+      </DialogContent>
+    </Dialog>
+  );
+};

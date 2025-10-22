@@ -88,9 +88,9 @@ const OptimizedJobs = memo(() => {
           aValue = a.company.toLowerCase();
           bValue = b.company.toLowerCase();
           break;
-        case 'application_count':
-          aValue = a.application_count || 0;
-          bValue = b.application_count || 0;
+        case 'interview_count':
+          aValue = (a.interview_count ?? 0) as number;
+          bValue = (b.interview_count ?? 0) as number;
           break;
         case 'created_at':
         default:
@@ -116,9 +116,9 @@ const OptimizedJobs = memo(() => {
   }, [processedJobs, resetPage]);
 
   // Handlers
-  const handleApply = useCallback((jobId: string) => {
-    track('apply_start', { jobId });
-    // Application is now handled by ApplicationWizard in OptimizedJobCard
+  const handleStartInterview = useCallback((jobId: string) => {
+    track('interview_start', { jobId });
+    // Interview is now handled by InterviewLauncher in OptimizedJobCard
   }, []);
 
   const handleFiltersChange = useCallback((newFilters: JobFiltersState) => {
@@ -241,7 +241,7 @@ const OptimizedJobs = memo(() => {
               currentPage={currentPage}
               totalPages={totalPages}
               onPageChange={handlePageChange}
-              onApply={handleApply}
+              onStartInterview={handleStartInterview}
               formatTimeAgo={formatTimeAgo}
             />
           </div>
@@ -253,7 +253,7 @@ const OptimizedJobs = memo(() => {
                 currentPage={currentPage}
                 totalPages={totalPages}
                 onPageChange={handlePageChange}
-                onApply={handleApply}
+                onStartInterview={handleStartInterview}
                 formatTimeAgo={formatTimeAgo}
               />
             </div>

@@ -1469,6 +1469,13 @@ export type Database = {
             referencedRelation: "interview_sessions"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "fk_interview_responses_session"
+            columns: ["interview_session_id"]
+            isOneToOne: false
+            referencedRelation: "job_interviews_view"
+            referencedColumns: ["id"]
+          },
         ]
       }
       interview_sessions: {
@@ -1479,6 +1486,7 @@ export type Database = {
           duration_minutes: number | null
           feedback: string | null
           id: string
+          job_id: string | null
           score: number | null
           started_at: string | null
           status: string
@@ -1491,6 +1499,7 @@ export type Database = {
           duration_minutes?: number | null
           feedback?: string | null
           id?: string
+          job_id?: string | null
           score?: number | null
           started_at?: string | null
           status?: string
@@ -1503,6 +1512,7 @@ export type Database = {
           duration_minutes?: number | null
           feedback?: string | null
           id?: string
+          job_id?: string | null
           score?: number | null
           started_at?: string | null
           status?: string
@@ -1521,6 +1531,20 @@ export type Database = {
             columns: ["application_id"]
             isOneToOne: false
             referencedRelation: "applications"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "interview_sessions_job_id_fkey"
+            columns: ["job_id"]
+            isOneToOne: false
+            referencedRelation: "employer_application_metrics"
+            referencedColumns: ["job_id"]
+          },
+          {
+            foreignKeyName: "interview_sessions_job_id_fkey"
+            columns: ["job_id"]
+            isOneToOne: false
+            referencedRelation: "jobs"
             referencedColumns: ["id"]
           },
         ]
@@ -1666,6 +1690,7 @@ export type Database = {
           created_by_user_id: string | null
           description: string
           id: string
+          interview_count: number | null
           job_type: string
           location: string
           requirements: string[]
@@ -1682,6 +1707,7 @@ export type Database = {
           created_by_user_id?: string | null
           description: string
           id?: string
+          interview_count?: number | null
           job_type?: string
           location: string
           requirements?: string[]
@@ -1698,6 +1724,7 @@ export type Database = {
           created_by_user_id?: string | null
           description?: string
           id?: string
+          interview_count?: number | null
           job_type?: string
           location?: string
           requirements?: string[]
@@ -2782,6 +2809,55 @@ export type Database = {
             columns: ["company_id"]
             isOneToOne: false
             referencedRelation: "company_profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      job_interviews_view: {
+        Row: {
+          application_id: string | null
+          completed_at: string | null
+          conversation_id: string | null
+          created_at: string | null
+          duration_minutes: number | null
+          feedback: string | null
+          id: string | null
+          interview_summary: string | null
+          interview_transcript: Json | null
+          job_id: string | null
+          job_interests: string[] | null
+          score: number | null
+          skills_mentioned: string[] | null
+          started_at: string | null
+          status: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "fk_interview_sessions_application"
+            columns: ["application_id"]
+            isOneToOne: false
+            referencedRelation: "applications"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "interview_sessions_application_id_fkey"
+            columns: ["application_id"]
+            isOneToOne: false
+            referencedRelation: "applications"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "interview_sessions_job_id_fkey"
+            columns: ["job_id"]
+            isOneToOne: false
+            referencedRelation: "employer_application_metrics"
+            referencedColumns: ["job_id"]
+          },
+          {
+            foreignKeyName: "interview_sessions_job_id_fkey"
+            columns: ["job_id"]
+            isOneToOne: false
+            referencedRelation: "jobs"
             referencedColumns: ["id"]
           },
         ]

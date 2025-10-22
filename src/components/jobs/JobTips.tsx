@@ -15,7 +15,7 @@ export const JobTips = () => {
           </div>
           <div className="flex items-start gap-2">
             <Bookmark className="h-4 w-4 text-primary mt-0.5 flex-shrink-0" />
-            <span>Bookmark interesting jobs to apply later</span>
+            <span>Bookmark jobs for interviews later</span>
           </div>
           <div className="flex items-start gap-2">
             <Clock className="h-4 w-4 text-secondary mt-0.5 flex-shrink-0" />

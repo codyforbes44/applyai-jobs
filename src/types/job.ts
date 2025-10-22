@@ -13,8 +13,10 @@ export interface Job {
   benefits: string[];
   status: string;
   created_at: string;
+  location: string;
   application_count?: number;
   ai_match_score?: number;
+  interview_count?: number;
 }
 
 export interface JobFilters {
