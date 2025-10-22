@@ -14,8 +14,6 @@ import type { Job } from "@/types/job";
 interface JobFiltersState {
   search: string;
   jobType: string;
-  salaryMin: number;
-  salaryMax: number;
   sortBy: string;
   sortOrder: 'asc' | 'desc';
 }

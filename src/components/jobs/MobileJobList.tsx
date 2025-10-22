@@ -2,21 +2,7 @@ import { Button } from '@/components/ui/button';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { MobileJobCard } from './MobileJobCard';
 import { Skeleton } from "@/components/ui/skeleton";
-
-interface Job {
-  id: string;
-  title: string;
-  company: string;
-  location: string;
-  salary_range?: string;
-  job_type: string;
-  description: string;
-  requirements: string[];
-  benefits: string[];
-  status: string;
-  created_at: string;
-  application_count?: number;
-}
+import type { Job } from "@/types/job";
 
 interface MobileJobListProps {
   jobs: Job[];

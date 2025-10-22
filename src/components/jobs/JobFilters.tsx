@@ -10,10 +10,7 @@ import { Search, MapPin, Briefcase, DollarSign, Filter, X } from 'lucide-react';
 
 export interface JobFilters {
   search: string;
-  location: string;
   jobType: string;
-  salaryMin: number;
-  salaryMax: number;
   sortBy: string;
   sortOrder: 'asc' | 'desc';
 }
@@ -26,26 +23,13 @@ interface JobFiltersProps {
 }
 
 const JobFiltersComponent = ({ filters, onFiltersChange, onClearFilters, totalResults }: JobFiltersProps) => {
-  const [salaryRange, setSalaryRange] = useState([filters.salaryMin / 1000, filters.salaryMax / 1000]);
-
   const handleFilterChange = (key: keyof JobFilters, value: any) => {
     onFiltersChange({ ...filters, [key]: value });
   };
 
-  const handleSalaryChange = (values: number[]) => {
-    setSalaryRange(values);
-    onFiltersChange({
-      ...filters,
-      salaryMin: values[0] * 1000,
-      salaryMax: values[1] * 1000
-    });
-  };
-
   const activeFiltersCount = [
     filters.search,
-    filters.location,
-    filters.jobType !== 'all',
-    filters.salaryMin > 0 || filters.salaryMax < 200000
+    filters.jobType !== 'all'
   ].filter(Boolean).length;
 
   return (
@@ -73,33 +57,18 @@ const JobFiltersComponent = ({ filters, onFiltersChange, onClearFilters, totalRe
         </div>
       </CardHeader>
       <CardContent className="space-y-4">
-        {/* Search and Location */}
-        <div className="grid md:grid-cols-2 gap-4">
-          <div className="space-y-2">
-            <Label htmlFor="search">Search Jobs</Label>
-            <div className="relative">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-              <Input
-                id="search"
-                placeholder="Job title, keywords, company..."
-                value={filters.search}
-                onChange={(e) => handleFilterChange('search', e.target.value)}
-                className="pl-10"
-              />
-            </div>
-          </div>
-          <div className="space-y-2">
-            <Label htmlFor="location">Location</Label>
-            <div className="relative">
-              <MapPin className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-              <Input
-                id="location"
-                placeholder="City, state, or remote..."
-                value={filters.location}
-                onChange={(e) => handleFilterChange('location', e.target.value)}
-                className="pl-10"
-              />
-            </div>
+        {/* Search */}
+        <div className="space-y-2">
+          <Label htmlFor="search">Search Jobs</Label>
+          <div className="relative">
+            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+            <Input
+              id="search"
+              placeholder="Job title, keywords, company..."
+              value={filters.search}
+              onChange={(e) => handleFilterChange('search', e.target.value)}
+              className="pl-10"
+            />
           </div>
         </div>
 
@@ -144,25 +113,6 @@ const JobFiltersComponent = ({ filters, onFiltersChange, onClearFilters, totalRe
           </div>
         </div>
 
-        {/* Salary Range */}
-        <div className="space-y-3">
-          <Label className="flex items-center gap-2">
-            <DollarSign className="h-4 w-4" />
-            Salary Range: ${salaryRange[0]}k - ${salaryRange[1]}k
-          </Label>
-          <Slider
-            value={salaryRange}
-            onValueChange={handleSalaryChange}
-            min={0}
-            max={200}
-            step={5}
-            className="w-full"
-          />
-          <div className="flex justify-between text-xs text-muted-foreground">
-            <span>$0k</span>
-            <span>$200k+</span>
-          </div>
-        </div>
       </CardContent>
     </Card>
   );

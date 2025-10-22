@@ -32,7 +32,6 @@ const OptimizedJobs = memo(() => {
   const { jobs, loading } = useJobs();
   const { user } = useAuth();
   const isMobile = useIsMobile();
-  const navigate = useNavigate();
   const location = useLocation();
 
   // State management

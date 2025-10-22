@@ -17,27 +17,15 @@ interface MobileJobFiltersProps {
 }
 
 export const MobileJobFilters = ({ filters, onFiltersChange, onClearFilters, totalResults }: MobileJobFiltersProps) => {
-  const [salaryRange, setSalaryRange] = useState([filters.salaryMin / 1000, filters.salaryMax / 1000]);
   const [isOpen, setIsOpen] = useState(false);
 
   const handleFilterChange = (key: keyof JobFilters, value: any) => {
     onFiltersChange({ ...filters, [key]: value });
   };
 
-  const handleSalaryChange = (values: number[]) => {
-    setSalaryRange(values);
-    onFiltersChange({
-      ...filters,
-      salaryMin: values[0] * 1000,
-      salaryMax: values[1] * 1000
-    });
-  };
-
   const activeFiltersCount = [
     filters.search,
-    filters.location,
-    filters.jobType !== 'all',
-    filters.salaryMin > 0 || filters.salaryMax < 200000
+    filters.jobType !== 'all'
   ].filter(Boolean).length;
 
   return (
@@ -103,21 +91,6 @@ export const MobileJobFilters = ({ filters, onFiltersChange, onClearFilters, tot
               </div>
             </div>
 
-            {/* Location */}
-            <div className="space-y-2">
-              <Label htmlFor="mobile-location">Location</Label>
-              <div className="relative">
-                <MapPin className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                <Input
-                  id="mobile-location"
-                  placeholder="City, state, or remote..."
-                  value={filters.location}
-                  onChange={(e) => handleFilterChange('location', e.target.value)}
-                  className="pl-10"
-                />
-              </div>
-            </div>
-
             {/* Job Type */}
             <div className="space-y-2">
               <Label>Job Type</Label>
@@ -157,26 +130,6 @@ export const MobileJobFilters = ({ filters, onFiltersChange, onClearFilters, tot
                   <SelectItem value="application_count_desc">Most Popular</SelectItem>
                 </SelectContent>
               </Select>
-            </div>
-
-            {/* Salary Range */}
-            <div className="space-y-3">
-              <Label className="flex items-center gap-2">
-                <DollarSign className="h-4 w-4" />
-                Salary Range: ${salaryRange[0]}k - ${salaryRange[1]}k
-              </Label>
-              <Slider
-                value={salaryRange}
-                onValueChange={handleSalaryChange}
-                min={0}
-                max={200}
-                step={5}
-                className="w-full"
-              />
-              <div className="flex justify-between text-xs text-muted-foreground">
-                <span>$0k</span>
-                <span>$200k+</span>
-              </div>
             </div>
 
             {/* Apply Button */}

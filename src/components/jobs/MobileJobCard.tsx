@@ -1,27 +1,12 @@
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { Calendar, Zap, ChevronRight, Mic } from 'lucide-react';
-import { useState } from 'react';
+import { Calendar, Zap, Mic } from 'lucide-react';
 import { useIsMobile } from '@/hooks/use-mobile';
 import JobBookmarks from './JobBookmarks';
-import { VoiceInterviewAgent } from '@/components/voice/VoiceInterviewAgent';
-
-interface Job {
-  id: string;
-  title: string;
-  company: string;
-  location: string;
-  salary_range?: string;
-  job_type: string;
-  description: string;
-  requirements: string[];
-  benefits: string[];
-  status: string;
-  created_at: string;
-  application_count?: number;
-}
+import ApplicationWizard from '@/components/application/ApplicationWizard';
+import { useApplicationWizard } from '@/hooks/useApplicationWizard';
+import type { Job } from '@/types/job';
 
 interface MobileJobCardProps {
   job: Job;
@@ -30,41 +15,31 @@ interface MobileJobCardProps {
 }
 
 export const MobileJobCard = ({ job, onApply, formatTimeAgo }: MobileJobCardProps) => {
-  const [isInterviewOpen, setIsInterviewOpen] = useState(false);
   const isMobile = useIsMobile();
+  const { isOpen, selectedJob, openWizard, closeWizard } = useApplicationWizard();
   
-  const handleStartInterview = () => {
+  const handleStartApplication = () => {
     if (isMobile) {
-      // For mobile, use direct dial number
+      // For mobile, use direct dial number for voice interview
       window.location.href = "tel:+14782427759";
     } else {
-      setIsInterviewOpen(true);
+      // Open application wizard
+      openWizard(job.id, job.title, job.company);
     }
-  };
-
-  const handleInterviewComplete = (result: any) => {
-    // Don't close modal immediately - let completion screen handle it
-    console.log('Interview completed:', result);
   };
 
   return (
     <>
-      <Dialog open={isInterviewOpen} onOpenChange={setIsInterviewOpen}>
-        <DialogContent className="max-w-4xl">
-          <DialogHeader>
-            <DialogTitle>AI Voice Interview - {job.title}</DialogTitle>
-          </DialogHeader>
-          <VoiceInterviewAgent
-            jobId={job.id}
-            jobTitle={job.title}
-            companyName={job.company}
-            onComplete={(result) => {
-              setIsInterviewOpen(false);
-              console.log('Interview completed:', result);
-            }}
-          />
-        </DialogContent>
-      </Dialog>
+      {selectedJob && (
+        <ApplicationWizard
+          isOpen={isOpen}
+          onClose={closeWizard}
+          jobId={selectedJob.id}
+          jobTitle={selectedJob.title}
+          company={selectedJob.company}
+        />
+      )}
+      
     <Card className="border border-border/50 hover:shadow-md transition-all duration-200 active:scale-[0.98]">
       <CardContent className="p-4">
         {/* Header */}
@@ -119,7 +94,7 @@ export const MobileJobCard = ({ job, onApply, formatTimeAgo }: MobileJobCardProp
         {/* Action Buttons */}
         <div className="space-y-2">
           <Button 
-            onClick={handleStartInterview} 
+            onClick={handleStartApplication} 
             className="w-full h-10 text-sm font-medium"
             size="sm"
           >
@@ -131,13 +106,13 @@ export const MobileJobCard = ({ job, onApply, formatTimeAgo }: MobileJobCardProp
             ) : (
               <>
                 <Zap className="h-4 w-4 mr-2" />
-                Start AI Interview
+                Apply Now
               </>
             )}
           </Button>
           
           <div className="flex items-center justify-center text-xs text-muted-foreground bg-accent/30 rounded-md py-2 px-3">
-            <span>Skip traditional applications • Get instant feedback</span>
+            <span>Secure verification • MFA protected • Fast application</span>
           </div>
         </div>
       </CardContent>
