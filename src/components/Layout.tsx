@@ -45,7 +45,7 @@ const Layout = ({ children }: LayoutProps) => {
             {/* Desktop/Tablet Navigation */}
             <div className="hidden md:flex items-center space-x-3 lg:space-x-4">
               <nav className="flex space-x-1">
-                {desktopNavItems.filter(item => item.name !== 'Sign In').map((item) => (
+                {desktopNavItems.map((item) => (
                   <NavigationLink 
                     key={item.name} 
                     item={item} 
