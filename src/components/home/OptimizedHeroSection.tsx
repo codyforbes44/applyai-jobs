@@ -24,7 +24,7 @@ export const OptimizedHeroSection = memo(() => {
           </Badge>
           
           <h1 className="text-4xl md:text-7xl font-bold text-foreground mb-6 leading-tight">
-            Land Your Dream Job{" "}
+            Find Your Next Career{" "}
             <span className="bg-gradient-to-r from-primary to-primary-hover bg-clip-text text-transparent">
               with AI-Powered Interviews
             </span>

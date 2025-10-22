@@ -93,8 +93,8 @@ export function EngagingHeroSection({ className }: EngagingHeroSectionProps) {
                 "text-4xl sm:text-5xl lg:text-6xl xl:text-7xl font-bold leading-tight",
                 "bg-gradient-to-r from-foreground via-primary to-secondary bg-clip-text text-transparent"
               )}>
-                Land Your Dream Job
-                <span className="block text-primary">10x Faster</span>
+                Find Your Next Career
+                <span className="block text-primary">with AI-Powered Interviews</span>
               </h1>
               
               <p className="text-lg sm:text-xl lg:text-2xl text-muted-foreground max-w-2xl mx-auto lg:mx-0 leading-relaxed">
