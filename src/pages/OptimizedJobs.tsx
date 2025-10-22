@@ -2,15 +2,14 @@
 import React, { useState, useEffect, useCallback, useMemo, memo } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { Zap, Briefcase, Brain, Filter } from "lucide-react";
-import { Link, useNavigate, useLocation } from "react-router-dom";
+import { Briefcase, Brain, Filter } from "lucide-react";
+import { Link, useLocation } from "react-router-dom";
 import Layout from "@/components/Layout";
 import { useJobs } from "@/hooks/useJobs";
 import { usePagination } from "@/hooks/usePagination";
 import { useIsMobile } from "@/hooks/use-mobile";
-import { JobList, JobListSkeleton } from "@/components/jobs/JobList";
-import { MobileJobList, MobileJobListSkeleton } from "@/components/jobs/MobileJobList";
+import { JobList } from "@/components/jobs/JobList";
+import { MobileJobList } from "@/components/jobs/MobileJobList";
 import { SEO } from "@/components/SEO";
 import { VoiceJobSearchWidget } from '@/components/voice/VoiceJobSearchWidget';
 import { useAuth } from "@/hooks/useAuth";
@@ -20,29 +19,11 @@ import {
   MemoizedJobStats, 
   MemoizedJobCardSkeleton 
 } from "@/components/performance/MemoizedComponents";
-
-interface Job {
-  id: string;
-  title: string;
-  company: string;
-  location: string;
-  salary_range?: string;
-  job_type: string;
-  description: string;
-  requirements: string[];
-  benefits: string[];
-  status: string;
-  created_at: string;
-  application_count?: number;
-  ai_match_score?: number;
-}
+import type { Job } from "@/types/job";
 
 interface JobFiltersState {
   search: string;
-  location: string;
   jobType: string;
-  salaryMin: number;
-  salaryMax: number;
   sortBy: string;
   sortOrder: 'asc' | 'desc';
 }
@@ -59,10 +40,7 @@ const OptimizedJobs = memo(() => {
   const [aiMatchingEnabled, setAiMatchingEnabled] = useState(false);
   const [filters, setFilters] = useState<JobFiltersState>({
     search: location.state?.searchQuery || '',
-    location: location.state?.location || '',
     jobType: 'all',
-    salaryMin: 0,
-    salaryMax: 200000,
     sortBy: 'created_at',
     sortOrder: 'desc'
   });
@@ -92,29 +70,9 @@ const OptimizedJobs = memo(() => {
       );
     }
 
-    // Apply location filter
-    if (filters.location) {
-      const locationLower = filters.location.toLowerCase();
-      processed = processed.filter(job => 
-        job.location.toLowerCase().includes(locationLower)
-      );
-    }
-
     // Apply job type filter
     if (filters.jobType !== 'all') {
       processed = processed.filter(job => job.job_type === filters.jobType);
-    }
-
-    // Apply salary filter
-    if (filters.salaryMin > 0 || filters.salaryMax < 200000) {
-      processed = processed.filter(job => {
-        if (!job.salary_range) return true;
-        const salaryNumbers = job.salary_range.match(/\d+/g);
-        if (!salaryNumbers) return true;
-        const minSalary = parseInt(salaryNumbers[0]) * (job.salary_range.includes('k') ? 1000 : 1);
-        const maxSalary = salaryNumbers.length > 1 ? parseInt(salaryNumbers[1]) * (job.salary_range.includes('k') ? 1000 : 1) : minSalary;
-        return maxSalary >= filters.salaryMin && minSalary <= filters.salaryMax;
-      });
     }
 
     // Apply sorting
@@ -160,8 +118,8 @@ const OptimizedJobs = memo(() => {
   // Handlers
   const handleApply = useCallback((jobId: string) => {
     track('apply_start', { jobId });
-    navigate(`/interview/${jobId}`);
-  }, [navigate]);
+    // Application is now handled by ApplicationWizard in OptimizedJobCard
+  }, []);
 
   const handleFiltersChange = useCallback((newFilters: JobFiltersState) => {
     setFilters(newFilters);
@@ -171,10 +129,7 @@ const OptimizedJobs = memo(() => {
   const handleClearFilters = useCallback(() => {
     const clearedFilters: JobFiltersState = {
       search: '',
-      location: '',
       jobType: 'all',
-      salaryMin: 0,
-      salaryMax: 200000,
       sortBy: 'created_at',
       sortOrder: 'desc'
     };

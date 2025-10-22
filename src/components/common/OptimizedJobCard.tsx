@@ -1,27 +1,13 @@
-import { memo, useState, useCallback } from 'react';
+import { memo, useCallback } from 'react';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Clock, ArrowRight, Mic } from "lucide-react";
 import { useIsMobile } from "@/hooks/use-mobile";
 import JobBookmarks from "@/components/jobs/JobBookmarks";
-import { VoiceInterviewAgent } from "@/components/voice/VoiceInterviewAgent";
-
-interface Job {
-  id: string;
-  title: string;
-  company: string;
-  location: string;
-  salary_range?: string;
-  job_type: string;
-  description: string;
-  requirements: string[];
-  benefits: string[];
-  status: string;
-  created_at: string;
-  application_count?: number;
-}
+import ApplicationWizard from "@/components/application/ApplicationWizard";
+import { useApplicationWizard } from "@/hooks/useApplicationWizard";
+import type { Job } from "@/types/job";
 
 interface OptimizedJobCardProps {
   job: Job;
@@ -80,44 +66,32 @@ const BenefitsList = memo(({ benefits }: { benefits: string[] }) => (
 BenefitsList.displayName = 'BenefitsList';
 
 export const OptimizedJobCard = memo(({ job, onApply, formatTimeAgo }: OptimizedJobCardProps) => {
-  const [isInterviewOpen, setIsInterviewOpen] = useState(false);
   const isMobile = useIsMobile();
+  const { isOpen, selectedJob, openWizard, closeWizard } = useApplicationWizard();
   
-  const handleStartInterview = useCallback(() => {
+  const handleStartApplication = useCallback(() => {
     if (isMobile) {
-      // For mobile, use direct dial number
+      // For mobile, use direct dial number for voice interview
       window.location.href = "tel:+14782427759";
     } else {
-      setIsInterviewOpen(true);
+      // Open application wizard
+      openWizard(job.id, job.title, job.company);
     }
-  }, [isMobile]);
-
-  const handleInterviewClose = useCallback(() => {
-    setIsInterviewOpen(false);
-  }, []);
-
-  const handleInterviewComplete = useCallback((result: any) => {
-    console.log('Interview completed:', result);
-    setIsInterviewOpen(false);
-  }, []);
+  }, [isMobile, job.id, job.title, job.company, openWizard]);
 
   const formattedJobType = job.job_type.replace("_", " ");
 
   return (
     <>
-      <Dialog open={isInterviewOpen} onOpenChange={setIsInterviewOpen}>
-        <DialogContent className="max-w-4xl">
-          <DialogHeader>
-            <DialogTitle>AI Voice Interview - {job.title}</DialogTitle>
-          </DialogHeader>
-          <VoiceInterviewAgent
-            jobId={job.id}
-            jobTitle={job.title}
-            companyName={job.company}
-            onComplete={handleInterviewComplete}
-          />
-        </DialogContent>
-      </Dialog>
+      {selectedJob && (
+        <ApplicationWizard
+          isOpen={isOpen}
+          onClose={closeWizard}
+          jobId={selectedJob.id}
+          jobTitle={selectedJob.title}
+          company={selectedJob.company}
+        />
+      )}
 
       <Card className="group shadow-lg hover:shadow-2xl transition-all duration-300 border-border/50 hover:border-primary/30 bg-gradient-to-br from-background to-accent/5">
         <CardHeader>
@@ -137,7 +111,7 @@ export const OptimizedJobCard = memo(({ job, onApply, formatTimeAgo }: Optimized
                   {formattedJobType}
                 </Badge>
               </div>
-              <Button onClick={handleStartInterview} size="lg" className="w-full sm:w-auto bg-gradient-to-r from-primary to-secondary hover:from-primary/90 hover:to-secondary/90">
+              <Button onClick={handleStartApplication} size="lg" className="w-full sm:w-auto bg-gradient-to-r from-primary to-secondary hover:from-primary/90 hover:to-secondary/90">
                 {isMobile ? (
                   <>
                     <Mic className="h-4 w-4 mr-1" />
@@ -145,7 +119,7 @@ export const OptimizedJobCard = memo(({ job, onApply, formatTimeAgo }: Optimized
                   </>
                 ) : (
                   <>
-                    Start AI Interview
+                    Apply Now
                     <ArrowRight className="h-4 w-4 ml-1" />
                   </>
                 )}
@@ -171,10 +145,10 @@ export const OptimizedJobCard = memo(({ job, onApply, formatTimeAgo }: Optimized
         <CardFooter className="bg-gradient-to-r from-primary/5 to-secondary/5 border-t border-border/30">
           <div className="flex flex-col lg:flex-row lg:justify-between lg:items-center w-full gap-4">
             <div className="text-sm text-muted-foreground text-center lg:text-left">
-              <span className="font-medium">AI Interview Features:</span> Voice conversation • Real-time analysis • Bias-free evaluation • Available 24/7
+              <span className="font-medium">Secure Application:</span> MFA verification • Identity protection • Background checks • AI-powered matching
             </div>
-            <Button onClick={handleStartInterview} size="lg" className="w-full lg:w-auto bg-gradient-to-r from-primary to-secondary hover:from-primary/90 hover:to-secondary/90">
-              {isMobile ? 'Call for Live Interview' : 'Start Live AI Interview'}
+            <Button onClick={handleStartApplication} size="lg" className="w-full lg:w-auto bg-gradient-to-r from-primary to-secondary hover:from-primary/90 hover:to-secondary/90">
+              {isMobile ? 'Call for Interview' : 'Apply with Security Verification'}
             </Button>
           </div>
         </CardFooter>

@@ -2,21 +2,7 @@ import React from "react";
 import { OptimizedJobCard as JobCard } from "@/components/common/OptimizedJobCard";
 import { Pagination, PaginationContent, PaginationEllipsis, PaginationItem, PaginationLink, PaginationNext, PaginationPrevious } from "@/components/ui/pagination";
 import { Skeleton } from "@/components/ui/skeleton";
-
-interface Job {
-  id: string;
-  title: string;
-  company: string;
-  location: string;
-  salary_range?: string;
-  job_type: string;
-  description: string;
-  requirements: string[];
-  benefits: string[];
-  status: string;
-  created_at: string;
-  application_count?: number;
-}
+import type { Job } from "@/types/job";
 
 interface JobListProps {
   jobs: Job[];

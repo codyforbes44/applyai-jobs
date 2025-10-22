@@ -9,23 +9,10 @@ import { MobileJobFilters } from '@/components/jobs/MobileJobFilters';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { Briefcase, Clock, Bookmark, BookmarkCheck } from 'lucide-react';
 
-interface Job {
-  id: string;
-  title: string;
-  company: string;
-  job_type: string;
-  description: string;
-  requirements: string[];
-  benefits: string[];
-  status: string;
-  created_at: string;
-  application_count?: number;
-  ai_match_score?: number;
-}
+import type { Job } from "@/types/job";
 
 interface JobFiltersState {
   search: string;
-  location: string;
   jobType: string;
   salaryMin: number;
   salaryMax: number;
