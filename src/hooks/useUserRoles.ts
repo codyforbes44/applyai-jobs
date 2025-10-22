@@ -31,18 +31,23 @@ export function useUserRoles() {
   const loadUserRoles = async (userId: string) => {
     try {
       setLoading(true);
+      console.log('🔍 Loading roles for user:', userId);
+      
       const { data, error } = await supabase
         .from('user_roles')
         .select('role')
         .eq('user_id', userId);
 
+      console.log('📊 Roles query result:', { data, error });
+
       if (error) throw error;
       
       // Convert 'candidate' to 'jobseeker' for backwards compatibility
       const roles = data?.map(r => ( (r as any).role === 'candidate' ? 'jobseeker' : r.role)) || [];
+      console.log('✅ Loaded roles:', roles);
       setUserRoles(roles as AppRole[]);
     } catch (error) {
-      console.error('Error loading user roles:', error);
+      console.error('❌ Error loading user roles:', error);
       setUserRoles([]);
     } finally {
       setLoading(false);

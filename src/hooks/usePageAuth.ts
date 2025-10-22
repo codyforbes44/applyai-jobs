@@ -21,19 +21,35 @@ export function usePageAuth({
 
   useEffect(() => {
     // Don't redirect while loading
-    if (authLoading || rolesLoading) return;
+    if (authLoading || rolesLoading) {
+      console.log('🔄 usePageAuth loading...', { authLoading, rolesLoading });
+      return;
+    }
+
+    console.log('🔐 usePageAuth check:', { 
+      user: user?.email, 
+      requireAuth, 
+      allowedRoles, 
+      isAdmin,
+      redirectTo 
+    });
 
     // Check authentication requirement
     if (requireAuth && !user) {
+      console.log('❌ Not authenticated, redirecting to:', redirectTo);
       navigate(redirectTo);
       return;
     }
 
     // Check role requirements (admins bypass)
     if (allowedRoles && user && !isAdmin && !hasAnyRole(allowedRoles)) {
+      console.log('❌ Role check failed. isAdmin:', isAdmin, 'hasAnyRole:', hasAnyRole(allowedRoles));
+      console.log('Redirecting to /dashboard');
       navigate('/dashboard'); // Redirect to safe page if role not allowed
       return;
     }
+
+    console.log('✅ Access granted');
     // navigate, hasAnyRole, and isAdmin are stable and don't need to be in deps
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user, authLoading, rolesLoading, requireAuth, allowedRoles, redirectTo]);
