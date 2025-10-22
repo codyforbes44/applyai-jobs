@@ -156,7 +156,14 @@ export class AudioQueue {
 
     try {
       const wavData = createWavFromPCM(audioData);
-      const audioBuffer = await this.audioContext.decodeAudioData(wavData.buffer);
+      // Create a proper ArrayBuffer copy to satisfy TypeScript
+      const arrayBuffer = wavData.buffer instanceof ArrayBuffer 
+        ? wavData.buffer 
+        : new ArrayBuffer(wavData.byteLength);
+      if (!(wavData.buffer instanceof ArrayBuffer)) {
+        new Uint8Array(arrayBuffer).set(new Uint8Array(wavData.buffer));
+      }
+      const audioBuffer = await this.audioContext.decodeAudioData(arrayBuffer);
       
       const source = this.audioContext.createBufferSource();
       source.buffer = audioBuffer;

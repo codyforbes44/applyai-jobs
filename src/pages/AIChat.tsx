@@ -67,13 +67,18 @@ const AIChat = () => {
         content: msg.content
       }));
 
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session) {
+        throw new Error('You must be logged in to use the AI assistant');
+      }
+
       const response = await fetch(
-        `https://shfmhmreawwfjbaeiogp.supabase.co/functions/v1/ai-career-chat`,
+        `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/ai-career-chat`,
         {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
-            'Authorization': `Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNoZm1obXJlYXd3ZmpiYWVpb2dwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTQyODIxOTIsImV4cCI6MjA2OTg1ODE5Mn0.ptJjvowTS0WFTqA5awKHHi6Rm-3kPs_tWxdJ3-QWwaM`,
+            'Authorization': `Bearer ${session.access_token}`,
           },
           body: JSON.stringify({
             message: currentInput,
