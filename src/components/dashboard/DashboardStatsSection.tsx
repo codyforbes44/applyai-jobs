@@ -15,7 +15,7 @@ interface DashboardStatsSectionProps {
 export function DashboardStatsSection({ stats }: DashboardStatsSectionProps) {
   return (
     <ResponsiveGrid
-      cols={{ mobile: 2, tabletLandscape: 4 }}
+      cols={{ mobile: 2, tabletPortrait: 3, tabletLandscape: 6 }}
       gap="md"
     >
       <DashboardStats stats={stats} />

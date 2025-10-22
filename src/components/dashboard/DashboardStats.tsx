@@ -24,7 +24,7 @@ interface DashboardStatsProps {
 
 export function DashboardStats({ stats }: DashboardStatsProps) {
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-6 mb-8">
+    <>
       <Card className="hover:shadow-md transition-shadow">
         <CardContent className="p-6">
           <div className="flex items-center justify-between">
@@ -111,6 +111,6 @@ export function DashboardStats({ stats }: DashboardStatsProps) {
           </div>
         </CardContent>
       </Card>
-    </div>
+    </>
   );
 }
