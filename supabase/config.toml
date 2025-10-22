@@ -110,3 +110,6 @@ verify_jwt = false
 
 [functions.interview-completion-security]
 verify_jwt = false
+
+[functions.elevenlabs-job-webhook]
+verify_jwt = false

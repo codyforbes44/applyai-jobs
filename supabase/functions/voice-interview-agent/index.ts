@@ -192,14 +192,37 @@ CLOSING:
 
     console.log('📞 Requesting signed URL from ElevenLabs with job context...');
 
-    // Get signed URL from ElevenLabs with job context
+    // Prepare job context payload for webhook
+    const jobContextPayload = {
+      job_id: jobId,
+      job_title: job.title,
+      company: job.company,
+      location: job.location,
+      job_type: job.job_type,
+      salary_range: job.salary_range || 'Competitive',
+      description: job.description,
+      requirements: job.requirements || [],
+      benefits: job.benefits || [],
+      interview_protocol: interviewContext
+    };
+
+    // Send job context to ElevenLabs agent via webhook/override
     const response = await fetch(
       `https://api.elevenlabs.io/v1/convai/conversation/get_signed_url?agent_id=${agentId}`,
       {
-        method: 'GET',
+        method: 'POST',
         headers: {
           'xi-api-key': elevenLabsApiKey,
+          'Content-Type': 'application/json',
         },
+        body: JSON.stringify({
+          agent: {
+            prompt: {
+              prompt: interviewContext
+            },
+            first_message: `Hello! I'm the AI interviewer for the ${job.title} position at ${job.company}. Before we begin the interview, I need to collect some information from you. First, which job are you applying for? Please provide the company name, the job title, where you saw the ad, and any reference number.`
+          }
+        })
       }
     );
 
