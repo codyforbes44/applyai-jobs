@@ -34,7 +34,9 @@ export function usePageAuth({
       navigate('/dashboard'); // Redirect to safe page if role not allowed
       return;
     }
-  }, [user, authLoading, rolesLoading, requireAuth, allowedRoles, navigate, redirectTo, hasAnyRole, isAdmin]);
+    // navigate, hasAnyRole, and isAdmin are stable and don't need to be in deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user, authLoading, rolesLoading, requireAuth, allowedRoles, redirectTo]);
 
   return {
     user,
