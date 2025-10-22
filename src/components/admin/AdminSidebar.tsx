@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Settings, ChevronDown, ChevronRight, Search } from "lucide-react";
+import { Settings, ChevronDown, ChevronRight, Search, Lock } from "lucide-react";
 import {
   Sidebar,
   SidebarContent,
@@ -17,6 +17,8 @@ import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import { adminSections } from "@/config/adminSections";
+import { usePageAccess } from "@/hooks/usePageAccess";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 
 interface AdminSidebarProps {
   activeTab: string;
@@ -27,6 +29,9 @@ export default function AdminSidebar({ activeTab, onTabChange }: AdminSidebarPro
   const { state } = useSidebar();
   const collapsed = state === "collapsed";
   const [searchQuery, setSearchQuery] = useState("");
+  const { getAccessibleSections, loading: accessLoading } = usePageAccess();
+  const accessibleSections = getAccessibleSections();
+  
   const [expandedGroups, setExpandedGroups] = useState<string[]>(
     // Auto-expand the group containing the active tab
     adminSections
@@ -52,14 +57,20 @@ export default function AdminSidebar({ activeTab, onTabChange }: AdminSidebarPro
     return expandedGroups.includes(groupTitle);
   };
 
-  // Filter sections based on search query
+  // Filter sections based on search query AND user access
   const filteredSections = adminSections.map(section => ({
     ...section,
-    items: section.items.filter(item => 
-      searchQuery === "" || 
-      item.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      item.description?.toLowerCase().includes(searchQuery.toLowerCase())
-    )
+    items: section.items.filter(item => {
+      // Check search match
+      const matchesSearch = searchQuery === "" || 
+        item.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        item.description?.toLowerCase().includes(searchQuery.toLowerCase());
+      
+      // Check access (show all during loading or if user has access)
+      const hasAccess = accessLoading || accessibleSections.includes(item.id);
+      
+      return matchesSearch && hasAccess;
+    })
   })).filter(section => section.items.length > 0);
 
   const getNavClassName = (itemId: string) => {
@@ -135,44 +146,65 @@ export default function AdminSidebar({ activeTab, onTabChange }: AdminSidebarPro
                   <SidebarMenu>
                     {section.items.map((item) => {
                       const isActive = item.id === activeTab;
+                      const hasAccess = accessLoading || accessibleSections.includes(item.id);
+                      
                       return (
                         <SidebarMenuItem key={item.id}>
-                          <SidebarMenuButton asChild>
-                            <button
-                              onClick={() => onTabChange(item.id)}
-                              className={cn(
-                                "w-full flex items-start gap-3 px-3 py-2.5 text-sm rounded-md transition-all duration-200 hover:bg-sidebar-accent",
-                                isActive 
-                                  ? "bg-primary text-primary-foreground font-medium shadow-sm" 
-                                  : "hover:bg-sidebar-accent/80"
+                          <TooltipProvider>
+                            <Tooltip>
+                              <TooltipTrigger asChild>
+                                <SidebarMenuButton asChild>
+                                  <button
+                                    onClick={() => hasAccess && onTabChange(item.id)}
+                                    disabled={!hasAccess}
+                                    className={cn(
+                                      "w-full flex items-start gap-3 px-3 py-2.5 text-sm rounded-md transition-all duration-200",
+                                      isActive 
+                                        ? "bg-primary text-primary-foreground font-medium shadow-sm" 
+                                        : hasAccess 
+                                          ? "hover:bg-sidebar-accent/80" 
+                                          : "opacity-50 cursor-not-allowed"
+                                    )}
+                                  >
+                                    <item.icon className={cn(
+                                      "h-4 w-4 flex-shrink-0 mt-0.5",
+                                      isActive ? "text-primary-foreground" : "text-muted-foreground"
+                                    )} />
+                                    {!collapsed && (
+                                      <>
+                                        <div className="flex flex-col items-start min-w-0">
+                                          <span className={cn(
+                                            "truncate",
+                                            isActive ? "text-primary-foreground" : "text-sidebar-foreground"
+                                          )}>
+                                            {item.title}
+                                          </span>
+                                          {item.description && !isActive && (
+                                            <span className="text-xs text-muted-foreground truncate">
+                                              {item.description}
+                                            </span>
+                                          )}
+                                        </div>
+                                        {!hasAccess && (
+                                          <Lock className="h-3 w-3 ml-auto text-muted-foreground" />
+                                        )}
+                                        {isActive && hasAccess && (
+                                          <Badge variant="secondary" className="ml-auto">
+                                            Active
+                                          </Badge>
+                                        )}
+                                      </>
+                                    )}
+                                  </button>
+                                </SidebarMenuButton>
+                              </TooltipTrigger>
+                              {!hasAccess && (
+                                <TooltipContent>
+                                  <p>You don't have access to this section</p>
+                                </TooltipContent>
                               )}
-                            >
-                              <item.icon className={cn(
-                                "h-4 w-4 flex-shrink-0 mt-0.5",
-                                isActive ? "text-primary-foreground" : "text-muted-foreground"
-                              )} />
-                              {!collapsed && (
-                                <div className="flex flex-col items-start min-w-0">
-                                  <span className={cn(
-                                    "truncate",
-                                    isActive ? "text-primary-foreground" : "text-sidebar-foreground"
-                                  )}>
-                                    {item.title}
-                                  </span>
-                                  {item.description && !isActive && (
-                                    <span className="text-xs text-muted-foreground truncate">
-                                      {item.description}
-                                    </span>
-                                  )}
-                                </div>
-                              )}
-                              {isActive && !collapsed && (
-                                <Badge variant="secondary" className="ml-auto">
-                                  Active
-                                </Badge>
-                              )}
-                            </button>
-                          </SidebarMenuButton>
+                            </Tooltip>
+                          </TooltipProvider>
                         </SidebarMenuItem>
                       );
                     })}

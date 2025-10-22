@@ -16,6 +16,7 @@ import {
   Building2,
   MessageCircle,
   Activity,
+  ShieldCheck,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
@@ -138,6 +139,12 @@ export const adminSections: AdminSection[] = [
         title: "SIGINT",
         icon: Shield,
         description: "Signals collection and analysis",
+      },
+      {
+        id: "page-access",
+        title: "Page Access Control",
+        icon: ShieldCheck,
+        description: "Manage role-based access for pages and admin sections",
       },
     ],
   },

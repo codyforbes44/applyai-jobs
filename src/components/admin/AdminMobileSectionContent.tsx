@@ -53,6 +53,19 @@ export default function AdminMobileSectionContent({ activeSection }: AdminMobile
         </div>
       );
     
+    case 'page-access':
+      return (
+        <div className="space-y-4">
+          <Card>
+            <CardContent className="p-4">
+              <p className="text-sm text-muted-foreground">
+                Page Access Control is best viewed on desktop for full functionality.
+              </p>
+            </CardContent>
+          </Card>
+        </div>
+      );
+    
     default:
       return (
         <div className="space-y-4">

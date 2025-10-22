@@ -24,7 +24,8 @@ export default function AdminMobileView({ activeSection, onSelectTab, onBack }: 
       'accessibility': 'Accessibility',
       'cybersecurity': 'Cybersecurity Hub',
       'security': 'Security Testing',
-      'sigint': 'SIGINT'
+      'sigint': 'SIGINT',
+      'page-access': 'Page Access Control'
     };
     return titles[section] || section;
   };

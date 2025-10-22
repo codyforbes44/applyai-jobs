@@ -1660,6 +1660,78 @@ export type Database = {
         }
         Relationships: []
       }
+      page_access_logs: {
+        Row: {
+          access_granted: boolean
+          admin_section_id: string | null
+          created_at: string
+          id: string
+          ip_address: unknown
+          page_path: string
+          user_agent: string | null
+          user_id: string | null
+          user_roles: string[]
+        }
+        Insert: {
+          access_granted: boolean
+          admin_section_id?: string | null
+          created_at?: string
+          id?: string
+          ip_address?: unknown
+          page_path: string
+          user_agent?: string | null
+          user_id?: string | null
+          user_roles?: string[]
+        }
+        Update: {
+          access_granted?: boolean
+          admin_section_id?: string | null
+          created_at?: string
+          id?: string
+          ip_address?: unknown
+          page_path?: string
+          user_agent?: string | null
+          user_id?: string | null
+          user_roles?: string[]
+        }
+        Relationships: []
+      }
+      page_access_rules: {
+        Row: {
+          admin_section_id: string | null
+          created_at: string
+          id: string
+          is_active: boolean
+          is_public: boolean
+          page_path: string
+          priority: number
+          required_roles: Database["public"]["Enums"]["app_role"][]
+          updated_at: string
+        }
+        Insert: {
+          admin_section_id?: string | null
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          is_public?: boolean
+          page_path: string
+          priority?: number
+          required_roles?: Database["public"]["Enums"]["app_role"][]
+          updated_at?: string
+        }
+        Update: {
+          admin_section_id?: string | null
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          is_public?: boolean
+          page_path?: string
+          priority?: number
+          required_roles?: Database["public"]["Enums"]["app_role"][]
+          updated_at?: string
+        }
+        Relationships: []
+      }
       partnership_chat_responses: {
         Row: {
           ai_response: string | null
@@ -2602,6 +2674,10 @@ export type Database = {
           p_max_requests?: number
           p_window_minutes?: number
         }
+        Returns: boolean
+      }
+      check_page_access: {
+        Args: { p_page_path: string; p_user_id: string }
         Returns: boolean
       }
       check_public_api_rate_limit: {

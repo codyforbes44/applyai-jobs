@@ -15,6 +15,7 @@ import AdminContentHeader from "./AdminContentHeader";
 import SIGINTManager from "./SIGINTManager";
 import PartnershipChatManager from "./PartnershipChatManager";
 import { ProductionDashboard } from "./ProductionDashboard";
+import PageAccessManager from "./PageAccessManager";
 import { findSectionItem } from "@/config/adminSections";
 
 interface AdminContentRendererProps {
@@ -66,6 +67,8 @@ export default function AdminContentRenderer({ activeTab }: AdminContentRenderer
         return <CybersecurityJobsHub />;
       case "partnership-chat":
         return <PartnershipChatManager />;
+      case "page-access":
+        return <PageAccessManager />;
       default:
         return <ProductionDashboard />;
     }
