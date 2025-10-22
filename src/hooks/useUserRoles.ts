@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback, useMemo } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
 import { toast } from 'sonner';
@@ -50,17 +50,17 @@ export function useUserRoles() {
   };
 
   // Check if user has a specific role
-  const hasRole = (role: AppRole): boolean => {
+  const hasRole = useCallback((role: AppRole): boolean => {
     return userRoles.includes(role);
-  };
+  }, [userRoles]);
 
   // Check if user has any of the specified roles
-  const hasAnyRole = (roles: AppRole[]): boolean => {
+  const hasAnyRole = useCallback((roles: AppRole[]): boolean => {
     return roles.some(role => userRoles.includes(role));
-  };
+  }, [userRoles]);
 
   // Get primary role (first role in priority order)
-  const getPrimaryRole = (): AppRole | null => {
+  const getPrimaryRole = useCallback((): AppRole | null => {
     const rolePriority: AppRole[] = ['admin', 'hr', 'employer', 'jobseeker'];
     
     for (const role of rolePriority) {
@@ -70,7 +70,7 @@ export function useUserRoles() {
     }
     
     return userRoles[0] || null;
-  };
+  }, [userRoles]);
 
   // Add a role to a user (admin only)
   const addUserRole = async (userId: string, role: AppRole) => {
@@ -185,6 +185,13 @@ export function useUserRoles() {
     }
   };
 
+  // Memoize role checks to prevent unnecessary re-renders
+  const isAdmin = useMemo(() => userRoles.includes('admin'), [userRoles]);
+  const isHR = useMemo(() => userRoles.includes('hr'), [userRoles]);
+  const isEmployer = useMemo(() => userRoles.includes('employer'), [userRoles]);
+  const isJobseeker = useMemo(() => userRoles.includes('jobseeker'), [userRoles]);
+  const isUnauthorized = useMemo(() => userRoles.includes('unauthorized'), [userRoles]);
+
   return {
     userRoles,
     loading,
@@ -194,10 +201,10 @@ export function useUserRoles() {
     addUserRole,
     removeUserRole,
     getAllUsersWithRoles,
-    isAdmin: hasRole('admin'),
-    isHR: hasRole('hr'),
-    isEmployer: hasRole('employer'),
-    isJobseeker: hasRole('jobseeker'),
-    isUnauthorized: hasRole('unauthorized'),
+    isAdmin,
+    isHR,
+    isEmployer,
+    isJobseeker,
+    isUnauthorized,
   };
 }

@@ -34,7 +34,7 @@ export function usePageAuth({
       navigate('/dashboard'); // Redirect to safe page if role not allowed
       return;
     }
-  }, [user, authLoading, rolesLoading, requireAuth, allowedRoles, navigate, redirectTo, hasAnyRole]);
+  }, [user, authLoading, rolesLoading, requireAuth, allowedRoles, navigate, redirectTo, hasAnyRole, isAdmin]);
 
   return {
     user,
