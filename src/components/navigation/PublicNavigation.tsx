@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { User } from "lucide-react";
+import { User, Shield } from "lucide-react";
+import { Separator } from "@/components/ui/separator";
 import { publicNavigation } from '@/config/navigation';
 import NavigationLink from './NavigationLink';
 
@@ -14,6 +15,9 @@ export default function PublicNavigation({ isMobile = false, onNavigate }: Publi
     <div className="space-y-4">
       {/* Public Navigation Links */}
       <div className="space-y-2">
+        <div className="px-2 text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3">
+          Explore
+        </div>
         {publicNavigation.map((item) => (
           <NavigationLink
             key={item.name}
@@ -25,8 +29,13 @@ export default function PublicNavigation({ isMobile = false, onNavigate }: Publi
         ))}
       </div>
 
+      <Separator />
+
       {/* Auth Section */}
-      <div className="pt-4 border-t border-border/50">
+      <div className="space-y-2">
+        <div className="px-2 text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3">
+          Access
+        </div>
         <Button 
           variant="default" 
           size="sm" 
@@ -34,9 +43,35 @@ export default function PublicNavigation({ isMobile = false, onNavigate }: Publi
           className="w-full justify-start"
           onClick={onNavigate}
         >
-          <Link to="/auth" className="flex items-center space-x-2">
-            <User className="h-4 w-4" />
-            <span>Sign In</span>
+          <Link to="/auth" className="flex items-center space-x-3">
+            <User className="h-4 w-4 flex-shrink-0" />
+            <div className="flex-1 text-left">
+              <div className="font-medium">Sign In</div>
+              {isMobile && (
+                <div className="text-xs text-muted-foreground mt-0.5">
+                  Job seekers and employers
+                </div>
+              )}
+            </div>
+          </Link>
+        </Button>
+        <Button 
+          variant="outline" 
+          size="sm" 
+          asChild 
+          className="w-full justify-start"
+          onClick={onNavigate}
+        >
+          <Link to="/admin/auth" className="flex items-center space-x-3">
+            <Shield className="h-4 w-4 flex-shrink-0 text-destructive" />
+            <div className="flex-1 text-left">
+              <div className="font-medium">Administrator</div>
+              {isMobile && (
+                <div className="text-xs text-muted-foreground mt-0.5">
+                  Secure admin access
+                </div>
+              )}
+            </div>
           </Link>
         </Button>
       </div>
