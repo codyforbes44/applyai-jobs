@@ -2,14 +2,14 @@
 
 ## Overview
 
-This document describes the outbound webhook system that delivers job context to ElevenLabs voice agents during interviews.
+This document describes the webhook-first architecture for ElevenLabs voice interviews. Job context is delivered dynamically via webhook during conversations, not during initialization.
 
 ## Architecture
 
 ### 1. Interview Initialization (`voice-interview-agent`)
 - **Endpoint**: `/functions/v1/voice-interview-agent`
 - **Method**: POST
-- **Purpose**: Starts a voice interview by fetching job details and sending them to ElevenLabs
+- **Purpose**: Authenticates user, validates request, and returns signed URL for voice conversation
 
 **Request Body**:
 ```json
@@ -19,27 +19,21 @@ This document describes the outbound webhook system that delivers job context to
 ```
 
 **What it does**:
-1. Fetches job details (title, description, requirements, benefits)
-2. Builds comprehensive interview context with security protocols
-3. Sends job context to ElevenLabs via agent overrides:
-   - Custom prompt with full interview protocol
-   - First message tailored to the specific job
-4. Returns signed URL for voice conversation
+1. Authenticates user via Supabase Auth
+2. Validates job_id format (UUID)
+3. Checks rate limiting (5 interviews per day)
+4. Requests signed URL from ElevenLabs (no job context sent)
+5. Logs interview session start for tracking
 
 **Response**:
 ```json
 {
   "signed_url": "wss://...",
-  "agent_id": "agent_3001k1v7zbqdf80txwzf51e209rm",
-  "job_details": {
-    "id": "uuid",
-    "title": "Software Engineer",
-    "company": "Tech Corp",
-    "location": "San Francisco, CA"
-  },
-  "interview_context": "Full interview protocol..."
+  "agent_id": "agent_3001k1v7zbqdf80txwzf51e209rm"
 }
 ```
+
+**Note**: Job context is NOT sent during initialization. The ElevenLabs agent fetches job details via the webhook during the conversation.
 
 ### 2. Job Context Webhook (`elevenlabs-job-webhook`)
 - **Endpoint**: `/functions/v1/elevenlabs-job-webhook`
@@ -99,18 +93,17 @@ This document describes the outbound webhook system that delivers job context to
 
 ### Context Delivery Method
 
-The interview agent receives job context via **agent overrides** when starting the conversation:
+The interview agent receives job context via **webhook** during the conversation:
 
-```javascript
-{
-  agent: {
-    prompt: {
-      prompt: interviewContext  // Full interview protocol with job details
-    },
-    first_message: "Hello! I'm the AI interviewer for [Job Title] at [Company]..."
-  }
-}
-```
+1. **Webhook URL**: `https://shfmhmreawwfjbaeiogp.supabase.co/functions/v1/elevenlabs-job-webhook`
+2. **Trigger**: The ElevenLabs agent is configured to call this webhook at the start of conversation
+3. **Parameters**: `job_id`, `conversation_id`
+4. **Authentication**: None required (public endpoint with rate limiting)
+
+**Required Configuration in ElevenLabs Dashboard**:
+- Add webhook URL to agent configuration
+- Configure webhook to pass `job_id` parameter
+- Set trigger to "conversation start" or "on-demand"
 
 ### Interview Protocol Structure
 
@@ -160,18 +153,15 @@ curl -X POST https://shfmhmreawwfjbaeiogp.supabase.co/functions/v1/elevenlabs-jo
 Both endpoints log to `voice_interactions` table:
 
 ```sql
--- Interview start
+-- Interview start (minimal logging)
 {
   "event_type": "interview_started",
   "metadata": {
-    "job_id": "uuid",
-    "job_title": "Software Engineer",
-    "company": "Tech Corp",
-    "interview_context": "..."
+    "job_id": "uuid"
   }
 }
 
--- Webhook delivery
+-- Webhook delivery (full context logging)
 {
   "event_type": "webhook_job_context_delivered",
   "metadata": {
