@@ -19,6 +19,7 @@ import { FAQSection } from "@/components/home/FAQSection";
 import { CTASection } from "@/components/home/CTASection";
 import { FloatingCTA } from "@/components/home/FloatingCTA";
 import { VoiceJobSearchWidget } from "@/components/voice/VoiceJobSearchWidget";
+import { IndustriesSection } from "@/components/home/IndustriesSection";
 
 const ResponsiveIndex = memo(() => {
   const deviceType = useDeviceType();
@@ -40,6 +41,7 @@ const ResponsiveIndex = memo(() => {
         <HeroSection />
         <ValuePropositionSection />
         <SocialProofSection />
+        <IndustriesSection />
         <TestimonialsSection />
         <EnhancedAICapabilitiesSection />
         <IndustryStatsSection />

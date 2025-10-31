@@ -99,6 +99,26 @@ export function AppRoutes() {
           <SecurityOverview />
         </PageErrorBoundary>
       } />
+      <Route path="/integrations-overview" element={
+        <PageErrorBoundary>
+          <IntegrationsOverview />
+        </PageErrorBoundary>
+      } />
+      <Route path="/industries" element={
+        <PageErrorBoundary>
+          <IndustriesHub />
+        </PageErrorBoundary>
+      } />
+      <Route path="/help" element={
+        <PageErrorBoundary>
+          <HelpCenter />
+        </PageErrorBoundary>
+      } />
+      <Route path="/case-studies" element={
+        <PageErrorBoundary>
+          <CaseStudies />
+        </PageErrorBoundary>
+      } />
       <Route path="/auth" element={
         <PageErrorBoundary>
           <Auth />
