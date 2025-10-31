@@ -4,9 +4,11 @@ import { Badge } from "@/components/ui/badge";
 import { ArrowRight, Play, MessageSquare, CheckCircle, Clock, Zap } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { cn } from "@/lib/utils";
+import { useHiringStats } from "@/hooks/useHiringStats";
 
 export const HeroSection = memo(() => {
   const navigate = useNavigate();
+  const { hiredThisMonth, loading } = useHiringStats();
 
   const benefits = [
     { icon: Clock, text: "24/7 Secure Interviews", color: "text-primary" },
@@ -30,7 +32,7 @@ export const HeroSection = memo(() => {
               🔒 Bank-Level Security • MFA Verified
             </Badge>
             <Badge variant="secondary" className="px-4 py-2 text-sm">
-              🎯 2,847 hired this month
+              🎯 {loading ? '...' : hiredThisMonth.toLocaleString()} hired this month
             </Badge>
             <Badge variant="outline" className="px-4 py-2 text-sm border-success/30 bg-success/5">
               ✓ 100% Fraud Protected
