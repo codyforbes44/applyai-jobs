@@ -23,7 +23,7 @@ export default function AdminMobileView({ activeSection, onSelectTab, onBack }: 
       'taxonomy': 'Job Taxonomy',
       'accessibility': 'Accessibility',
       'cybersecurity': 'Cybersecurity Hub',
-      'security': 'Security Testing',
+      
       'sigint': 'SIGINT',
       'page-access': 'Page Access Control',
       'elevenlabs-webhooks': 'ElevenLabs Webhooks',

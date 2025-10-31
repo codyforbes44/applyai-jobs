@@ -51,8 +51,8 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
     // Call custom error handler if provided
     this.props.onError?.(error, errorInfo);
 
-    // For context errors during development, try to recover automatically
-    if (import.meta.env.DEV && this.state.errorType === 'context') {
+    // For context errors, try to recover automatically
+    if (this.state.errorType === 'context') {
       setTimeout(() => {
         this.setState({ hasError: false, errorType: undefined });
       }, 1000);
@@ -91,10 +91,10 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
               Refresh Page
             </button>
             
-            {import.meta.env.DEV && this.state.error && (
+            {false && this.state.error && (
               <details className="mt-4 text-left">
                 <summary className="cursor-pointer text-sm text-muted-foreground">
-                  Show error details (development only)
+                  Show error details
                 </summary>
                 <pre className="mt-2 text-xs bg-muted p-2 rounded overflow-auto max-h-32">
                   {this.state.error.stack}

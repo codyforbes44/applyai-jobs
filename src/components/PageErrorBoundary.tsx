@@ -96,10 +96,10 @@ export class PageErrorBoundary extends Component<PageErrorBoundaryProps, PageErr
                 </Button>
               </div>
               
-              {import.meta.env.DEV && this.state.error && (
+              {false && this.state.error && (
                 <details className="text-left">
                   <summary className="cursor-pointer text-sm text-muted-foreground">
-                    Show error details (development only)
+                    Show error details
                   </summary>
                   <pre className="mt-2 text-xs bg-muted p-2 rounded overflow-auto max-h-32">
                     {this.state.error.stack}

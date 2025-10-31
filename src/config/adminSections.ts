@@ -130,16 +130,10 @@ export const adminSections: AdminSection[] = [
     icon: Shield,
     items: [
       {
-        id: "security",
-        title: "Security Testing",
-        icon: Shield,
-        description: "Run security scans and vulnerability assessments",
-      },
-      {
         id: "sigint",
         title: "SIGINT",
         icon: Shield,
-        description: "Signals collection and analysis",
+        description: "Signals intelligence and security monitoring",
       },
       {
         id: "page-access",

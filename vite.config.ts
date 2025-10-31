@@ -91,8 +91,9 @@ export default defineConfig(({ mode }) => ({
   },
   // Performance optimizations
   esbuild: {
-    // Remove console logs and debugger statements in production
-    drop: mode === 'production' ? ['console', 'debugger'] : [],
+    // Remove console logs and debugger statements
+    drop: ['console', 'debugger'],
+    pure: ['console.log', 'console.debug', 'console.info'],
   },
   // Enable experimental features for better performance
   experimental: {

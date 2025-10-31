@@ -6,7 +6,6 @@ import ApplicationsManager from "./ApplicationsManager";
 import UserManager from "./UserManager";
 import InterviewManager from "./InterviewManager";
 import { AIAccessManager } from "./AIAccessManager";
-import { SecurityTest } from "./SecurityTest";
 import CybersecurityTaxonomyManager from "./CybersecurityTaxonomyManager";
 import AccessibilityManager from "../accessibility/AccessibilityManager";
 import CybersecurityJobsHub from "../cybersecurity/CybersecurityJobsHub";
@@ -58,8 +57,6 @@ export default function AdminContentRenderer({ activeTab }: AdminContentRenderer
         return <AdvancedAIControls />;
       case "taxonomy":
         return <CybersecurityTaxonomyManager />;
-      case "security":
-        return <SecurityTest />;
       case "sigint":
         return <SIGINTManager />;
       case "accessibility":

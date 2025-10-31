@@ -64,8 +64,6 @@ class ProductionManager {
   public async initialize() {
     if (this.initialized) return;
 
-    console.log('🚀 Initializing production features...');
-
     try {
       // Initialize performance monitoring
       if (this.config.analytics.trackPerformance) {
@@ -91,10 +89,8 @@ class ProductionManager {
       }
 
       this.initialized = true;
-      console.log('✅ Production features initialized successfully');
 
     } catch (error) {
-      console.error('❌ Failed to initialize production features:', error);
       errorTracker.handleError({
         message: `Production initialization failed: ${error}`,
         severity: 'critical',
@@ -105,11 +101,6 @@ class ProductionManager {
   }
 
   private initializePerformanceMonitoring() {
-    console.log('📊 Initializing performance monitoring...');
-    
-    // Performance monitoring is automatically initialized
-    // Additional setup for production analytics can go here
-    
     // Monitor Core Web Vitals and send to analytics
     setTimeout(() => {
       const summary = performanceMonitor.getSummary();
@@ -118,11 +109,6 @@ class ProductionManager {
   }
 
   private initializeErrorTracking() {
-    console.log('🐛 Initializing error tracking...');
-    
-    // Error tracking is automatically initialized
-    // Additional production error handling setup
-    
     window.addEventListener('unhandledrejection', (event) => {
       errorTracker.handleError({
         message: `Unhandled Promise Rejection: ${event.reason}`,
@@ -134,15 +120,7 @@ class ProductionManager {
   }
 
   private async initializePWA() {
-    console.log('📱 Initializing PWA features...');
-    
-    // Service Worker is registered in index.html
-    // Additional PWA setup can go here
-    
-    // Check for app install prompt
     this.setupInstallPrompt();
-    
-    // Setup offline detection
     this.setupOfflineDetection();
   }
 
@@ -152,13 +130,9 @@ class ProductionManager {
     window.addEventListener('beforeinstallprompt', (e) => {
       e.preventDefault();
       deferredPrompt = e;
-      
-      // You can show custom install button here
-      console.log('💾 App install prompt available');
     });
 
     window.addEventListener('appinstalled', () => {
-      console.log('📱 App installed successfully');
       this.sendAnalytics('app_installed', { timestamp: Date.now() });
     });
   }
@@ -166,7 +140,6 @@ class ProductionManager {
   private setupOfflineDetection() {
     const updateOnlineStatus = () => {
       const status = navigator.onLine ? 'online' : 'offline';
-      console.log(`🌐 Network status: ${status}`);
       this.sendAnalytics('network_status', { status, timestamp: Date.now() });
     };
 
@@ -175,30 +148,11 @@ class ProductionManager {
   }
 
   private initializeSecurity() {
-    console.log('🔒 Initializing security features...');
-    
-    // Security headers are set in index.html and _headers file
-    // Additional client-side security measures
-    
-    // Prevent dev tools in production (optional)
-    if (process.env.NODE_ENV === 'production') {
-      this.setupDevToolsProtection();
-    }
-  }
-
-  private setupDevToolsProtection() {
-    // Disabled: debugger statements harm user experience
-    // Only log for analytics purposes
-    console.log('🔒 Security monitoring active');
+    // Security headers are configured in _headers file
   }
 
   private initializeUserTracking() {
-    console.log('👤 Initializing user interaction tracking...');
-    
-    // Track page views
     this.trackPageView();
-    
-    // Track user engagement
     this.trackUserEngagement();
   }
 
@@ -248,13 +202,6 @@ class ProductionManager {
     if (!this.config.analytics.enabled) return;
 
     try {
-      // In development, just log
-      if (process.env.NODE_ENV === 'development') {
-        console.log(`📈 Analytics: ${event}`, data);
-        return;
-      }
-
-      // In production, send to your analytics service
       fetch('/api/analytics', {
         method: 'POST',
         headers: {
@@ -269,8 +216,8 @@ class ProductionManager {
       }).catch(() => {
         // Fail silently for analytics
       });
-    } catch (error) {
-      console.warn('Analytics error:', error);
+    } catch {
+      // Fail silently for analytics
     }
   }
 

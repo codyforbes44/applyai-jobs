@@ -22,7 +22,7 @@ const Footer = () => {
     support: [
       { name: "Help Center", href: "/help" },
       { name: "Integrations", href: "/integrations-overview" },
-      { name: "Contact Support", href: "mailto:support@aiapply.dev" },
+      { name: "Contact Support", href: "mailto:support@applyai.jobs" },
     ],
     legal: [
       { name: "Privacy Policy", href: "/privacy" },
@@ -158,10 +158,10 @@ const Footer = () => {
             </p>
             <div className="flex items-center gap-6">
               <a
-                href="mailto:support@aiapply.dev"
+                href="mailto:support@applyai.jobs"
                 className="text-sm text-muted-foreground hover:text-primary transition-colors"
               >
-                support@aiapply.dev
+                support@applyai.jobs
               </a>
             </div>
           </div>
