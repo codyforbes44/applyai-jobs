@@ -68,7 +68,7 @@ export const HeroSection = memo(() => {
             <Button 
               size="lg" 
               onClick={() => navigate('/interview')}
-              className="w-full sm:w-auto bg-gradient-to-r from-primary to-primary-hover hover:from-primary-hover hover:to-primary shadow-lg text-base sm:text-lg px-6 sm:px-8 py-6 transform hover:scale-105 transition-all duration-300"
+              className="w-full sm:w-auto min-h-[56px] bg-gradient-to-r from-primary to-primary-hover hover:from-primary-hover hover:to-primary shadow-lg text-base sm:text-lg px-6 sm:px-8 py-4 sm:py-6 transform hover:scale-105 active:scale-95 transition-all duration-300"
             >
               <Play className="mr-2 h-5 w-5" />
               Start Free AI Interview
@@ -79,7 +79,7 @@ export const HeroSection = memo(() => {
               variant="outline" 
               size="lg"
               onClick={() => navigate('/ai-chat')}
-              className="w-full sm:w-auto group text-base sm:text-lg px-6 sm:px-8 py-6 border-2 hover:bg-primary/5 transform hover:scale-105 transition-all duration-300"
+              className="w-full sm:w-auto min-h-[56px] group text-base sm:text-lg px-6 sm:px-8 py-4 sm:py-6 border-2 hover:bg-primary/5 transform hover:scale-105 active:scale-95 transition-all duration-300"
             >
               <MessageSquare className="mr-2 h-5 w-5" />
               Chat with AI Assistant

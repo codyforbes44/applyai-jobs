@@ -100,7 +100,7 @@ export const VoiceJobSearchWidget: React.FC = () => {
           onClick={handleVoiceSearch}
           disabled={isConnecting}
           size="lg"
-          className="flex-1"
+          className="flex-1 min-h-[56px] active:scale-95 transition-transform"
         >
           {isNonDesktop ? (
             <>

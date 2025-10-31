@@ -32,7 +32,7 @@ export const CTASection = () => {
             <Button 
               size="lg" 
               onClick={() => navigate('/interview')}
-              className="bg-gradient-to-r from-primary to-primary-hover hover:from-primary-hover hover:to-primary shadow-lg text-lg px-8 py-6"
+              className="w-full sm:w-auto min-h-[56px] bg-gradient-to-r from-primary to-primary-hover hover:from-primary-hover hover:to-primary shadow-lg text-base sm:text-lg px-6 sm:px-8 py-4 sm:py-6 active:scale-95 transition-transform"
             >
               Start Your Free AI Interview
               <ArrowRight className="ml-2 h-5 w-5" />
@@ -42,7 +42,7 @@ export const CTASection = () => {
               variant="outline" 
               size="lg"
               onClick={() => navigate('/dashboard')}
-              className="text-lg px-8 py-6"
+              className="w-full sm:w-auto min-h-[56px] text-base sm:text-lg px-6 sm:px-8 py-4 sm:py-6 active:scale-95 transition-transform"
             >
               Take 2-Min Career Assessment
             </Button>
