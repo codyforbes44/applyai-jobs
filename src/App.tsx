@@ -12,6 +12,7 @@ import ScrollToTop from "./components/ScrollToTop";
 import { GlobalErrorBoundary } from "./components/common/GlobalErrorBoundary";
 import { NetworkStatus } from "./components/common/NetworkStatus";
 import { UpdatePrompt } from "./components/common/UpdatePrompt";
+import { CookieConsentBanner } from "@/components/legal/CookieConsentBanner";
 import { AppRoutes } from "./routes/AppRoutes";
 
 const queryClient = new QueryClient({
@@ -42,6 +43,7 @@ function App() {
                 <ScrollToTop />
                 <NetworkStatus />
                 <UpdatePrompt />
+                <CookieConsentBanner />
                 <AppRoutes />
                 <Toaster />
                 <Sonner />

@@ -46,7 +46,7 @@ export const ProductionMonitoringDashboard = () => {
     try {
       // Load health metrics
       const { data: metricsData } = await supabase
-        .from('production_health_metrics')
+        .from('production_health_metrics' as any)
         .select('*')
         .order('recorded_at', { ascending: false })
         .limit(50);
@@ -60,22 +60,22 @@ export const ProductionMonitoringDashboard = () => {
 
       // Load analytics summary
       const { data: analyticsData } = await supabase
-        .from('analytics_events')
-        .select('event_name')
+        .from('analytics_events' as any)
+        .select('event_type')
         .gte('created_at', new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString());
 
       // Aggregate analytics
-      const eventCounts = analyticsData?.reduce((acc, event) => {
-        acc[event.event_name] = (acc[event.event_name] || 0) + 1;
+      const eventCounts = analyticsData?.reduce((acc: any, event: any) => {
+        acc[event.event_type] = (acc[event.event_type] || 0) + 1;
         return acc;
       }, {} as Record<string, number>);
 
       const analyticsArray = Object.entries(eventCounts || {}).map(([event_name, count]) => ({
         event_name,
-        count
+        count: count as number
       }));
 
-      setMetrics(metricsData || []);
+      setMetrics((metricsData as any) || []);
       setErrors(errorsData || []);
       setAnalytics(analyticsArray);
     } catch (error) {

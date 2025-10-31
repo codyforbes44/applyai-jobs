@@ -60,7 +60,7 @@ class AnalyticsService {
     try {
       const { data: { user } } = await supabase.auth.getUser();
       
-      await supabase.from('cookie_consent').insert({
+      await supabase.from('cookie_consent' as any).insert({
         user_id: user?.id,
         session_id: this.sessionId,
         necessary: this.consent.necessary,
@@ -87,8 +87,9 @@ class AnalyticsService {
       const { data: { user } } = await supabase.auth.getUser();
 
       // Store in our database
-      await supabase.from('analytics_events').insert({
-        event_name: event.eventName,
+      await supabase.from('analytics_events' as any).insert({
+        event_type: event.eventName,
+        event_category: event.eventName,
         user_id: user?.id,
         session_id: this.sessionId,
         event_properties: event.properties || {},
