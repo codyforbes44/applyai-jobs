@@ -61,6 +61,22 @@ Deno.serve(async (req) => {
 
     console.log('✅ Job details retrieved for webhook:', job.title, 'at', job.company);
 
+    // Fetch interview questions for this job
+    console.log('🔍 Fetching interview questions...');
+    const { data: questions, error: questionsError } = await supabaseAdmin
+      .from('interview_questions')
+      .select('*')
+      .eq('is_active', true)
+      .or(`job_category.eq.${job.category || 'All'},job_category.eq.All`)
+      .order('question_type')
+      .limit(6);
+
+    if (questionsError) {
+      console.error('Error fetching questions:', questionsError);
+    }
+
+    console.log(`✅ Retrieved ${questions?.length || 0} interview questions`);
+
     // Build comprehensive job context for the agent
     const jobContext = {
       position: job.title,
@@ -115,7 +131,22 @@ Deno.serve(async (req) => {
 
       // Quick reference for the agent
       key_requirements: job.requirements?.slice(0, 5) || [],
-      key_benefits: job.benefits?.slice(0, 3) || []
+      key_benefits: job.benefits?.slice(0, 3) || [],
+
+      // Interview questions from database
+      interview_questions: questions?.map((q, index) => ({
+        sequence: index + 1,
+        id: q.id,
+        text: q.question_text,
+        type: q.question_type,
+        difficulty: q.difficulty_level,
+        estimated_time_seconds: q.estimated_time || 300,
+        follow_up_prompt: `After the candidate answers, acknowledge their response and naturally transition to the next question.`
+      })) || [],
+
+      // Question statistics
+      total_questions: questions?.length || 0,
+      estimated_interview_time_minutes: Math.ceil((questions?.reduce((sum, q) => sum + (q.estimated_time || 300), 0) || 1800) / 60)
     };
 
     // Log webhook delivery

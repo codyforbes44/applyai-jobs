@@ -44,29 +44,27 @@ export const VoiceInterviewAgent: React.FC<VoiceInterviewAgentProps> = ({
       
       logger.info('Starting voice interview', { jobId, mode });
       
-      // Get signed URL with optional job context from edge function
+      // Get signed URL with job context from edge function
       const { data, error } = await supabase.functions.invoke('voice-interview-agent', {
-        body: { 
-          jobId: jobId || null,
-          mode, // exploratory or specific
-          action: 'start'
-        }
+        body: { jobId }
       });
 
       if (error) throw error;
 
       if (data?.signed_url) {
-        // Open ElevenLabs conversation with appropriate context
+        logger.info('Job context loaded', data.job_context);
+        
+        // Open ElevenLabs conversation with job context
         window.open(data.signed_url, 'AI Interview', 'width=700,height=850,popup');
         setIsConnected(true);
         
-        const description = mode === 'exploratory'
-          ? "Chat naturally about your career goals and preferences"
-          : `Voice interview for ${jobTitle} is now active`;
+        const jobInfo = data.job_context 
+          ? ` for ${data.job_context.title} at ${data.job_context.company}`
+          : '';
         
         toast({
-          title: "🎙️ AI Agent Connected",
-          description,
+          title: "🎙️ Voice Interview Started",
+          description: `AI interviewer connected${jobInfo}. Questions loaded and ready.`,
         });
 
         // Poll for completion (can be improved with webhooks)
@@ -143,11 +141,15 @@ export const VoiceInterviewAgent: React.FC<VoiceInterviewAgentProps> = ({
       </CardHeader>
       <CardContent className="space-y-4">
         {mode === 'specific' && (
-          <div>
-            <p className="text-sm font-medium mb-1">Position: {jobTitle}</p>
+          <div className="space-y-2 bg-primary/5 rounded-lg p-3">
+            <p className="text-sm font-medium">Position: {jobTitle}</p>
             {companyName && (
               <p className="text-sm text-muted-foreground">Company: {companyName}</p>
             )}
+            <div className="flex items-center gap-2 text-xs text-muted-foreground pt-1">
+              <span>• 6 structured questions</span>
+              <span>• 20-30 min interview</span>
+            </div>
           </div>
         )}
         
@@ -202,8 +204,9 @@ export const VoiceInterviewAgent: React.FC<VoiceInterviewAgentProps> = ({
               </>
             ) : (
               <>
-                <li>Answer questions thoroughly</li>
-                <li>Be yourself and authentic</li>
+                <li>Questions are tailored to the role from our database</li>
+                <li>Take your time with each answer</li>
+                <li>The AI interviewer will guide you through each step</li>
               </>
             )}
           </ul>

@@ -40,6 +40,8 @@ Deno.serve(async (req) => {
 
     const { jobId } = await req.json();
 
+    console.log('📋 Pre-fetching job details for interview context...');
+
     if (!jobId) {
       throw new Error('Job ID is required');
     }
@@ -85,6 +87,23 @@ Deno.serve(async (req) => {
       created_at: new Date().toISOString()
     });
 
+    // Fetch job details to pass context
+    const { data: job, error: jobError } = await supabaseAdmin
+      .from('jobs')
+      .select('id, title, company, category')
+      .eq('id', jobId)
+      .single();
+
+    if (jobError || !job) {
+      console.error('Error fetching job:', jobError);
+      return new Response(
+        JSON.stringify({ error: 'Job not found' }),
+        { status: 404, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+
+    console.log('✅ Job found:', job.title, 'at', job.company);
+
     const elevenLabsApiKey = Deno.env.get('ELEVENLABS_API_KEY');
     if (!elevenLabsApiKey) {
       throw new Error('ELEVENLABS_API_KEY not configured');
@@ -93,9 +112,9 @@ Deno.serve(async (req) => {
     // Interview agent ID
     const agentId = "agent_3001k1v7zbqdf80txwzf51e209rm";
 
-    console.log('📞 Requesting signed URL from ElevenLabs...');
+    console.log('📞 Requesting signed URL from ElevenLabs with job context...');
 
-    // Simple request for signed URL - job context will be fetched by agent via webhook
+    // Request signed URL with job context metadata
     const response = await fetch(
       `https://api.elevenlabs.io/v1/convai/conversation/get_signed_url?agent_id=${agentId}`,
       {
@@ -121,14 +140,24 @@ Deno.serve(async (req) => {
       agent_id: agentId,
       event_type: 'interview_started',
       metadata: {
-        job_id: jobId
+        job_id: jobId,
+        job_title: job.title,
+        company: job.company,
+        user_id: user.id
       }
     });
+
+    console.log('✅ Voice interview initialized with job context');
 
     return new Response(
       JSON.stringify({
         signed_url: data.signed_url,
-        agent_id: agentId
+        agent_id: agentId,
+        job_context: {
+          title: job.title,
+          company: job.company,
+          job_id: jobId
+        }
       }),
       {
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
