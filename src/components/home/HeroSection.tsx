@@ -9,10 +9,10 @@ export const HeroSection = memo(() => {
   const navigate = useNavigate();
 
   const benefits = [
-    { icon: Clock, text: "24/7 AI Interviews", color: "text-primary" },
-    { icon: Zap, text: "Instant Feedback", color: "text-primary" },
-    { icon: CheckCircle, text: "Smart Job Matching", color: "text-primary" },
-    { icon: ArrowRight, text: "Skip Applications", color: "text-secondary" }
+    { icon: Clock, text: "24/7 Secure Interviews", color: "text-primary" },
+    { icon: CheckCircle, text: "MFA Verified", color: "text-success" },
+    { icon: Zap, text: "Fraud Protected", color: "text-primary" },
+    { icon: ArrowRight, text: "Fast Hiring", color: "text-secondary" }
   ];
 
   return (
@@ -27,10 +27,13 @@ export const HeroSection = memo(() => {
           {/* Trust Badges */}
           <div className="flex flex-col sm:flex-row gap-3 justify-center items-center mb-6">
             <Badge variant="outline" className="px-4 py-2 text-sm border-primary/30 bg-primary/5 backdrop-blur-sm">
-              ✨ Trusted by 50,000+ Professionals
+              🔒 Bank-Level Security • MFA Verified
             </Badge>
             <Badge variant="secondary" className="px-4 py-2 text-sm">
               🎯 2,847 hired this month
+            </Badge>
+            <Badge variant="outline" className="px-4 py-2 text-sm border-success/30 bg-success/5">
+              ✓ 100% Fraud Protected
             </Badge>
           </div>
           
@@ -39,15 +42,16 @@ export const HeroSection = memo(() => {
             "text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold text-foreground mb-6 leading-tight",
             "max-w-5xl mx-auto"
           )}>
-            Find Your Next Career{" "}
+            Secure, Verified{" "}
             <span className="bg-gradient-to-r from-primary via-primary-hover to-secondary bg-clip-text text-transparent">
-              with AI-Powered Interviews
+              AI Job Interviews
             </span>
           </h1>
           
           <p className="text-lg sm:text-xl md:text-2xl text-muted-foreground max-w-3xl mx-auto mb-8 leading-relaxed px-4">
-            Skip traditional applications. Start instant AI voice interviews 24/7. 
-            Get real-time feedback and connect with top employers faster.
+            Multi-factor authentication • Background checks • Identity verification
+            <br className="hidden sm:block" />
+            The most secure AI hiring platform. Start your verified interview today.
           </p>
           
           {/* Benefits Grid - Mobile Optimized */}
@@ -87,33 +91,33 @@ export const HeroSection = memo(() => {
           </div>
 
           <p className="text-xs sm:text-sm text-muted-foreground mb-12 px-4">
-            ✓ No credit card required • ✓ Always free for job seekers • ✓ 5-minute setup
+            ✓ MFA Verified • ✓ Always free for job seekers • ✓ Fraud Protection Included
           </p>
           
           {/* Feature Cards */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8 max-w-5xl mx-auto px-4">
-            <div className="text-center p-6 rounded-xl bg-background/50 backdrop-blur-sm border border-primary/10 hover:border-primary/30 transition-all duration-300 hover:shadow-lg">
-              <div className="w-12 h-12 bg-primary/10 rounded-lg flex items-center justify-center mx-auto mb-3">
-                <Play className="h-6 w-6 text-primary" />
+            <div className="text-center p-6 rounded-xl bg-background/50 backdrop-blur-sm border border-success/20 hover:border-success/40 transition-all duration-300 hover:shadow-lg">
+              <div className="w-12 h-12 bg-success/10 rounded-lg flex items-center justify-center mx-auto mb-3">
+                <CheckCircle className="h-6 w-6 text-success" />
               </div>
-              <h2 className="font-semibold mb-2 text-base sm:text-lg">Instant Interviews</h2>
-              <p className="text-sm text-muted-foreground">24/7 availability for job interviews</p>
+              <h2 className="font-semibold mb-2 text-base sm:text-lg">MFA Verified</h2>
+              <p className="text-sm text-muted-foreground">6-digit code authentication for every interview</p>
             </div>
             
             <div className="text-center p-6 rounded-xl bg-background/50 backdrop-blur-sm border border-primary/10 hover:border-primary/30 transition-all duration-300 hover:shadow-lg">
               <div className="w-12 h-12 bg-primary/10 rounded-lg flex items-center justify-center mx-auto mb-3">
                 <MessageSquare className="h-6 w-6 text-primary" />
               </div>
-              <h2 className="font-semibold mb-2 text-base sm:text-lg">AI Feedback</h2>
-              <p className="text-sm text-muted-foreground">Real-time insights on your responses</p>
+              <h2 className="font-semibold mb-2 text-base sm:text-lg">Background Checks</h2>
+              <p className="text-sm text-muted-foreground">ID & education verification included</p>
             </div>
             
             <div className="text-center p-6 rounded-xl bg-background/50 backdrop-blur-sm border border-primary/10 hover:border-primary/30 transition-all duration-300 hover:shadow-lg">
               <div className="w-12 h-12 bg-primary/10 rounded-lg flex items-center justify-center mx-auto mb-3">
-                <ArrowRight className="h-6 w-6 text-primary" />
+                <Play className="h-6 w-6 text-primary" />
               </div>
-              <h2 className="font-semibold mb-2 text-base sm:text-lg">Job Matching</h2>
-              <p className="text-sm text-muted-foreground">Connect with real opportunities</p>
+              <h2 className="font-semibold mb-2 text-base sm:text-lg">Fraud Protection</h2>
+              <p className="text-sm text-muted-foreground">Anti-deepfake & identity verification</p>
             </div>
           </div>
         </div>

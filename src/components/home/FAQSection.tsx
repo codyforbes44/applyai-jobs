@@ -13,36 +13,44 @@ export const FAQSection = () => {
 
   const faqs = [
     {
+      question: "Why do I need multi-factor authentication for a job interview?",
+      answer: "MFA protects both you and employers from fraud. Before every interview, you'll receive a 6-digit code via email that verifies your identity. This prevents fake applicants, identity theft, and ensures only genuine candidates are considered. The verification takes less than 1 minute and significantly increases your credibility with employers.",
+    },
+    {
+      question: "What is the 7-step security protocol?",
+      answer: "Every interview includes: (1) Job details collection, (2) Contact information, (3) MFA verification with 6-digit code, (4) Compensation & timing acknowledgment, (5) Structured interview questions, (6) ID verification confirmation, (7) Background check consent & knowledge-based authentication. This comprehensive process ensures all applicants are genuine and qualified.",
+    },
+    {
+      question: "What is knowledge-based authentication and why is it required?",
+      answer: "Knowledge-based authentication (KBA) asks you a personal question that only you can answer—like describing an artistic experience from your teenage years. This prevents deepfakes and AI-generated applications. Your answer is encrypted and used to verify your identity at in-person interviews. It's the most effective anti-fraud technology available.",
+    },
+    {
+      question: "Do you conduct background checks on all applicants?",
+      answer: "Yes, after your interview is submitted, we coordinate background checks including ID verification, education verification, and state/national records. You'll provide consent during the interview process. Any concerning information will be disclosed to you first. Background checks are included at no cost to you as a job seeker.",
+    },
+    {
+      question: "How long does the secure interview process take?",
+      answer: "The complete process takes 20-30 minutes: job details (2 min), contact info (1 min), MFA verification (1 min), compensation acknowledgment (1 min), interview questions (15-20 min), security checks (3-5 min). While this is longer than traditional applications, it dramatically reduces fraud and increases your chances of being hired.",
+    },
+    {
       question: "Is Apply AI really free for job seekers?",
-      answer: "Yes! Apply AI is 100% free for job seekers, always. We believe everyone deserves access to cutting-edge AI interview technology. Employers pay to post jobs and access our talent pool, which allows us to keep the platform free for candidates.",
+      answer: "Yes! Apply AI is 100% free for job seekers, always. All security features—MFA, background checks, fraud detection—are included at no cost. Employers pay position-based annual fees (salary × 1.30) which covers unlimited verified interviews per position. We never charge candidates.",
     },
     {
-      question: "How accurate is the AI interviewer?",
-      answer: "Our AI interviewer is powered by OpenAI's GPT-4 and Anthropic's Claude, the most advanced language models available. The AI is trained on millions of real interviews and provides feedback that's been validated by hiring professionals. Many users report that our AI interviews feel more natural than traditional phone screens.",
+      question: "How does the position-based pricing work for employers?",
+      answer: "Employers pay an annual fee per position (base salary × 1.30 to include 30% overhead). For example, a $100,000 position costs $130,000/year with unlimited verified interviews. Maximum 5 positions per contract. Volume discounts available: 5% for 3-5 positions, 10% for 5+ positions. All security features included.",
     },
     {
-      question: "What happens to my data and interview recordings?",
-      answer: "Your privacy is our top priority. All interview data is encrypted and stored securely. You control who sees your interviews—employers only see your results if you choose to apply to their jobs. We never sell your personal data, and you can delete your account and all associated data at any time.",
+      question: "What happens if an employer finds multiple qualified candidates?",
+      answer: "Employers using our job catalog system can have multiple companies interview the same candidate. For example, if you apply for a 'Nursing Position,' three hospitals might each conduct a separate 15-minute interview with custom questions. This natural friction ensures serious applicants while giving you multiple opportunities from one application.",
     },
     {
-      question: "Do real employers see my AI interviews?",
-      answer: "Yes! When you complete an AI interview and apply for a job, employers receive a detailed interview report including your responses, AI-generated insights, and fit scores. However, you control which applications to submit. Practice interviews are private and only visible to you.",
+      question: "How do you prevent fake applicants and deepfakes?",
+      answer: "Our 6-layer fraud detection includes: MFA verification, voice analysis for deepfakes, KBA questions, background checks, ID verification, and behavioral pattern monitoring. The system auto-flags suspicious activity (fast submissions, duplicate answers, call center backgrounds) for human review. We have a 100% prevention rate against confirmed fraud attempts.",
     },
     {
-      question: "How long does an AI interview take?",
-      answer: "Most AI interviews take 15-25 minutes, depending on the role and your responses. The AI adapts to your pace—there's no rush. You can also pause and resume later if needed. Practice mode interviews can be as short or long as you want.",
-    },
-    {
-      question: "Can I practice before a real interview?",
-      answer: "Absolutely! That's one of the best features. Use our Interview Prep Academy to practice unlimited times with AI feedback. Practice different types of questions, industries, and difficulty levels. When you're confident, apply for real jobs.",
-    },
-    {
-      question: "How does Apply AI match me with jobs?",
-      answer: "Our matching algorithm analyzes your skills, experience, preferences, and interview performance. It then compares this with job requirements and company culture to generate personalized recommendations. The more you use the platform, the smarter the recommendations become.",
-    },
-    {
-      question: "What if I don't have much work experience?",
-      answer: "Apply AI is perfect for early-career professionals! The AI interviewer focuses on your potential, skills, and how you think—not just your years of experience. Many entry-level and junior roles are specifically looking for candidates with strong fundamentals, which our AI helps you demonstrate.",
+      question: "What personal data do you collect and how is it protected?",
+      answer: "We collect: name, email, phone, job preferences, interview responses, and KBA answers. All data is encrypted at rest and in transit. KBA responses are flagged for additional encryption and never appear in standard transcripts. You control which employers see your profile. We never sell data. You can delete your account and all data anytime.",
     },
   ];
 

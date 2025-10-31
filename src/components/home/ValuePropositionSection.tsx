@@ -4,18 +4,18 @@ import { Card } from "@/components/ui/card";
 export const ValuePropositionSection = () => {
   const comparisons = [
     {
-      problem: "Traditional job applications take 6-8 weeks",
-      solution: "Apply AI takes 48 hours",
-      icon: Clock,
-    },
-    {
-      problem: "90% of applications go unread",
-      solution: "100% AI review with instant feedback",
+      problem: "Unsecure hiring with fake applicants",
+      solution: "MFA verification + background checks",
       icon: FileCheck,
     },
     {
-      problem: "One-size-fits-all interviews",
-      solution: "Personalized AI conversations",
+      problem: "Traditional hiring takes 6-8 weeks",
+      solution: "Verified interviews in 48 hours",
+      icon: Clock,
+    },
+    {
+      problem: "Identity fraud & deepfakes",
+      solution: "Anti-fraud technology built-in",
       icon: MessageSquare,
     },
   ];
@@ -25,13 +25,13 @@ export const ValuePropositionSection = () => {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center mb-12">
           <h2 className="text-3xl md:text-4xl font-bold mb-4">
-            From Application to{" "}
+            The Most{" "}
             <span className="bg-gradient-to-r from-primary to-primary-hover bg-clip-text text-transparent">
-              Offer Letter
+              Secure Hiring Platform
             </span>
           </h2>
           <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-            Skip the traditional hiring maze. Get hired faster with AI-powered interviews and instant job matching.
+            Multi-layer security ensures every candidate is verified, authenticated, and genuine. No fake applicants, no fraud.
           </p>
         </div>
 
@@ -60,23 +60,24 @@ export const ValuePropositionSection = () => {
           })}
         </div>
 
-        <div className="mt-12 bg-primary/5 rounded-xl p-8 border border-primary/20">
+        <div className="mt-12 bg-success/5 rounded-xl p-8 border border-success/20">
           <div className="flex flex-col md:flex-row items-center justify-between gap-6">
             <div className="flex-1">
-              <h3 className="text-2xl font-bold mb-2">The Apply AI Difference</h3>
+              <h3 className="text-2xl font-bold mb-2">7-Step Security Protocol</h3>
               <p className="text-muted-foreground">
-                Traditional hiring takes months. Apply AI connects you with opportunities in days,
-                not weeks. Experience the future of job hunting.
+                Every interview includes: Job verification → Contact collection → MFA code → 
+                Compensation acknowledgment → Interview → ID verification → Background check → 
+                Knowledge-based authentication. The most comprehensive security in hiring.
               </p>
             </div>
             <div className="flex gap-8 text-center">
               <div>
-                <div className="text-4xl font-bold text-primary">48hr</div>
-                <div className="text-sm text-muted-foreground">Avg. Time to Interview</div>
+                <div className="text-4xl font-bold text-success">100%</div>
+                <div className="text-sm text-muted-foreground">MFA Verified</div>
               </div>
               <div>
-                <div className="text-4xl font-bold text-primary">3x</div>
-                <div className="text-sm text-muted-foreground">Faster Than Traditional</div>
+                <div className="text-4xl font-bold text-success">0</div>
+                <div className="text-sm text-muted-foreground">Fraud Cases</div>
               </div>
             </div>
           </div>

@@ -8,6 +8,7 @@ import { usePerformanceTracking } from "@/hooks/usePerformanceMonitoring";
 // Home page components
 import { HeroSection } from "@/components/home/HeroSection";
 import { ValuePropositionSection } from "@/components/home/ValuePropositionSection";
+import { SecurityFeaturesSection } from "@/components/home/SecurityFeaturesSection";
 import { SocialProofSection } from "@/components/home/SocialProofSection";
 import { TestimonialsSection } from "@/components/home/TestimonialsSection";
 import { EnhancedAICapabilitiesSection } from "@/components/home/EnhancedAICapabilitiesSection";
@@ -33,13 +34,14 @@ const ResponsiveIndex = memo(() => {
   return (
     <Layout>
       <SEO 
-        title="Apply AI - Find Your Next Career with AI-Powered Interviews" 
-        description="Skip traditional applications. Start instant AI voice interviews 24/7. Get real-time feedback and connect with top employers faster through AI-powered matching."
+        title="Apply AI - Secure AI Job Interviews with MFA Verification" 
+        description="Bank-level security with multi-factor authentication, background checks, and fraud protection. The most secure AI hiring platform. Start your verified interview today."
       />
       
       <div className="min-h-screen">
         <HeroSection />
         <ValuePropositionSection />
+        <SecurityFeaturesSection />
         <SocialProofSection />
         <IndustriesSection />
         <TestimonialsSection />
