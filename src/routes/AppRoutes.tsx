@@ -27,6 +27,7 @@ import InterviewPrep from "@/pages/InterviewPrep";
 import Privacy from "@/pages/Privacy";
 import Terms from "@/pages/Terms";
 import About from "@/pages/About";
+import SecurityOverview from "@/pages/SecurityOverview";
 import SecurityAdmin from "@/pages/SecurityAdmin";
 import SIGINTAdmin from "@/pages/SIGINTAdmin";
 import SOC2ComplianceAdmin from "@/pages/SOC2ComplianceAdmin";
@@ -87,6 +88,11 @@ export function AppRoutes() {
       <Route path="/about" element={
         <PageErrorBoundary>
           <About />
+        </PageErrorBoundary>
+      } />
+      <Route path="/security-overview" element={
+        <PageErrorBoundary>
+          <SecurityOverview />
         </PageErrorBoundary>
       } />
       <Route path="/auth" element={

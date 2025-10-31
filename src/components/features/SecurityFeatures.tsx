@@ -1,125 +1,139 @@
-import { Card, CardContent } from "@/components/ui/card";
-import { Shield, Lock, Eye, Database, FileCheck, Server, UserCheck, AlertTriangle } from "lucide-react";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Shield, Lock, Eye, FileCheck, Users, Bell, ArrowRight } from "lucide-react";
+import { Link } from "react-router-dom";
+import { SecurityBadges } from "@/components/common/SecurityBadges";
 
 export default function SecurityFeatures() {
-  const certifications = [
-    { name: "SOC 2 Type II", status: "Certified" },
-    { name: "GDPR Compliant", status: "Verified" },
-    { name: "ISO 27001", status: "In Progress" },
-    { name: "CCPA Ready", status: "Compliant" }
-  ];
-
   const features = [
     {
-      icon: Shield,
-      title: "Enterprise Security",
-      description: "Bank-level encryption for all data in transit and at rest",
-      details: "AES-256 encryption, TLS 1.3, zero-trust architecture"
-    },
-    {
       icon: Lock,
-      title: "Access Control",
-      description: "Role-based permissions with multi-factor authentication",
-      details: "SSO support, audit logs, session management"
+      title: "End-to-End Encryption",
+      description: "All data encrypted in transit and at rest",
+      details: [
+        "TLS 1.3 for all data in transit",
+        "AES-256 encryption for data at rest",
+        "Encrypted database backups",
+        "Secure key management"
+      ]
     },
     {
-      icon: Eye,
-      title: "Privacy First",
-      description: "Your data is yours. We never sell or share personal information",
-      details: "GDPR compliant, right to deletion, data portability"
-    },
-    {
-      icon: Database,
-      title: "Secure Storage",
-      description: "Redundant backups with point-in-time recovery",
-      details: "Daily backups, geo-redundancy, 99.99% uptime SLA"
+      icon: Shield,
+      title: "Multi-Factor Authentication",
+      description: "Enhanced account security with MFA",
+      details: [
+        "Time-based one-time passwords",
+        "SMS verification options",
+        "Secure session management",
+        "Automated suspicious activity logout"
+      ]
     },
     {
       icon: FileCheck,
-      title: "Audit Trails",
-      description: "Complete activity logs for compliance and security",
-      details: "Immutable logs, real-time monitoring, breach detection"
+      title: "Compliance & Standards",
+      description: "Meeting industry security standards",
+      details: [
+        "SOC 2 Type II monitoring",
+        "GDPR compliance",
+        "CCPA compliance",
+        "Regular security audits"
+      ]
     },
     {
-      icon: Server,
-      title: "Infrastructure",
-      description: "Hosted on secure, SOC 2 certified cloud infrastructure",
-      details: "AWS/Supabase, DDoS protection, auto-scaling"
+      icon: Eye,
+      title: "AI Data Protection",
+      description: "Your data stays yours",
+      details: [
+        "No AI model training on user data",
+        "Data processing agreements",
+        "Transparent AI usage policies",
+        "User control over AI interactions"
+      ]
     },
     {
-      icon: UserCheck,
-      title: "Identity Verification",
-      description: "Advanced verification to prevent fraud and impersonation",
-      details: "Email verification, phone validation, document checks"
+      icon: Users,
+      title: "Access Controls",
+      description: "Role-based permissions and least privilege",
+      details: [
+        "Granular role-based access control",
+        "Least privilege enforcement",
+        "Regular access reviews",
+        "Admin activity logging"
+      ]
     },
     {
-      icon: AlertTriangle,
-      title: "Threat Detection",
-      description: "AI-powered monitoring for suspicious activity",
-      details: "Anomaly detection, rate limiting, IP blocking"
+      icon: Bell,
+      title: "24/7 Security Monitoring",
+      description: "Continuous threat detection",
+      details: [
+        "Real-time security monitoring",
+        "Automated threat detection",
+        "Incident response protocols",
+        "Regular vulnerability assessments"
+      ]
     }
   ];
 
   return (
-    <section className="py-20 bg-gradient-to-br from-background via-secondary/5 to-background">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center mb-16 animate-fade-in">
-          <Badge variant="outline" className="mb-4 px-4 py-2 border-green-500/30 text-green-600">
-            <Shield className="h-4 w-4 mr-2" />
-            Enterprise-Grade Security
-          </Badge>
-          
-          <h2 className="text-3xl sm:text-4xl font-bold text-foreground mb-4">
-            Your Trust is Our Priority
-          </h2>
-          <p className="text-lg text-muted-foreground max-w-2xl mx-auto mb-8">
-            We implement industry-leading security measures to protect your data and privacy
-          </p>
-          
-          {/* Certifications */}
-          <div className="flex flex-wrap justify-center gap-4 mb-12">
-            {certifications.map((cert, idx) => (
-              <div 
-                key={idx}
-                className="flex items-center gap-2 px-4 py-2 rounded-lg bg-background border border-primary/20"
-              >
-                <FileCheck className="h-4 w-4 text-green-500" />
-                <span className="text-sm font-medium">{cert.name}</span>
-                <Badge variant="secondary" className="text-xs">{cert.status}</Badge>
-              </div>
-            ))}
+    <section className="py-20 px-4 bg-gradient-to-b from-background via-muted/30 to-background">
+      <div className="container mx-auto max-w-6xl">
+        <div className="text-center mb-12">
+          <div className="inline-flex items-center gap-2 mb-6 px-4 py-2 bg-success/10 border border-success/20 rounded-full">
+            <Shield className="h-4 w-4 text-success" />
+            <span className="text-sm font-medium text-success">Enterprise-Grade Security</span>
           </div>
+          
+          <h2 className="text-4xl font-bold mb-4 text-foreground">Security You Can Trust</h2>
+          <p className="text-lg text-muted-foreground max-w-2xl mx-auto mb-8">
+            Your data security is our top priority. We implement industry-leading practices, maintain rigorous compliance standards, and give you complete control.
+          </p>
+
+          <SecurityBadges variant="compact" className="justify-center mb-6" />
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-          {features.map((feature, idx) => (
-            <Card 
-              key={idx}
-              className="group hover:shadow-lg transition-all duration-300 hover:scale-105 animate-fade-in border-primary/10 hover:border-green-500/30"
-              style={{ animationDelay: `${idx * 70}ms` }}
-            >
-              <CardContent className="p-6">
-                <div className="mb-4">
-                  <div className="p-3 rounded-lg bg-green-500/10 group-hover:bg-green-500/20 transition-colors inline-block">
-                    <feature.icon className="h-6 w-6 text-green-600" />
-                  </div>
+        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 mb-12">
+          {features.map((feature) => (
+            <Card key={feature.title} className="border-border hover:shadow-lg transition-shadow">
+              <CardHeader>
+                <div className="w-12 h-12 bg-primary/10 rounded-lg flex items-center justify-center mb-4">
+                  <feature.icon className="h-6 w-6 text-primary" />
                 </div>
-                
-                <h3 className="text-lg font-semibold text-foreground mb-2">
-                  {feature.title}
-                </h3>
-                
-                <p className="text-sm text-muted-foreground mb-3">
-                  {feature.description}
-                </p>
-                
-                <p className="text-xs text-muted-foreground/70">
-                  {feature.details}
-                </p>
+                <CardTitle>{feature.title}</CardTitle>
+                <CardDescription>{feature.description}</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <ul className="space-y-2 text-sm text-muted-foreground">
+                  {feature.details.map((detail, idx) => (
+                    <li key={idx} className="flex items-start gap-2">
+                      <span className="text-primary mt-1">•</span>
+                      <span>{detail}</span>
+                    </li>
+                  ))}
+                </ul>
               </CardContent>
             </Card>
           ))}
+        </div>
+
+        {/* Enhanced CTA */}
+        <div className="text-center mt-16">
+          <Card className="border-2 border-primary/20 bg-gradient-to-br from-primary/5 to-primary/10 max-w-2xl mx-auto">
+            <CardContent className="pt-8 pb-8">
+              <h3 className="text-2xl font-bold mb-3 text-foreground">
+                Want to Learn More About Our Security?
+              </h3>
+              <p className="text-muted-foreground mb-6">
+                Explore our comprehensive security overview, compliance certifications, and data protection practices.
+              </p>
+              <Button asChild size="lg">
+                <Link to="/security-overview" className="inline-flex items-center gap-2">
+                  View Full Security Overview
+                  <ArrowRight className="h-4 w-4" />
+                </Link>
+              </Button>
+            </CardContent>
+          </Card>
         </div>
       </div>
     </section>

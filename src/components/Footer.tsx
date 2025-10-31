@@ -13,6 +13,7 @@ const Footer = () => {
     ],
     company: [
       { name: "About Us", href: "/about" },
+      { name: "Security", href: "/security-overview" },
       { name: "Employer Partnership", href: "/employer-partnership" },
       { name: "Pricing", href: "/pricing" },
       { name: "Cybersecurity Jobs", href: "/cybersecurity" },

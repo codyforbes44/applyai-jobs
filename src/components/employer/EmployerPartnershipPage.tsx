@@ -6,6 +6,9 @@ import { useEmployerChat } from "@/hooks/useEmployerChat";
 import EmployerHeroSection from "./sections/EmployerHeroSection";
 import EmployerBenefitsSection from "./sections/EmployerBenefitsSection";
 import EmployerProofSection from "./EmployerProofSection";
+import { SecurityBadges } from "@/components/common/SecurityBadges";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Shield, Lock, TrendingUp } from "lucide-react";
 
 export default function EmployerPartnershipPage() {
   const {
@@ -24,6 +27,58 @@ export default function EmployerPartnershipPage() {
       <div className="min-h-screen">
         <EmployerHeroSection onStartChat={handleStartChat} />
         <EmployerBenefitsSection />
+        
+        {/* Enterprise Security Section */}
+        <section className="py-20 px-4 bg-muted/30">
+          <div className="container mx-auto max-w-6xl">
+            <div className="text-center mb-12">
+              <h2 className="text-3xl md:text-4xl font-bold mb-4 text-foreground">
+                Enterprise-Grade Security for Your Data
+              </h2>
+              <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
+                We take data protection seriously. Our platform meets the highest security and compliance standards.
+              </p>
+            </div>
+
+            <SecurityBadges variant="detailed" className="mb-12" />
+
+            <div className="grid md:grid-cols-3 gap-6 mt-12">
+              <Card className="border-border">
+                <CardHeader>
+                  <Shield className="h-8 w-8 text-primary mb-2" />
+                  <CardTitle>Secure Candidate Data</CardTitle>
+                </CardHeader>
+                <CardContent className="text-muted-foreground">
+                  All candidate information is encrypted end-to-end with 256-bit AES encryption. 
+                  Access controls ensure only authorized personnel can view sensitive data.
+                </CardContent>
+              </Card>
+
+              <Card className="border-border">
+                <CardHeader>
+                  <Lock className="h-8 w-8 text-primary mb-2" />
+                  <CardTitle>Compliance Ready</CardTitle>
+                </CardHeader>
+                <CardContent className="text-muted-foreground">
+                  SOC 2 Type II monitoring, GDPR and CCPA compliance built-in. 
+                  We help you maintain regulatory compliance throughout the hiring process.
+                </CardContent>
+              </Card>
+
+              <Card className="border-border">
+                <CardHeader>
+                  <TrendingUp className="h-8 w-8 text-primary mb-2" />
+                  <CardTitle>Data Ownership</CardTitle>
+                </CardHeader>
+                <CardContent className="text-muted-foreground">
+                  Your candidate data remains yours. We never train AI models on your proprietary information 
+                  or share data with third parties.
+                </CardContent>
+              </Card>
+            </div>
+          </div>
+        </section>
+
         <EmployerProofSection />
         
         {/* Modals */}

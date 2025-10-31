@@ -8,6 +8,7 @@ import { usePerformanceTracking } from "@/hooks/usePerformanceMonitoring";
 // Home page components
 import { HeroSection } from "@/components/home/HeroSection";
 import { ValuePropositionSection } from "@/components/home/ValuePropositionSection";
+import { SocialProofSection } from "@/components/home/SocialProofSection";
 import { TestimonialsSection } from "@/components/home/TestimonialsSection";
 import { EnhancedAICapabilitiesSection } from "@/components/home/EnhancedAICapabilitiesSection";
 import { InterviewProcessSection } from "@/components/home/InterviewProcessSection";
@@ -38,6 +39,7 @@ const ResponsiveIndex = memo(() => {
       <div className="min-h-screen">
         <HeroSection />
         <ValuePropositionSection />
+        <SocialProofSection />
         <TestimonialsSection />
         <EnhancedAICapabilitiesSection />
         <IndustryStatsSection />

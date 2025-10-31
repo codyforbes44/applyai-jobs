@@ -1,6 +1,7 @@
 import Layout from "@/components/Layout";
 import { SEO } from "@/components/SEO";
 import { PricingSection } from "@/components/pricing/PricingSection";
+import { SecurityBadges } from "@/components/common/SecurityBadges";
 
 const Pricing = () => {
   return (
@@ -21,6 +22,21 @@ const Pricing = () => {
         }}
       />
       <PricingSection />
+      
+      {/* Security Trust Section */}
+      <section className="py-16 px-4 bg-muted/30">
+        <div className="container mx-auto max-w-4xl">
+          <div className="text-center mb-8">
+            <h2 className="text-2xl md:text-3xl font-bold mb-3 text-foreground">
+              Enterprise-Grade Security on All Plans
+            </h2>
+            <p className="text-muted-foreground">
+              Every tier includes our comprehensive security features and compliance standards
+            </p>
+          </div>
+          <SecurityBadges variant="detailed" />
+        </div>
+      </section>
     </Layout>
   );
 };
