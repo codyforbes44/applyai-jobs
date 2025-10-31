@@ -15,8 +15,21 @@ Deno.serve(async (req) => {
     const { jobId, jobCategory } = await req.json();
 
     if (!jobId) {
-      throw new Error('Job ID is required');
+      console.error('Missing required parameter: jobId');
+      return new Response(
+        JSON.stringify({ 
+          success: false,
+          error: 'Job ID is required. Please apply to a job first.',
+          code: 'MISSING_JOB_ID'
+        }),
+        { 
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+          status: 400
+        }
+      );
     }
+
+    console.log('Fetching interview questions for job:', jobId, 'category:', jobCategory);
 
     // Initialize Supabase client - JWT verification is handled by platform
     const supabaseUrl = Deno.env.get('SUPABASE_URL')!;

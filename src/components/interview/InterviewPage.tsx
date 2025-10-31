@@ -8,7 +8,7 @@ import { TechnicalStatus } from "./TechnicalStatus";
 import { MobileInterviewSetup } from "./MobileInterviewSetup";
 import { MobileInterviewSession } from "./MobileInterviewSession";
 import { MobileInterviewProgress } from "./MobileInterviewProgress";
-import { InterviewLoadingState, InterviewErrorState } from "./InterviewStates";
+import { InterviewLoadingState, InterviewErrorState, InterviewInvalidState } from "./InterviewStates";
 import { InterviewHeader } from "./InterviewHeader";
 
 const JOB_TITLES: { [key: string]: string } = {
@@ -27,6 +27,11 @@ export const InterviewPage = () => {
     jobId,
     completeInterview
   } = interviewData;
+
+  // GUARD: Missing jobId - show error state
+  if (!jobId) {
+    return <InterviewInvalidState />;
+  }
 
   // Loading state
   if (loading) {

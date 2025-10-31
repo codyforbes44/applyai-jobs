@@ -28,7 +28,22 @@ export const useInterview = () => {
   // Load interview questions and AI settings on component mount
   useEffect(() => {
     const loadInterviewData = async () => {
+      console.log('[useInterview] Hook initialized', { 
+        jobId, 
+        hasApplicationId: !!location.state?.applicationId,
+        pathname: location.pathname 
+      });
+
+      // GUARD: Don't attempt to load if no jobId exists
+      if (!jobId) {
+        console.warn('[useInterview] No jobId provided, skipping interview data load');
+        setLoading(false);
+        return; // Exit silently - this is expected behavior when not on interview page
+      }
+
       try {
+        console.log('[useInterview] Fetching interview questions for jobId:', jobId);
+        
         // Get application ID from location state
         const appId = location.state?.applicationId;
         if (appId) {
@@ -48,6 +63,10 @@ export const useInterview = () => {
         }
 
         if (result.success) {
+          console.log('[useInterview] Successfully loaded interview data', {
+            questionCount: result.questions?.length,
+            duration: result.interviewDuration
+          });
           setQuestions(result.questions);
           setTimeRemaining(result.interviewDuration * 60);
           setAiSettings({
@@ -58,6 +77,11 @@ export const useInterview = () => {
           throw new Error(result.error || 'Failed to load interview questions');
         }
       } catch (error) {
+        console.error('[useInterview] Failed to load interview data', { 
+          error, 
+          jobId,
+          errorMessage: error instanceof Error ? error.message : 'Unknown error'
+        });
         logger.error('Error loading interview data', { error, jobId });
         toast({
           title: "Setup Error",
