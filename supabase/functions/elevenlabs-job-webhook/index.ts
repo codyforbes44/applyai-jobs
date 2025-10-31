@@ -88,42 +88,59 @@ Deno.serve(async (req) => {
       requirements: job.requirements || [],
       benefits: job.benefits || [],
       
+      // Compensation details for acknowledgment
+      compensation_details: {
+        salary_range: job.salary_range || 'Competitive compensation as advertised',
+        benefits_summary: job.benefits?.join(', ') || 'Full benefits package',
+        start_requirement: '30 days from offer acceptance',
+        work_arrangement: job.job_type || 'On-site/Hybrid'
+      },
+
       // Structured interview protocol
       interview_protocol: {
         steps: [
           {
             step: 1,
             name: "Job Application Details",
-            prompt: "Ask the candidate which job they're applying for, company name, where they saw the ad, and reference number."
+            prompt: "Ask: company name, exact job title, where they saw the ad, and reference number."
           },
           {
             step: 2,
             name: "Contact Information",
-            prompt: "Collect full name, email address, and phone number."
+            prompt: "Collect: full name, email address, and phone number."
           },
           {
             step: 3,
             name: "MFA Verification",
-            prompt: "Send 6-digit verification code to their email and wait for them to provide it."
+            prompt: "Send 6-digit code to email. Wait for verification. Allow 'resend' if needed. Required before proceeding."
           },
           {
             step: 4,
             name: "Compensation Acknowledgment",
-            prompt: "Confirm they accept the wages, benefits, and 30-day start timing."
+            prompt: "Confirm acceptance of: wages as advertised, benefits package, and 30-day start timing. Required: YES response."
           },
           {
             step: 5,
             name: "Conduct Interview",
-            duration_minutes: "20-30",
+            duration_minutes: "15-20",
             focus_areas: job.requirements?.slice(0, 5) || []
           },
           {
             step: 6,
-            name: "Security Protocols",
+            name: "Post-Interview Security Protocols",
             checks: [
-              "Location & ID Verification",
-              "Background Check Consent",
-              "Knowledge-Based Authentication"
+              {
+                name: "Location & ID Verification",
+                prompt: "Confirm ability to travel to job location and provide valid ID (Real ID, passport, veteran ID, tribal ID, or enhanced license)."
+              },
+              {
+                name: "Background Check Consent",
+                prompt: "Obtain consent for background check including ID verification, education verification, and record checks."
+              },
+              {
+                name: "Knowledge-Based Authentication",
+                prompt: "Ask about teenage artistic experience (movie, book, concert, etc.). Record full answer for identity verification. Flag as sensitive/encrypted."
+              }
             ]
           }
         ]

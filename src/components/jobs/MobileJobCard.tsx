@@ -64,7 +64,7 @@ export const MobileJobCard = ({ job, onStartInterview, formatTimeAgo }: MobileJo
         <div className="flex items-center gap-4 text-xs text-muted-foreground mb-3">
           <div className="flex items-center gap-1">
             <Calendar className="h-3 w-3" />
-            <span>{formatTimeAgo(job.created_at)}</span>
+            <span>Posted {formatTimeAgo(job.created_at)}</span>
           </div>
         </div>
 

@@ -26,7 +26,7 @@ const JobMetadata = memo(({
   <div className="flex items-center gap-2 text-sm text-muted-foreground mt-4">
     <div className="flex items-center gap-1">
       <Clock className="h-4 w-4" />
-      {formatTimeAgo(created_at)}
+      Posted {formatTimeAgo(created_at)}
     </div>
   </div>
 ));

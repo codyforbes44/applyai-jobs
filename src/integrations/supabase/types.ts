@@ -481,6 +481,53 @@ export type Database = {
         }
         Relationships: []
       }
+      application_fraud_indicators: {
+        Row: {
+          application_id: string
+          auto_flagged: boolean | null
+          details: Json | null
+          detected_at: string
+          id: string
+          indicator_type: string
+          resolution_status: string | null
+          reviewed_at: string | null
+          reviewed_by: string | null
+          severity: string
+        }
+        Insert: {
+          application_id: string
+          auto_flagged?: boolean | null
+          details?: Json | null
+          detected_at?: string
+          id?: string
+          indicator_type: string
+          resolution_status?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          severity: string
+        }
+        Update: {
+          application_id?: string
+          auto_flagged?: boolean | null
+          details?: Json | null
+          detected_at?: string
+          id?: string
+          indicator_type?: string
+          resolution_status?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          severity?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "application_fraud_indicators_application_id_fkey"
+            columns: ["application_id"]
+            isOneToOne: false
+            referencedRelation: "applications"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       application_mfa_verifications: {
         Row: {
           application_id: string | null
@@ -836,6 +883,53 @@ export type Database = {
             columns: ["anonymous_user_id"]
             isOneToOne: false
             referencedRelation: "anonymous_users"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      catalog_applications: {
+        Row: {
+          applicant_email: string
+          applicant_name: string
+          companies_applied: Json
+          created_at: string
+          id: string
+          interviews_completed: number | null
+          job_catalog_id: string
+          overall_status: string | null
+          total_interviews_required: number | null
+          updated_at: string
+        }
+        Insert: {
+          applicant_email: string
+          applicant_name: string
+          companies_applied?: Json
+          created_at?: string
+          id?: string
+          interviews_completed?: number | null
+          job_catalog_id: string
+          overall_status?: string | null
+          total_interviews_required?: number | null
+          updated_at?: string
+        }
+        Update: {
+          applicant_email?: string
+          applicant_name?: string
+          companies_applied?: Json
+          created_at?: string
+          id?: string
+          interviews_completed?: number | null
+          job_catalog_id?: string
+          overall_status?: string | null
+          total_interviews_required?: number | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "catalog_applications_job_catalog_id_fkey"
+            columns: ["job_catalog_id"]
+            isOneToOne: false
+            referencedRelation: "job_catalog"
             referencedColumns: ["id"]
           },
         ]
@@ -1216,6 +1310,60 @@ export type Database = {
         }
         Relationships: []
       }
+      employer_job_customizations: {
+        Row: {
+          company_id: string
+          created_at: string
+          custom_compensation_range: string | null
+          custom_questions: Json
+          custom_requirements: Json | null
+          id: string
+          is_active: boolean
+          job_catalog_id: string
+          question_weights: Json | null
+          updated_at: string
+        }
+        Insert: {
+          company_id: string
+          created_at?: string
+          custom_compensation_range?: string | null
+          custom_questions?: Json
+          custom_requirements?: Json | null
+          id?: string
+          is_active?: boolean
+          job_catalog_id: string
+          question_weights?: Json | null
+          updated_at?: string
+        }
+        Update: {
+          company_id?: string
+          created_at?: string
+          custom_compensation_range?: string | null
+          custom_questions?: Json
+          custom_requirements?: Json | null
+          id?: string
+          is_active?: boolean
+          job_catalog_id?: string
+          question_weights?: Json | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "employer_job_customizations_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "company_profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "employer_job_customizations_job_catalog_id_fkey"
+            columns: ["job_catalog_id"]
+            isOneToOne: false
+            referencedRelation: "job_catalog"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       employer_leads: {
         Row: {
           company: string
@@ -1257,6 +1405,56 @@ export type Database = {
           user_agent?: string | null
         }
         Relationships: []
+      }
+      employer_position_contracts: {
+        Row: {
+          annual_fee: number | null
+          company_id: string
+          contract_end: string
+          contract_start: string
+          created_at: string
+          discount_percentage: number | null
+          id: string
+          position_annual_salary: number
+          positions_count: number
+          status: string | null
+          updated_at: string
+        }
+        Insert: {
+          annual_fee?: number | null
+          company_id: string
+          contract_end: string
+          contract_start: string
+          created_at?: string
+          discount_percentage?: number | null
+          id?: string
+          position_annual_salary: number
+          positions_count: number
+          status?: string | null
+          updated_at?: string
+        }
+        Update: {
+          annual_fee?: number | null
+          company_id?: string
+          contract_end?: string
+          contract_start?: string
+          created_at?: string
+          discount_percentage?: number | null
+          id?: string
+          position_annual_salary?: number
+          positions_count?: number
+          status?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "employer_position_contracts_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "company_profiles"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       error_logs: {
         Row: {
@@ -1638,6 +1836,45 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      job_catalog: {
+        Row: {
+          base_annual_salary: number | null
+          created_at: string
+          id: string
+          is_active: boolean
+          position_category: string
+          position_title: string
+          standard_description: string | null
+          standard_interview_questions: Json
+          standard_requirements: Json
+          updated_at: string
+        }
+        Insert: {
+          base_annual_salary?: number | null
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          position_category: string
+          position_title: string
+          standard_description?: string | null
+          standard_interview_questions?: Json
+          standard_requirements?: Json
+          updated_at?: string
+        }
+        Update: {
+          base_annual_salary?: number | null
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          position_category?: string
+          position_title?: string
+          standard_description?: string | null
+          standard_interview_questions?: Json
+          standard_requirements?: Json
+          updated_at?: string
+        }
+        Relationships: []
       }
       job_recommendations: {
         Row: {

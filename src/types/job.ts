@@ -13,10 +13,11 @@ export interface Job {
   benefits: string[];
   status: string;
   created_at: string;
-  location: string;
-  application_count?: number;
+  // Removed: location, application_count, salary range per admin requirements
   ai_match_score?: number;
   interview_count?: number;
+  category?: string;
+  salary_range?: string; // Internal only, not displayed
 }
 
 export interface JobFilters {

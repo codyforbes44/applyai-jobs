@@ -7,10 +7,10 @@ interface JobRecommendation {
   id: string;
   title: string;
   company: string;
-  location: string;
   job_type: string;
   description: string;
   salary_range?: string;
+  // Location and application_count removed per admin requirements
 }
 
 interface DashboardRecommendationsProps {
