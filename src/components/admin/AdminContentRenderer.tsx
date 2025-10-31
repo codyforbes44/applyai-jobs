@@ -1,7 +1,6 @@
 import AISettingsManager from "./AISettingsManager";
 import JobsManager from "./JobsManager";
 import AnalyticsOverview from "./AnalyticsOverview";
-import { ZapierWebhooksManager } from "./ZapierWebhooksManager";
 import AdvancedAIControls from "./AdvancedAIControls";
 import ApplicationsManager from "./ApplicationsManager";
 import UserManager from "./UserManager";
@@ -16,8 +15,8 @@ import SIGINTManager from "./SIGINTManager";
 import PartnershipChatManager from "./PartnershipChatManager";
 import { ProductionDashboard } from "./ProductionDashboard";
 import PageAccessManager from "./PageAccessManager";
-import ElevenLabsWebhookManager from "./ElevenLabsWebhookManager";
 import { XMLJobFeedManager } from "./XMLJobFeedManager";
+import { IntegrationsManager } from "./IntegrationsManager";
 import { findSectionItem } from "@/config/adminSections";
 
 interface AdminContentRendererProps {
@@ -49,8 +48,8 @@ export default function AdminContentRenderer({ activeTab }: AdminContentRenderer
         return <AnalyticsOverview />;
       case "jobs":
         return <JobsManager />;
-      case "webhooks":
-        return <ZapierWebhooksManager />;
+      case "integrations":
+        return <IntegrationsManager />;
       case "interviews":
         return <InterviewManager />;
       case "applications":
@@ -71,8 +70,6 @@ export default function AdminContentRenderer({ activeTab }: AdminContentRenderer
         return <PartnershipChatManager />;
       case "page-access":
         return <PageAccessManager />;
-      case "elevenlabs-webhooks":
-        return <ElevenLabsWebhookManager />;
       case "xml-job-feeds":
         return <XMLJobFeedManager />;
       default:

@@ -160,16 +160,10 @@ export const adminSections: AdminSection[] = [
         description: "Platform status, readiness, and production metrics",
       },
       {
-        id: "webhooks",
-        title: "Zapier Webhooks",
+        id: "integrations",
+        title: "Integrations Manager",
         icon: Zap,
-        description: "Configure Zapier integrations and webhook endpoints",
-      },
-      {
-        id: "elevenlabs-webhooks",
-        title: "ElevenLabs Webhooks",
-        icon: MessageCircle,
-        description: "Manage ElevenLabs voice agent webhook integrations",
+        description: "Manage integrations catalog, ATS connections, and webhooks",
       },
       {
         id: "xml-job-feeds",
