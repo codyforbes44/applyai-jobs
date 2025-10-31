@@ -11,8 +11,8 @@ export const HeroSection = memo(() => {
   const benefits = [
     { icon: Clock, text: "24/7 AI Interviews", color: "text-primary" },
     { icon: Zap, text: "Instant Feedback", color: "text-primary" },
-    { icon: CheckCircle, text: "Smart Job Matching", color: "text-green-500" },
-    { icon: ArrowRight, text: "Skip Applications", color: "text-primary" }
+    { icon: CheckCircle, text: "Smart Job Matching", color: "text-primary" },
+    { icon: ArrowRight, text: "Skip Applications", color: "text-secondary" }
   ];
 
   return (

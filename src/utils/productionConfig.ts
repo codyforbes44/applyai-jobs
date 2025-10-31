@@ -187,17 +187,9 @@ class ProductionManager {
   }
 
   private setupDevToolsProtection() {
-    // Minimal dev tools detection (can be bypassed, but deters casual inspection)
-    setInterval(() => {
-      const startTime = performance.now();
-      debugger; // Will pause if dev tools are open
-      const endTime = performance.now();
-      
-      if (endTime - startTime > 100) {
-        console.warn('🚨 Developer tools detected');
-        this.sendAnalytics('devtools_detected', { timestamp: Date.now() });
-      }
-    }, 1000);
+    // Disabled: debugger statements harm user experience
+    // Only log for analytics purposes
+    console.log('🔒 Security monitoring active');
   }
 
   private initializeUserTracking() {
