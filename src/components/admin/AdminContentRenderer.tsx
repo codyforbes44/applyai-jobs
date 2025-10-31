@@ -14,6 +14,7 @@ import SIGINTManager from "./SIGINTManager";
 import PartnershipChatManager from "./PartnershipChatManager";
 import { ProductionDashboard } from "./ProductionDashboard";
 import PageAccessManager from "./PageAccessManager";
+import { SecurityMonitoringDashboard } from "./SecurityMonitoringDashboard";
 import { XMLJobFeedManager } from "./XMLJobFeedManager";
 import { IntegrationsManager } from "./IntegrationsManager";
 import { findSectionItem } from "@/config/adminSections";
@@ -57,6 +58,8 @@ export default function AdminContentRenderer({ activeTab }: AdminContentRenderer
         return <AdvancedAIControls />;
       case "taxonomy":
         return <CybersecurityTaxonomyManager />;
+      case "security-monitoring":
+        return <SecurityMonitoringDashboard />;
       case "sigint":
         return <SIGINTManager />;
       case "accessibility":
