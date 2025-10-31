@@ -11,10 +11,10 @@ interface SEOProps {
 
 export function SEO({ 
   title, 
-  description = "Apply AI - Transform your cybersecurity career with AI-powered job matching, interview preparation, and personalized recommendations.",
+  description = "Apply AI - The most secure AI hiring platform with MFA verification, background checks, and 6-layer fraud protection. Bank-level security for verified job interviews.",
   canonical, 
   structuredData,
-  ogImage = "/og-image-apply-ai.png",
+  ogImage = "/og-image-apply-ai-v3-security.png",
   ogType = "website"
 }: SEOProps) {
   const siteUrl = typeof window !== 'undefined' ? window.location.origin : 'https://applyai.jobs';
@@ -43,9 +43,13 @@ export function SEO({
     setOrUpdateMeta('meta[property="og:title"]', 'og:title', title, 'property');
     setOrUpdateMeta('meta[property="og:description"]', 'og:description', description, 'property');
     setOrUpdateMeta('meta[property="og:image"]', 'og:image', fullOgImage, 'property');
+    setOrUpdateMeta('meta[property="og:image:width"]', 'og:image:width', '1200', 'property');
+    setOrUpdateMeta('meta[property="og:image:height"]', 'og:image:height', '630', 'property');
+    setOrUpdateMeta('meta[property="og:image:alt"]', 'og:image:alt', 'Apply AI - Most Secure AI Hiring Platform with MFA & Fraud Protection', 'property');
     setOrUpdateMeta('meta[property="og:url"]', 'og:url', pageUrl, 'property');
     setOrUpdateMeta('meta[property="og:type"]', 'og:type', ogType, 'property');
     setOrUpdateMeta('meta[property="og:site_name"]', 'og:site_name', 'Apply AI', 'property');
+    setOrUpdateMeta('meta[property="og:locale"]', 'og:locale', 'en_US', 'property');
 
     // Twitter Card tags
     setOrUpdateMeta('meta[name="twitter:card"]', 'twitter:card', 'summary_large_image');

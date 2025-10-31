@@ -25,8 +25,9 @@ export default function EmployerPartnershipPage() {
   return (
     <Layout>
       <SEO 
-        title="For Employers - Apply AI" 
-        description="Partner with Apply AI to accelerate hiring with AI-powered screening."
+        title="For Employers - Secure Hiring with Fraud Prevention | Apply AI" 
+        description="Reduce hiring fraud by 95% with our 7-step security protocol. Annual position-based pricing, 30-day hiring guarantee, and enterprise-grade compliance."
+        ogImage="/og-image-apply-ai-v3-security.png"
       />
       
       <div className="min-h-screen">

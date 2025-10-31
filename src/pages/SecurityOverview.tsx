@@ -114,12 +114,35 @@ const SecurityOverview = () => {
   return (
     <Layout>
       <SEO 
-        title="Security & Compliance - Apply AI" 
-        description="Learn about Apply AI's enterprise-grade security, encryption standards, compliance certifications, and data protection practices. SOC 2, GDPR, and CCPA compliant."
+        title="Security & Compliance - SOC 2, MFA, Background Checks | Apply AI" 
+        description="Comprehensive security documentation: SOC 2 Type II, MFA verification, background screening, KBA authentication, and anti-deepfake measures."
+        ogImage="/og-image-apply-ai-v3-security.png"
         structuredData={{
           '@type': 'WebPage',
-          name: 'Security & Compliance Overview',
-          description: 'Comprehensive security and compliance information for Apply AI platform'
+          name: 'Security & Compliance Documentation',
+          description: 'Complete security protocol and compliance certification details',
+          about: {
+            '@type': 'SecurityAction',
+            name: '7-Step Security Protocol',
+            description: 'Multi-layered security verification process',
+            potentialAction: [
+              {
+                '@type': 'AuthenticateAction',
+                name: 'MFA Verification',
+                description: '6-digit code verification via email/SMS'
+              },
+              {
+                '@type': 'AssessAction',
+                name: 'Background Check',
+                description: 'Comprehensive ID and education verification'
+              },
+              {
+                '@type': 'AuthenticateAction',
+                name: 'Knowledge-Based Authentication',
+                description: 'Personal questions to prevent impersonation'
+              }
+            ]
+          }
         }}
       />
       

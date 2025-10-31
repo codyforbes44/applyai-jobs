@@ -10,17 +10,24 @@ const Pricing = () => {
   return (
     <Layout>
       <SEO 
-        title="Pricing Plans - Apply AI" 
-        description="Choose the perfect plan for your AI-powered recruitment needs. Start free or upgrade to unlock advanced features." 
+        title="Position-Based Pricing with Security Included | Apply AI" 
+        description="Annual position-based pricing starting at $130k/year (includes 30% overhead). Enterprise-grade security on all plans: MFA, background checks, and SOC 2 compliance." 
+        ogImage="/og-image-apply-ai-v3-security.png"
         structuredData={{
           '@type': 'Product',
-          name: 'Apply AI Pricing Plans',
-          description: 'AI-powered recruitment subscription plans',
+          name: 'Apply AI Secure Hiring Platform',
+          description: 'Position-based pricing with enterprise security included',
           offers: {
             '@type': 'AggregateOffer',
-            lowPrice: '199',
-            highPrice: '799',
-            priceCurrency: 'USD'
+            lowPrice: '130000',
+            highPrice: '300000',
+            priceCurrency: 'USD',
+            priceSpecification: {
+              '@type': 'UnitPriceSpecification',
+              price: '130000',
+              priceCurrency: 'USD',
+              unitText: 'per position per year'
+            }
           }
         }}
       />

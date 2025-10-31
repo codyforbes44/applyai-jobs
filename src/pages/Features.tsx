@@ -12,12 +12,13 @@ const Features = () => {
   return (
     <Layout>
       <SEO 
-        title="Features - Apply AI" 
-        description="Discover AI-powered interviews, intelligent job matching, real-time feedback, and enterprise-grade security. Transform your hiring and job search experience with Apply AI."
+        title="Security Features - MFA, Background Checks & KBA | Apply AI" 
+        description="Explore our 7-step security protocol: MFA verification, ID checks, background screening, knowledge-based authentication, and anti-deepfake technology."
+        ogImage="/og-image-apply-ai-v3-security.png"
         structuredData={{
           '@type': 'WebPage',
-          name: 'Platform Features',
-          description: 'Comprehensive overview of Apply AI features and capabilities'
+          name: 'Platform Security Features',
+          description: '7-step security protocol with MFA, background checks, and fraud protection'
         }}
       />
       

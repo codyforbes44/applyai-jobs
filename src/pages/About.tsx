@@ -8,8 +8,21 @@ export default function About() {
   return (
     <>
       <SEO
-        title="About Us"
-        description="Learn about Apply AI's mission to revolutionize hiring with AI-powered interviews and intelligent job matching. Discover our story, values, and commitment to transforming careers."
+        title="About Us - Building the Most Secure AI Hiring Platform | Apply AI"
+        description="Learn how Apply AI is revolutionizing secure hiring with MFA verification, fraud protection, and SOC 2 compliance. Our mission: eliminate hiring fraud."
+        ogImage="/og-image-apply-ai-v3-security.png"
+        structuredData={{
+          '@type': 'Organization',
+          name: 'Apply AI',
+          url: 'https://applyai.jobs',
+          logo: 'https://applyai.jobs/ai-recruit-logo-square.png',
+          description: 'Building the most secure AI hiring platform with fraud prevention',
+          foundingDate: '2024',
+          sameAs: [
+            'https://www.linkedin.com/company/108142287',
+            'https://x.com/applyai_jobs'
+          ]
+        }}
       />
       <div className="min-h-screen bg-background">
         {/* Hero Section */}
