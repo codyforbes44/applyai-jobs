@@ -1,31 +1,72 @@
-# Allow all social media crawlers
+# Restrict aggressive crawlers - Default policy
+User-agent: *
+Disallow: /api/
+Disallow: /admin/
+Disallow: /profile/
+Disallow: /dashboard/
+Disallow: /applications/
+Disallow: /interviews/
+Disallow: /auth/
+Disallow: /*?*
+Crawl-delay: 10
+
+# Block known scrapers and bots
+User-agent: AhrefsBot
+Disallow: /
+
+User-agent: SemrushBot
+Disallow: /
+
+User-agent: DotBot
+Disallow: /
+
+User-agent: MJ12bot
+Disallow: /
+
+User-agent: BLEXBot
+Disallow: /
+
+User-agent: DataForSeoBot
+Disallow: /
+
+User-agent: PetalBot
+Disallow: /
+
+# Allow only legitimate search engines (limited access)
 User-agent: Googlebot
 Allow: /
+Disallow: /api/
+Disallow: /admin/
+Disallow: /profile/
+Disallow: /dashboard/
+Disallow: /applications/
+Crawl-delay: 5
 
 User-agent: Bingbot
 Allow: /
+Disallow: /api/
+Disallow: /admin/
+Disallow: /profile/
+Disallow: /dashboard/
+Disallow: /applications/
+Crawl-delay: 5
 
+# Social media crawlers (for OG tags only)
 User-agent: Twitterbot
-Allow: /
+Allow: /$
+Allow: /features
+Allow: /employer-partnership
+Disallow: /
 
 User-agent: facebookexternalhit
-Allow: /
+Allow: /$
+Allow: /features
+Allow: /employer-partnership
+Disallow: /
 
 User-agent: LinkedInBot
-Allow: /
+Allow: /$
+Allow: /employer-partnership
+Disallow: /
 
-User-agent: Slackbot
-Allow: /
-
-User-agent: Discordbot
-Allow: /
-
-# Allow all other crawlers
-User-agent: *
-Allow: /
-
-# Sitemap location
 Sitemap: https://applyai.jobs/sitemap.xml
-
-# Crawl delay to be respectful of server resources
-Crawl-delay: 1
