@@ -4,13 +4,13 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
-import { Building2, MapPin, ExternalLink } from 'lucide-react';
+import { Building2, ExternalLink } from 'lucide-react';
 
 interface Job {
   id: string;
   title: string;
   company: string;
-  location: string;
+  location?: string; // Optional per admin requirements
   salary_range?: string;
   job_type: string;
   description: string;
@@ -44,11 +44,6 @@ export const OptimizedRecommendationCard = memo(({
               <span className="line-clamp-1">{job.company}</span>
             </div>
             
-            <div className="flex items-center gap-2 text-xs text-muted-foreground">
-              <MapPin className="h-3 w-3" />
-              <span className="line-clamp-1">{job.location}</span>
-            </div>
-            
             <Progress value={matchScore} className="h-1" />
           </div>
         </CardContent>
@@ -66,10 +61,6 @@ export const OptimizedRecommendationCard = memo(({
               <div className="flex items-center gap-1">
                 <Building2 className="h-4 w-4" />
                 {job.company}
-              </div>
-              <div className="flex items-center gap-1">
-                <MapPin className="h-4 w-4" />
-                {job.location}
               </div>
             </div>
           </div>
