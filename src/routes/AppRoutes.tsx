@@ -24,6 +24,9 @@ import CompanyProfile from "@/pages/CompanyProfile";
 import EmployerPartnership from "@/pages/EmployerPartnership";
 import Guide from "@/pages/Guide";
 import InterviewPrep from "@/pages/InterviewPrep";
+import Privacy from "@/pages/Privacy";
+import Terms from "@/pages/Terms";
+import About from "@/pages/About";
 import SecurityAdmin from "@/pages/SecurityAdmin";
 import SIGINTAdmin from "@/pages/SIGINTAdmin";
 import SOC2ComplianceAdmin from "@/pages/SOC2ComplianceAdmin";
@@ -69,6 +72,21 @@ export function AppRoutes() {
       <Route path="/guide" element={
         <PageErrorBoundary>
           <Guide />
+        </PageErrorBoundary>
+      } />
+      <Route path="/privacy" element={
+        <PageErrorBoundary>
+          <Privacy />
+        </PageErrorBoundary>
+      } />
+      <Route path="/terms" element={
+        <PageErrorBoundary>
+          <Terms />
+        </PageErrorBoundary>
+      } />
+      <Route path="/about" element={
+        <PageErrorBoundary>
+          <About />
         </PageErrorBoundary>
       } />
       <Route path="/auth" element={

@@ -12,7 +12,7 @@ const Footer = () => {
       { name: "Integrations", href: "/integrations" },
     ],
     company: [
-      { name: "About Us", href: "/guide" },
+      { name: "About Us", href: "/about" },
       { name: "Employer Partnership", href: "/employer-partnership" },
       { name: "Pricing", href: "/pricing" },
       { name: "Cybersecurity Jobs", href: "/cybersecurity" },
@@ -21,14 +21,18 @@ const Footer = () => {
       { name: "Help Center", href: "/guide" },
       { name: "Contact Support", href: "mailto:support@aiapply.dev" },
     ],
+    legal: [
+      { name: "Privacy Policy", href: "/privacy" },
+      { name: "Terms of Service", href: "/terms" },
+    ],
   };
 
   return (
     <footer className="bg-secondary/5 border-t border-border/50 mt-auto">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 lg:gap-12">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-8 lg:gap-12">
           {/* Brand Section */}
-          <div className="space-y-4">
+          <div className="space-y-4 lg:col-span-2">
             <Link to="/" className="flex items-center space-x-2 group">
               <BrainCircuit className="h-8 w-8 text-primary group-hover:scale-110 transition-transform" />
               <span className="text-xl font-bold text-foreground">Apply AI</span>
@@ -98,12 +102,12 @@ const Footer = () => {
             </ul>
           </div>
 
-          {/* Support Links */}
+          {/* Support & Legal Links */}
           <div>
             <h3 className="text-sm font-semibold text-foreground uppercase tracking-wider mb-4">
               Support
             </h3>
-            <ul className="space-y-3">
+            <ul className="space-y-3 mb-6">
               {footerSections.support.map((link) => (
                 <li key={link.name}>
                   {link.href.startsWith("mailto:") ? (
@@ -122,6 +126,21 @@ const Footer = () => {
                       {link.name}
                     </Link>
                   )}
+                </li>
+              ))}
+            </ul>
+            <h3 className="text-sm font-semibold text-foreground uppercase tracking-wider mb-4">
+              Legal
+            </h3>
+            <ul className="space-y-3">
+              {footerSections.legal.map((link) => (
+                <li key={link.name}>
+                  <Link
+                    to={link.href}
+                    className="text-sm text-muted-foreground hover:text-primary transition-colors"
+                  >
+                    {link.name}
+                  </Link>
                 </li>
               ))}
             </ul>
