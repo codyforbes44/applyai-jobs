@@ -2,6 +2,9 @@ import Layout from "@/components/Layout";
 import { SEO } from "@/components/SEO";
 import { PricingSection } from "@/components/pricing/PricingSection";
 import { SecurityBadges } from "@/components/common/SecurityBadges";
+import { FreeForJobSeekersBanner } from "@/components/pricing/FreeForJobSeekersBanner";
+import { RefundPolicyCard } from "@/components/pricing/RefundPolicyCard";
+import { SecurityFeaturesByTier } from "@/components/pricing/SecurityFeaturesByTier";
 
 const Pricing = () => {
   return (
@@ -21,7 +24,17 @@ const Pricing = () => {
           }
         }}
       />
+      <div className="container mx-auto px-4 py-8 max-w-6xl">
+        <FreeForJobSeekersBanner />
+      </div>
       <PricingSection />
+      
+      <section className="py-16 px-4">
+        <div className="container mx-auto max-w-6xl space-y-12">
+          <RefundPolicyCard />
+          <SecurityFeaturesByTier />
+        </div>
+      </section>
       
       {/* Security Trust Section */}
       <section className="py-16 px-4 bg-muted/30">

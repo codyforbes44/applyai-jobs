@@ -49,6 +49,26 @@ export const PricingFAQ = () => {
       question: "Can enterprises customize the AI for their needs?",
       answer: "Yes, our Enterprise plan includes custom AI model training, white-label solutions, and dedicated support to tailor the platform to your organization's specific requirements.",
       category: "Enterprise"
+    },
+    {
+      question: "What is your cancellation policy?",
+      answer: "You can cancel anytime with no penalties or fees. You'll continue to have full access until the end of your billing period. Annual plans include a 30-day money-back guarantee.",
+      category: "Billing"
+    },
+    {
+      question: "Do you offer refunds?",
+      answer: "Annual subscriptions come with a 30-day money-back guarantee. Monthly plans are non-refundable but you can cancel anytime to prevent future charges. Contact support@aiapply.dev for any refund requests.",
+      category: "Billing"
+    },
+    {
+      question: "What happens to my data if I cancel?",
+      answer: "Your data is retained for 90 days after cancellation in case you want to reactivate. After 90 days, all data is permanently deleted unless you request immediate deletion.",
+      category: "Billing"
+    },
+    {
+      question: "Are there any hidden fees?",
+      answer: "No hidden fees. All pricing is transparent and includes everything listed in your plan tier. The only additional costs would be for custom integrations or features beyond your plan (Enterprise only).",
+      category: "Billing"
     }
   ];
 

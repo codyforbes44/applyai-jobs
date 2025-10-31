@@ -16,10 +16,12 @@ const Footer = () => {
       { name: "Security", href: "/security-overview" },
       { name: "Employer Partnership", href: "/employer-partnership" },
       { name: "Pricing", href: "/pricing" },
-      { name: "Cybersecurity Jobs", href: "/cybersecurity" },
+      { name: "Industries", href: "/industries" },
+      { name: "Case Studies", href: "/case-studies" },
     ],
     support: [
-      { name: "Help Center", href: "/guide" },
+      { name: "Help Center", href: "/help" },
+      { name: "Integrations", href: "/integrations-overview" },
       { name: "Contact Support", href: "mailto:support@aiapply.dev" },
     ],
     legal: [

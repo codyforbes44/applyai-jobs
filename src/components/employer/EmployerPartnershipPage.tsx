@@ -9,6 +9,11 @@ import EmployerProofSection from "./EmployerProofSection";
 import { SecurityBadges } from "@/components/common/SecurityBadges";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Shield, Lock, TrendingUp } from "lucide-react";
+import { ImplementationTimeline } from "./ImplementationTimeline";
+import { ATSIntegrationList } from "./ATSIntegrationList";
+import { SupportSLACard } from "./SupportSLACard";
+import { SuccessMetrics } from "./SuccessMetrics";
+import { ROICalculator } from "./ROICalculator";
 
 export default function EmployerPartnershipPage() {
   const {
@@ -27,6 +32,29 @@ export default function EmployerPartnershipPage() {
       <div className="min-h-screen">
         <EmployerHeroSection onStartChat={handleStartChat} />
         <EmployerBenefitsSection />
+        
+        {/* Implementation & Support Section */}
+        <section className="py-20 px-4">
+          <div className="container mx-auto max-w-7xl space-y-12">
+            <ImplementationTimeline />
+            <ATSIntegrationList />
+            <SupportSLACard />
+          </div>
+        </section>
+        
+        {/* Success Metrics */}
+        <section className="py-20 px-4 bg-muted/30">
+          <div className="container mx-auto max-w-7xl">
+            <SuccessMetrics />
+          </div>
+        </section>
+        
+        {/* ROI Calculator */}
+        <section className="py-20 px-4">
+          <div className="container mx-auto max-w-7xl">
+            <ROICalculator />
+          </div>
+        </section>
         
         {/* Enterprise Security Section */}
         <section className="py-20 px-4 bg-muted/30">
