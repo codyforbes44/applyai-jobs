@@ -1340,6 +1340,36 @@ export type Database = {
         }
         Relationships: []
       }
+      data_retention_policies: {
+        Row: {
+          created_at: string | null
+          id: string
+          is_active: boolean | null
+          last_cleanup: string | null
+          retention_days: number
+          table_name: string
+          updated_at: string | null
+        }
+        Insert: {
+          created_at?: string | null
+          id?: string
+          is_active?: boolean | null
+          last_cleanup?: string | null
+          retention_days: number
+          table_name: string
+          updated_at?: string | null
+        }
+        Update: {
+          created_at?: string | null
+          id?: string
+          is_active?: boolean | null
+          last_cleanup?: string | null
+          retention_days?: number
+          table_name?: string
+          updated_at?: string | null
+        }
+        Relationships: []
+      }
       device_fingerprints: {
         Row: {
           device_name: string | null
@@ -1548,6 +1578,42 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      encryption_audit_log: {
+        Row: {
+          column_name: string | null
+          created_at: string | null
+          error_message: string | null
+          id: string
+          ip_address: unknown
+          operation: string
+          success: boolean | null
+          table_name: string | null
+          user_id: string | null
+        }
+        Insert: {
+          column_name?: string | null
+          created_at?: string | null
+          error_message?: string | null
+          id?: string
+          ip_address?: unknown
+          operation: string
+          success?: boolean | null
+          table_name?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          column_name?: string | null
+          created_at?: string | null
+          error_message?: string | null
+          id?: string
+          ip_address?: unknown
+          operation?: string
+          success?: boolean | null
+          table_name?: string | null
+          user_id?: string | null
+        }
+        Relationships: []
       }
       error_logs: {
         Row: {
@@ -3275,6 +3341,7 @@ export type Database = {
       }
     }
     Functions: {
+      anonymize_pii_for_analytics: { Args: { p_text: string }; Returns: string }
       auto_block_suspicious_ips: { Args: never; Returns: undefined }
       check_auth_rate_limit_progressive: {
         Args: { p_identifier: string }
@@ -3327,7 +3394,16 @@ export type Database = {
         }
         Returns: boolean
       }
+      cleanup_old_sensitive_data: { Args: never; Returns: undefined }
       current_user_has_admin_role: { Args: never; Returns: boolean }
+      decrypt_profile_data: {
+        Args: { p_encrypted_data: string; p_user_id: string }
+        Returns: string
+      }
+      encrypt_profile_data: {
+        Args: { p_data: string; p_user_id: string }
+        Returns: string
+      }
       generate_api_key: { Args: never; Returns: string }
       get_company_profiles_authenticated: {
         Args: { p_limit?: number; p_offset?: number }
@@ -3454,6 +3530,8 @@ export type Database = {
             }
             Returns: boolean
           }
+      hash_mfa_code: { Args: { p_code: string }; Returns: string }
+      hash_pii: { Args: { p_text: string }; Returns: string }
       is_job_owner: {
         Args: { p_job_id: string; p_user_id: string }
         Returns: boolean
