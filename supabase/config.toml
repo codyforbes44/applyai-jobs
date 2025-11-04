@@ -116,3 +116,6 @@ verify_jwt = false
 
 [functions.bot-detection]
 verify_jwt = false
+
+[functions.auto-security-monitoring]
+verify_jwt = false

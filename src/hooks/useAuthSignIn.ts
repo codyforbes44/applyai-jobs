@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useToast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
+import { generateDeviceFingerprint, getDeviceName } from '@/utils/deviceFingerprint';
 
 interface SignInOptions {
   email: string;
@@ -74,6 +75,26 @@ export function useAuthSignIn() {
       }
 
       if (data.user) {
+        // Register device fingerprint for security tracking
+        try {
+          const fingerprint = await generateDeviceFingerprint();
+          const deviceName = getDeviceName();
+          
+          await supabase
+            .from('device_fingerprints')
+            .upsert({
+              user_id: data.user.id,
+              fingerprint_hash: fingerprint,
+              device_name: deviceName,
+              last_used: new Date().toISOString(),
+            }, {
+              onConflict: 'user_id,fingerprint_hash'
+            });
+        } catch (error) {
+          console.error('Failed to register device fingerprint:', error);
+          // Continue with login even if fingerprinting fails
+        }
+
         // Check for admin role if required
         if (requireAdminRole) {
           const { data: roles, error: roleError } = await supabase
