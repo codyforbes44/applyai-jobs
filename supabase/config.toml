@@ -113,3 +113,6 @@ verify_jwt = false
 
 [functions.elevenlabs-job-webhook]
 verify_jwt = false
+
+[functions.bot-detection]
+verify_jwt = false

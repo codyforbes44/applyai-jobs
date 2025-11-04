@@ -59,6 +59,39 @@ export type Database = {
         }
         Relationships: []
       }
+      account_lockouts: {
+        Row: {
+          id: string
+          locked_at: string | null
+          locked_until: string
+          reason: string
+          unlock_token: string | null
+          unlocked_at: string | null
+          unlocked_by: string | null
+          user_id: string
+        }
+        Insert: {
+          id?: string
+          locked_at?: string | null
+          locked_until: string
+          reason: string
+          unlock_token?: string | null
+          unlocked_at?: string | null
+          unlocked_by?: string | null
+          user_id: string
+        }
+        Update: {
+          id?: string
+          locked_at?: string | null
+          locked_until?: string
+          reason?: string
+          unlock_token?: string | null
+          unlocked_at?: string | null
+          unlocked_by?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
       ai_analysis_results: {
         Row: {
           ai_provider: string
@@ -803,6 +836,36 @@ export type Database = {
         }
         Relationships: []
       }
+      blocked_ips: {
+        Row: {
+          block_type: string | null
+          blocked_at: string | null
+          blocked_by: string | null
+          blocked_until: string | null
+          id: string
+          ip_address: unknown
+          reason: string
+        }
+        Insert: {
+          block_type?: string | null
+          blocked_at?: string | null
+          blocked_by?: string | null
+          blocked_until?: string | null
+          id?: string
+          ip_address: unknown
+          reason: string
+        }
+        Update: {
+          block_type?: string | null
+          blocked_at?: string | null
+          blocked_by?: string | null
+          blocked_until?: string | null
+          id?: string
+          ip_address?: unknown
+          reason?: string
+        }
+        Relationships: []
+      }
       candidate_interaction_history: {
         Row: {
           ai_response: string | null
@@ -1274,6 +1337,36 @@ export type Database = {
           soft_skills?: string[]
           tools_technologies?: string[] | null
           updated_at?: string
+        }
+        Relationships: []
+      }
+      device_fingerprints: {
+        Row: {
+          device_name: string | null
+          fingerprint_hash: string
+          first_used: string | null
+          id: string
+          last_used: string | null
+          trusted: boolean | null
+          user_id: string
+        }
+        Insert: {
+          device_name?: string | null
+          fingerprint_hash: string
+          first_used?: string | null
+          id?: string
+          last_used?: string | null
+          trusted?: boolean | null
+          user_id: string
+        }
+        Update: {
+          device_name?: string | null
+          fingerprint_hash?: string
+          first_used?: string | null
+          id?: string
+          last_used?: string | null
+          trusted?: boolean | null
+          user_id?: string
         }
         Relationships: []
       }
@@ -2333,6 +2426,87 @@ export type Database = {
         }
         Relationships: []
       }
+      request_fingerprints: {
+        Row: {
+          block_reason: string | null
+          blocked: boolean | null
+          blocked_until: string | null
+          fingerprint_hash: string
+          first_seen: string | null
+          id: string
+          ip_address: unknown
+          last_seen: string | null
+          request_count: number | null
+          user_agent: string | null
+        }
+        Insert: {
+          block_reason?: string | null
+          blocked?: boolean | null
+          blocked_until?: string | null
+          fingerprint_hash: string
+          first_seen?: string | null
+          id?: string
+          ip_address: unknown
+          last_seen?: string | null
+          request_count?: number | null
+          user_agent?: string | null
+        }
+        Update: {
+          block_reason?: string | null
+          blocked?: boolean | null
+          blocked_until?: string | null
+          fingerprint_hash?: string
+          first_seen?: string | null
+          id?: string
+          ip_address?: unknown
+          last_seen?: string | null
+          request_count?: number | null
+          user_agent?: string | null
+        }
+        Relationships: []
+      }
+      security_alerts: {
+        Row: {
+          alert_type: string
+          created_at: string | null
+          description: string
+          details: Json | null
+          id: string
+          ip_address: unknown
+          resolved: boolean | null
+          resolved_at: string | null
+          resolved_by: string | null
+          severity: string
+          user_id: string | null
+        }
+        Insert: {
+          alert_type: string
+          created_at?: string | null
+          description: string
+          details?: Json | null
+          id?: string
+          ip_address?: unknown
+          resolved?: boolean | null
+          resolved_at?: string | null
+          resolved_by?: string | null
+          severity: string
+          user_id?: string | null
+        }
+        Update: {
+          alert_type?: string
+          created_at?: string | null
+          description?: string
+          details?: Json | null
+          id?: string
+          ip_address?: unknown
+          resolved?: boolean | null
+          resolved_at?: string | null
+          resolved_by?: string | null
+          severity?: string
+          user_id?: string | null
+        }
+        Relationships: []
+      }
       security_audit_log: {
         Row: {
           affected_table: string | null
@@ -3102,6 +3276,14 @@ export type Database = {
     }
     Functions: {
       auto_block_suspicious_ips: { Args: never; Returns: undefined }
+      check_auth_rate_limit_progressive: {
+        Args: { p_identifier: string }
+        Returns: {
+          allowed: boolean
+          attempts: number
+          delay_seconds: number
+        }[]
+      }
       check_embed_rate_limit: {
         Args: {
           p_block_minutes?: number

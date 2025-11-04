@@ -31,6 +31,26 @@ export function useAuthSignIn() {
   const signIn = async ({ email, password, requireAdminRole = false, onSuccess }: SignInOptions) => {
     setLoading(true);
     try {
+      // Check progressive rate limiting
+      const { data: rateLimitData } = await supabase.rpc('check_auth_rate_limit_progressive', {
+        p_identifier: email.trim().toLowerCase()
+      });
+
+      const rateLimitCheck = rateLimitData?.[0];
+
+      if (rateLimitCheck && !rateLimitCheck.allowed) {
+        const minutes = Math.ceil(rateLimitCheck.delay_seconds / 60);
+        throw new Error(`Too many failed attempts. Please try again in ${minutes} minute${minutes > 1 ? 's' : ''}.`);
+      }
+
+      if (rateLimitCheck && rateLimitCheck.delay_seconds > 0) {
+        toast({
+          title: "Please wait",
+          description: `Security delay: ${rateLimitCheck.delay_seconds} seconds remaining...`,
+        });
+        await new Promise(resolve => setTimeout(resolve, rateLimitCheck.delay_seconds * 1000));
+      }
+
       cleanupAuthState();
       try {
         await supabase.auth.signOut({ scope: 'global' });

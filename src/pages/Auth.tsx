@@ -14,6 +14,7 @@ import { AuthFormLayout } from '@/components/auth/AuthFormLayout';
 import { EmailPasswordForm } from '@/components/auth/EmailPasswordForm';
 import { useAuthSignIn } from '@/hooks/useAuthSignIn';
 import { SEO } from '@/components/SEO';
+import { CaptchaVerification } from '@/components/security/CaptchaVerification';
 
 // Validation schemas
 const emailSchema = z.string().email('Please enter a valid email address').min(1, 'Email is required');
@@ -41,6 +42,8 @@ export default function Auth() {
   const [userType, setUserType] = useState<'jobseeker' | 'employer'>('jobseeker');
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [passwordStrength, setPasswordStrength] = useState(0);
+  const [captchaToken, setCaptchaToken] = useState<string | null>(null);
+  const [resetCaptchaToken, setResetCaptchaToken] = useState<string | null>(null);
   const navigate = useNavigate();
   const { toast } = useToast();
   const [searchParams] = useSearchParams();
@@ -178,6 +181,15 @@ export default function Auth() {
         return;
       }
 
+      if (!resetCaptchaToken) {
+        toast({
+          title: "Verification Required",
+          description: "Please complete the CAPTCHA verification.",
+          variant: "destructive",
+        });
+        return;
+      }
+
       const { error } = await supabase.auth.resetPasswordForEmail(email, {
         redirectTo: `${window.location.origin}/auth?reset=true`,
       });
@@ -190,6 +202,7 @@ export default function Auth() {
       });
       
       setShowPasswordReset(false);
+      setResetCaptchaToken(null);
     } catch (error: any) {
       console.error('Password reset error:', error);
       toast({
@@ -225,6 +238,15 @@ export default function Auth() {
         });
         return;
       }
+    }
+
+    if (!captchaToken) {
+      toast({
+        title: "Verification Required",
+        description: "Please complete the CAPTCHA verification to continue.",
+        variant: "destructive",
+      });
+      return;
     }
 
     setLoading(true);
@@ -551,9 +573,24 @@ export default function Auth() {
                         <AlertCircle className="h-3 w-3" />
                         {errors.password}
                       </p>
-                    )}
+                     )}
 
-                    <Button type="submit" className="w-full" disabled={loading || passwordStrength < 3}>
+                    {/* CAPTCHA Verification */}
+                    <div className="pt-2">
+                      <CaptchaVerification
+                        onVerify={(token) => setCaptchaToken(token)}
+                        onError={(error) => {
+                          console.error('CAPTCHA error:', error);
+                          toast({
+                            title: "Verification Error",
+                            description: "Failed to load CAPTCHA. Please refresh the page.",
+                            variant: "destructive",
+                          });
+                        }}
+                      />
+                    </div>
+
+                    <Button type="submit" className="w-full" disabled={loading || passwordStrength < 3 || !captchaToken}>
                       {loading ? "Creating account..." : "Create Account"}
                     </Button>
                     
@@ -610,16 +647,35 @@ export default function Auth() {
                     required
                   />
                 </div>
+                
+                {/* CAPTCHA for Password Reset */}
+                <div className="pt-2">
+                  <CaptchaVerification
+                    onVerify={(token) => setResetCaptchaToken(token)}
+                    onError={(error) => {
+                      console.error('CAPTCHA error:', error);
+                      toast({
+                        title: "Verification Error",
+                        description: "Failed to load CAPTCHA. Please refresh the page.",
+                        variant: "destructive",
+                      });
+                    }}
+                  />
+                </div>
+                
                 <div className="flex gap-2">
                   <Button
                     type="button"
                     variant="outline"
                     className="flex-1"
-                    onClick={() => setShowPasswordReset(false)}
+                    onClick={() => {
+                      setShowPasswordReset(false);
+                      setResetCaptchaToken(null);
+                    }}
                   >
                     Cancel
                   </Button>
-                  <Button type="submit" className="flex-1" disabled={loading}>
+                  <Button type="submit" className="flex-1" disabled={loading || !resetCaptchaToken}>
                     {loading ? "Sending..." : "Send Reset Link"}
                   </Button>
                 </div>

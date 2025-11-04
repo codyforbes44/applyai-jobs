@@ -14,6 +14,9 @@ import { NetworkStatus } from "./components/common/NetworkStatus";
 import { UpdatePrompt } from "./components/common/UpdatePrompt";
 import { CookieConsentBanner } from "@/components/legal/CookieConsentBanner";
 import { AppRoutes } from "./routes/AppRoutes";
+import { useBotDetection } from "@/hooks/useBotDetection";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { ShieldAlert } from "lucide-react";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -25,6 +28,8 @@ const queryClient = new QueryClient({
 });
 
 function App() {
+  const { isBot, blocked, loading: botCheckLoading } = useBotDetection();
+
   useEffect(() => {
     initializeAnalytics();
   }, []);
@@ -32,6 +37,31 @@ function App() {
   useEffect(() => {
     trackPageView();
   }, []);
+
+  if (botCheckLoading) {
+    return (
+      <div className="flex items-center justify-center min-h-screen">
+        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+      </div>
+    );
+  }
+
+  if (blocked) {
+    return (
+      <div className="flex items-center justify-center min-h-screen p-4">
+        <Alert variant="destructive" className="max-w-md">
+          <ShieldAlert className="h-5 w-5" />
+          <AlertDescription className="mt-2">
+            <h3 className="font-semibold mb-2">Access Blocked</h3>
+            <p className="text-sm">
+              Automated access has been detected and blocked to protect our platform. 
+              If you believe this is an error, please contact support.
+            </p>
+          </AlertDescription>
+        </Alert>
+      </div>
+    );
+  }
 
   return (
     <GlobalErrorBoundary>
