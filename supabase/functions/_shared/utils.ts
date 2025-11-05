@@ -60,7 +60,7 @@ export const generateFingerprint = async (userAgent: string, ip: string): Promis
  */
 export const sanitizeText = (text: string, maxLength: number = 1000): string => {
   if (!text) return '';
-  return text.slice(0, maxLength).replace(/[<>]/g, '').trim();
+  return text.trim().slice(0, maxLength).replace(/[<>]/g, '');
 };
 
 /**
