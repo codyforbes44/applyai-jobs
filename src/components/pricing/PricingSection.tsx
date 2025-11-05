@@ -4,13 +4,39 @@ import { PricingFAQ } from "./PricingFAQ";
 import { VoiceJobSearchWidget } from "@/components/voice/VoiceJobSearchWidget";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Brain, Mic, Zap, Shield } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Brain, Mic, Zap, Shield, BarChart3 } from "lucide-react";
+import { Link } from "react-router-dom";
 
 export const PricingSection = () => {
   return (
     <div className="min-h-screen bg-gradient-to-br from-background via-accent/10 to-background">
       <div className="container mx-auto px-4 py-16 space-y-16">
         <PricingHeader />
+        
+        {/* Comparison CTA */}
+        <Card className="bg-gradient-to-r from-primary to-primary/80 border-primary text-primary-foreground">
+          <CardContent className="p-8 text-center">
+            <BarChart3 className="h-12 w-12 mx-auto mb-4 opacity-90" />
+            <h3 className="text-2xl font-bold mb-3">
+              See How We Compare to Traditional ATS & AI Tools
+            </h3>
+            <p className="text-primary-foreground/90 mb-6 max-w-2xl mx-auto">
+              Compare our 7-layer fraud protection against Greenhouse, Lever, HireVue, Tenstreet, and others. 
+              See why we have zero confirmed fraud cases.
+            </p>
+            <Button 
+              asChild 
+              size="lg" 
+              variant="secondary"
+              className="font-semibold"
+            >
+              <Link to="/comparison">
+                View Full Comparison
+              </Link>
+            </Button>
+          </CardContent>
+        </Card>
         
         {/* AI Features Showcase */}
         <Card className="bg-gradient-to-r from-primary/5 to-primary/10 border-primary/20">
