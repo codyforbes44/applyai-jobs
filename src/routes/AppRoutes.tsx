@@ -17,6 +17,7 @@ import Admin from "@/pages/Admin";
 import Recommendations from "@/pages/Recommendations";
 import Pricing from "@/pages/Pricing";
 import Features from "@/pages/Features";
+import Comparison from "@/pages/Comparison";
 import Cybersecurity from "@/pages/Cybersecurity";
 import AIChat from "@/pages/AIChat";
 import Integrations from "@/pages/Integrations";
@@ -62,6 +63,11 @@ export function AppRoutes() {
       <Route path="/features" element={
         <PageErrorBoundary>
           <Features />
+        </PageErrorBoundary>
+      } />
+      <Route path="/comparison" element={
+        <PageErrorBoundary>
+          <Comparison />
         </PageErrorBoundary>
       } />
       <Route path="/cybersecurity" element={
