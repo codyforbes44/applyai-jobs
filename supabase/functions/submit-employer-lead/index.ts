@@ -1,29 +1,19 @@
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
-
-const corsHeaders = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
-  'Access-Control-Allow-Methods': 'POST, OPTIONS',
-  'Content-Security-Policy': "default-src 'self'",
-  'X-Content-Type-Options': 'nosniff',
-  'X-Frame-Options': 'DENY',
-  'X-XSS-Protection': '1; mode=block'
-};
+import { handleCORS } from '../_shared/cors.ts';
+import { createSupabaseClient } from '../_shared/supabase-client.ts';
+import { getClientIP, isValidEmail, sanitizeText } from '../_shared/utils.ts';
+import { successResponse, errorResponse, validationErrorResponse } from '../_shared/responses.ts';
 
 Deno.serve(async (req) => {
-  if (req.method === 'OPTIONS') {
-    return new Response('ok', { headers: corsHeaders });
-  }
+  // Handle CORS preflight
+  const corsResponse = handleCORS(req);
+  if (corsResponse) return corsResponse;
 
   try {
-    // Rate limiting check
-    const clientIP = req.headers.get('x-real-ip') || 
-                    req.headers.get('x-forwarded-for') || 
-                    'unknown';
+    // Get client IP for rate limiting
+    const clientIP = getClientIP(req);
     
-    const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
-    const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
-    const supabase = createClient(supabaseUrl, supabaseServiceKey);
+    // Initialize Supabase client
+    const supabase = createSupabaseClient();
 
     // Check rate limit for lead submissions
     const { data: rateLimitOk, error: rateLimitError } = await supabase.rpc('check_rate_limit', {
@@ -35,63 +25,50 @@ Deno.serve(async (req) => {
     });
 
     if (rateLimitError || !rateLimitOk) {
-      return new Response(
-        JSON.stringify({ error: 'Too many submissions. Please try again later.' }),
-        { 
-          status: 429, 
-          headers: { ...corsHeaders, 'Content-Type': 'application/json' } 
-        }
-      );
+      console.log(`⚠️  Rate limit exceeded for ${clientIP}`);
+      return errorResponse('Too many submissions. Please try again later.', 429);
     }
 
     // Input validation and sanitization
     const requestData = await req.json();
     const { name, email, company, needs, consent, timestamp, userAgent } = requestData;
 
+    // Validation
+    const errors: Record<string, string> = {};
+    
     if (!name || typeof name !== 'string' || name.length < 2 || name.length > 100) {
-      return new Response(
-        JSON.stringify({ error: 'Invalid name provided' }),
-        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-      );
+      errors.name = 'Invalid name provided';
     }
-
-    if (!email || typeof email !== 'string' || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      return new Response(
-        JSON.stringify({ error: 'Invalid email provided' }),
-        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-      );
+    
+    if (!email || !isValidEmail(email)) {
+      errors.email = 'Invalid email provided';
     }
-
+    
     if (!company || typeof company !== 'string' || company.length < 2 || company.length > 100) {
-      return new Response(
-        JSON.stringify({ error: 'Invalid company name provided' }),
-        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-      );
+      errors.company = 'Invalid company name provided';
     }
-
+    
     if (!needs || typeof needs !== 'string' || needs.length < 10 || needs.length > 2000) {
-      return new Response(
-        JSON.stringify({ error: 'Please provide more details about your hiring needs' }),
-        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-      );
+      errors.needs = 'Please provide more details about your hiring needs (10-2000 characters)';
     }
-
+    
     if (!consent || consent !== true) {
-      return new Response(
-        JSON.stringify({ error: 'Privacy policy consent is required' }),
-        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-      );
+      errors.consent = 'Privacy policy consent is required';
+    }
+    
+    if (Object.keys(errors).length > 0) {
+      return validationErrorResponse(errors);
     }
 
     // Sanitize input data
     const sanitizedData = {
-      name: name.slice(0, 100).replace(/[<>]/g, ''),
-      email: email.slice(0, 254).toLowerCase(),
-      company: company.slice(0, 100).replace(/[<>]/g, ''),
-      needs: needs.slice(0, 2000).replace(/[<>]/g, ''),
+      name: sanitizeText(name, 100),
+      email: email.slice(0, 254).toLowerCase().trim(),
+      company: sanitizeText(company, 100),
+      needs: sanitizeText(needs, 2000),
       consent: true,
       ip_address: clientIP,
-      user_agent: userAgent?.slice(0, 500) || 'unknown',
+      user_agent: userAgent ? sanitizeText(userAgent, 500) : 'unknown',
       submitted_at: new Date().toISOString()
     };
 
@@ -103,11 +80,8 @@ Deno.serve(async (req) => {
       .single();
 
     if (error) {
-      console.error('Error storing lead:', error);
-      return new Response(
-        JSON.stringify({ error: 'Failed to submit lead. Please try again.' }),
-        { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-      );
+      console.error('❌ Error storing lead:', error);
+      return errorResponse('Failed to submit lead. Please try again.');
     }
 
     // Log the submission for security monitoring
@@ -123,26 +97,15 @@ Deno.serve(async (req) => {
         ip_address: clientIP
       });
 
-    return new Response(
-      JSON.stringify({ 
-        success: true,
-        message: 'Lead submitted successfully',
-        id: data.id
-      }),
-      { 
-        status: 200, 
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' } 
-      }
-    );
+    console.log('✅ Employer lead submitted:', { leadId: data.id, company: sanitizedData.company });
+
+    return successResponse({
+      message: 'Lead submitted successfully',
+      id: data.id
+    });
 
   } catch (error) {
-    console.error('Submit employer lead error:', error);
-    return new Response(
-      JSON.stringify({ error: 'Internal server error. Please try again.' }),
-      { 
-        status: 500, 
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' } 
-      }
-    );
+    console.error('❌ Error in submit-employer-lead:', error);
+    return errorResponse(error);
   }
 });

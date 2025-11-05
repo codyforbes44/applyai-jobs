@@ -1,51 +1,13 @@
 import "https://deno.land/x/xhr@0.1.0/mod.ts";
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
-
-// Secure origin allowlist  
-const allowedOrigins = [
-  'http://localhost:3000',
-  'http://127.0.0.1:3000',
-  'https://shfmhmreawwfjbaeiogp.supabase.co'
-];
-
-// Hash PII for secure logging
-const hashPII = async (data: string): Promise<string> => {
-  const encoder = new TextEncoder();
-  const dataBuffer = encoder.encode(data);
-  const hashBuffer = await crypto.subtle.digest('SHA-256', dataBuffer);
-  const hashArray = Array.from(new Uint8Array(hashBuffer));
-  return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
-};
-
-const getSecureHeaders = (origin?: string) => {
-  const isAllowedOrigin = origin && allowedOrigins.includes(origin);
-  return {
-    'Access-Control-Allow-Origin': isAllowedOrigin ? origin : 'null',
-    'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
-    'Access-Control-Allow-Methods': 'POST, OPTIONS',
-    'Content-Security-Policy': "default-src 'self'",
-    'X-Content-Type-Options': 'nosniff',
-    'X-Frame-Options': 'DENY'
-  };
-};
-
-const corsHeaders = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
-};
-
-const isValidUUID = (uuid: string): boolean => {
-  const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
-  return uuidRegex.test(uuid);
-};
+import { handleCORS, corsHeaders } from '../_shared/cors.ts';
+import { createSupabaseClient } from '../_shared/supabase-client.ts';
+import { getClientIP, getUserAgent, isValidUUID, isValidEmail, hashPII } from '../_shared/utils.ts';
+import { successResponse, errorResponse } from '../_shared/responses.ts';
 
 Deno.serve(async (req) => {
-  const origin = req.headers.get('origin');
-  const secureHeaders = getSecureHeaders(origin || undefined);
-  
-  if (req.method === 'OPTIONS') {
-    return new Response(null, { headers: secureHeaders });
-  }
+  // Handle CORS preflight
+  const corsResponse = handleCORS(req);
+  if (corsResponse) return corsResponse;
 
   try {
     const { 
@@ -90,8 +52,7 @@ Deno.serve(async (req) => {
     }
 
     // Validate email format
-    const emailRegex = /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/;
-    if (!emailRegex.test(email.trim())) {
+    if (!isValidEmail(email)) {
       throw new Error('Invalid email format');
     }
 
@@ -114,15 +75,11 @@ Deno.serve(async (req) => {
     }
 
     // Get client IP and user agent for rate limiting and logging
-    const clientIP = req.headers.get('x-forwarded-for')?.split(',')[0] || 
-                    req.headers.get('x-real-ip') || 
-                    'unknown';
-    const userAgent = req.headers.get('user-agent') || 'unknown';
+    const clientIP = getClientIP(req);
+    const userAgent = getUserAgent(req);
 
     // Initialize Supabase client
-    const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
-    const supabaseKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
-    const supabase = createClient(supabaseUrl, supabaseKey);
+    const supabase = createSupabaseClient();
 
     // Enhanced rate limiting using new enhanced system with burst protection
     const { data: rateLimitCheck } = await supabase.rpc('check_enhanced_rate_limit', {
@@ -329,32 +286,17 @@ Deno.serve(async (req) => {
         .eq('id', application.id);
     }
 
-    return new Response(
-      JSON.stringify({
-        success: true,
-        applicationId: application.id,
-        status: shouldScheduleInterview ? 'interview_scheduled' : 'under_review',
-        message: shouldScheduleInterview 
-          ? 'Application submitted successfully! Interview scheduled.'
-          : 'Application submitted successfully! Under review.',
-        interviewReady: shouldScheduleInterview
-      }),
-      {
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      }
-    );
+    return successResponse({
+      applicationId: application.id,
+      status: shouldScheduleInterview ? 'interview_scheduled' : 'under_review',
+      message: shouldScheduleInterview 
+        ? 'Application submitted successfully! Interview scheduled.'
+        : 'Application submitted successfully! Under review.',
+      interviewReady: shouldScheduleInterview
+    });
 
   } catch (error) {
-    console.error('Error in submit-application function:', error);
-    return new Response(
-      JSON.stringify({ 
-        error: error instanceof Error ? error.message : 'Unknown error occurred',
-        success: false 
-      }),
-      {
-        status: 500,
-        headers: { ...secureHeaders, 'Content-Type': 'application/json' },
-      }
-    );
+    console.error('❌ Error in submit-application:', error);
+    return errorResponse(error, error instanceof Error && error.message.includes('rate limit') ? 429 : 400);
   }
 });
