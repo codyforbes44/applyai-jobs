@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
+import { Separator } from "@/components/ui/separator";
 import { BrainCircuit, Menu, Shield } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { ModeToggle } from "@/components/ui/mode-toggle";
@@ -75,8 +76,8 @@ const Layout = ({ children }: LayoutProps) => {
             </Link>
             
             {/* Desktop/Tablet Navigation */}
-            <div className="hidden md:flex items-center space-x-3 lg:space-x-4">
-              <nav className="flex space-x-1">
+            <div className="hidden md:flex items-center space-x-2 lg:space-x-3">
+              <nav className="flex items-center space-x-1">
                 {desktopNavItems.map((item) => (
                   <NavigationLink 
                     key={item.name} 
@@ -85,6 +86,7 @@ const Layout = ({ children }: LayoutProps) => {
                   />
                 ))}
               </nav>
+              <Separator orientation="vertical" className="h-6 mx-2" />
               <div className="flex items-center space-x-2">
                 <ModeToggle />
                 <Button asChild variant="default" size="sm" className="text-sm lg:text-base font-semibold">
