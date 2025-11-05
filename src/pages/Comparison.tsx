@@ -1,5 +1,6 @@
 import Layout from "@/components/Layout";
 import { SEO } from "@/components/SEO";
+import { StickyComparisonToolbar } from "@/components/comparison/StickyComparisonToolbar";
 import { ComparisonHero } from "@/components/comparison/ComparisonHero";
 import { ComparisonTable } from "@/components/comparison/ComparisonTable";
 import { SecurityStackComparison } from "@/components/comparison/SecurityStackComparison";
@@ -17,15 +18,31 @@ export default function Comparison() {
         description="See how Apply AI's 7-layer fraud protection compares to Greenhouse, Lever, HireVue, Tenstreet, and other hiring platforms. Zero fraud cases, 100% MFA verification, and position-based pricing."
       />
       
+      <StickyComparisonToolbar />
+      
       <div className="min-h-screen bg-background">
         <ComparisonHero />
-        <ComparisonTable />
-        <SecurityStackComparison />
-        <CostCalculator />
-        <UseCaseScenarios />
-        <FeatureGapGrid />
-        <MigrationCTA />
-        <ComparisonFAQ />
+        <div id="comparison-table">
+          <ComparisonTable />
+        </div>
+        <div id="security-stack">
+          <SecurityStackComparison />
+        </div>
+        <div id="cost-calculator">
+          <CostCalculator />
+        </div>
+        <div id="use-cases">
+          <UseCaseScenarios />
+        </div>
+        <div id="feature-gap">
+          <FeatureGapGrid />
+        </div>
+        <div id="migration">
+          <MigrationCTA />
+        </div>
+        <div id="faq">
+          <ComparisonFAQ />
+        </div>
       </div>
     </Layout>
   );
