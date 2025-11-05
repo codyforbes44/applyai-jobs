@@ -1,5 +1,7 @@
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.54.0';
-import { corsHeaders } from '../_shared/cors.ts';
+import { handleCORS, corsHeaders } from '../_shared/cors.ts';
+import { createSupabaseClient } from '../_shared/supabase-client.ts';
+import { getClientIP, getUserAgent, generateFingerprint } from '../_shared/utils.ts';
+import { successResponse, errorResponse, forbiddenResponse } from '../_shared/responses.ts';
 
 interface BotCheckResult {
   isBot: boolean;
@@ -26,6 +28,9 @@ const suspiciousPatterns = {
   suspiciousAcceptValues: ['*/*', ''],
 };
 
+/**
+ * Detect if request is from a bot based on multiple indicators
+ */
 const detectBot = (req: Request): BotCheckResult => {
   const headers = req.headers;
   const userAgent = headers.get('user-agent') || '';
@@ -50,9 +55,9 @@ const detectBot = (req: Request): BotCheckResult => {
     }
   }
 
-  // Check 3: Suspicious Accept header
+  // Check 3: Suspicious Accept header (FIXED BUG)
   const accept = headers.get('accept') || '';
-  if (suspiciousAcceptValues.includes(accept)) {
+  if (suspiciousPatterns.suspiciousAcceptValues.includes(accept)) {
     confidence += 15;
   }
 
@@ -78,23 +83,22 @@ const detectBot = (req: Request): BotCheckResult => {
 
 Deno.serve(async (req) => {
   // Handle CORS preflight
-  if (req.method === 'OPTIONS') {
-    return new Response(null, { headers: corsHeaders });
-  }
+  const corsResponse = handleCORS(req);
+  if (corsResponse) return corsResponse;
 
   try {
-    const supabase = createClient(
-      Deno.env.get('SUPABASE_URL') ?? '',
-      Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
-    );
-
+    // Extract request info
+    const ip = getClientIP(req);
+    const userAgent = getUserAgent(req);
+    
+    // Perform bot detection
     const botCheck = detectBot(req);
-    const ip = req.headers.get('x-forwarded-for') || 
-               req.headers.get('x-real-ip') || 
-               'unknown';
-    const userAgent = req.headers.get('user-agent') || 'unknown';
+    
+    console.log(`Bot check for ${ip}: ${botCheck.isBot ? 'BLOCKED' : 'ALLOWED'} (confidence: ${botCheck.confidence}%)`);
 
     if (botCheck.isBot) {
+      const supabase = createSupabaseClient();
+      
       // Log bot detection
       await supabase.rpc('log_suspicious_activity', {
         p_event_type: 'bot_detected',
@@ -103,60 +107,36 @@ Deno.serve(async (req) => {
           reason: botCheck.reason,
           confidence: botCheck.confidence,
           user_agent: userAgent,
-          path: new URL(req.url).pathname
+          path: new URL(req.url).pathname,
+          timestamp: new Date().toISOString()
         }
       });
 
-      // Track in fingerprints table
-      const fingerprint = await crypto.subtle.digest(
-        'SHA-256',
-        new TextEncoder().encode(ip + userAgent)
-      );
-      const fingerprintHex = Array.from(new Uint8Array(fingerprint))
-        .map(b => b.toString(16).padStart(2, '0'))
-        .join('');
+      // Generate and track fingerprint
+      const fingerprintHex = await generateFingerprint(userAgent, ip);
 
       await supabase.from('request_fingerprints').upsert({
         fingerprint: fingerprintHex,
         ip_address: ip,
         user_agent: userAgent,
         is_blocked: true,
-        block_reason: `Bot detected: ${botCheck.reason}`,
+        block_reason: `Bot detected: ${botCheck.reason} (${botCheck.confidence}% confidence)`,
         last_seen: new Date().toISOString(),
         request_count: 1
       }, {
         onConflict: 'fingerprint'
       });
 
-      return new Response(
-        JSON.stringify({ 
-          error: 'Access denied',
-          reason: 'Automated access detected'
-        }),
-        { 
-          status: 403,
-          headers: { ...corsHeaders, 'Content-Type': 'application/json' }
-        }
-      );
+      return forbiddenResponse('Automated access detected');
     }
 
-    return new Response(
-      JSON.stringify({ 
-        allowed: true,
-        confidence: botCheck.confidence
-      }),
-      { 
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' }
-      }
-    );
+    return successResponse({ 
+      allowed: true,
+      confidence: botCheck.confidence
+    });
+    
   } catch (error) {
     console.error('Bot detection error:', error);
-    return new Response(
-      JSON.stringify({ error: 'Internal server error' }),
-      { 
-        status: 500,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' }
-      }
-    );
+    return errorResponse(error);
   }
 });
