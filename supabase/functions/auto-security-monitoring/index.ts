@@ -1,10 +1,10 @@
-// Auto Security Monitoring Cron Job
-// Runs every 5 minutes to detect and block malicious actors
+/**
+ * Auto Security Monitoring Cron Job
+ * Runs every 5 minutes to detect and block malicious actors
+ */
 
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.54.0';
-
-const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
-const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
+import { createSupabaseClient } from '../_shared/supabase-client.ts';
+import { successResponse, errorResponse } from '../_shared/responses.ts';
 
 interface SecurityAlert {
   alert_type: string;
@@ -17,16 +17,16 @@ interface SecurityAlert {
 
 Deno.serve(async (req) => {
   try {
-    // Verify this is a cron job request
+    // Verify this is a cron job request or service role request
     const authHeader = req.headers.get('authorization');
-    if (!authHeader || !authHeader.includes(Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') || '')) {
-      return new Response(JSON.stringify({ error: 'Unauthorized' }), {
-        status: 401,
-        headers: { 'Content-Type': 'application/json' },
-      });
+    const serviceRoleKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
+    
+    if (!authHeader || !serviceRoleKey || !authHeader.includes(serviceRoleKey)) {
+      console.error('❌ Unauthorized security monitoring attempt');
+      return errorResponse('Unauthorized - Service role required', 401);
     }
 
-    const supabase = createClient(supabaseUrl, supabaseServiceKey);
+    const supabase = createSupabaseClient();
     const alerts: SecurityAlert[] = [];
     const now = new Date();
     const fiveMinutesAgo = new Date(now.getTime() - 5 * 60 * 1000);
@@ -190,22 +190,10 @@ Deno.serve(async (req) => {
 
     console.log('✅ Security monitoring scan complete:', summary);
 
-    return new Response(JSON.stringify({
-      success: true,
-      summary,
-      alerts,
-    }), {
-      headers: { 'Content-Type': 'application/json' },
-    });
+    return successResponse({ summary, alerts });
 
   } catch (error) {
-    console.error('Security monitoring error:', error);
-    return new Response(JSON.stringify({
-      success: false,
-      error: error.message,
-    }), {
-      status: 500,
-      headers: { 'Content-Type': 'application/json' },
-    });
+    console.error('❌ Security monitoring error:', error);
+    return errorResponse(error);
   }
 });

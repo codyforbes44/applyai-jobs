@@ -1,33 +1,46 @@
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-
-const corsHeaders = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
-};
+import { handleCORS, corsHeaders } from '../_shared/cors.ts';
+import { createSupabaseClient } from '../_shared/supabase-client.ts';
+import { isValidEmail, isValidPhone, isValidUUID, hashPII } from '../_shared/utils.ts';
+import { successResponse, errorResponse, validationErrorResponse } from '../_shared/responses.ts';
+import { validate, ValidationSchema } from '../_shared/validation.ts';
 
 Deno.serve(async (req) => {
-  if (req.method === 'OPTIONS') {
-    return new Response(null, { headers: corsHeaders });
-  }
+  // Handle CORS preflight
+  const corsResponse = handleCORS(req);
+  if (corsResponse) return corsResponse;
 
   try {
-    const { email, phone, method, applicationId } = await req.json();
+    const body = await req.json();
+    const { email, phone, method, applicationId } = body;
 
+    // Validation
+    const errors: Record<string, string> = {};
+    
     if (!email && !phone) {
-      throw new Error('Email or phone is required');
+      errors.contact = 'Email or phone is required';
     }
-
+    
+    if (email && !isValidEmail(email)) {
+      errors.email = 'Invalid email format';
+    }
+    
+    if (phone && !isValidPhone(phone)) {
+      errors.phone = 'Invalid phone format';
+    }
+    
     if (!method || !['email', 'sms'].includes(method)) {
-      throw new Error('Valid verification method required (email or sms)');
+      errors.method = 'Valid verification method required (email or sms)';
+    }
+    
+    if (!applicationId || !isValidUUID(applicationId)) {
+      errors.applicationId = 'Valid application ID is required';
+    }
+    
+    if (Object.keys(errors).length > 0) {
+      return validationErrorResponse(errors);
     }
 
-    if (!applicationId) {
-      throw new Error('Application ID is required');
-    }
-
-    const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
-    const supabaseKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
-    const supabase = createClient(supabaseUrl, supabaseKey);
+    const supabase = createSupabaseClient();
 
     const contactInfo = method === 'email' ? email : phone;
 
@@ -40,21 +53,15 @@ Deno.serve(async (req) => {
       .gte('created_at', oneHourAgo);
 
     if (recentAttempts && recentAttempts >= 3) {
-      return new Response(
-        JSON.stringify({ error: 'Too many verification attempts. Please try again in an hour.' }),
-        { status: 429, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-      );
+      console.log(`⚠️  Rate limit exceeded for ${contactInfo}`);
+      return errorResponse('Too many verification attempts. Please try again in an hour.', 429);
     }
 
     // Generate 6-digit code
     const code = Math.floor(100000 + Math.random() * 900000).toString();
 
-    // Hash the code before storage (simple hash for demo - use bcrypt in production)
-    const encoder = new TextEncoder();
-    const data = encoder.encode(code);
-    const hashBuffer = await crypto.subtle.digest('SHA-256', data);
-    const hashArray = Array.from(new Uint8Array(hashBuffer));
-    const codeHash = hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+    // Hash the code before storage using shared utility
+    const codeHash = await hashPII(code);
 
     // Store verification record
     const expiresAt = new Date(Date.now() + 10 * 60 * 1000); // 10 minutes
@@ -71,68 +78,48 @@ Deno.serve(async (req) => {
       .single();
 
     if (insertError) {
-      console.error('Error creating verification:', insertError);
-      throw new Error('Failed to create verification');
+      console.error('❌ Error creating verification:', insertError);
+      return errorResponse('Failed to create verification');
     }
 
     // Send verification code
     if (method === 'email') {
-      // Use Supabase Auth to send email
-      const emailBody = `Your verification code is: ${code}\n\nThis code will expire in 10 minutes.\n\nIf you did not request this code, please ignore this email.`;
-      
-      // TODO: In production, use Resend or SendGrid email service
-      // For now, log to console for development
       console.log(`📧 MFA Email would be sent to ${email}`);
       console.log(`   Code: ${code}`);
       console.log(`   Expires: ${expiresAt.toISOString()}`);
       console.log(`   Verification ID: ${verification.id}`);
       
-      // In production, integrate with email provider:
-      // await resend.emails.send({
+      // TODO: In production, integrate with email provider (Resend/SendGrid)
+      // await emailService.send({
       //   from: 'AI Apply <security@aiapply.com>',
       //   to: [email],
       //   subject: 'Your Application Verification Code',
-      //   html: emailBody
+      //   html: `Your verification code is: ${code}`
       // });
     } else if (method === 'sms') {
-      // Use SMS service like Twilio
       console.log(`📱 MFA SMS would be sent to ${phone}`);
       console.log(`   Code: ${code}`);
       console.log(`   Expires: ${expiresAt.toISOString()}`);
       console.log(`   Verification ID: ${verification.id}`);
       
-      // TODO: Integrate with Twilio or similar SMS provider
-      // await twilioClient.messages.create({
+      // TODO: In production, integrate with SMS provider (Twilio)
+      // await smsService.send({
       //   body: `Your AI Apply verification code is: ${code}. Valid for 10 minutes.`,
-      //   to: phone,
-      //   from: twilioPhoneNumber
+      //   to: phone
       // });
     }
 
-    return new Response(
-      JSON.stringify({
-        success: true,
-        verificationId: verification.id,
-        expiresAt: expiresAt.toISOString(),
-        // For demo purposes, include code in response - REMOVE IN PRODUCTION
-        devCode: Deno.env.get('ENVIRONMENT') === 'development' ? code : undefined,
-      }),
-      {
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      }
-    );
+    console.log(`✅ MFA verification code generated for application ${applicationId}`);
+
+    return successResponse({
+      verificationId: verification.id,
+      expiresAt: expiresAt.toISOString(),
+      // For development only - REMOVE IN PRODUCTION
+      devCode: Deno.env.get('ENVIRONMENT') === 'development' ? code : undefined,
+    });
 
   } catch (error) {
-    console.error('Error in send-mfa-verification:', error);
-    return new Response(
-      JSON.stringify({ 
-        error: error instanceof Error ? error.message : 'Unknown error occurred',
-        success: false 
-      }),
-      {
-        status: 500,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      }
-    );
+    console.error('❌ Error in send-mfa-verification:', error);
+    return errorResponse(error);
   }
 });

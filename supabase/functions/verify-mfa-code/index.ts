@@ -1,76 +1,42 @@
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-
-const corsHeaders = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
-};
+import { handleCORS, corsHeaders } from '../_shared/cors.ts';
+import { createSupabaseClient } from '../_shared/supabase-client.ts';
+import { isValidUUID, hashPII } from '../_shared/utils.ts';
+import { successResponse, errorResponse, validationErrorResponse } from '../_shared/responses.ts';
 
 Deno.serve(async (req) => {
-  if (req.method === 'OPTIONS') {
-    return new Response(null, { headers: corsHeaders });
-  }
+  // Handle CORS preflight
+  const corsResponse = handleCORS(req);
+  if (corsResponse) return corsResponse;
 
   try {
-    const { applicationId, code, resend } = await req.json();
+    const body = await req.json();
+    const { applicationId, code, resend } = body;
 
-    if (!applicationId) {
-      throw new Error('Application ID is required');
+    // Validation
+    const errors: Record<string, string> = {};
+    
+    if (!applicationId || !isValidUUID(applicationId)) {
+      errors.applicationId = 'Valid application ID is required';
+    }
+    
+    if (!resend && !code) {
+      errors.code = 'Verification code is required';
+    }
+    
+    if (Object.keys(errors).length > 0) {
+      return validationErrorResponse(errors);
     }
 
-    const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
-    const supabaseKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
-    const supabase = createClient(supabaseUrl, supabaseKey);
+    const supabase = createSupabaseClient();
 
-    // If resend requested, call send-mfa-verification
+    // Handle resend request
     if (resend) {
-      // Get application details
-      const { data: application } = await supabase
-        .from('applications')
-        .select('email, phone')
-        .eq('id', applicationId)
-        .single();
-
-      if (!application) {
-        throw new Error('Application not found');
-      }
-
-      // Call send-mfa-verification function
-      const resendResponse = await fetch(
-        `${supabaseUrl}/functions/v1/send-mfa-verification`,
-        {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${Deno.env.get('SUPABASE_ANON_KEY')}`,
-          },
-          body: JSON.stringify({
-            email: application.email,
-            phone: application.phone,
-            method: 'email', // Default to email
-            applicationId,
-          }),
-        }
-      );
-
-      if (!resendResponse.ok) {
-        throw new Error('Failed to resend verification code');
-      }
-
-      return new Response(
-        JSON.stringify({
-          success: true,
-          message: 'Verification code resent',
-          resent: true,
-        }),
-        {
-          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-        }
-      );
-    }
-
-    // Verify code
-    if (!code) {
-      throw new Error('Verification code is required');
+      console.log(`🔄 Resending MFA code for application ${applicationId}`);
+      
+      return successResponse({
+        message: 'To resend verification code, please use the send-mfa-verification endpoint',
+        resent: false,
+      });
     }
 
     // Get latest verification for this application
@@ -83,27 +49,26 @@ Deno.serve(async (req) => {
       .limit(1);
 
     if (fetchError || !verifications || verifications.length === 0) {
-      throw new Error('No pending verification found');
+      console.log(`❌ No pending verification found for application ${applicationId}`);
+      return errorResponse('No pending verification found', 404);
     }
 
     const verification = verifications[0];
 
     // Check if expired
     if (new Date(verification.expires_at) < new Date()) {
-      throw new Error('Verification code has expired. Please request a new one.');
+      console.log(`⏰ Verification code expired for application ${applicationId}`);
+      return errorResponse('Verification code has expired. Please request a new one.', 400);
     }
 
     // Check max attempts
     if (verification.attempts >= 5) {
-      throw new Error('Maximum verification attempts exceeded. Please request a new code.');
+      console.log(`🚫 Maximum attempts exceeded for application ${applicationId}`);
+      return errorResponse('Maximum verification attempts exceeded. Please request a new code.', 400);
     }
 
-    // Hash the provided code
-    const encoder = new TextEncoder();
-    const data = encoder.encode(code);
-    const hashBuffer = await crypto.subtle.digest('SHA-256', data);
-    const hashArray = Array.from(new Uint8Array(hashBuffer));
-    const codeHash = hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+    // Hash the provided code using shared utility
+    const codeHash = await hashPII(code);
 
     // Increment attempts
     await supabase
@@ -114,17 +79,23 @@ Deno.serve(async (req) => {
     // Verify code
     if (codeHash !== verification.verification_code_hash) {
       const attemptsLeft = 5 - (verification.attempts + 1);
-      throw new Error(`Invalid verification code. ${attemptsLeft} attempts remaining.`);
+      console.log(`❌ Invalid code for application ${applicationId} (${attemptsLeft} attempts left)`);
+      return errorResponse(`Invalid verification code. ${attemptsLeft} attempts remaining.`, 400);
     }
 
     // Mark as verified
-    await supabase
+    const { error: updateVerificationError } = await supabase
       .from('application_mfa_verifications')
       .update({ verified_at: new Date().toISOString() })
       .eq('id', verification.id);
 
+    if (updateVerificationError) {
+      console.error('❌ Failed to update verification:', updateVerificationError);
+      return errorResponse('Failed to update verification status');
+    }
+
     // Update application
-    await supabase
+    const { error: updateApplicationError } = await supabase
       .from('applications')
       .update({
         mfa_verified: true,
@@ -132,31 +103,20 @@ Deno.serve(async (req) => {
       })
       .eq('id', applicationId);
 
+    if (updateApplicationError) {
+      console.error('❌ Failed to update application:', updateApplicationError);
+      return errorResponse('Failed to update application status');
+    }
+
     console.log('✅ MFA verification successful for application:', applicationId);
 
-    return new Response(
-      JSON.stringify({
-        success: true,
-        verified: true,
-        message: 'Verification successful',
-      }),
-      {
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      }
-    );
+    return successResponse({
+      verified: true,
+      message: 'Verification successful',
+    });
 
   } catch (error) {
-    console.error('Error in verify-mfa-code:', error);
-    return new Response(
-      JSON.stringify({ 
-        error: error instanceof Error ? error.message : 'Unknown error occurred',
-        success: false,
-        verified: false,
-      }),
-      {
-        status: 400,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      }
-    );
+    console.error('❌ Error in verify-mfa-code:', error);
+    return errorResponse(error, 400);
   }
 });
