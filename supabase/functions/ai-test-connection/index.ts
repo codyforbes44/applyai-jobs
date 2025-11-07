@@ -85,8 +85,52 @@ Deno.serve(async (req) => {
         { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
 
+    } else if (aiSettings.default_ai_provider === 'xai') {
+      // xAI Grok
+      const xaiApiKey = Deno.env.get('XAI_API_KEY');
+      if (!xaiApiKey) {
+        throw new Error('xAI API key not found');
+      }
+
+      const xaiResponse = await fetch('https://api.x.ai/v1/chat/completions', {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${xaiApiKey}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          model: 'grok-beta',
+          messages: [
+            {
+              role: 'user',
+              content: testPrompt
+            }
+          ],
+          max_tokens: 50
+        }),
+      });
+
+      if (!xaiResponse.ok) {
+        const errorText = await xaiResponse.text();
+        console.error('xAI API error:', errorText);
+        throw new Error(`xAI API error: ${xaiResponse.status}`);
+      }
+
+      const xaiResult = await xaiResponse.json();
+      const response = xaiResult.choices[0].message.content;
+
+      return new Response(
+        JSON.stringify({ 
+          success: true, 
+          provider: 'xai',
+          message: 'xAI connection test successful',
+          response: response
+        }),
+        { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+
     } else {
-      // OpenAI
+      // OpenAI (default)
       const openaiApiKey = Deno.env.get('OPENAI_API_KEY');
       if (!openaiApiKey) {
         throw new Error('OpenAI API key not found');

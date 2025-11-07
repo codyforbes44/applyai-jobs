@@ -154,6 +154,37 @@ Format your response as JSON:
 
       const anthropicData = await anthropicResponse.json();
       aiResponse = anthropicData.content[0].text;
+    } else if (aiSettings.default_ai_provider === 'xai') {
+      // xAI Grok
+      const xaiResponse = await fetch('https://api.x.ai/v1/chat/completions', {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${Deno.env.get('XAI_API_KEY')}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          model: 'grok-beta',
+          messages: [
+            {
+              role: 'system',
+              content: 'You are an expert HR interviewer. Provide detailed, constructive feedback on interview responses.'
+            },
+            {
+              role: 'user',
+              content: evaluationPrompt
+            }
+          ],
+          max_tokens: 1500,
+          temperature: 0.3
+        }),
+      });
+
+      if (!xaiResponse.ok) {
+        throw new Error(`xAI API error: ${await xaiResponse.text()}`);
+      }
+
+      const xaiData = await xaiResponse.json();
+      aiResponse = xaiData.choices[0].message.content;
     } else {
       // Default to OpenAI
       const openaiResponse = await fetch('https://api.openai.com/v1/chat/completions', {
