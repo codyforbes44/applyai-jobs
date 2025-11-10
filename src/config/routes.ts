@@ -73,6 +73,7 @@ export const publicRoutes: RouteConfig[] = [
   { path: '/case-studies', component: CaseStudies },
   { path: '/auth', component: Auth },
   { path: '/interview', component: Interview },
+  { path: '/ai-chat', component: AIChat },
 ];
 
 // Protected routes - authentication required
@@ -84,7 +85,6 @@ export const protectedRoutes: RouteConfig[] = [
   { path: '/interview/live/:id', component: LiveInterview },
   { path: '/interview-prep', component: InterviewPrep },
   { path: '/recommendations', component: Recommendations },
-  { path: '/ai-chat', component: AIChat },
   { path: '/integrations', component: Integrations },
   { path: '/company-profile', component: CompanyProfile },
   { path: '/ats-integrations', component: ATSIntegrationDashboard },
