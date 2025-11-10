@@ -1,8 +1,8 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Mic, X, Minimize2 } from "lucide-react";
-import { VoiceAgentWidget } from "./VoiceAgentWidget";
+import { VoiceAgentWidget, type TranscriptMessage } from "./VoiceAgentWidget";
 
 interface FloatingVoiceCTAProps {
   alwaysVisible?: boolean;
@@ -18,6 +18,8 @@ export const FloatingVoiceCTA = ({
   const [isVisible, setIsVisible] = useState(alwaysVisible);
   const [isExpanded, setIsExpanded] = useState(false);
   const [isDismissed, setIsDismissed] = useState(false);
+  const [transcript, setTranscript] = useState<TranscriptMessage[]>([]);
+  const transcriptEndRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (alwaysVisible) {
@@ -45,6 +47,11 @@ export const FloatingVoiceCTA = ({
     }
   }, [alwaysVisible, scrollTrigger, isDismissed]);
 
+  // Auto-scroll to bottom when new messages arrive
+  useEffect(() => {
+    transcriptEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+  }, [transcript]);
+
   const handleDismiss = () => {
     setIsVisible(false);
     setIsExpanded(false);
@@ -52,8 +59,15 @@ export const FloatingVoiceCTA = ({
     localStorage.setItem('voice-cta-dismissed', 'true');
   };
 
+  const handleTranscriptUpdate = useCallback((messages: TranscriptMessage[]) => {
+    setTranscript(messages);
+  }, []);
+
   const handleToggleExpand = () => {
     setIsExpanded(!isExpanded);
+    if (isExpanded) {
+      setTranscript([]); // Clear transcript when closing
+    }
   };
 
   if (!isVisible || isDismissed) return null;
@@ -93,16 +107,16 @@ export const FloatingVoiceCTA = ({
           </Button>
         </div>
       ) : (
-        // Expanded: Panel with widget
-        <Card className="w-full md:w-[450px] h-[70vh] md:h-[600px] max-h-[600px] shadow-2xl animate-in slide-in-from-bottom-4 fade-in zoom-in-95 duration-300">
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-4">
+        // Expanded: Panel with widget and transcript
+        <Card className="w-full md:w-[500px] h-[70vh] md:h-[650px] max-h-[700px] shadow-2xl animate-in slide-in-from-bottom-4 fade-in zoom-in-95 duration-300 flex flex-col">
+          <CardHeader className="flex-shrink-0 flex flex-row items-center justify-between space-y-0 pb-4">
             <div className="space-y-1">
               <CardTitle className="flex items-center gap-2 text-foreground">
                 <Mic className="h-5 w-5 text-primary" />
                 AI Career Assistant
               </CardTitle>
               <CardDescription>
-                Have a voice conversation for career guidance
+                Live conversation transcript
               </CardDescription>
             </div>
             <div className="flex gap-1">
@@ -125,8 +139,53 @@ export const FloatingVoiceCTA = ({
             </div>
           </CardHeader>
           
-          <CardContent className="flex-1 overflow-hidden pb-6">
-            <VoiceAgentWidget />
+          <CardContent className="flex-1 flex flex-col gap-4 overflow-hidden pb-4">
+            {/* Transcription Area */}
+            <div className="flex-1 min-h-[150px] overflow-y-auto border border-border rounded-lg bg-muted/30 p-4">
+              {transcript.length === 0 ? (
+                <div className="flex items-center justify-center h-full text-muted-foreground text-sm">
+                  <p>Conversation transcript will appear here...</p>
+                </div>
+              ) : (
+                <div className="space-y-3">
+                  {transcript.map((msg) => (
+                    <div 
+                      key={msg.id} 
+                      className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}
+                    >
+                      <div 
+                        className={`max-w-[85%] rounded-lg px-4 py-2 ${
+                          msg.role === 'user' 
+                            ? 'bg-primary text-primary-foreground' 
+                            : 'bg-secondary text-secondary-foreground'
+                        }`}
+                      >
+                        <div className="flex items-center gap-2 mb-1">
+                          <span className="text-xs font-semibold opacity-80">
+                            {msg.role === 'user' ? 'You' : 'AI Assistant'}
+                          </span>
+                          <span className="text-xs opacity-60">
+                            {msg.timestamp.toLocaleTimeString('en-US', {
+                              hour: '2-digit',
+                              minute: '2-digit'
+                            })}
+                          </span>
+                        </div>
+                        <p className="text-sm leading-relaxed">{msg.text}</p>
+                      </div>
+                    </div>
+                  ))}
+                  <div ref={transcriptEndRef} />
+                </div>
+              )}
+            </div>
+
+            {/* Voice Widget */}
+            <div className="flex-shrink-0 h-[280px] md:h-[320px]">
+              <VoiceAgentWidget 
+                onTranscriptUpdate={handleTranscriptUpdate}
+              />
+            </div>
           </CardContent>
         </Card>
       )}
