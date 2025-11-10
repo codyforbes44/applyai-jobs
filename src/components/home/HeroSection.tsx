@@ -1,14 +1,11 @@
 import { memo } from 'react';
-import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { ArrowRight, Play, MessageSquare, CheckCircle, Clock, Zap } from "lucide-react";
-import { useNavigate } from "react-router-dom";
 import { cn } from "@/lib/utils";
 import { useHiringStats } from "@/hooks/useHiringStats";
 import { useIsMobile, useIsTablet } from "@/hooks/use-mobile";
 
 export const HeroSection = memo(() => {
-  const navigate = useNavigate();
   const { hiredThisMonth, loading } = useHiringStats();
   const isMobile = useIsMobile();
   const isTablet = useIsTablet();
@@ -73,19 +70,6 @@ export const HeroSection = memo(() => {
             ))}
           </div>
           
-          {/* CTA Buttons */}
-          <div className="flex flex-col sm:flex-row gap-4 justify-center items-center mb-6 px-4">
-            <Button 
-              size="lg"
-              onClick={() => navigate('/ai-chat')}
-              className="w-full sm:w-auto min-h-[56px] bg-gradient-to-r from-primary to-primary-hover hover:from-primary-hover hover:to-primary shadow-lg text-base sm:text-lg px-6 sm:px-8 py-4 sm:py-6 transform hover:scale-105 active:scale-95 transition-all duration-300"
-            >
-              <MessageSquare className="mr-2 h-5 w-5" />
-              Talk to AI Assistant
-              <ArrowRight className="ml-2 h-5 w-5" />
-            </Button>
-          </div>
-
           <p className="text-xs sm:text-sm text-muted-foreground mb-12 px-4">
             ✓ MFA Verified • ✓ Always free for job seekers • ✓ Fraud Protection Included
           </p>
