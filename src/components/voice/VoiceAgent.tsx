@@ -108,11 +108,20 @@ export const VoiceAgent = ({ onEnd, jobContext }: VoiceAgentProps) => {
 
         widget.addEventListener('error', (e: any) => {
           console.error('Voice agent error:', e);
+          console.error('Error details:', JSON.stringify(e));
           setIsInitializing(false);
           setIsSpeaking(false);
+          
+          // Check if it's a WebSocket connection error
+          const errorMsg = e?.detail?.message || e?.message || 'Connection failed';
+          const isWebSocketError = errorMsg.toLowerCase().includes('websocket') || 
+                                   errorMsg.toLowerCase().includes('temporarily down');
+          
           toast({
-            title: "Connection Error",
-            description: "There was an issue with the voice connection.",
+            title: isWebSocketError ? "WebSocket Connection Error" : "Connection Error",
+            description: isWebSocketError ? 
+              "Unable to establish voice connection. Please refresh the page (Ctrl+Shift+R) and try again." :
+              errorMsg,
             variant: "destructive",
           });
         });
