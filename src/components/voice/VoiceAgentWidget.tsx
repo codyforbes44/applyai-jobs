@@ -1,5 +1,4 @@
 import { useEffect, useRef } from 'react';
-import '@/types/elevenlabs-widget';
 
 export interface TranscriptMessage {
   id: string;
