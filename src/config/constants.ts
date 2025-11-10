@@ -62,7 +62,7 @@ export const ANONYMOUS = {
 // ElevenLabs Voice Agents
 export const ELEVENLABS = {
   INTERVIEW_AGENT_ID: 'agent_3001k1v7zbqdf80txwzf51e209rm', // Job-specific interviews
-  JOB_SEARCH_AGENT_ID: 'agent_1601k29edesvfd397t2bwesx5me1', // General job search
+  JOB_SEARCH_AGENT_ID: 'agent_8401k6cbepnmfzp8ydqwszy1svmt', // General job search
   PHONE_NUMBER: '+12512775924',
   FALLBACK_PHONE_NUMBERS: {
     JOB_SEARCH: '+12512775924',

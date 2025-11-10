@@ -80,7 +80,7 @@ Deno.serve(async (req) => {
     }
 
     // Job search agent ID - for general job exploration conversations
-    const agentId = "agent_1601k29edesvfd397t2bwesx5me1";
+    const agentId = "agent_8401k6cbepnmfzp8ydqwszy1svmt";
     console.log('✅ Using agent ID:', agentId);
 
     console.log('🔍 Fetching active jobs for job search context...');
