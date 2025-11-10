@@ -7,7 +7,7 @@ import { FloatingVoiceCTA } from "@/components/voice/FloatingVoiceCTA";
  * - Floating CTA: Voice search interface that appears after scrolling
  */
 export const FloatingElements = memo(() => {
-  return <FloatingVoiceCTA scrollTrigger />;
+  return <FloatingVoiceCTA alwaysVisible />;
 });
 
 FloatingElements.displayName = 'FloatingElements';
