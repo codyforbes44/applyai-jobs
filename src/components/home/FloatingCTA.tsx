@@ -121,12 +121,33 @@ export const FloatingCTA = () => {
             </Button>
           </div>
           
-          <iframe
-            src={signedUrl}
-            className="flex-1 w-full border-0"
-            allow="microphone"
-            title="Voice Job Search"
-          />
+          {/* ElevenLabs Widget Container */}
+          <div className="flex-1 w-full flex items-center justify-center p-8">
+            <div 
+              ref={(el) => {
+                if (el && signedUrl) {
+                  // Load ElevenLabs widget script if not already loaded
+                  if (!document.querySelector('script[src*="convai-widget-embed"]')) {
+                    const script = document.createElement('script');
+                    script.src = 'https://unpkg.com/@elevenlabs/convai-widget-embed';
+                    script.async = true;
+                    script.type = 'text/javascript';
+                    document.body.appendChild(script);
+                  }
+                  
+                  // Create widget element
+                  const existingWidget = el.querySelector('elevenlabs-convai');
+                  if (!existingWidget) {
+                    const widget = document.createElement('elevenlabs-convai');
+                    widget.setAttribute('signed-url', signedUrl);
+                    widget.setAttribute('variant', 'expanded');
+                    el.appendChild(widget);
+                  }
+                }
+              }}
+              className="w-full max-w-4xl h-full"
+            />
+          </div>
         </div>
       </div>
     );
