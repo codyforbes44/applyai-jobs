@@ -13,6 +13,7 @@ export const VoiceAgent = ({ onEnd, jobContext }: VoiceAgentProps) => {
   const { toast } = useToast();
   const [isInitializing, setIsInitializing] = useState(false);
   const [isConnected, setIsConnected] = useState(false);
+  const [isSpeaking, setIsSpeaking] = useState(false);
   const [conversationId, setConversationId] = useState<string | null>(null);
   const [scriptLoaded, setScriptLoaded] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -86,7 +87,7 @@ export const VoiceAgent = ({ onEnd, jobContext }: VoiceAgentProps) => {
         widget.setAttribute('signed-url', data.signed_url);
         widget.setAttribute('variant', 'expanded');
         
-        // Add event listeners if needed
+        // Add event listeners
         widget.addEventListener('connected', () => {
           console.log('Voice agent connected');
           setIsConnected(true);
@@ -100,16 +101,40 @@ export const VoiceAgent = ({ onEnd, jobContext }: VoiceAgentProps) => {
         widget.addEventListener('disconnected', () => {
           console.log('Voice agent disconnected');
           setIsConnected(false);
+          setIsSpeaking(false);
         });
 
         widget.addEventListener('error', (e: any) => {
           console.error('Voice agent error:', e);
           setIsInitializing(false);
+          setIsSpeaking(false);
           toast({
             title: "Connection Error",
             description: "There was an issue with the voice connection.",
             variant: "destructive",
           });
+        });
+
+        // Listen for speaking events
+        widget.addEventListener('audio-start', () => {
+          console.log('AI started speaking');
+          setIsSpeaking(true);
+        });
+
+        widget.addEventListener('audio-end', () => {
+          console.log('AI stopped speaking');
+          setIsSpeaking(false);
+        });
+
+        // Alternative event names that might be used
+        widget.addEventListener('speaking', () => {
+          console.log('AI is speaking');
+          setIsSpeaking(true);
+        });
+
+        widget.addEventListener('speaking-stopped', () => {
+          console.log('AI stopped speaking');
+          setIsSpeaking(false);
         });
 
         containerRef.current.appendChild(widget);
@@ -266,16 +291,47 @@ export const VoiceAgent = ({ onEnd, jobContext }: VoiceAgentProps) => {
       )}
 
       {isConnected && (
-        <div className="flex gap-4 mt-4">
-          <Button
-            size="lg"
-            variant="destructive"
-            onClick={endConversation}
-          >
-            <MicOff className="w-4 h-4 mr-2" />
-            End Session
-          </Button>
-        </div>
+        <>
+          {/* AI Speaking Indicator */}
+          <div className="relative">
+            <div
+              className={`w-32 h-32 rounded-full flex items-center justify-center transition-all duration-300 ${
+                isSpeaking
+                  ? 'bg-primary animate-pulse scale-110'
+                  : 'bg-primary/20'
+              }`}
+            >
+              <Mic className={`w-12 h-12 ${isSpeaking ? 'text-primary-foreground' : 'text-primary'}`} />
+            </div>
+            {isSpeaking && (
+              <>
+                <div className="absolute inset-0 rounded-full bg-primary/30 animate-ping" />
+                <div className="absolute inset-0 rounded-full bg-primary/20 animate-pulse" style={{ animationDelay: '150ms' }} />
+              </>
+            )}
+          </div>
+
+          {/* Status Text */}
+          <div className="text-center">
+            <h3 className="text-xl font-semibold mb-2">
+              {isSpeaking ? 'AI is speaking...' : 'Listening...'}
+            </h3>
+            <p className="text-sm text-muted-foreground">
+              {isSpeaking ? 'The AI assistant is responding' : 'Speak naturally, I\'m here to help'}
+            </p>
+          </div>
+
+          <div className="flex gap-4">
+            <Button
+              size="lg"
+              variant="destructive"
+              onClick={endConversation}
+            >
+              <MicOff className="w-4 h-4 mr-2" />
+              End Session
+            </Button>
+          </div>
+        </>
       )}
     </div>
   );
