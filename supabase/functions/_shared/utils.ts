@@ -81,3 +81,32 @@ export const safeJsonParse = <T = any>(json: string, fallback: T): T => {
     return fallback;
   }
 };
+
+/**
+ * Validate ElevenLabs signed URL format
+ */
+export const isValidElevenLabsSignedUrl = (url: string): boolean => {
+  if (!url || typeof url !== 'string') return false;
+  
+  try {
+    const parsed = new URL(url);
+    return parsed.protocol === 'wss:' && 
+           (parsed.hostname.includes('elevenlabs') || parsed.hostname.includes('convai'));
+  } catch {
+    return false;
+  }
+};
+
+/**
+ * Extract conversation ID from ElevenLabs signed URL
+ */
+export const extractConversationId = (url: string): string | null => {
+  try {
+    const parsed = new URL(url);
+    return parsed.searchParams.get('conversation_id') || 
+           parsed.pathname.split('/').pop() || 
+           null;
+  } catch {
+    return null;
+  }
+};

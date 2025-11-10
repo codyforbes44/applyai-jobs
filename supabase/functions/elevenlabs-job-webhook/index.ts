@@ -1,110 +1,118 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { handleCORS } from "../_shared/cors.ts";
+import { successResponse, errorResponse, validationErrorResponse } from "../_shared/responses.ts";
+import { isValidUUID } from "../_shared/utils.ts";
+import { verifyWebhookSignature } from "../_shared/elevenlabs.ts";
+import { createLogger } from "../_shared/logger.ts";
+import { cache } from "../_shared/cache.ts";
 
-const corsHeaders = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-elevenlabs-signature',
-};
-
-/**
- * Outbound webhook to deliver job context to ElevenLabs voice agent
- * This endpoint can be called by ElevenLabs during a conversation to fetch job details
- */
 Deno.serve(async (req) => {
-  // Handle CORS preflight requests
-  if (req.method === 'OPTIONS') {
-    return new Response(null, { headers: corsHeaders });
-  }
+  const logger = createLogger({ function: 'elevenlabs-job-webhook' });
+  const requestId = crypto.randomUUID();
+  logger.setContext({ request_id: requestId });
+
+  // Handle CORS
+  const corsResponse = handleCORS(req);
+  if (corsResponse) return corsResponse;
 
   try {
-    console.log('📨 ElevenLabs job context webhook called');
+    logger.info('Webhook request received');
 
-    const body = await req.json();
-    console.log('📨 Webhook received with body:', JSON.stringify(body, null, 2));
+    // Get request body as text for signature verification
+    const bodyText = await req.text();
+    const body = JSON.parse(bodyText);
+
+    // Verify webhook signature (if secret is configured)
+    const signature = req.headers.get('x-elevenlabs-signature');
+    const webhookSecret = Deno.env.get('ELEVENLABS_WEBHOOK_SECRET');
+    
+    if (webhookSecret && !verifyWebhookSignature(bodyText, signature, webhookSecret)) {
+      logger.warn('Invalid webhook signature');
+      return errorResponse('Invalid webhook signature', 401);
+    }
 
     const { job_id, conversation_id } = body;
 
+    // Validate job_id
     if (!job_id) {
-      console.error('❌ Webhook called without job_id. Body:', body);
-      return new Response(
-        JSON.stringify({ 
-          error: 'job_id is required',
-          received_params: Object.keys(body),
-          hint: 'Ensure job_id is passed as a variable in the signed URL request'
-        }),
-        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-      );
+      logger.warn('Missing job_id in request');
+      return validationErrorResponse({ job_id: 'Job ID is required' });
     }
 
-    // Validate job_id format
-    const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-    if (!uuidRegex.test(job_id)) {
-      return new Response(
-        JSON.stringify({ error: 'Invalid job_id format' }),
-        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-      );
+    if (!isValidUUID(job_id)) {
+      logger.warn('Invalid job_id format', { job_id });
+      return validationErrorResponse({ job_id: 'Invalid UUID format' });
     }
 
-    // Create admin Supabase client to fetch job details
-    const supabaseAdmin = createClient(
+    logger.info('Processing webhook for job', { job_id, conversation_id });
+
+    // Use admin client for data access
+    const supabase = createClient(
       Deno.env.get('SUPABASE_URL')!,
       Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!
     );
 
-    console.log('🔍 Fetching job details for:', job_id);
+    // Fetch job details with caching (10 minute cache for frequently accessed jobs)
+    const job = await cache.getOrSet(
+      `job_${job_id}`,
+      async () => {
+        const { data, error: jobError } = await supabase
+          .from('jobs')
+          .select('id, title, company, location, description, requirements, salary_min, salary_max, benefits, job_type, category')
+          .eq('id', job_id)
+          .single();
 
-    // Fetch job details
-    const { data: job, error: jobError } = await supabaseAdmin
-      .from('jobs')
-      .select('*')
-      .eq('id', job_id)
-      .single();
+        if (jobError || !data) {
+          logger.error('Job not found', { job_id, error: jobError });
+          throw new Error('Job not found');
+        }
 
-    if (jobError || !job) {
-      console.error('Error fetching job:', jobError);
-      return new Response(
-        JSON.stringify({ error: 'Job not found' }),
-        { status: 404, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-      );
-    }
+        return data;
+      },
+      600 // 10 minute cache
+    );
 
-    console.log('✅ Job details retrieved for webhook:', job.title, 'at', job.company);
+    // Fetch active interview questions with caching
+    const questions = await cache.getOrSet(
+      `interview_questions_${job_id}`,
+      async () => {
+        const { data, error: questionsError } = await supabase
+          .from('interview_questions')
+          .select('id, question_text, question_type, difficulty_level, estimated_time')
+          .eq('is_active', true)
+          .or(`job_category.eq.${job.category || 'All'},job_category.eq.All`)
+          .order('question_type')
+          .limit(6);
 
-    // Fetch interview questions for this job
-    console.log('🔍 Fetching interview questions...');
-    const { data: questions, error: questionsError } = await supabaseAdmin
-      .from('interview_questions')
-      .select('*')
-      .eq('is_active', true)
-      .or(`job_category.eq.${job.category || 'All'},job_category.eq.All`)
-      .order('question_type')
-      .limit(6);
+        if (questionsError) {
+          logger.error('Error fetching questions', { error: questionsError });
+          return [];
+        }
 
-    if (questionsError) {
-      console.error('Error fetching questions:', questionsError);
-    }
+        return data || [];
+      },
+      600 // 10 minute cache
+    );
 
-    console.log(`✅ Retrieved ${questions?.length || 0} interview questions`);
-
-    // Build comprehensive job context for the agent
+    // Build comprehensive job context
     const jobContext = {
       position: job.title,
       company: job.company,
       location: job.location,
       job_type: job.job_type,
-      salary_range: job.salary_range || 'Competitive',
       description: job.description,
       requirements: job.requirements || [],
       benefits: job.benefits || [],
       
-      // Compensation details for acknowledgment
       compensation_details: {
-        salary_range: job.salary_range || 'Competitive compensation as advertised',
+        salary_range: job.salary_min && job.salary_max 
+          ? `$${job.salary_min} - $${job.salary_max}` 
+          : 'Competitive compensation as advertised',
         benefits_summary: job.benefits?.join(', ') || 'Full benefits package',
         start_requirement: '30 days from offer acceptance',
         work_arrangement: job.job_type || 'On-site/Hybrid'
       },
 
-      // Structured interview protocol
       interview_protocol: {
         steps: [
           {
@@ -139,7 +147,7 @@ Deno.serve(async (req) => {
             checks: [
               {
                 name: "Location & ID Verification",
-                prompt: "Confirm ability to travel to job location and provide valid ID (Real ID, passport, veteran ID, tribal ID, or enhanced license)."
+                prompt: "Confirm ability to travel to job location and provide valid ID."
               },
               {
                 name: "Background Check Consent",
@@ -147,18 +155,16 @@ Deno.serve(async (req) => {
               },
               {
                 name: "Knowledge-Based Authentication",
-                prompt: "Ask about teenage artistic experience (movie, book, concert, etc.). Record full answer for identity verification. Flag as sensitive/encrypted."
+                prompt: "Ask about teenage artistic experience. Record full answer for identity verification."
               }
             ]
           }
         ]
       },
 
-      // Quick reference for the agent
       key_requirements: job.requirements?.slice(0, 5) || [],
       key_benefits: job.benefits?.slice(0, 3) || [],
 
-      // Interview questions from database
       interview_questions: questions?.map((q, index) => ({
         sequence: index + 1,
         id: q.id,
@@ -169,14 +175,13 @@ Deno.serve(async (req) => {
         follow_up_prompt: `After the candidate answers, acknowledge their response and naturally transition to the next question.`
       })) || [],
 
-      // Question statistics
       total_questions: questions?.length || 0,
       estimated_interview_time_minutes: Math.ceil((questions?.reduce((sum, q) => sum + (q.estimated_time || 300), 0) || 1800) / 60)
     };
 
     // Log webhook delivery
     if (conversation_id) {
-      await supabaseAdmin.from('voice_interactions').insert({
+      await supabase.from('voice_interactions').insert({
         conversation_id: conversation_id,
         event_type: 'webhook_job_context_delivered',
         metadata: {
@@ -185,33 +190,31 @@ Deno.serve(async (req) => {
           company: job.company,
           delivered_at: new Date().toISOString()
         }
+      }).catch(err => {
+        logger.warn('Failed to log interaction', { error: err });
       });
     }
 
-    console.log('✅ Job context delivered to ElevenLabs agent');
+    logger.info('Job context delivered successfully', { 
+      job_id,
+      questions_count: questions.length,
+      conversation_id 
+    });
 
-    return new Response(
-      JSON.stringify({
-        success: true,
-        job_context: jobContext,
-        message: `Job context for ${job.title} at ${job.company} delivered successfully`
-      }),
-      {
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      }
-    );
+    return successResponse({
+      job_context: jobContext,
+      message: `Job context for ${job.title} at ${job.company} delivered successfully`,
+      request_id: requestId,
+    });
 
   } catch (error) {
-    console.error('❌ Error in elevenlabs-job-webhook:', error);
-    return new Response(
-      JSON.stringify({ 
-        error: error.message,
-        details: 'Failed to deliver job context'
-      }),
-      {
-        status: 500,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      }
+    logger.error('Error in elevenlabs-job-webhook', { 
+      error: error instanceof Error ? error.message : 'Unknown' 
+    });
+
+    return errorResponse(
+      error instanceof Error ? error.message : 'Failed to deliver job context',
+      500
     );
   }
 });

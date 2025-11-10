@@ -80,3 +80,55 @@ export const forbiddenResponse = (message: string = 'Access denied') => {
     }
   );
 };
+
+/**
+ * ElevenLabs-specific error response with retry information
+ */
+export const elevenLabsErrorResponse = (
+  error: { code: string; message: string; status?: number; retryAfter?: number },
+  requestId?: string
+) => {
+  return new Response(
+    JSON.stringify({
+      success: false,
+      error: {
+        code: error.code,
+        message: error.message,
+        retry_after: error.retryAfter,
+        troubleshooting_url: 'https://docs.elevenlabs.io/troubleshooting'
+      },
+      request_id: requestId || crypto.randomUUID(),
+      timestamp: new Date().toISOString()
+    }),
+    {
+      status: error.status || 500,
+      headers: { 
+        ...corsHeaders, 
+        'Content-Type': 'application/json',
+        ...(error.retryAfter ? { 'Retry-After': String(error.retryAfter) } : {})
+      }
+    }
+  );
+};
+
+/**
+ * Widget configuration response with metadata
+ */
+export const widgetConfigResponse = (data: {
+  signed_url: string;
+  agent_id: string;
+  metadata?: any;
+  [key: string]: any;
+}) => {
+  return new Response(
+    JSON.stringify({
+      success: true,
+      ...data,
+      timestamp: new Date().toISOString()
+    }),
+    {
+      status: 200,
+      headers: { ...corsHeaders, 'Content-Type': 'application/json' }
+    }
+  );
+};

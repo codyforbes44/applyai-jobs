@@ -1,20 +1,24 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-
-const corsHeaders = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
-};
+import { handleCORS } from "../_shared/cors.ts";
+import { errorResponse, widgetConfigResponse, elevenLabsErrorResponse } from "../_shared/responses.ts";
+import { getClientIP } from "../_shared/utils.ts";
+import { getSignedUrl, createWidgetMetadata } from "../_shared/elevenlabs.ts";
+import { createLogger } from "../_shared/logger.ts";
+import { cache } from "../_shared/cache.ts";
 
 Deno.serve(async (req) => {
-  // Handle CORS preflight requests
-  if (req.method === 'OPTIONS') {
-    return new Response(null, { headers: corsHeaders });
-  }
+  const logger = createLogger({ function: 'voice-job-search' });
+  const requestId = crypto.randomUUID();
+  logger.setContext({ request_id: requestId });
+
+  // Handle CORS
+  const corsResponse = handleCORS(req);
+  if (corsResponse) return corsResponse;
 
   try {
-    console.log('📞 Voice job search request received');
+    logger.info('Voice job search request received');
 
-    // Get authentication header (optional - works for both authenticated and anonymous users)
+    // Get authentication header (optional)
     const authHeader = req.headers.get('Authorization');
     const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
     const supabaseAnonKey = Deno.env.get('SUPABASE_ANON_KEY')!;
@@ -28,15 +32,15 @@ Deno.serve(async (req) => {
       const { data: { user }, error: authError } = await supabase.auth.getUser();
       if (!authError && user) {
         userId = user.id;
-        console.log('🔐 Authenticated user:', userId);
+        logger.info('Authenticated user', { user_id: userId });
       } else {
-        console.log('👤 Anonymous user (no valid auth)');
+        logger.info('Anonymous user');
       }
     } else {
-      console.log('👤 Anonymous user (no auth header)');
+      logger.info('Anonymous user (no auth header)');
     }
 
-    // Check rate limiting only for authenticated users
+    // Rate limiting only for authenticated users
     if (userId) {
       const supabaseAdmin = createClient(
         Deno.env.get('SUPABASE_URL')!,
@@ -52,15 +56,12 @@ Deno.serve(async (req) => {
         .gte('created_at', oneDayAgo);
 
       if (rateLimitError) {
-        console.error('Rate limit check error:', rateLimitError);
+        logger.error('Rate limit check error', { error: rateLimitError });
       }
 
       if (count && count >= 10) {
-        console.log('⚠️ Rate limit exceeded for user:', userId);
-        return new Response(
-          JSON.stringify({ error: 'Daily voice session limit reached. Please try again tomorrow.' }),
-          { status: 429, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-        );
+        logger.warn('Rate limit exceeded', { user_id: userId });
+        return errorResponse('Daily voice session limit reached. Please try again tomorrow.', 429);
       }
 
       // Log this request for rate limiting
@@ -70,34 +71,40 @@ Deno.serve(async (req) => {
         created_at: new Date().toISOString()
       });
     } else {
-      console.log('⏭️ Skipping rate limiting for anonymous user');
+      logger.info('Skipping rate limiting for anonymous user');
     }
 
     const elevenLabsApiKey = Deno.env.get('ELEVENLABS_API_KEY');
     if (!elevenLabsApiKey) {
-      console.error('❌ ELEVENLABS_API_KEY not configured');
-      throw new Error('ELEVENLABS_API_KEY not configured');
+      logger.error('ELEVENLABS_API_KEY not configured');
+      return errorResponse('ElevenLabs API key not configured', 500);
     }
 
-    // Job search agent ID - for general job exploration conversations
+    // Job search agent ID
     const agentId = "agent_8401k6cbepnmfzp8ydqwszy1svmt";
-    console.log('✅ Using agent ID:', agentId);
 
-    console.log('🔍 Fetching active jobs for job search context...');
+    // Fetch active jobs with caching (5 minute cache)
+    logger.info('Fetching active jobs for context');
+    const jobs = await cache.getOrSet(
+      'active_jobs_context',
+      async () => {
+        const { data, error } = await supabase
+          .from('jobs')
+          .select('id, title, company, location, description, requirements, job_type')
+          .eq('status', 'active')
+          .limit(20); // Reduced from 50 for better performance
 
-    // Fetch active jobs to provide context
-    const { data: jobs, error: jobsError } = await supabase
-      .from('jobs')
-      .select('id, title, company, location, description, requirements, job_type')
-      .eq('status', 'active')
-      .limit(50);
+        if (error) {
+          logger.error('Error fetching jobs', { error });
+          throw error;
+        }
 
-    if (jobsError) {
-      console.error('Error fetching jobs:', jobsError);
-      throw jobsError;
-    }
+        return data;
+      },
+      300 // 5 minute cache
+    );
 
-    // Build job context for the agent
+    // Build job context
     const jobContext = jobs && jobs.length > 0 ? `
 Available Positions (${jobs.length} active jobs):
 
@@ -105,61 +112,54 @@ ${jobs.map((job, index) => `
 ${index + 1}. ${job.title} at ${job.company}
    Location: ${job.location}
    Type: ${job.job_type}
-   Description: ${job.description?.substring(0, 200)}...
-   Key Requirements: ${job.requirements?.slice(0, 3).join(', ')}
+   Description: ${job.description?.substring(0, 150)}...
+   Requirements: ${job.requirements?.slice(0, 2).join(', ')}
 `).join('\n')}
 
 Your role: Help candidates explore these opportunities through natural conversation. Ask about their experience, skills, and preferences to recommend the best matches. When you find a good fit, provide the job title and company name.
 ` : 'Currently loading job opportunities. Please help the candidate explore their career interests.';
 
-    console.log('📞 Requesting signed URL from ElevenLabs...');
-    console.log('Using API key:', elevenLabsApiKey ? `${elevenLabsApiKey.substring(0, 10)}...` : 'NOT SET');
-
     // Get signed URL from ElevenLabs
-    const response = await fetch(
-      `https://api.elevenlabs.io/v1/convai/conversation/get_signed_url?agent_id=${agentId}`,
-      {
-        method: 'GET',
-        headers: {
-          'xi-api-key': elevenLabsApiKey,
-        },
-      }
-    );
+    logger.info('Requesting signed URL from ElevenLabs');
+    const startTime = performance.now();
+    const { data: urlData, error: elevenLabsError } = await getSignedUrl(agentId, elevenLabsApiKey);
+    const apiResponseTime = Math.round(performance.now() - startTime);
 
-    console.log('ElevenLabs response status:', response.status);
-
-    if (!response.ok) {
-      const errorText = await response.text();
-      console.error('❌ ElevenLabs API error:', response.status, errorText);
-      throw new Error(`ElevenLabs API error: ${response.status} - ${errorText}`);
+    if (elevenLabsError) {
+      logger.error('ElevenLabs API error', { error: elevenLabsError });
+      return elevenLabsErrorResponse(elevenLabsError, requestId);
     }
 
-    const data = await response.json();
-    console.log('✅ Signed URL obtained successfully');
+    if (!urlData) {
+      logger.error('No signed URL received from ElevenLabs');
+      return errorResponse('Failed to obtain signed URL', 500);
+    }
 
-    return new Response(
-      JSON.stringify({
-        signed_url: data.signed_url,
-        agent_id: agentId,
-        job_context: jobContext,
-        available_jobs: jobs?.length || 0
-      }),
-      {
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      }
-    );
+    logger.info('Signed URL obtained successfully', { response_time_ms: apiResponseTime });
+
+    // Create response with metadata
+    const metadata = {
+      ...createWidgetMetadata(agentId, urlData.signed_url),
+      job_context: jobContext,
+      available_jobs: jobs?.length || 0,
+      api_response_time_ms: apiResponseTime,
+    };
+
+    return widgetConfigResponse({
+      signed_url: urlData.signed_url,
+      agent_id: agentId,
+      expires_at: urlData.expires_at,
+      metadata,
+      request_id: requestId,
+    });
 
   } catch (error) {
-    console.error('❌ Error in voice-job-search function:', error);
-    return new Response(
-      JSON.stringify({ 
-        error: error.message,
-        details: 'Failed to initialize voice job search'
-      }),
-      {
-        status: 500,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      }
+    logger.error('Error in voice-job-search', { 
+      error: error instanceof Error ? error.message : 'Unknown' 
+    });
+    return errorResponse(
+      error instanceof Error ? error.message : 'Failed to initialize voice job search',
+      500
     );
   }
 });

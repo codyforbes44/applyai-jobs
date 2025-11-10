@@ -1,80 +1,68 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-
-const corsHeaders = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
-};
+import { handleCORS } from "../_shared/cors.ts";
+import { errorResponse, widgetConfigResponse, elevenLabsErrorResponse } from "../_shared/responses.ts";
+import { isValidUUID, getClientIP } from "../_shared/utils.ts";
+import { getSignedUrl, createWidgetMetadata } from "../_shared/elevenlabs.ts";
+import { createLogger } from "../_shared/logger.ts";
 
 Deno.serve(async (req) => {
-  // Handle CORS preflight requests
-  if (req.method === 'OPTIONS') {
-    return new Response(null, { headers: corsHeaders });
-  }
+  const logger = createLogger({ function: 'voice-interview-agent' });
+  const requestId = crypto.randomUUID();
+  logger.setContext({ request_id: requestId });
+
+  // Handle CORS
+  const corsResponse = handleCORS(req);
+  if (corsResponse) return corsResponse;
 
   try {
-    const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
-    const supabaseAnonKey = Deno.env.get('SUPABASE_ANON_KEY')!;
-    
-    // Optional authentication - support both authenticated and anonymous users
-    const authHeader = req.headers.get('Authorization');
-    let user = null;
-    let userId = 'anonymous';
-    let isAnonymous = true;
+    logger.info('Voice interview request received');
 
-    if (authHeader) {
-      const supabase = createClient(supabaseUrl, supabaseAnonKey, {
-        global: { headers: { Authorization: authHeader } }
-      });
-      
-      const { data: { user: authUser }, error: authError } = await supabase.auth.getUser();
-      if (!authError && authUser) {
-        user = authUser;
-        userId = authUser.id;
-        isAnonymous = false;
-        console.log('🔐 Authenticated user:', userId);
-      } else {
-        console.log('⚠️ Invalid auth token, treating as anonymous');
-      }
-    } else {
-      console.log('👤 Anonymous user access');
-    }
-
+    // Parse request body
     const { jobId } = await req.json();
 
-    console.log('📋 Pre-fetching job details for interview context...');
-
-    if (!jobId) {
-      throw new Error('Job ID is required');
+    // Validate job ID
+    if (!jobId || !isValidUUID(jobId)) {
+      logger.warn('Invalid job ID provided', { jobId });
+      return errorResponse('Invalid job ID format', 400);
     }
 
-    // Validate jobId format (should be UUID)
-    const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-    if (!uuidRegex.test(jobId)) {
-      return new Response(
-        JSON.stringify({ error: 'Invalid job ID format' }),
-        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-      );
+    // Get environment variables
+    const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
+    const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
+    const elevenLabsApiKey = Deno.env.get('ELEVENLABS_API_KEY');
+    const agentId = Deno.env.get('ELEVENLABS_AGENT_ID') || "agent_3001k1v7zbqdf80txwzf51e209rm";
+
+    if (!elevenLabsApiKey) {
+      logger.error('ELEVENLABS_API_KEY not configured');
+      return errorResponse('ElevenLabs API key not configured', 500);
     }
 
-    // Rate limiting - different logic for authenticated vs anonymous users
-    const supabaseAdmin = createClient(
-      Deno.env.get('SUPABASE_URL')!,
-      Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!
-    );
+    // Get authentication header (optional - works for authenticated and anonymous)
+    const authHeader = req.headers.get('Authorization');
+    let userId: string | null = null;
 
-    if (isAnonymous) {
-      // Anonymous users: 10 interviews per hour per IP
-      const { checkPublicRateLimit } = await import('../_shared/publicRateLimiter.ts');
-      const rateCheck = await checkPublicRateLimit(supabaseAdmin, req, 10, 60);
-      
-      if (!rateCheck.allowed) {
-        console.log('❌ Anonymous rate limit exceeded');
-        return rateCheck.error!;
+    if (authHeader) {
+      const supabase = createClient(supabaseUrl, Deno.env.get('SUPABASE_ANON_KEY')!, {
+        global: { headers: { Authorization: authHeader } }
+      });
+
+      const { data: { user }, error: authError } = await supabase.auth.getUser();
+      if (!authError && user) {
+        userId = user.id;
+        logger.info('Authenticated user', { user_id: userId });
+      } else {
+        logger.info('Anonymous user (invalid auth)');
       }
-      
-      console.log(`✅ Anonymous rate limit OK (${rateCheck.remaining} remaining)`);
     } else {
-      // Authenticated users: 5 interviews per day
+      logger.info('Anonymous user (no auth header)');
+    }
+
+    // Rate limiting
+    const clientIp = getClientIP(req);
+    const supabaseAdmin = createClient(supabaseUrl, supabaseServiceKey);
+
+    if (userId) {
+      // Authenticated user: 5 interviews per day
       const oneDayAgo = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
       const { count, error: rateLimitError } = await supabaseAdmin
         .from('embed_rate_limits')
@@ -84,115 +72,117 @@ Deno.serve(async (req) => {
         .gte('created_at', oneDayAgo);
 
       if (rateLimitError) {
-        console.error('Rate limit check error:', rateLimitError);
+        logger.error('Rate limit check error', { error: rateLimitError });
       }
 
       if (count && count >= 5) {
-        return new Response(
-          JSON.stringify({ error: 'Daily interview limit reached. Please try again tomorrow.' }),
-          { status: 429, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-        );
+        logger.warn('Rate limit exceeded for user', { user_id: userId });
+        return errorResponse('Daily voice interview limit reached. Please try again tomorrow.', 429);
       }
 
-      // Log this request for rate limiting
       await supabaseAdmin.from('embed_rate_limits').insert({
         user_id: userId,
         endpoint: 'voice-interview-agent',
         created_at: new Date().toISOString()
       });
-      
-      console.log(`✅ Authenticated rate limit OK (${5 - (count || 0)} remaining today)`);
+    } else {
+      // Anonymous user: 10 interviews per hour (IP-based)
+      const oneHourAgo = new Date(Date.now() - 60 * 60 * 1000).toISOString();
+      const { count, error: rateLimitError } = await supabaseAdmin
+        .from('embed_rate_limits')
+        .select('*', { count: 'exact', head: true })
+        .eq('endpoint', 'voice-interview-agent-ip')
+        .eq('user_id', clientIp)
+        .gte('created_at', oneHourAgo);
+
+      if (rateLimitError) {
+        logger.error('IP rate limit check error', { error: rateLimitError });
+      }
+
+      if (count && count >= 10) {
+        logger.warn('Rate limit exceeded for IP', { ip: clientIp });
+        return errorResponse('Hourly voice interview limit reached. Please try again later.', 429);
+      }
+
+      await supabaseAdmin.from('embed_rate_limits').insert({
+        user_id: clientIp,
+        endpoint: 'voice-interview-agent-ip',
+        created_at: new Date().toISOString()
+      });
     }
 
-    // Fetch job details to pass context
+    // Fetch job details
+    logger.info('Fetching job details', { job_id: jobId });
     const { data: job, error: jobError } = await supabaseAdmin
       .from('jobs')
-      .select('id, title, company, location, job_type, description')
+      .select('id, title, company, description, requirements')
       .eq('id', jobId)
       .single();
 
     if (jobError || !job) {
-      console.error('Error fetching job:', jobError);
-      return new Response(
-        JSON.stringify({ error: 'Job not found' }),
-        { status: 404, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-      );
+      logger.error('Job not found', { job_id: jobId, error: jobError });
+      return errorResponse('Job not found', 404);
     }
 
-    console.log('✅ Job found:', job.title, 'at', job.company);
+    // Get signed URL from ElevenLabs
+    logger.info('Requesting signed URL from ElevenLabs');
+    const startTime = performance.now();
+    const { data: urlData, error: elevenLabsError } = await getSignedUrl(agentId, elevenLabsApiKey);
+    const apiResponseTime = Math.round(performance.now() - startTime);
 
-    const elevenLabsApiKey = Deno.env.get('ELEVENLABS_API_KEY');
-    if (!elevenLabsApiKey) {
-      throw new Error('ELEVENLABS_API_KEY not configured');
+    if (elevenLabsError) {
+      logger.error('ElevenLabs API error', { error: elevenLabsError });
+      return elevenLabsErrorResponse(elevenLabsError, requestId);
     }
 
-    // Interview agent ID
-    const agentId = "agent_3001k1v7zbqdf80txwzf51e209rm";
-
-    console.log('📞 Requesting signed URL from ElevenLabs...');
-
-    // Request signed URL from ElevenLabs (job context will be delivered via webhook)
-    const response = await fetch(
-      `https://api.elevenlabs.io/v1/convai/conversation/get_signed_url?agent_id=${agentId}`,
-      {
-        method: 'GET',
-        headers: {
-          'xi-api-key': elevenLabsApiKey,
-        },
-      }
-    );
-
-    if (!response.ok) {
-      const errorText = await response.text();
-      console.error('ElevenLabs API error:', errorText);
-      throw new Error(`ElevenLabs API error: ${response.status}`);
+    if (!urlData) {
+      logger.error('No signed URL received from ElevenLabs');
+      return errorResponse('Failed to obtain signed URL', 500);
     }
 
-    const data = await response.json();
-    console.log('✅ Interview session signed URL obtained');
+    logger.info('Signed URL obtained successfully', { response_time_ms: apiResponseTime });
 
-    // Log interview session start
+    // Log voice interaction
     await supabaseAdmin.from('voice_interactions').insert({
-      conversation_id: data.conversation_id || crypto.randomUUID(),
+      conversation_id: crypto.randomUUID(),
       agent_id: agentId,
       event_type: 'interview_started',
       metadata: {
         job_id: jobId,
         job_title: job.title,
         company: job.company,
-        user_id: userId,
-        is_anonymous: isAnonymous
+        user_id: userId || clientIp,
+        is_anonymous: !userId
       }
     });
 
-    console.log('✅ Voice interview initialized with job context');
+    // Create response with metadata
+    const metadata = {
+      ...createWidgetMetadata(agentId, urlData.signed_url),
+      job_context: {
+        title: job.title,
+        company: job.company,
+        description: job.description?.substring(0, 200),
+      },
+      api_response_time_ms: apiResponseTime,
+      rate_limit_remaining: userId ? 4 : 9,
+    };
 
-    return new Response(
-      JSON.stringify({
-        signed_url: data.signed_url,
-        agent_id: agentId,
-        job_context: {
-          title: job.title,
-          company: job.company,
-          job_id: jobId
-        }
-      }),
-      {
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      }
-    );
+    return widgetConfigResponse({
+      signed_url: urlData.signed_url,
+      agent_id: agentId,
+      expires_at: urlData.expires_at,
+      metadata,
+      request_id: requestId,
+    });
 
   } catch (error) {
-    console.error('❌ Error in voice-interview-agent function:', error);
-    return new Response(
-      JSON.stringify({ 
-        error: error.message,
-        details: 'Failed to initialize voice interview'
-      }),
-      {
-        status: 500,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      }
+    logger.error('Error in voice-interview-agent', { 
+      error: error instanceof Error ? error.message : 'Unknown' 
+    });
+    return errorResponse(
+      error instanceof Error ? error.message : 'Failed to initialize voice interview',
+      500
     );
   }
 });
