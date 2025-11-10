@@ -18,11 +18,19 @@ Deno.serve(async (req) => {
   try {
     console.log('📨 ElevenLabs job context webhook called');
 
-    const { job_id, conversation_id } = await req.json();
+    const body = await req.json();
+    console.log('📨 Webhook received with body:', JSON.stringify(body, null, 2));
+
+    const { job_id, conversation_id } = body;
 
     if (!job_id) {
+      console.error('❌ Webhook called without job_id. Body:', body);
       return new Response(
-        JSON.stringify({ error: 'job_id is required' }),
+        JSON.stringify({ 
+          error: 'job_id is required',
+          received_params: Object.keys(body),
+          hint: 'Ensure job_id is passed as a variable in the signed URL request'
+        }),
         { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }
