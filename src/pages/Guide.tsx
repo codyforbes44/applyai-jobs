@@ -1,7 +1,7 @@
 import Layout from "@/components/Layout";
 import { SEO } from "@/components/SEO";
 import PlatformGuide from "@/components/help/PlatformGuide";
-import { VoiceJobSearchWidget } from "@/components/voice/VoiceJobSearchWidget";
+import { FloatingCTA } from "@/components/voice/FloatingCTA";
 
 const Guide = () => {
   return (
@@ -11,7 +11,7 @@ const Guide = () => {
         description="Learn how Apply AI's voice-powered platform revolutionizes hiring across all industries and roles."
       />
       <PlatformGuide />
-      <VoiceJobSearchWidget />
+      <FloatingCTA alwaysVisible position="bottom-right" />
     </Layout>
   );
 };

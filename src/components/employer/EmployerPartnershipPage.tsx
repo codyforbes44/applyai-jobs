@@ -1,7 +1,7 @@
 import Layout from "@/components/Layout";
 import { SEO } from "@/components/SEO";
 import { ContactChatbot } from "./ContactChatbot";
-import { VoiceJobSearchWidget } from "@/components/voice/VoiceJobSearchWidget";
+import { FloatingCTA } from "@/components/voice/FloatingCTA";
 import { useEmployerChat } from "@/hooks/useEmployerChat";
 import EmployerHeroSection from "./sections/EmployerHeroSection";
 import EmployerBenefitsSection from "./sections/EmployerBenefitsSection";
@@ -115,7 +115,7 @@ export default function EmployerPartnershipPage() {
           <ContactChatbot onClose={handleCloseChatbot} />
         )}
         
-        <VoiceJobSearchWidget />
+        <FloatingCTA alwaysVisible position="bottom-right" />
       </div>
     </Layout>
   );

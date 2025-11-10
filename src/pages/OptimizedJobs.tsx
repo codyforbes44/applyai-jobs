@@ -11,7 +11,7 @@ import { useIsMobile } from "@/hooks/use-mobile";
 import { JobList } from "@/components/jobs/JobList";
 import { MobileJobList } from "@/components/jobs/MobileJobList";
 import { SEO } from "@/components/SEO";
-import { VoiceJobSearchWidget } from '@/components/voice/VoiceJobSearchWidget';
+import { FloatingCTA } from '@/components/voice/FloatingCTA';
 import { useAuth } from "@/hooks/useAuth";
 import { track } from "@/utils/analytics";
 import { 
@@ -285,7 +285,7 @@ const OptimizedJobs = memo(() => {
           </div>
         )}
         
-        <VoiceJobSearchWidget />
+        <FloatingCTA alwaysVisible position="bottom-center" />
       </div>
     </Layout>
   );

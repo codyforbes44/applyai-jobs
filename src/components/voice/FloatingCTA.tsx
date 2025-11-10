@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
-import { Mic, X, Loader2, Phone } from "lucide-react";
+import { Mic, X, Loader2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { createComponentLogger } from "@/utils/logger";
@@ -8,32 +8,41 @@ import { useIsMobile, useIsTablet } from "@/hooks/use-mobile";
 
 const logger = createComponentLogger('FloatingCTA');
 
-export const FloatingCTA = () => {
-  const [isVisible, setIsVisible] = useState(false);
+interface FloatingCTAProps {
+  alwaysVisible?: boolean;
+  position?: 'bottom-right' | 'bottom-center';
+  scrollTrigger?: boolean;
+}
+
+export const FloatingCTA = ({ 
+  alwaysVisible = false, 
+  position = 'bottom-right',
+  scrollTrigger = false 
+}: FloatingCTAProps) => {
+  const [isVisible, setIsVisible] = useState(alwaysVisible || !scrollTrigger);
   const [isDismissed, setIsDismissed] = useState(false);
   const [isStarting, setIsStarting] = useState(false);
   const [signedUrl, setSignedUrl] = useState<string | null>(null);
   const { toast } = useToast();
   const isMobile = useIsMobile();
   const isTablet = useIsTablet();
-  const isNonDesktop = isMobile || isTablet;
 
   useEffect(() => {
-    const handleScroll = () => {
-      // Show after scrolling 600px
-      if (window.scrollY > 600 && !isDismissed) {
-        setIsVisible(true);
-      } else if (window.scrollY <= 600) {
-        setIsVisible(false);
-      }
-    };
+    if (scrollTrigger && !alwaysVisible) {
+      const handleScroll = () => {
+        if (window.scrollY > 600 && !isDismissed) {
+          setIsVisible(true);
+        } else if (window.scrollY <= 600) {
+          setIsVisible(false);
+        }
+      };
 
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, [isDismissed]);
+      window.addEventListener('scroll', handleScroll);
+      return () => window.removeEventListener('scroll', handleScroll);
+    }
+  }, [scrollTrigger, alwaysVisible, isDismissed]);
 
   const handleVoiceSearch = async () => {
-    // Use voice connect for all devices
     await startVoiceJobSearch();
   };
 
@@ -49,14 +58,13 @@ export const FloatingCTA = () => {
       const { data, error } = await supabase.functions.invoke('voice-job-search', {
         body: { 
           action: 'start',
-          mode: 'exploratory' // No specific job, just conversational search
+          mode: 'exploratory'
         }
       });
 
       if (error) throw error;
 
       if (data?.signed_url) {
-        // Store URL and open in lightbox
         setSignedUrl(data.signed_url);
         
         toast({
@@ -126,10 +134,8 @@ export const FloatingCTA = () => {
             <div 
               ref={(el) => {
                 if (el && signedUrl && !el.querySelector('elevenlabs-convai')) {
-                  // Function to initialize widget after custom element is defined
                   const initializeWidget = async () => {
                     try {
-                      // Wait for custom element to be defined
                       await customElements.whenDefined('elevenlabs-convai');
                       logger.info('Custom element elevenlabs-convai is defined');
                       
@@ -148,14 +154,11 @@ export const FloatingCTA = () => {
                     }
                   };
 
-                  // Check if script is already loaded
                   const existingScript = document.querySelector('script[src*="convai-widget-embed"]');
                   
                   if (existingScript) {
-                    // Script exists, wait for element definition and initialize
                     initializeWidget();
                   } else {
-                    // Load script first
                     const script = document.createElement('script');
                     script.src = 'https://unpkg.com/@elevenlabs/convai-widget-embed';
                     script.async = true;
@@ -163,7 +166,6 @@ export const FloatingCTA = () => {
                     
                     script.onload = () => {
                       logger.info('ElevenLabs script loaded successfully');
-                      // Wait a bit for script to register the custom element
                       setTimeout(() => {
                         initializeWidget();
                       }, 100);
@@ -190,16 +192,22 @@ export const FloatingCTA = () => {
     );
   }
 
+  const positionClass = position === 'bottom-center' 
+    ? 'bottom-6 left-1/2 -translate-x-1/2' 
+    : 'bottom-6 right-6';
+
   return (
-    <div className="fixed bottom-6 right-6 z-50 animate-fade-in">
+    <div className={`fixed ${positionClass} z-50 animate-fade-in`}>
       <div className="bg-gradient-to-br from-primary/10 to-primary-hover/10 backdrop-blur-lg border border-primary/20 shadow-2xl rounded-xl p-5 max-w-sm relative">
-        <button
-          onClick={() => setIsDismissed(true)}
-          className="absolute -top-2 -right-2 w-7 h-7 bg-destructive text-destructive-foreground rounded-full flex items-center justify-center hover:bg-destructive/90 transition-colors shadow-lg"
-          aria-label="Dismiss"
-        >
-          <X className="h-4 w-4" />
-        </button>
+        {!alwaysVisible && (
+          <button
+            onClick={() => setIsDismissed(true)}
+            className="absolute -top-2 -right-2 w-7 h-7 bg-destructive text-destructive-foreground rounded-full flex items-center justify-center hover:bg-destructive/90 transition-colors shadow-lg"
+            aria-label="Dismiss"
+          >
+            <X className="h-4 w-4" />
+          </button>
+        )}
         
         <div className="mb-4">
           <h4 className="font-bold text-base mb-2 flex items-center gap-2">
