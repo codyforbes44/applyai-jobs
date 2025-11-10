@@ -67,11 +67,30 @@ export const FloatingCTA = () => {
       }
     } catch (error) {
       logger.error('Error starting voice search', { error });
+      
+      let errorMessage = "Failed to start voice agent. Please try again.";
+      let showPhoneFallback = false;
+      
+      if (error instanceof Error) {
+        if (error.message.includes('Permission denied')) {
+          errorMessage = "Microphone access is required for voice search";
+        } else if (error.message.includes('ELEVENLABS_API_KEY')) {
+          errorMessage = "Voice service not configured. Please contact support.";
+        } else if (error.message.includes('rate limit')) {
+          errorMessage = "Daily voice session limit reached. Please try again tomorrow.";
+        } else if (error.message.includes('Failed to fetch') || error.message.includes('NetworkError')) {
+          errorMessage = "Network connection failed. Please check your internet connection.";
+          showPhoneFallback = true;
+        } else {
+          errorMessage = error.message;
+        }
+      }
+      
       toast({
         title: "Connection Error",
-        description: error instanceof Error && error.message.includes('Permission denied')
-          ? "Microphone access is required for voice search"
-          : "Failed to start voice agent. Please try again.",
+        description: showPhoneFallback 
+          ? `${errorMessage}\n\nCall us: +1 (251) 277-5924`
+          : errorMessage,
         variant: "destructive"
       });
     } finally {

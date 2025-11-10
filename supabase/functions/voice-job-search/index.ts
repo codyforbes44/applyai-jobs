@@ -12,63 +12,66 @@ Deno.serve(async (req) => {
   }
 
   try {
-    // Verify authentication
-    const authHeader = req.headers.get('Authorization');
-    if (!authHeader) {
-      return new Response(
-        JSON.stringify({ error: 'Authentication required' }),
-        { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-      );
-    }
+    console.log('📞 Voice job search request received');
 
+    // Get authentication header (optional - works for both authenticated and anonymous users)
+    const authHeader = req.headers.get('Authorization');
     const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
     const supabaseAnonKey = Deno.env.get('SUPABASE_ANON_KEY')!;
     const supabase = createClient(supabaseUrl, supabaseAnonKey, {
-      global: { headers: { Authorization: authHeader } }
+      global: { headers: authHeader ? { Authorization: authHeader } : {} }
     });
 
-    // Get authenticated user
-    const { data: { user }, error: authError } = await supabase.auth.getUser();
-    if (authError || !user) {
-      return new Response(
-        JSON.stringify({ error: 'Invalid authentication token' }),
-        { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+    // Try to get authenticated user (optional)
+    let userId: string | null = null;
+    if (authHeader) {
+      const { data: { user }, error: authError } = await supabase.auth.getUser();
+      if (!authError && user) {
+        userId = user.id;
+        console.log('🔐 Authenticated user:', userId);
+      } else {
+        console.log('👤 Anonymous user (no valid auth)');
+      }
+    } else {
+      console.log('👤 Anonymous user (no auth header)');
+    }
+
+    // Check rate limiting only for authenticated users
+    if (userId) {
+      const supabaseAdmin = createClient(
+        Deno.env.get('SUPABASE_URL')!,
+        Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!
       );
+
+      const oneDayAgo = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
+      const { count, error: rateLimitError } = await supabaseAdmin
+        .from('embed_rate_limits')
+        .select('*', { count: 'exact', head: true })
+        .eq('user_id', userId)
+        .eq('endpoint', 'voice-job-search')
+        .gte('created_at', oneDayAgo);
+
+      if (rateLimitError) {
+        console.error('Rate limit check error:', rateLimitError);
+      }
+
+      if (count && count >= 10) {
+        console.log('⚠️ Rate limit exceeded for user:', userId);
+        return new Response(
+          JSON.stringify({ error: 'Daily voice session limit reached. Please try again tomorrow.' }),
+          { status: 429, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        );
+      }
+
+      // Log this request for rate limiting
+      await supabaseAdmin.from('embed_rate_limits').insert({
+        user_id: userId,
+        endpoint: 'voice-job-search',
+        created_at: new Date().toISOString()
+      });
+    } else {
+      console.log('⏭️ Skipping rate limiting for anonymous user');
     }
-
-    console.log('🔐 Authenticated user:', user.id);
-
-    // Check rate limiting (10 sessions per day)
-    const supabaseAdmin = createClient(
-      Deno.env.get('SUPABASE_URL')!,
-      Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!
-    );
-
-    const oneDayAgo = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
-    const { count, error: rateLimitError } = await supabaseAdmin
-      .from('embed_rate_limits')
-      .select('*', { count: 'exact', head: true })
-      .eq('user_id', user.id)
-      .eq('endpoint', 'voice-job-search')
-      .gte('created_at', oneDayAgo);
-
-    if (rateLimitError) {
-      console.error('Rate limit check error:', rateLimitError);
-    }
-
-    if (count && count >= 10) {
-      return new Response(
-        JSON.stringify({ error: 'Daily voice session limit reached. Please try again tomorrow.' }),
-        { status: 429, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-      );
-    }
-
-    // Log this request for rate limiting
-    await supabaseAdmin.from('embed_rate_limits').insert({
-      user_id: user.id,
-      endpoint: 'voice-job-search',
-      created_at: new Date().toISOString()
-    });
 
     const elevenLabsApiKey = Deno.env.get('ELEVENLABS_API_KEY');
     if (!elevenLabsApiKey) {

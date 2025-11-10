@@ -40,7 +40,8 @@ export const VoiceJobSearchWidget: React.FC = () => {
 
       if (error) {
         logger.error('Edge function error', { error });
-        throw error;
+        // More detailed error message
+        throw new Error(error.message || 'Voice service connection failed');
       }
 
       if (data?.signed_url) {
@@ -59,6 +60,7 @@ export const VoiceJobSearchWidget: React.FC = () => {
       logger.error('Error starting voice search', { error });
       
       let errorMessage = "Failed to start voice search. Please try again.";
+      let showPhoneFallback = false;
       
       if (error instanceof Error) {
         if (error.message.includes('Permission denied')) {
@@ -67,6 +69,9 @@ export const VoiceJobSearchWidget: React.FC = () => {
           errorMessage = "Voice service not configured. Please contact support.";
         } else if (error.message.includes('rate limit')) {
           errorMessage = "Daily voice session limit reached. Please try again tomorrow.";
+        } else if (error.message.includes('Failed to fetch') || error.message.includes('NetworkError')) {
+          errorMessage = "Network connection failed. Please check your internet connection.";
+          showPhoneFallback = true;
         } else {
           errorMessage = error.message;
         }
@@ -74,7 +79,9 @@ export const VoiceJobSearchWidget: React.FC = () => {
       
       toast({
         title: "Connection Error",
-        description: errorMessage,
+        description: showPhoneFallback 
+          ? `${errorMessage}\n\nCall us: +1 (251) 277-5924`
+          : errorMessage,
         variant: "destructive"
       });
     } finally {
