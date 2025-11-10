@@ -22,7 +22,6 @@ const Pricing = lazy(() => import('@/pages/Pricing'));
 const Features = lazy(() => import('@/pages/Features'));
 const Comparison = lazy(() => import('@/pages/Comparison'));
 const Cybersecurity = lazy(() => import('@/pages/Cybersecurity'));
-const AIChat = lazy(() => import('@/pages/AIChat'));
 const Integrations = lazy(() => import('@/pages/Integrations'));
 const CompanyProfile = lazy(() => import('@/pages/CompanyProfile'));
 const EmployerPartnership = lazy(() => import('@/pages/EmployerPartnership'));
@@ -73,7 +72,6 @@ export const publicRoutes: RouteConfig[] = [
   { path: '/case-studies', component: CaseStudies },
   { path: '/auth', component: Auth },
   { path: '/interview', component: Interview },
-  { path: '/ai-chat', component: AIChat },
 ];
 
 // Protected routes - authentication required
