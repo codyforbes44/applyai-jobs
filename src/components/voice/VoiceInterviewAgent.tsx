@@ -156,23 +156,44 @@ export const VoiceInterviewAgent: React.FC<VoiceInterviewAgentProps> = ({
           <div className="flex-1 w-full flex items-center justify-center p-8">
             <div 
               ref={(el) => {
-                if (el && signedUrl) {
-                  // Load ElevenLabs widget script if not already loaded
-                  if (!document.querySelector('script[src*="convai-widget-embed"]')) {
-                    const script = document.createElement('script');
-                    script.src = 'https://unpkg.com/@elevenlabs/convai-widget-embed';
-                    script.async = true;
-                    script.type = 'text/javascript';
-                    document.body.appendChild(script);
-                  }
-                  
-                  // Create widget element
-                  const existingWidget = el.querySelector('elevenlabs-convai');
-                  if (!existingWidget) {
+                if (el && signedUrl && !el.querySelector('elevenlabs-convai')) {
+                  // Function to initialize widget after script loads
+                  const initializeWidget = () => {
                     const widget = document.createElement('elevenlabs-convai');
                     widget.setAttribute('signed-url', signedUrl);
                     widget.setAttribute('variant', 'expanded');
                     el.appendChild(widget);
+                    logger.info('ElevenLabs widget initialized');
+                  };
+
+                  // Check if script is already loaded
+                  const existingScript = document.querySelector('script[src*="convai-widget-embed"]');
+                  
+                  if (existingScript) {
+                    // Script exists, initialize widget
+                    initializeWidget();
+                  } else {
+                    // Load script and wait for it
+                    const script = document.createElement('script');
+                    script.src = 'https://unpkg.com/@elevenlabs/convai-widget-embed';
+                    script.async = true;
+                    script.type = 'text/javascript';
+                    
+                    script.onload = () => {
+                      logger.info('ElevenLabs script loaded successfully');
+                      initializeWidget();
+                    };
+                    
+                    script.onerror = () => {
+                      logger.error('Failed to load ElevenLabs script');
+                      toast({
+                        title: "Widget Load Error",
+                        description: "Failed to load voice interface. Please refresh the page.",
+                        variant: "destructive"
+                      });
+                    };
+                    
+                    document.body.appendChild(script);
                   }
                 }
               }}
