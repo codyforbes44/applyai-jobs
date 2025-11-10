@@ -3079,128 +3079,39 @@ export type Database = {
         }
         Relationships: []
       }
-      voice_agent_interactions: {
+      voice_conversations: {
         Row: {
-          agent_id: string | null
+          agent_id: string
           anonymous_user_id: string | null
-          content: string | null
-          conversation_id: string | null
-          created_at: string
-          id: string
-          interaction_type: string
-          interview_session_id: string
-          metadata: Json | null
-          speaker: string
-          timestamp: string
-          updated_at: string
-        }
-        Insert: {
-          agent_id?: string | null
-          anonymous_user_id?: string | null
-          content?: string | null
-          conversation_id?: string | null
-          created_at?: string
-          id?: string
-          interaction_type?: string
-          interview_session_id: string
-          metadata?: Json | null
-          speaker: string
-          timestamp?: string
-          updated_at?: string
-        }
-        Update: {
-          agent_id?: string | null
-          anonymous_user_id?: string | null
-          content?: string | null
-          conversation_id?: string | null
-          created_at?: string
-          id?: string
-          interaction_type?: string
-          interview_session_id?: string
-          metadata?: Json | null
-          speaker?: string
-          timestamp?: string
-          updated_at?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "voice_agent_interactions_anonymous_user_id_fkey"
-            columns: ["anonymous_user_id"]
-            isOneToOne: false
-            referencedRelation: "anonymous_users"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      voice_interactions: {
-        Row: {
-          agent_id: string | null
-          audio_url: string | null
-          confidence_score: number | null
-          conversation_id: string | null
+          conversation_id: string
           created_at: string | null
-          duration_seconds: number | null
-          emotions_detected: Json | null
-          event_type: string
+          ended_at: string | null
           id: string
-          input_text: string | null
-          interaction_type: string
-          language_code: string | null
           metadata: Json | null
-          processing_provider: string | null
-          quality_metrics: Json | null
-          sentiment_score: number | null
-          session_id: string
-          transcription_text: string | null
-          updated_at: string | null
+          started_at: string | null
           user_id: string | null
-          voice_model: string | null
         }
         Insert: {
-          agent_id?: string | null
-          audio_url?: string | null
-          confidence_score?: number | null
-          conversation_id?: string | null
+          agent_id: string
+          anonymous_user_id?: string | null
+          conversation_id: string
           created_at?: string | null
-          duration_seconds?: number | null
-          emotions_detected?: Json | null
-          event_type?: string
+          ended_at?: string | null
           id?: string
-          input_text?: string | null
-          interaction_type: string
-          language_code?: string | null
           metadata?: Json | null
-          processing_provider?: string | null
-          quality_metrics?: Json | null
-          sentiment_score?: number | null
-          session_id: string
-          transcription_text?: string | null
-          updated_at?: string | null
+          started_at?: string | null
           user_id?: string | null
-          voice_model?: string | null
         }
         Update: {
-          agent_id?: string | null
-          audio_url?: string | null
-          confidence_score?: number | null
-          conversation_id?: string | null
+          agent_id?: string
+          anonymous_user_id?: string | null
+          conversation_id?: string
           created_at?: string | null
-          duration_seconds?: number | null
-          emotions_detected?: Json | null
-          event_type?: string
+          ended_at?: string | null
           id?: string
-          input_text?: string | null
-          interaction_type?: string
-          language_code?: string | null
           metadata?: Json | null
-          processing_provider?: string | null
-          quality_metrics?: Json | null
-          sentiment_score?: number | null
-          session_id?: string
-          transcription_text?: string | null
-          updated_at?: string | null
+          started_at?: string | null
           user_id?: string | null
-          voice_model?: string | null
         }
         Relationships: []
       }

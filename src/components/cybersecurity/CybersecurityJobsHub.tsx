@@ -11,7 +11,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { useAuth } from '@/hooks/useAuth';
 import { useIsMobile } from '@/hooks/use-mobile';
-import { VoiceInterviewAgent } from '@/components/voice/VoiceInterviewAgent';
+// Voice interview functionality removed - will be reimplemented
 import { InterviewLauncher } from '@/components/interview/InterviewLauncher';
 import { useInterviewLauncher } from '@/hooks/useInterviewLauncher';
 import { 
@@ -927,17 +927,17 @@ export default function CybersecurityJobsHub() {
           </DialogHeader>
           
           {selectedJobForInterview && (
-            <VoiceInterviewAgent
-              jobId={selectedJobForInterview.id}
-              jobTitle={selectedJobForInterview.title}
-              companyName={selectedJobForInterview.company}
-              onComplete={(result) => {
-                console.log('Interview completed:', result);
-                toast.success('Interview completed successfully!');
+            <div className="p-6 text-center">
+              <p className="text-muted-foreground mb-4">
+                Voice interview functionality will be reimplemented soon.
+              </p>
+              <Button onClick={() => {
                 setShowInterviewModal(false);
                 setSelectedJobForInterview(null);
-              }}
-            />
+              }}>
+                Close
+              </Button>
+            </div>
           )}
         </DialogContent>
       </Dialog>

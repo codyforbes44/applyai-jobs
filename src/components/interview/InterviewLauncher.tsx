@@ -3,7 +3,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { Button } from '@/components/ui/button';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Shield, Mic, Zap, Info } from 'lucide-react';
-import { VoiceInterviewAgent } from '@/components/voice/VoiceInterviewAgent';
+// Voice interview functionality removed - will be reimplemented
 
 interface InterviewLauncherProps {
   isOpen: boolean;
@@ -139,13 +139,14 @@ export const InterviewLauncher = ({
             <DialogHeader>
               <DialogTitle>Voice Interview Active</DialogTitle>
             </DialogHeader>
-            <VoiceInterviewAgent
-              jobId={jobId}
-              jobTitle={jobTitle}
-              companyName={company}
-              onComplete={handleInterviewComplete}
-              mode="specific"
-            />
+            <div className="p-6 text-center">
+              <p className="text-muted-foreground mb-4">
+                Voice interview functionality will be reimplemented soon.
+              </p>
+              <Button onClick={handleInterviewComplete}>
+                Close
+              </Button>
+            </div>
           </>
         )}
       </DialogContent>

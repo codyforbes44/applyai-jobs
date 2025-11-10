@@ -1,7 +1,7 @@
 import { PricingHeader } from "./PricingHeader";
 import { PricingGrid } from "./PricingGrid";
 import { PricingFAQ } from "./PricingFAQ";
-import { FloatingCTA } from "@/components/voice/FloatingCTA";
+import { FloatingVoiceCTA } from "@/components/voice/FloatingVoiceCTA";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -91,7 +91,7 @@ export const PricingSection = () => {
         <PricingGrid />
         <PricingFAQ />
       </div>
-      <FloatingCTA alwaysVisible position="bottom-right" />
+      <FloatingVoiceCTA alwaysVisible position="bottom-right" />
     </div>
   );
 };

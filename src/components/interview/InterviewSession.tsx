@@ -2,7 +2,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { CheckCircle, RotateCcw, MessageSquare } from "lucide-react";
 import { VideoArea } from "./VideoArea";
-import { VoiceInterviewAgent } from "@/components/voice/VoiceInterviewAgent";
+// Voice interview functionality removed - will be reimplemented
 
 interface InterviewSessionProps {
   phase: 'interview' | 'questions' | 'complete';
@@ -34,13 +34,19 @@ export const InterviewSession = ({
   useVoiceMode = false
 }: InterviewSessionProps) => {
   if (phase === 'interview') {
-    // Voice mode uses ElevenLabs for the entire interview
+    // Voice interview functionality will be reimplemented
     if (useVoiceMode && jobId) {
       return (
-        <VoiceInterviewAgent
-          jobId={jobId}
-          onComplete={onCompleteInterview}
-        />
+        <Card className="shadow-lg">
+          <CardContent className="p-6 text-center">
+            <p className="text-muted-foreground mb-4">
+              Voice interview functionality will be reimplemented soon.
+            </p>
+            <Button onClick={onCompleteInterview}>
+              Back to Application
+            </Button>
+          </CardContent>
+        </Card>
       );
     }
 

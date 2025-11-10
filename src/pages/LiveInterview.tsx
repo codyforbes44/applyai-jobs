@@ -11,7 +11,7 @@ import { useAiSettings } from "@/hooks/useAiSettings";
 import { supabase } from "@/integrations/supabase/client";
 import { useAnonymousUserContext } from "@/components/AnonymousUserProvider";
 import OpenAIRealtimeInterview from "@/components/interview/OpenAIRealtimeInterview";
-import { VoiceInterviewAgent } from "@/components/voice/VoiceInterviewAgent";
+// Voice interview functionality removed - will be reimplemented
 
 interface Message {
   type: 'user' | 'assistant';
@@ -192,20 +192,14 @@ const LiveInterview = () => {
                 
                 {/* Use new Voice Interview Agent */}
                 {!useOpenAIFallback ? (
-                  <VoiceInterviewAgent 
-                    jobId={jobId || ''}
-                    jobTitle={jobData?.title}
-                    companyName={jobData?.company}
-                    onComplete={(result) => {
-                      console.log('Interview completed:', result);
-                      setInterviewStatus('completed');
-                      setTimeout(() => {
-                        navigate('/interview-complete', {
-                          state: { jobId, interviewResult: result }
-                        });
-                      }, 2000);
-                    }}
-                  />
+                  <div className="p-6 text-center">
+                    <p className="text-muted-foreground mb-4">
+                      Voice interview functionality will be reimplemented soon.
+                    </p>
+                    <Button onClick={() => navigate(-1)}>
+                      Go Back
+                    </Button>
+                  </div>
                 ) : (
                   <div className="space-y-4">
                     <OpenAIRealtimeInterview 

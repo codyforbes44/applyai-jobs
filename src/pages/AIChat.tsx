@@ -9,7 +9,7 @@ import { Badge } from '@/components/ui/badge';
 import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/integrations/supabase/client';
 import { Brain, Send, Mic, MicOff, User, Bot } from 'lucide-react';
-import { FloatingCTA } from '@/components/voice/FloatingCTA';
+import { FloatingVoiceCTA } from '@/components/voice/FloatingVoiceCTA';
 
 interface ChatMessage {
   id: string;
@@ -262,7 +262,7 @@ const AIChat = () => {
         </Card>
       </div>
       
-      <FloatingCTA alwaysVisible position="bottom-right" />
+      <FloatingVoiceCTA alwaysVisible position="bottom-right" />
     </Layout>
   );
 };
