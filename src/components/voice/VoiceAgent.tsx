@@ -1,4 +1,5 @@
-import { useEffect, useCallback, useState, useRef } from 'react';
+import { useEffect, useCallback, useState } from 'react';
+import { useConversation } from '@11labs/react';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 import { useDeviceType } from '@/hooks/use-mobile';
@@ -14,61 +15,52 @@ export const VoiceAgent = ({ onEnd, jobContext }: VoiceAgentProps) => {
   const { toast } = useToast();
   const deviceType = useDeviceType();
   const [isInitializing, setIsInitializing] = useState(false);
-  const [isConnected, setIsConnected] = useState(false);
-  const [isSpeaking, setIsSpeaking] = useState(false);
   const [conversationId, setConversationId] = useState<string | null>(null);
-  const [scriptLoaded, setScriptLoaded] = useState(false);
-  const containerRef = useRef<HTMLDivElement>(null);
-  const widgetRef = useRef<HTMLElement | null>(null);
 
-  // Load ElevenLabs widget script
-  useEffect(() => {
-    const existingScript = document.querySelector('script[src*="convai-widget-embed"]');
-    if (existingScript) {
-      setScriptLoaded(true);
-      return;
-    }
-
-    const script = document.createElement('script');
-    script.src = 'https://unpkg.com/@elevenlabs/convai-widget-embed';
-    script.async = true;
-    
-    script.onload = () => {
-      console.log('ElevenLabs widget script loaded');
-      setScriptLoaded(true);
-    };
-    
-    script.onerror = () => {
-      console.error('Failed to load ElevenLabs widget script');
+  // Initialize native ElevenLabs conversation hook
+  const conversation = useConversation({
+    onConnect: () => {
+      console.log('Voice agent connected');
+      setIsInitializing(false);
       toast({
-        title: "Script Load Error",
-        description: "Failed to load voice widget. Please refresh the page.",
+        title: "Connected",
+        description: "Voice agent is ready. Start speaking!",
+      });
+    },
+    onDisconnect: () => {
+      console.log('Voice agent disconnected');
+    },
+    onError: (error) => {
+      console.error('Voice agent error:', error);
+      setIsInitializing(false);
+      
+      const errorMsg = String(error || 'Connection failed');
+      const isWebSocketError = errorMsg.toLowerCase().includes('websocket') || 
+                               errorMsg.toLowerCase().includes('temporarily down');
+      
+      toast({
+        title: isWebSocketError ? "WebSocket Connection Error" : "Connection Error",
+        description: isWebSocketError ? 
+          "Unable to establish voice connection. Please refresh the page and try again." :
+          errorMsg,
         variant: "destructive",
       });
-    };
+    },
+    onMessage: (message) => {
+      console.log('Received message:', message);
+    }
+  });
 
-    document.head.appendChild(script);
-
-    return () => {
-      // Don't remove script on unmount to avoid reloading
-    };
-  }, [toast]);
+  const isConnected = conversation.status === 'connected';
+  const isSpeaking = conversation.isSpeaking || false;
 
   const startConversation = useCallback(async () => {
-    if (!scriptLoaded) {
-      toast({
-        title: "Loading...",
-        description: "Voice widget is still loading. Please wait.",
-      });
-      return;
-    }
-
     try {
       setIsInitializing(true);
 
       // Request microphone permission first
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      stream.getTracks().forEach(track => track.stop()); // Stop immediately, just checking permission
+      stream.getTracks().forEach(track => track.stop());
 
       // Get signed URL from backend
       const { data, error } = await supabase.functions.invoke('elevenlabs-signed-url', {
@@ -83,81 +75,10 @@ export const VoiceAgent = ({ onEnd, jobContext }: VoiceAgentProps) => {
 
       setConversationId(data.conversation_id);
 
-      // Create the widget element
-      if (containerRef.current) {
-        const widget = document.createElement('elevenlabs-convai') as HTMLElement;
-        widget.setAttribute('signed-url', data.signed_url);
-        widget.setAttribute('variant', 'expanded');
-        
-        // Add event listeners
-        widget.addEventListener('connected', () => {
-          console.log('Voice agent connected');
-          setIsConnected(true);
-          setIsInitializing(false);
-          toast({
-            title: "Connected",
-            description: "Voice agent is ready. Start speaking!",
-          });
-        });
-
-        widget.addEventListener('disconnected', () => {
-          console.log('Voice agent disconnected');
-          setIsConnected(false);
-          setIsSpeaking(false);
-        });
-
-        widget.addEventListener('error', (e: any) => {
-          console.error('Voice agent error:', e);
-          console.error('Error details:', JSON.stringify(e));
-          setIsInitializing(false);
-          setIsSpeaking(false);
-          
-          // Check if it's a WebSocket connection error
-          const errorMsg = e?.detail?.message || e?.message || 'Connection failed';
-          const isWebSocketError = errorMsg.toLowerCase().includes('websocket') || 
-                                   errorMsg.toLowerCase().includes('temporarily down');
-          
-          toast({
-            title: isWebSocketError ? "WebSocket Connection Error" : "Connection Error",
-            description: isWebSocketError ? 
-              "Unable to establish voice connection. Please refresh the page (Ctrl+Shift+R) and try again." :
-              errorMsg,
-            variant: "destructive",
-          });
-        });
-
-        // Listen for speaking events
-        widget.addEventListener('audio-start', () => {
-          console.log('AI started speaking');
-          setIsSpeaking(true);
-        });
-
-        widget.addEventListener('audio-end', () => {
-          console.log('AI stopped speaking');
-          setIsSpeaking(false);
-        });
-
-        // Alternative event names that might be used
-        widget.addEventListener('speaking', () => {
-          console.log('AI is speaking');
-          setIsSpeaking(true);
-        });
-
-        widget.addEventListener('speaking-stopped', () => {
-          console.log('AI stopped speaking');
-          setIsSpeaking(false);
-        });
-
-        containerRef.current.appendChild(widget);
-        widgetRef.current = widget;
-      }
-
-      // Set connected after a short delay if no error occurs
-      setTimeout(() => {
-        if (!widgetRef.current) return;
-        setIsConnected(true);
-        setIsInitializing(false);
-      }, 2000);
+      // Start conversation with native hook
+      await conversation.startSession({ 
+        signedUrl: data.signed_url 
+      });
 
     } catch (error: any) {
       console.error('Failed to start conversation:', error);
@@ -183,17 +104,12 @@ export const VoiceAgent = ({ onEnd, jobContext }: VoiceAgentProps) => {
         });
       }
     }
-  }, [scriptLoaded, toast]);
+  }, [conversation, toast]);
 
   const endConversation = useCallback(async () => {
     try {
-      // Remove the widget
-      if (widgetRef.current && containerRef.current) {
-        containerRef.current.removeChild(widgetRef.current);
-        widgetRef.current = null;
-      }
-
-      setIsConnected(false);
+      // End conversation with native hook
+      await conversation.endSession();
       
       // Update conversation end time in database
       if (conversationId) {
@@ -212,20 +128,14 @@ export const VoiceAgent = ({ onEnd, jobContext }: VoiceAgentProps) => {
     } catch (error) {
       console.error('Failed to end conversation:', error);
     }
-  }, [conversationId, onEnd, toast]);
+  }, [conversation, conversationId, onEnd, toast]);
 
   useEffect(() => {
     return () => {
-      // Cleanup widget on unmount
-      if (widgetRef.current && containerRef.current) {
-        try {
-          containerRef.current.removeChild(widgetRef.current);
-        } catch (e) {
-          // Widget may already be removed
-        }
-      }
+      // Cleanup on unmount
+      conversation.endSession().catch(() => {});
     };
-  }, []);
+  }, [conversation]);
 
   // Responsive sizes based on device type
   const indicatorSize = deviceType === 'mobile' ? 'w-24 h-24' : deviceType === 'tabletPortrait' ? 'w-28 h-28' : 'w-32 h-32';
@@ -238,9 +148,6 @@ export const VoiceAgent = ({ onEnd, jobContext }: VoiceAgentProps) => {
 
   return (
     <div className={`flex flex-col items-center justify-center ${gap} ${padding} min-h-[400px] sm:min-h-[500px]`}>
-      {/* Widget Container */}
-      <div ref={containerRef} className="w-full" />
-
       {!isConnected && (
         <>
           {/* Voice Indicator */}
@@ -285,7 +192,7 @@ export const VoiceAgent = ({ onEnd, jobContext }: VoiceAgentProps) => {
             <Button
               size="lg"
               onClick={startConversation}
-              disabled={isInitializing || !scriptLoaded}
+              disabled={isInitializing}
               className="flex-1 min-h-[44px] touch-manipulation"
             >
               {isInitializing ? (
