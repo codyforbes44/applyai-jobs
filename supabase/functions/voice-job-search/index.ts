@@ -48,28 +48,35 @@ Deno.serve(async (req) => {
       );
 
       const oneDayAgo = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
-      const { count, error: rateLimitError } = await supabaseAdmin
-        .from('embed_rate_limits')
-        .select('*', { count: 'exact', head: true })
-        .eq('user_id', userId)
-        .eq('endpoint', 'voice-job-search')
-        .gte('created_at', oneDayAgo);
+      
+      try {
+        const { count, error: rateLimitError } = await supabaseAdmin
+          .from('embed_rate_limits')
+          .select('*', { count: 'exact', head: true })
+          .eq('user_id', userId)
+          .eq('endpoint', 'voice-job-search')
+          .gte('created_at', oneDayAgo);
 
-      if (rateLimitError) {
-        logger.error('Rate limit check error', { error: rateLimitError });
+        if (rateLimitError) {
+          logger.warn('Rate limit check failed, allowing request', { error: rateLimitError.message });
+        } else if (count && count >= 10) {
+          logger.warn('Rate limit exceeded', { user_id: userId });
+          return errorResponse('Daily voice session limit reached. Please try again tomorrow.', 429);
+        }
+
+        // Log this request (non-blocking)
+        await supabaseAdmin.from('embed_rate_limits').insert({
+          user_id: userId,
+          endpoint: 'voice-job-search',
+          created_at: new Date().toISOString()
+        }).then(({ error }) => {
+          if (error) logger.warn('Failed to log rate limit', { error: error.message });
+        });
+      } catch (error) {
+        logger.warn('Rate limiting failed, allowing request', { 
+          error: error instanceof Error ? error.message : 'Unknown' 
+        });
       }
-
-      if (count && count >= 10) {
-        logger.warn('Rate limit exceeded', { user_id: userId });
-        return errorResponse('Daily voice session limit reached. Please try again tomorrow.', 429);
-      }
-
-      // Log this request for rate limiting
-      await supabaseAdmin.from('embed_rate_limits').insert({
-        user_id: userId,
-        endpoint: 'voice-job-search',
-        created_at: new Date().toISOString()
-      });
     } else {
       logger.info('Skipping rate limiting for anonymous user');
     }

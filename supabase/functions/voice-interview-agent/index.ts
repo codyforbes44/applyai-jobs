@@ -64,51 +64,68 @@ Deno.serve(async (req) => {
     if (userId) {
       // Authenticated user: 5 interviews per day
       const oneDayAgo = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
-      const { count, error: rateLimitError } = await supabaseAdmin
-        .from('embed_rate_limits')
-        .select('*', { count: 'exact', head: true })
-        .eq('user_id', userId)
-        .eq('endpoint', 'voice-interview-agent')
-        .gte('created_at', oneDayAgo);
+      
+      try {
+        const { count, error: rateLimitError } = await supabaseAdmin
+          .from('embed_rate_limits')
+          .select('*', { count: 'exact', head: true })
+          .eq('user_id', userId)
+          .eq('endpoint', 'voice-interview-agent')
+          .gte('created_at', oneDayAgo);
 
-      if (rateLimitError) {
-        logger.error('Rate limit check error', { error: rateLimitError });
+        if (rateLimitError) {
+          logger.warn('Rate limit check failed, allowing request', { error: rateLimitError.message });
+        } else if (count && count >= 5) {
+          logger.warn('Rate limit exceeded for user', { user_id: userId });
+          return errorResponse('Daily voice interview limit reached. Please try again tomorrow.', 429);
+        }
+
+        // Log this request (non-blocking)
+        await supabaseAdmin.from('embed_rate_limits').insert({
+          user_id: userId,
+          endpoint: 'voice-interview-agent',
+          created_at: new Date().toISOString()
+        }).then(({ error }) => {
+          if (error) logger.warn('Failed to log rate limit', { error: error.message });
+        });
+      } catch (error) {
+        logger.warn('Rate limiting failed, allowing request', { 
+          error: error instanceof Error ? error.message : 'Unknown' 
+        });
       }
-
-      if (count && count >= 5) {
-        logger.warn('Rate limit exceeded for user', { user_id: userId });
-        return errorResponse('Daily voice interview limit reached. Please try again tomorrow.', 429);
-      }
-
-      await supabaseAdmin.from('embed_rate_limits').insert({
-        user_id: userId,
-        endpoint: 'voice-interview-agent',
-        created_at: new Date().toISOString()
-      });
     } else {
       // Anonymous user: 10 interviews per hour (IP-based)
+      logger.info('Anonymous user (no auth header)');
       const oneHourAgo = new Date(Date.now() - 60 * 60 * 1000).toISOString();
-      const { count, error: rateLimitError } = await supabaseAdmin
-        .from('embed_rate_limits')
-        .select('*', { count: 'exact', head: true })
-        .eq('endpoint', 'voice-interview-agent-ip')
-        .eq('user_id', clientIp)
-        .gte('created_at', oneHourAgo);
+      
+      try {
+        const { count, error: rateLimitError } = await supabaseAdmin
+          .from('embed_rate_limits')
+          .select('*', { count: 'exact', head: true })
+          .eq('endpoint', 'voice-interview-agent-ip')
+          .eq('user_id', clientIp)
+          .gte('created_at', oneHourAgo);
 
-      if (rateLimitError) {
-        logger.error('IP rate limit check error', { error: rateLimitError });
+        if (rateLimitError) {
+          logger.warn('IP rate limit check failed, allowing request', { error: rateLimitError.message });
+        } else if (count && count >= 10) {
+          logger.warn('Rate limit exceeded for IP', { ip: clientIp });
+          return errorResponse('Hourly voice interview limit reached. Please try again later.', 429);
+        }
+
+        // Log this request (non-blocking)
+        await supabaseAdmin.from('embed_rate_limits').insert({
+          user_id: clientIp,
+          endpoint: 'voice-interview-agent-ip',
+          created_at: new Date().toISOString()
+        }).then(({ error }) => {
+          if (error) logger.warn('Failed to log rate limit', { error: error.message });
+        });
+      } catch (error) {
+        logger.warn('Rate limiting failed, allowing request', { 
+          error: error instanceof Error ? error.message : 'Unknown' 
+        });
       }
-
-      if (count && count >= 10) {
-        logger.warn('Rate limit exceeded for IP', { ip: clientIp });
-        return errorResponse('Hourly voice interview limit reached. Please try again later.', 429);
-      }
-
-      await supabaseAdmin.from('embed_rate_limits').insert({
-        user_id: clientIp,
-        endpoint: 'voice-interview-agent-ip',
-        created_at: new Date().toISOString()
-      });
     }
 
     // Fetch job details
