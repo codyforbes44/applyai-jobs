@@ -32,12 +32,6 @@ export const VoiceJobSearchWidget: React.FC = () => {
       setIsConnecting(true);
       logger.info('Starting voice job search');
       
-      // Check authentication
-      const { data: { session } } = await supabase.auth.getSession();
-      if (!session) {
-        throw new Error('Please sign in to use voice search');
-      }
-      
       // Request microphone permission
       await navigator.mediaDevices.getUserMedia({ audio: true });
       
@@ -72,8 +66,8 @@ export const VoiceJobSearchWidget: React.FC = () => {
       let errorMessage = "Failed to start voice search. Please try again.";
       
       if (error instanceof Error) {
-        if (error.message.includes('Authentication required') || error.message.includes('sign in')) {
-          errorMessage = "Please sign in to use voice search";
+        if (error.message.includes('Permission denied')) {
+          errorMessage = "Microphone access is required for voice search";
         } else if (error.message.includes('ELEVENLABS_API_KEY')) {
           errorMessage = "Voice service not configured. Please contact support.";
         } else if (error.message.includes('rate limit')) {
