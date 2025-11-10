@@ -6,6 +6,21 @@ interface VoiceAgentWidgetProps {
 
 export const VoiceAgentWidget = ({ onEnd }: VoiceAgentWidgetProps) => {
   const widgetRef = useRef<HTMLDivElement>(null);
+  const agentId = import.meta.env.VITE_ELEVENLABS_AGENT_ID;
+
+  // Check if agent ID is configured
+  if (!agentId || agentId === 'your_agent_id_here') {
+    console.warn('Voice agent is not configured. Please set VITE_ELEVENLABS_AGENT_ID in .env and restart the dev server.');
+    return (
+      <div className="flex items-center justify-center min-h-[400px] sm:min-h-[500px] w-full">
+        <div className="text-center p-8 bg-muted rounded-lg border border-border">
+          <p className="text-muted-foreground">
+            Voice agent is not configured. Please set VITE_ELEVENLABS_AGENT_ID in .env and restart.
+          </p>
+        </div>
+      </div>
+    );
+  }
 
   useEffect(() => {
     // Check if script is already loaded to prevent duplicate registration
@@ -43,9 +58,7 @@ export const VoiceAgentWidget = ({ onEnd }: VoiceAgentWidgetProps) => {
       ref={widgetRef} 
       className="flex items-center justify-center min-h-[400px] sm:min-h-[500px] w-full"
     >
-      <elevenlabs-convai
-        agent-id={import.meta.env.VITE_ELEVENLABS_AGENT_ID}
-      />
+      <elevenlabs-convai agent-id={agentId} />
     </div>
   );
 };
