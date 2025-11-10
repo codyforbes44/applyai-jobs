@@ -179,15 +179,22 @@ Deno.serve(async (req) => {
       estimated_interview_time_minutes: Math.ceil((questions?.reduce((sum, q) => sum + (q.estimated_time || 300), 0) || 1800) / 60)
     };
 
-    // Log webhook delivery
+    // Log webhook delivery with new schema
     if (conversation_id) {
       await supabase.from('voice_interactions').insert({
+        session_id: conversation_id,
         conversation_id: conversation_id,
-        event_type: 'webhook_job_context_delivered',
+        agent_id: Deno.env.get('ELEVENLABS_AGENT_ID') || 'unknown',
+        event_type: 'context_delivered',
+        interaction_type: 'webhook_context',
+        language_code: 'en',
+        voice_model: 'elevenlabs',
+        processing_provider: 'elevenlabs',
         metadata: {
           job_id: job_id,
           job_title: job.title,
           company: job.company,
+          question_count: questions?.length || 0,
           delivered_at: new Date().toISOString()
         }
       }).catch(err => {

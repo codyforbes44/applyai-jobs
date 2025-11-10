@@ -40,45 +40,46 @@ Deno.serve(async (req) => {
       logger.info('Anonymous user (no auth header)');
     }
 
-    // Rate limiting only for authenticated users
-    if (userId) {
-      const supabaseAdmin = createClient(
-        Deno.env.get('SUPABASE_URL')!,
-        Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!
-      );
+    // Rate limiting with new schema
+    const clientIp = getClientIP(req);
+    const supabaseAdmin = createClient(
+      Deno.env.get('SUPABASE_URL')!,
+      Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!
+    );
 
-      const oneDayAgo = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
-      
-      try {
-        const { count, error: rateLimitError } = await supabaseAdmin
-          .from('embed_rate_limits')
-          .select('*', { count: 'exact', head: true })
-          .eq('user_id', userId)
-          .eq('endpoint', 'voice-job-search')
-          .gte('created_at', oneDayAgo);
+    const endpoint = 'voice-job-search';
+    const oneHourAgo = new Date(Date.now() - 60 * 60 * 1000).toISOString();
+    
+    try {
+      const { count, error: rateLimitError } = await supabaseAdmin
+        .from('embed_rate_limits')
+        .select('*', { count: 'exact', head: true })
+        .eq(userId ? 'user_id' : 'ip_address', userId || clientIp)
+        .eq('endpoint', endpoint)
+        .gte('window_start', oneHourAgo);
 
-        if (rateLimitError) {
-          logger.warn('Rate limit check failed, allowing request', { error: rateLimitError.message });
-        } else if (count && count >= 10) {
-          logger.warn('Rate limit exceeded', { user_id: userId });
-          return errorResponse('Daily voice session limit reached. Please try again tomorrow.', 429);
-        }
-
-        // Log this request (non-blocking)
-        await supabaseAdmin.from('embed_rate_limits').insert({
-          user_id: userId,
-          endpoint: 'voice-job-search',
-          created_at: new Date().toISOString()
-        }).then(({ error }) => {
-          if (error) logger.warn('Failed to log rate limit', { error: error.message });
-        });
-      } catch (error) {
-        logger.warn('Rate limiting failed, allowing request', { 
-          error: error instanceof Error ? error.message : 'Unknown' 
-        });
+      if (rateLimitError) {
+        logger.warn('Rate limit check failed, allowing request', { error: rateLimitError.message });
+      } else if (count && count >= 10) {
+        logger.warn('Rate limit exceeded', { user_id: userId, ip: clientIp });
+        return errorResponse('Hourly voice session limit reached. Please try again later.', 429);
       }
-    } else {
-      logger.info('Skipping rate limiting for anonymous user');
+
+      // Log this request
+      await supabaseAdmin.from('embed_rate_limits').insert({
+        user_id: userId || null,
+        ip_address: userId ? null : clientIp,
+        endpoint: endpoint,
+        origin: req.headers.get('origin') || 'unknown',
+        request_count: 1,
+        window_start: new Date().toISOString()
+      }).then(({ error }) => {
+        if (error) logger.warn('Failed to log rate limit', { error: error.message });
+      });
+    } catch (error) {
+      logger.warn('Rate limiting failed, allowing request', { 
+        error: error instanceof Error ? error.message : 'Unknown' 
+      });
     }
 
     const elevenLabsApiKey = Deno.env.get('ELEVENLABS_API_KEY');
@@ -143,6 +144,27 @@ Your role: Help candidates explore these opportunities through natural conversat
     }
 
     logger.info('Signed URL obtained successfully', { response_time_ms: apiResponseTime });
+
+    // Log voice interaction with new schema
+    const conversationId = crypto.randomUUID();
+    await supabaseAdmin.from('voice_interactions').insert({
+      user_id: userId,
+      session_id: conversationId,
+      conversation_id: conversationId,
+      agent_id: agentId,
+      event_type: 'job_search_started',
+      interaction_type: 'voice_job_search',
+      language_code: 'en',
+      voice_model: 'elevenlabs',
+      processing_provider: 'elevenlabs',
+      metadata: {
+        job_count: jobs?.length || 0,
+        is_anonymous: !userId,
+        client_ip: clientIp
+      }
+    }).catch(err => {
+      logger.warn('Failed to log voice interaction', { error: err });
+    });
 
     // Create response with metadata
     const metadata = {

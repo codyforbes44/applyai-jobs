@@ -1407,31 +1407,37 @@ export type Database = {
         Row: {
           blocked_until: string | null
           created_at: string
+          endpoint: string
           id: string
           ip_address: unknown
           origin: string
           request_count: number
           updated_at: string
+          user_id: string | null
           window_start: string
         }
         Insert: {
           blocked_until?: string | null
           created_at?: string
+          endpoint?: string
           id?: string
           ip_address?: unknown
           origin: string
           request_count?: number
           updated_at?: string
+          user_id?: string | null
           window_start?: string
         }
         Update: {
           blocked_until?: string | null
           created_at?: string
+          endpoint?: string
           id?: string
           ip_address?: unknown
           origin?: string
           request_count?: number
           updated_at?: string
+          user_id?: string | null
           window_start?: string
         }
         Relationships: []
@@ -3125,15 +3131,19 @@ export type Database = {
       }
       voice_interactions: {
         Row: {
+          agent_id: string | null
           audio_url: string | null
           confidence_score: number | null
+          conversation_id: string | null
           created_at: string | null
           duration_seconds: number | null
           emotions_detected: Json | null
+          event_type: string
           id: string
           input_text: string | null
           interaction_type: string
           language_code: string | null
+          metadata: Json | null
           processing_provider: string | null
           quality_metrics: Json | null
           sentiment_score: number | null
@@ -3144,15 +3154,19 @@ export type Database = {
           voice_model: string | null
         }
         Insert: {
+          agent_id?: string | null
           audio_url?: string | null
           confidence_score?: number | null
+          conversation_id?: string | null
           created_at?: string | null
           duration_seconds?: number | null
           emotions_detected?: Json | null
+          event_type?: string
           id?: string
           input_text?: string | null
           interaction_type: string
           language_code?: string | null
+          metadata?: Json | null
           processing_provider?: string | null
           quality_metrics?: Json | null
           sentiment_score?: number | null
@@ -3163,15 +3177,19 @@ export type Database = {
           voice_model?: string | null
         }
         Update: {
+          agent_id?: string | null
           audio_url?: string | null
           confidence_score?: number | null
+          conversation_id?: string | null
           created_at?: string | null
           duration_seconds?: number | null
           emotions_detected?: Json | null
+          event_type?: string
           id?: string
           input_text?: string | null
           interaction_type?: string
           language_code?: string | null
+          metadata?: Json | null
           processing_provider?: string | null
           quality_metrics?: Json | null
           sentiment_score?: number | null

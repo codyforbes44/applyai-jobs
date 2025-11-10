@@ -61,6 +61,9 @@ Deno.serve(async (req) => {
     const clientIp = getClientIP(req);
     const supabaseAdmin = createClient(supabaseUrl, supabaseServiceKey);
 
+    // Rate limiting with new schema
+    const endpoint = 'voice-interview-agent';
+    
     if (userId) {
       // Authenticated user: 5 interviews per day
       const oneDayAgo = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
@@ -70,8 +73,8 @@ Deno.serve(async (req) => {
           .from('embed_rate_limits')
           .select('*', { count: 'exact', head: true })
           .eq('user_id', userId)
-          .eq('endpoint', 'voice-interview-agent')
-          .gte('created_at', oneDayAgo);
+          .eq('endpoint', endpoint)
+          .gte('window_start', oneDayAgo);
 
         if (rateLimitError) {
           logger.warn('Rate limit check failed, allowing request', { error: rateLimitError.message });
@@ -80,11 +83,13 @@ Deno.serve(async (req) => {
           return errorResponse('Daily voice interview limit reached. Please try again tomorrow.', 429);
         }
 
-        // Log this request (non-blocking)
+        // Log this request
         await supabaseAdmin.from('embed_rate_limits').insert({
           user_id: userId,
-          endpoint: 'voice-interview-agent',
-          created_at: new Date().toISOString()
+          endpoint: endpoint,
+          origin: req.headers.get('origin') || 'unknown',
+          request_count: 1,
+          window_start: new Date().toISOString()
         }).then(({ error }) => {
           if (error) logger.warn('Failed to log rate limit', { error: error.message });
         });
@@ -95,16 +100,15 @@ Deno.serve(async (req) => {
       }
     } else {
       // Anonymous user: 10 interviews per hour (IP-based)
-      logger.info('Anonymous user (no auth header)');
       const oneHourAgo = new Date(Date.now() - 60 * 60 * 1000).toISOString();
       
       try {
         const { count, error: rateLimitError } = await supabaseAdmin
           .from('embed_rate_limits')
           .select('*', { count: 'exact', head: true })
-          .eq('endpoint', 'voice-interview-agent-ip')
-          .eq('user_id', clientIp)
-          .gte('created_at', oneHourAgo);
+          .eq('ip_address', clientIp)
+          .eq('endpoint', endpoint)
+          .gte('window_start', oneHourAgo);
 
         if (rateLimitError) {
           logger.warn('IP rate limit check failed, allowing request', { error: rateLimitError.message });
@@ -113,11 +117,13 @@ Deno.serve(async (req) => {
           return errorResponse('Hourly voice interview limit reached. Please try again later.', 429);
         }
 
-        // Log this request (non-blocking)
+        // Log this request
         await supabaseAdmin.from('embed_rate_limits').insert({
-          user_id: clientIp,
-          endpoint: 'voice-interview-agent-ip',
-          created_at: new Date().toISOString()
+          ip_address: clientIp,
+          endpoint: endpoint,
+          origin: req.headers.get('origin') || 'unknown',
+          request_count: 1,
+          window_start: new Date().toISOString()
         }).then(({ error }) => {
           if (error) logger.warn('Failed to log rate limit', { error: error.message });
         });
@@ -159,18 +165,27 @@ Deno.serve(async (req) => {
 
     logger.info('Signed URL obtained successfully', { response_time_ms: apiResponseTime });
 
-    // Log voice interaction
+    // Log voice interaction with new schema
+    const conversationId = crypto.randomUUID();
     await supabaseAdmin.from('voice_interactions').insert({
-      conversation_id: crypto.randomUUID(),
+      user_id: userId,
+      session_id: conversationId,
+      conversation_id: conversationId,
       agent_id: agentId,
       event_type: 'interview_started',
+      interaction_type: 'voice_interview',
+      language_code: 'en',
+      voice_model: 'elevenlabs',
+      processing_provider: 'elevenlabs',
       metadata: {
         job_id: jobId,
         job_title: job.title,
         company: job.company,
-        user_id: userId || clientIp,
-        is_anonymous: !userId
+        is_anonymous: !userId,
+        client_ip: clientIp
       }
+    }).catch(err => {
+      logger.warn('Failed to log voice interaction', { error: err });
     });
 
     // Create response with metadata
