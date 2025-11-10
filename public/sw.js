@@ -1,13 +1,10 @@
-const CACHE_NAME = 'apply-ai-v1.0.0';
-const OFFLINE_URL = '/offline.html';
+const CACHE_NAME = 'apply-ai-v1.0.1';
 
-// Cache priority resources
+// Cache priority resources (only static assets that exist)
 const CORE_CACHE_URLS = [
   '/',
-  '/offline.html',
   '/ai-recruit-logo-square.png',
-  '/src/index.css',
-  '/src/main.tsx'
+  '/manifest.json'
 ];
 
 // Resources to cache on demand
@@ -66,8 +63,8 @@ self.addEventListener('fetch', (event) => {
           return response;
         })
         .catch(() => {
-          // Return offline page for failed navigation
-          return caches.match(OFFLINE_URL);
+          // Return cached homepage for failed navigation
+          return caches.match('/');
         })
     );
     return;
