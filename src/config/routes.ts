@@ -20,7 +20,6 @@ const Admin = lazy(() => import('@/pages/Admin'));
 const Recommendations = lazy(() => import('@/pages/Recommendations'));
 const Pricing = lazy(() => import('@/pages/Pricing'));
 const Features = lazy(() => import('@/pages/Features'));
-const Comparison = lazy(() => import('@/pages/Comparison'));
 const Cybersecurity = lazy(() => import('@/pages/Cybersecurity'));
 const Integrations = lazy(() => import('@/pages/Integrations'));
 const CompanyProfile = lazy(() => import('@/pages/CompanyProfile'));
@@ -31,6 +30,7 @@ const Privacy = lazy(() => import('@/pages/Privacy'));
 const Terms = lazy(() => import('@/pages/Terms'));
 const About = lazy(() => import('@/pages/About'));
 const SecurityOverview = lazy(() => import('@/pages/SecurityOverview'));
+// const Comparison = lazy(() => import('@/pages/Comparison'));
 const IntegrationsOverview = lazy(() => import('@/pages/IntegrationsOverview'));
 const IndustriesHub = lazy(() => import('@/pages/IndustriesHub'));
 const HelpCenter = lazy(() => import('@/pages/HelpCenter'));
@@ -58,7 +58,7 @@ export const publicRoutes: RouteConfig[] = [
   { path: '/jobs', component: OptimizedJobs },
   { path: '/pricing', component: Pricing },
   { path: '/features', component: Features },
-  { path: '/comparison', component: Comparison },
+  // { path: '/comparison', component: Comparison },
   { path: '/cybersecurity', component: Cybersecurity },
   { path: '/employer-partnership', component: EmployerPartnership },
   { path: '/guide', component: Guide },
