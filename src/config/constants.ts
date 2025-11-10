@@ -58,3 +58,10 @@ export const ANONYMOUS = {
   CLEANUP_DAYS: 7,
   EMAIL_SUFFIX: '@temp.local'
 } as const;
+
+// ElevenLabs Voice Agents
+export const ELEVENLABS = {
+  INTERVIEW_AGENT_ID: 'agent_3001k1v7zbqdf80txwzf51e209rm', // Job-specific interviews
+  JOB_SEARCH_AGENT_ID: 'agent_1601k29edesvfd397t2bwesx5me1', // General job search
+  PHONE_NUMBER: '+12512775924'
+} as const;

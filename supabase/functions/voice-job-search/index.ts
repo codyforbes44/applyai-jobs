@@ -76,8 +76,8 @@ Deno.serve(async (req) => {
       throw new Error('ELEVENLABS_API_KEY not configured');
     }
 
-    // Job search agent ID
-    const agentId = "agent_8401k6cbepnmfzp8ydqwszy1svmt";
+    // Job search agent ID - for general job exploration conversations
+    const agentId = "agent_1601k29edesvfd397t2bwesx5me1";
     console.log('✅ Using agent ID:', agentId);
 
     console.log('🔍 Fetching active jobs for job search context...');
