@@ -1,25 +1,18 @@
-import { memo, useState } from 'react';
+import { memo } from 'react';
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { ArrowRight, Play, MessageSquare, CheckCircle, Clock, Zap, Mic } from "lucide-react";
+import { ArrowRight, Play, MessageSquare, CheckCircle, Clock, Zap } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { cn } from "@/lib/utils";
 import { useHiringStats } from "@/hooks/useHiringStats";
 import { useIsMobile, useIsTablet } from "@/hooks/use-mobile";
-import { VoiceAgentWidget } from "@/components/voice/VoiceAgentWidget";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 
 export const HeroSection = memo(() => {
   const navigate = useNavigate();
   const { hiredThisMonth, loading } = useHiringStats();
-  const [isVoiceAgentOpen, setIsVoiceAgentOpen] = useState(false);
   const isMobile = useIsMobile();
   const isTablet = useIsTablet();
   const isNonDesktop = isMobile || isTablet;
-
-  const handleStartInterview = () => {
-    setIsVoiceAgentOpen(true);
-  };
 
   const benefits = [
     { icon: Clock, text: "24/7 Secure Interviews", color: "text-primary" },
@@ -83,23 +76,13 @@ export const HeroSection = memo(() => {
           {/* CTA Buttons */}
           <div className="flex flex-col sm:flex-row gap-4 justify-center items-center mb-6 px-4">
             <Button 
-              size="lg" 
-              onClick={handleStartInterview}
-              className="w-full sm:w-auto min-h-[56px] bg-gradient-to-r from-primary to-primary-hover hover:from-primary-hover hover:to-primary shadow-lg text-base sm:text-lg px-6 sm:px-8 py-4 sm:py-6 transform hover:scale-105 active:scale-95 transition-all duration-300"
-            >
-              <Mic className="mr-2 h-5 w-5" />
-              Start Secure AI Interview
-              <ArrowRight className="ml-2 h-5 w-5" />
-            </Button>
-            
-            <Button 
-              variant="outline" 
               size="lg"
               onClick={() => navigate('/ai-chat')}
-              className="w-full sm:w-auto min-h-[56px] group text-base sm:text-lg px-6 sm:px-8 py-4 sm:py-6 border-2 hover:bg-primary/5 transform hover:scale-105 active:scale-95 transition-all duration-300"
+              className="w-full sm:w-auto min-h-[56px] bg-gradient-to-r from-primary to-primary-hover hover:from-primary-hover hover:to-primary shadow-lg text-base sm:text-lg px-6 sm:px-8 py-4 sm:py-6 transform hover:scale-105 active:scale-95 transition-all duration-300"
             >
               <MessageSquare className="mr-2 h-5 w-5" />
-              Chat with AI Assistant
+              Talk to AI Assistant
+              <ArrowRight className="ml-2 h-5 w-5" />
             </Button>
           </div>
 
@@ -135,15 +118,6 @@ export const HeroSection = memo(() => {
           </div>
         </div>
       </div>
-
-      <Dialog open={isVoiceAgentOpen} onOpenChange={setIsVoiceAgentOpen}>
-        <DialogContent className="sm:max-w-[600px]">
-          <DialogHeader>
-            <DialogTitle>Secure AI Voice Interview</DialogTitle>
-          </DialogHeader>
-          <VoiceAgentWidget onEnd={() => setIsVoiceAgentOpen(false)} />
-        </DialogContent>
-      </Dialog>
     </section>
   );
 });

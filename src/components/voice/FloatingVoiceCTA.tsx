@@ -1,23 +1,22 @@
-import { useState, useEffect } from 'react';
-import { Mic, X } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { Card } from '@/components/ui/card';
-import { VoiceAgentWidget } from './VoiceAgentWidget';
+import { useState, useEffect } from "react";
+import { Button } from "@/components/ui/button";
+import { Mic, X } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 
 interface FloatingVoiceCTAProps {
   alwaysVisible?: boolean;
   scrollTrigger?: boolean;
-  position?: 'bottom-left' | 'bottom-right' | 'bottom-center';
+  position?: 'bottom-right' | 'bottom-left' | 'bottom-center';
 }
 
-export const FloatingVoiceCTA = ({
+export const FloatingVoiceCTA = ({ 
   alwaysVisible = false,
   scrollTrigger = false,
-  position = 'bottom-right',
+  position = 'bottom-right'
 }: FloatingVoiceCTAProps) => {
+  const navigate = useNavigate();
   const [isVisible, setIsVisible] = useState(alwaysVisible);
   const [isDismissed, setIsDismissed] = useState(false);
-  const [isExpanded, setIsExpanded] = useState(false);
 
   useEffect(() => {
     if (alwaysVisible) {
@@ -26,96 +25,66 @@ export const FloatingVoiceCTA = ({
     }
 
     if (scrollTrigger) {
+      // Check if user has previously dismissed
+      const dismissed = localStorage.getItem('voice-cta-dismissed');
+      if (dismissed) {
+        setIsDismissed(true);
+        return;
+      }
+
       const handleScroll = () => {
         const scrolled = window.scrollY > 300;
-        setIsVisible(scrolled);
+        setIsVisible(scrolled && !isDismissed);
       };
 
       window.addEventListener('scroll', handleScroll);
+      handleScroll(); // Check initial state
+
       return () => window.removeEventListener('scroll', handleScroll);
     }
-  }, [alwaysVisible, scrollTrigger]);
-
-  useEffect(() => {
-    // Check if user previously dismissed
-    const dismissed = localStorage.getItem('voice-cta-dismissed');
-    if (dismissed) {
-      setIsDismissed(true);
-    }
-  }, []);
+  }, [alwaysVisible, scrollTrigger, isDismissed]);
 
   const handleDismiss = () => {
+    setIsVisible(false);
     setIsDismissed(true);
     localStorage.setItem('voice-cta-dismissed', 'true');
   };
 
-  const handleOpen = () => {
-    setIsExpanded(true);
-  };
-
-  const handleClose = () => {
-    setIsExpanded(false);
+  const handleClick = () => {
+    navigate('/ai-chat');
   };
 
   if (!isVisible || isDismissed) return null;
 
   const positionClasses = {
-    'bottom-left': 'bottom-6 left-6',
     'bottom-right': 'bottom-6 right-6',
+    'bottom-left': 'bottom-6 left-6',
     'bottom-center': 'bottom-6 left-1/2 -translate-x-1/2',
   };
 
-  if (isExpanded) {
-    return (
-      <div className="fixed inset-0 bg-background/95 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-        <Card className="w-full max-w-2xl relative">
-          <Button
-            variant="ghost"
-            size="icon"
-            className="absolute top-4 right-4 z-10"
-            onClick={handleClose}
-          >
-            <X className="w-4 h-4" />
-          </Button>
-          
-          <VoiceAgentWidget onEnd={handleClose} />
-        </Card>
-      </div>
-    );
-  }
-
   return (
-    <div
-      className={`fixed ${positionClasses[position]} z-40 animate-in fade-in slide-in-from-bottom-4 duration-500`}
+    <div 
+      className={`fixed ${positionClasses[position]} z-40 animate-in fade-in slide-in-from-bottom-5 duration-500`}
     >
-      <Card className="shadow-lg hover:shadow-xl transition-all duration-300 group">
-        <div className="flex items-center gap-3 p-4">
-          {!alwaysVisible && (
-            <Button
-              variant="ghost"
-              size="icon"
-              className="h-6 w-6 opacity-0 group-hover:opacity-100 transition-opacity"
-              onClick={handleDismiss}
-            >
-              <X className="w-3 h-3" />
-            </Button>
-          )}
-          
-          <Button
-            size="lg"
-            onClick={handleOpen}
-            className="gap-2 shadow-md hover:shadow-lg transition-all"
-          >
-            <div className="relative">
-              <Mic className="w-5 h-5" />
-              <div className="absolute inset-0 animate-ping opacity-75">
-                <Mic className="w-5 h-5" />
-              </div>
-            </div>
-            <span className="font-semibold">Talk to AI Agent</span>
-          </Button>
-        </div>
-      </Card>
+      <div className="flex items-center gap-2">
+        <Button
+          onClick={handleClick}
+          size="lg"
+          className="bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg hover:shadow-xl transition-all duration-300 rounded-full px-6 py-6"
+        >
+          <Mic className="h-5 w-5 mr-2" />
+          <span className="font-semibold">Talk to AI Agent</span>
+        </Button>
+        
+        <Button
+          variant="ghost"
+          size="icon"
+          onClick={handleDismiss}
+          className="rounded-full bg-background hover:bg-muted shadow-md"
+        >
+          <X className="h-4 w-4" />
+        </Button>
+      </div>
     </div>
   );
 };

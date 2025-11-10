@@ -1,30 +1,18 @@
 
-import { useState } from 'react';
 import Layout from '@/components/Layout';
 import { SEO } from '@/components/SEO';
-import { ResponsiveContainer, ResponsiveGrid, ResponsiveStack, ResponsiveText } from "@/components/ui/responsive";
+import { ResponsiveContainer, ResponsiveStack, ResponsiveText } from "@/components/ui/responsive";
+import { Card, CardHeader, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Brain, Sparkles } from 'lucide-react';
-import ResponsiveAIChatInterface from './ResponsiveAIChatInterface';
-import ResponsiveAIChatInfoPanel from './ResponsiveAIChatInfoPanel';
-import { useDemo } from '@/hooks/useDemo';
+import { Mic } from 'lucide-react';
+import { VoiceAgentWidget } from '@/components/voice/VoiceAgentWidget';
 
 const ResponsiveAIChatPage = () => {
-  const {
-    activeDemo,
-    demoMessages,
-    demoJobData,
-    isMuted,
-    toggleMute,
-    startDemo,
-    endDemo
-  } = useDemo();
-
   return (
     <Layout>
       <SEO 
-        title="AI Career Assistant - Advanced Conversation Interface" 
-        description="Experience next-generation AI career guidance with our responsive conversation interface. Get personalized advice optimized for all devices." 
+        title="AI Career Assistant - Voice Conversation" 
+        description="Have a natural voice conversation with our AI career assistant for personalized guidance and support." 
       />
       
       <ResponsiveContainer maxWidth="xl" padding="lg">
@@ -38,40 +26,47 @@ const ResponsiveAIChatPage = () => {
               align={{ mobile: 'center' }}
               className="text-foreground"
             >
-              AI Career Conversation
+              AI Career Voice Assistant
             </ResponsiveText>
             <ResponsiveText
               size={{ mobile: 'lg', tabletPortrait: 'xl' }}
               align={{ mobile: 'center' }}
               className="text-muted-foreground max-w-3xl mx-auto"
             >
-              Experience the future of career guidance with our advanced AI assistant
+              Talk naturally with our AI assistant about your career goals and job search
             </ResponsiveText>
+            <div className="flex gap-2 justify-center flex-wrap">
+              <Badge variant="secondary">Voice Powered</Badge>
+              <Badge variant="secondary">Real-time</Badge>
+              <Badge variant="secondary">Career Guidance</Badge>
+            </div>
           </div>
 
-          {/* Main Content */}
-          <ResponsiveGrid
-            cols={{ mobile: 1, tabletLandscape: 3 }}
-            gap="lg"
-          >
-            {/* Chat Interface - Takes 2 columns on larger screens */}
-            <div className="lg:col-span-2">
-              <ResponsiveAIChatInterface
-                activeDemo={activeDemo}
-                demoMessages={demoMessages}
-                demoJobData={demoJobData}
-                isMuted={isMuted}
-                onVolumeToggle={toggleMute}
-                onStartDemo={startDemo}
-                onEndDemo={endDemo}
-              />
-            </div>
-
-            {/* Info Panel - Takes 1 column */}
-            <div className="lg:col-span-1">
-              <ResponsiveAIChatInfoPanel demoJobData={demoJobData} />
-            </div>
-          </ResponsiveGrid>
+          {/* Voice Agent Widget */}
+          <Card className="max-w-4xl mx-auto w-full">
+            <CardHeader className="text-center">
+              <div className="flex items-center justify-center gap-2 mb-2">
+                <Mic className="h-5 w-5 text-primary" />
+                <ResponsiveText
+                  as="h2"
+                  size={{ mobile: 'xl', tabletPortrait: '2xl' }}
+                  weight="semibold"
+                >
+                  Start Your Conversation
+                </ResponsiveText>
+              </div>
+              <ResponsiveText
+                size={{ mobile: 'sm', tabletPortrait: 'base' }}
+                className="text-muted-foreground"
+              >
+                Click to begin talking with our AI career assistant
+              </ResponsiveText>
+            </CardHeader>
+            
+            <CardContent>
+              <VoiceAgentWidget />
+            </CardContent>
+          </Card>
         </ResponsiveStack>
       </ResponsiveContainer>
     </Layout>
