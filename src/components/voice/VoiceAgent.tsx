@@ -21,6 +21,7 @@ export const VoiceAgent = ({ onEnd, jobContext }: VoiceAgentProps) => {
   const conversation = useConversation({
     onConnect: () => {
       console.log('Voice agent connected');
+      console.log('🔊 Audio should now be playing. Check your system volume!');
       setIsInitializing(false);
       toast({
         title: "Connected",
@@ -61,6 +62,17 @@ export const VoiceAgent = ({ onEnd, jobContext }: VoiceAgentProps) => {
       // Request microphone permission first
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       stream.getTracks().forEach(track => track.stop());
+
+      // CRITICAL FIX: Resume AudioContext to enable audio playback
+      // This fixes browser autoplay restrictions
+      if (typeof AudioContext !== 'undefined') {
+        const audioContext = new AudioContext();
+        if (audioContext.state === 'suspended') {
+          await audioContext.resume();
+          console.log('AudioContext resumed for audio playback');
+        }
+        // Don't close it - let the library manage it
+      }
 
       // Get signed URL from backend
       const { data, error } = await supabase.functions.invoke('elevenlabs-signed-url', {
@@ -212,7 +224,7 @@ export const VoiceAgent = ({ onEnd, jobContext }: VoiceAgentProps) => {
           {/* Tips */}
           {!isInitializing && (
             <div className={`${deviceType === 'mobile' ? 'text-[10px]' : 'text-xs'} text-muted-foreground text-center max-w-md px-4`}>
-              <p>💡 Tip: Make sure your microphone is enabled and you're in a quiet environment for the best experience.</p>
+              <p>💡 Tip: Make sure your microphone and speakers are enabled for the best experience.</p>
             </div>
           )}
         </>
