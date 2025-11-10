@@ -1,71 +1,24 @@
 import { memo, useState } from 'react';
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { ArrowRight, Play, MessageSquare, CheckCircle, Clock, Zap, Mic, Loader2, Phone, MicOff } from "lucide-react";
+import { ArrowRight, Play, MessageSquare, CheckCircle, Clock, Zap, Mic } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { cn } from "@/lib/utils";
 import { useHiringStats } from "@/hooks/useHiringStats";
-import { useToast } from "@/hooks/use-toast";
-import { supabase } from "@/integrations/supabase/client";
 import { useIsMobile, useIsTablet } from "@/hooks/use-mobile";
+import { VoiceAgent } from "@/components/voice/VoiceAgent";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 
 export const HeroSection = memo(() => {
   const navigate = useNavigate();
   const { hiredThisMonth, loading } = useHiringStats();
-  const { toast } = useToast();
-  const [isStarting, setIsStarting] = useState(false);
-  const [signedUrl, setSignedUrl] = useState<string | null>(null);
+  const [isVoiceAgentOpen, setIsVoiceAgentOpen] = useState(false);
   const isMobile = useIsMobile();
   const isTablet = useIsTablet();
   const isNonDesktop = isMobile || isTablet;
 
-  const handleStartInterview = async () => {
-    try {
-      setIsStarting(true);
-      await navigator.mediaDevices.getUserMedia({ audio: true });
-      
-      const { data, error } = await supabase.functions.invoke('voice-job-search', {
-        body: { action: 'start', mode: 'exploratory' }
-      });
-
-      if (error) throw error;
-
-      if (data?.signed_url) {
-        // Store URL and open in lightbox
-        setSignedUrl(data.signed_url);
-        
-        toast({
-          title: "🎙️ Voice Interview Started",
-          description: "Talk naturally with our AI to explore opportunities",
-        });
-      } else {
-        throw new Error('Unable to connect to voice agent');
-      }
-    } catch (error) {
-      let errorTitle = "Connection Error";
-      let errorMessage = "Failed to start voice interview. Please try again.";
-      
-      if (error instanceof Error) {
-        if (error.message.includes('Permission denied') || error.message.includes('NotAllowedError')) {
-          errorTitle = "Microphone Access Required";
-          errorMessage = "Please allow microphone access to start the voice interview.";
-        } else if (error.message.includes('rate limit') || error.message.includes('429')) {
-          errorTitle = "Daily Limit Reached";
-          errorMessage = "You've reached your daily interview limit. Please try again tomorrow.";
-        } else if (error.message.includes('ELEVENLABS')) {
-          errorTitle = "Service Unavailable";
-          errorMessage = "Voice service is temporarily unavailable. Please try again later.";
-        }
-      }
-      
-      toast({
-        title: errorTitle,
-        description: errorMessage,
-        variant: "destructive"
-      });
-    } finally {
-      setIsStarting(false);
-    }
+  const handleStartInterview = () => {
+    setIsVoiceAgentOpen(true);
   };
 
   const benefits = [
@@ -74,37 +27,6 @@ export const HeroSection = memo(() => {
     { icon: Zap, text: "Fraud Protected", color: "text-primary" },
     { icon: ArrowRight, text: "Fast Hiring", color: "text-secondary" }
   ];
-
-  // Full-screen lightbox when voice session is active
-  if (signedUrl) {
-    return (
-      <div className="fixed inset-0 z-50 bg-background">
-        <div className="h-full flex flex-col">
-          <div className="flex items-center justify-between p-4 border-b bg-background/95 backdrop-blur">
-            <div className="flex items-center gap-2">
-              <div className="h-2 w-2 bg-success rounded-full animate-pulse" />
-              <span className="text-sm font-medium">AI Voice Interview Active</span>
-            </div>
-            <Button 
-              onClick={() => setSignedUrl(null)}
-              variant="destructive"
-              size="sm"
-            >
-              <MicOff className="h-4 w-4 mr-2" />
-              End Session
-            </Button>
-          </div>
-          
-          <iframe
-            src={signedUrl}
-            className="flex-1 w-full border-0"
-            allow="microphone"
-            title="AI Voice Interview"
-          />
-        </div>
-      </div>
-    );
-  }
 
   return (
     <section className="relative min-h-screen flex items-center justify-center overflow-hidden bg-gradient-to-br from-primary/10 via-background to-accent/20">
@@ -163,21 +85,11 @@ export const HeroSection = memo(() => {
             <Button 
               size="lg" 
               onClick={handleStartInterview}
-              disabled={isStarting}
               className="w-full sm:w-auto min-h-[56px] bg-gradient-to-r from-primary to-primary-hover hover:from-primary-hover hover:to-primary shadow-lg text-base sm:text-lg px-6 sm:px-8 py-4 sm:py-6 transform hover:scale-105 active:scale-95 transition-all duration-300"
             >
-              {isStarting ? (
-                <>
-                  <Loader2 className="mr-2 h-5 w-5 animate-spin" />
-                  Connecting...
-                </>
-              ) : (
-                <>
-                  <Mic className="mr-2 h-5 w-5" />
-                  Start Free AI Interview
-                  <ArrowRight className="ml-2 h-5 w-5" />
-                </>
-              )}
+              <Mic className="mr-2 h-5 w-5" />
+              Start Secure AI Interview
+              <ArrowRight className="ml-2 h-5 w-5" />
             </Button>
             
             <Button 
@@ -223,6 +135,15 @@ export const HeroSection = memo(() => {
           </div>
         </div>
       </div>
+
+      <Dialog open={isVoiceAgentOpen} onOpenChange={setIsVoiceAgentOpen}>
+        <DialogContent className="sm:max-w-[600px]">
+          <DialogHeader>
+            <DialogTitle>Secure AI Voice Interview</DialogTitle>
+          </DialogHeader>
+          <VoiceAgent onEnd={() => setIsVoiceAgentOpen(false)} />
+        </DialogContent>
+      </Dialog>
     </section>
   );
 });
