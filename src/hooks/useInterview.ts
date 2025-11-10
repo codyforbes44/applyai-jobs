@@ -44,9 +44,14 @@ export const useInterview = () => {
       try {
         console.log('[useInterview] Fetching interview questions for jobId:', jobId);
         
-        // Get application ID from location state
+        // Get application ID from location state or mark as anonymous
         const appId = location.state?.applicationId;
-        if (appId) {
+        const isAnonymous = !appId;
+        
+        if (isAnonymous) {
+          console.log('[useInterview] Anonymous user - setting temporary application ID');
+          setApplicationId('anonymous');
+        } else {
           setApplicationId(appId);
         }
 
@@ -54,7 +59,8 @@ export const useInterview = () => {
         const { data: result, error: apiError } = await supabase.functions.invoke('get-interview-questions', {
           body: {
             jobId,
-            jobCategory: 'Software Engineering'
+            jobCategory: 'Software Engineering',
+            isAnonymous
           }
         });
 
@@ -159,6 +165,8 @@ export const useInterview = () => {
       const { data: result, error: apiError } = await supabase.functions.invoke('ai-interview', {
         body: {
           applicationId,
+          jobId,
+          isAnonymous: applicationId === 'anonymous',
           answers,
           sessionData: {
             totalDuration: (aiSettings?.interviewDuration * 60) - timeRemaining,
@@ -182,7 +190,8 @@ export const useInterview = () => {
         return {
           success: true,
           score: result.score,
-          feedback: result.feedback
+          feedback: result.feedback,
+          isAnonymous: result.isAnonymous
         };
       } else {
         throw new Error(result.error || 'Failed to submit interview');

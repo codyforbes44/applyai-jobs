@@ -55,14 +55,15 @@ verify_jwt = false
 [functions.get-elevenlabs-agent-url]
 verify_jwt = false
 
-# All other functions now require authentication
+# Interview functions now public to enable anonymous access
 [functions.ai-interview]
-verify_jwt = true
-
-[functions.ai-screening]
-verify_jwt = true
+verify_jwt = false
 
 [functions.get-interview-questions]
+verify_jwt = false
+
+# All other functions require authentication
+[functions.ai-screening]
 verify_jwt = true
 
 [functions.ai-job-matching]

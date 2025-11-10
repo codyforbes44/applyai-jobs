@@ -3,18 +3,23 @@ import { Button } from "@/components/ui/button";
 import Layout from "@/components/Layout";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { CheckCircle, Clock, Star, MessageSquare, Home, Search } from "lucide-react";
+import { CheckCircle, Clock, Star, MessageSquare, Home, Search, UserPlus } from "lucide-react";
+import { useAuth } from "@/hooks/useAuth";
 
 const InterviewComplete = () => {
   const location = useLocation();
   const navigate = useNavigate();
+  const { user } = useAuth();
   
-  const { jobId, completedAt, score, feedback } = location.state || {
+  const { jobId, completedAt, score, feedback, isAnonymous } = location.state || {
     jobId: "1",
     completedAt: new Date().toISOString(),
     score: null,
-    feedback: null
+    feedback: null,
+    isAnonymous: false
   };
+
+  const isAnonymousUser = isAnonymous || !user;
 
   const jobTitles: { [key: string]: string } = {
     "1": "Senior Software Engineer",
@@ -75,6 +80,57 @@ const InterviewComplete = () => {
               </div>
             )}
 
+            {/* Anonymous User Conversion CTA */}
+            {isAnonymousUser && (
+              <Card className="border-primary/50 bg-gradient-to-br from-primary/10 via-primary/5 to-secondary/10">
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <UserPlus className="h-6 w-6 text-primary" />
+                    Create Your Free Account
+                  </CardTitle>
+                  <CardDescription>
+                    Track your applications and get personalized job recommendations
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <ul className="space-y-2 text-sm">
+                    <li className="flex items-start gap-2">
+                      <CheckCircle className="h-4 w-4 text-success mt-0.5 flex-shrink-0" />
+                      <span>Access all your interview results and feedback</span>
+                    </li>
+                    <li className="flex items-start gap-2">
+                      <CheckCircle className="h-4 w-4 text-success mt-0.5 flex-shrink-0" />
+                      <span>Apply to multiple jobs with one click</span>
+                    </li>
+                    <li className="flex items-start gap-2">
+                      <CheckCircle className="h-4 w-4 text-success mt-0.5 flex-shrink-0" />
+                      <span>Get AI-powered job recommendations based on your skills</span>
+                    </li>
+                    <li className="flex items-start gap-2">
+                      <CheckCircle className="h-4 w-4 text-success mt-0.5 flex-shrink-0" />
+                      <span>Track application status and interview schedules</span>
+                    </li>
+                    <li className="flex items-start gap-2">
+                      <CheckCircle className="h-4 w-4 text-success mt-0.5 flex-shrink-0" />
+                      <span>Receive personalized interview tips and career guidance</span>
+                    </li>
+                  </ul>
+                  <Button 
+                    onClick={() => navigate('/auth?returnTo=/dashboard')} 
+                    size="lg" 
+                    className="w-full"
+                    variant="gradient"
+                  >
+                    <UserPlus className="h-4 w-4 mr-2" />
+                    Create Free Account - It Takes 30 Seconds
+                  </Button>
+                  <p className="text-xs text-center text-muted-foreground">
+                    No credit card required • Free forever
+                  </p>
+                </CardContent>
+              </Card>
+            )}
+
             {/* What Happens Next */}
             <div className="bg-gradient-to-r from-primary/10 to-secondary/5 border border-primary/20 rounded-xl p-8">
               <h3 className="font-bold text-xl mb-6 text-primary">What happens next?</h3>
@@ -119,15 +175,17 @@ const InterviewComplete = () => {
 
             {/* Action Buttons */}
             <div className="flex flex-col sm:flex-row gap-4 pt-6">
-              <Button 
-                onClick={() => navigate("/applications")}
-                variant="gradient" 
-                size="lg"
-                className="flex-1"
-              >
-                <MessageSquare className="h-4 w-4 mr-2" />
-                Track Application Status
-              </Button>
+              {!isAnonymousUser && (
+                <Button 
+                  onClick={() => navigate("/dashboard")}
+                  variant="gradient" 
+                  size="lg"
+                  className="flex-1"
+                >
+                  <MessageSquare className="h-4 w-4 mr-2" />
+                  Track Application Status
+                </Button>
+              )}
               
               <Button 
                 onClick={() => navigate("/jobs")}

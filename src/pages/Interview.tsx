@@ -17,7 +17,8 @@ const Interview = () => {
           jobId, 
           completedAt: new Date().toISOString(),
           score: result.score,
-          feedback: result.feedback
+          feedback: result.feedback,
+          isAnonymous: result.isAnonymous
         }
       });
     }, result.success ? 3000 : 2000);

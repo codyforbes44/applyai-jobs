@@ -664,6 +664,7 @@ export type Database = {
           email: string
           id: string
           interview_date: string | null
+          is_anonymous: boolean | null
           job_id: string
           job_title_from_applicant: string | null
           mfa_verified: boolean | null
@@ -686,6 +687,7 @@ export type Database = {
           email: string
           id?: string
           interview_date?: string | null
+          is_anonymous?: boolean | null
           job_id: string
           job_title_from_applicant?: string | null
           mfa_verified?: boolean | null
@@ -708,6 +710,7 @@ export type Database = {
           email?: string
           id?: string
           interview_date?: string | null
+          is_anonymous?: boolean | null
           job_id?: string
           job_title_from_applicant?: string | null
           mfa_verified?: boolean | null

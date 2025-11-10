@@ -19,9 +19,10 @@ Deno.serve(async (req) => {
   try {
     // Input validation and sanitization
     const requestData = await req.json();
-    const { applicationId, answers, sessionData } = requestData;
+    const { applicationId, jobId, isAnonymous, answers, sessionData } = requestData;
 
-    if (!applicationId || typeof applicationId !== 'string' || applicationId.length > 36) {
+    // Allow anonymous users or valid application IDs
+    if (!isAnonymous && (!applicationId || typeof applicationId !== 'string' || applicationId.length > 36)) {
       return new Response(
         JSON.stringify({ error: 'Invalid application ID' }),
         { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
@@ -46,6 +47,32 @@ Deno.serve(async (req) => {
     const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
     const supabase = createClient(supabaseUrl, supabaseServiceKey);
 
+    // Handle anonymous users by creating a temporary application
+    let actualApplicationId = applicationId;
+    
+    if (isAnonymous) {
+      console.log('Creating anonymous application for interview...');
+      const { data: tempApp, error: tempAppError } = await supabase
+        .from('applications')
+        .insert({
+          job_id: jobId || null,
+          status: 'interviewed',
+          name: 'Anonymous User',
+          email: `anonymous_${Date.now()}@temp.local`,
+          is_anonymous: true
+        })
+        .select()
+        .single();
+        
+      if (tempAppError) {
+        console.error('Failed to create anonymous application:', tempAppError);
+        throw new Error('Failed to create anonymous application');
+      }
+      
+      actualApplicationId = tempApp.id;
+      console.log('Created anonymous application:', actualApplicationId);
+    }
+
     // Get AI settings to determine which provider to use
     const { data: aiSettings, error: settingsError } = await supabase
       .from('ai_settings')
@@ -64,7 +91,7 @@ Deno.serve(async (req) => {
         *,
         jobs(title, description, requirements)
       `)
-      .eq('id', applicationId)
+      .eq('id', actualApplicationId)
       .single();
 
     if (appError) {
@@ -238,7 +265,7 @@ Format your response as JSON:
     const { data: session, error: sessionError } = await supabase
       .from('interview_sessions')
       .insert({
-        application_id: applicationId,
+        application_id: actualApplicationId,
         status: 'completed',
         score: evaluation.score,
         feedback: evaluation.feedback,
@@ -258,7 +285,7 @@ Format your response as JSON:
     const { error: analysisError } = await supabase
       .from('ai_analysis_results')
       .insert({
-        application_id: applicationId,
+        application_id: actualApplicationId,
         ai_provider: aiSettings.default_ai_provider,
         analysis_type: 'interview_evaluation',
         score: evaluation.score,
@@ -278,7 +305,7 @@ Format your response as JSON:
         ai_score: evaluation.score,
         ai_feedback: evaluation.feedback
       })
-      .eq('id', applicationId);
+      .eq('id', actualApplicationId);
 
     if (updateError) {
       console.error('Error updating application:', updateError);
@@ -289,6 +316,8 @@ Format your response as JSON:
       JSON.stringify({
         success: true,
         sessionId: session.id,
+        applicationId: actualApplicationId,
+        isAnonymous: isAnonymous || false,
         score: evaluation.score,
         feedback: evaluation.feedback,
         strengths: evaluation.strengths,

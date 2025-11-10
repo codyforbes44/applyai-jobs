@@ -130,6 +130,11 @@ export function AppRoutes() {
           <Auth />
         </PageErrorBoundary>
       } />
+      <Route path="/interview" element={
+        <PageErrorBoundary>
+          <Interview />
+        </PageErrorBoundary>
+      } />
       {/* Redirect common auth routes to /auth using simple Navigate */}
       <Route path="/login" element={<Navigate to="/auth" replace />} />
       <Route path="/signup" element={<Navigate to="/auth" replace />} />
@@ -147,13 +152,6 @@ export function AppRoutes() {
         <ProtectedRoute>
           <PageErrorBoundary>
             <Profile />
-          </PageErrorBoundary>
-        </ProtectedRoute>
-      } />
-      <Route path="/interview" element={
-        <ProtectedRoute>
-          <PageErrorBoundary>
-            <Interview />
           </PageErrorBoundary>
         </ProtectedRoute>
       } />
