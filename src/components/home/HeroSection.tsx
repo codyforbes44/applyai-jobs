@@ -30,13 +30,11 @@ export const HeroSection = memo(() => {
       if (error) throw error;
 
       if (data?.signed_url) {
-        // Mobile detection
-        const isMobileDevice = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+        // Open in new window - iOS Safari requires this
+        const newWindow = window.open(data.signed_url, '_blank');
         
-        if (isMobileDevice) {
-          window.location.href = data.signed_url;
-        } else {
-          window.open(data.signed_url, 'AI Job Search', 'width=600,height=800,popup');
+        if (!newWindow) {
+          throw new Error('POPUP_BLOCKED');
         }
         
         toast({
@@ -51,7 +49,10 @@ export const HeroSection = memo(() => {
       let errorMessage = "Failed to start voice interview. Please try again.";
       
       if (error instanceof Error) {
-        if (error.message.includes('Permission denied') || error.message.includes('NotAllowedError')) {
+        if (error.message === 'POPUP_BLOCKED') {
+          errorTitle = "Popup Blocked";
+          errorMessage = "Please allow popups for this site in your browser settings, then try again.";
+        } else if (error.message.includes('Permission denied') || error.message.includes('NotAllowedError')) {
           errorTitle = "Microphone Access Required";
           errorMessage = "Please allow microphone access to start the voice interview.";
         } else if (error.message.includes('rate limit') || error.message.includes('429')) {

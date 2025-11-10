@@ -54,15 +54,13 @@ export const VoiceInterviewAgent: React.FC<VoiceInterviewAgentProps> = ({
       if (data?.signed_url) {
         logger.info('Job context loaded', data.job_context);
         
-        // Mobile detection - use full redirect for better mobile UX
-        const isMobileDevice = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+        // Open in new window/tab for all devices
+        // iOS Safari requires this to be in direct response to user action
+        const newWindow = window.open(data.signed_url, '_blank');
         
-        if (isMobileDevice) {
-          // Redirect in same window for mobile
-          window.location.href = data.signed_url;
-        } else {
-          // Popup for desktop
-          window.open(data.signed_url, 'AI Interview', 'width=700,height=850,popup');
+        if (!newWindow) {
+          // Popup blocked - show manual link
+          throw new Error('POPUP_BLOCKED');
         }
         
         setIsConnected(true);
@@ -94,7 +92,10 @@ export const VoiceInterviewAgent: React.FC<VoiceInterviewAgentProps> = ({
       let errorDescription = "Failed to start voice interview. Please try again.";
       
       if (error instanceof Error) {
-        if (error.message.includes('Permission denied') || error.message.includes('NotAllowedError')) {
+        if (error.message === 'POPUP_BLOCKED') {
+          errorTitle = "Popup Blocked";
+          errorDescription = "Please allow popups for this site in your browser settings, then try again.";
+        } else if (error.message.includes('Permission denied') || error.message.includes('NotAllowedError')) {
           errorTitle = "Microphone Access Required";
           errorDescription = "Please allow microphone access to start the voice interview.";
         } else if (error.message.includes('Job not found')) {
