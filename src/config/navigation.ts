@@ -56,7 +56,6 @@ export const navigationSections = {
     { name: "Security", href: "/security", icon: ShieldCheck, roles: ["admin"] as AppRole[], description: "Security dashboard" },
     { name: "SIGINT", href: "/sigint", icon: Globe, roles: ["admin"] as AppRole[], description: "Security intelligence" },
     { name: "SOC2 Compliance", href: "/soc2-compliance", icon: Lock, roles: ["admin"] as AppRole[], description: "Compliance monitoring" },
-    { name: "AIApply ∴ AI", href: "/applyai-gm", icon: Shield, roles: ["admin"] as AppRole[], description: "Sovereign AI Engine" },
   ] as NavigationItem[],
   
   // User account settings

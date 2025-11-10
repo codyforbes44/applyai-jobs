@@ -39,7 +39,6 @@ const CaseStudies = lazy(() => import('@/pages/CaseStudies'));
 const SecurityAdmin = lazy(() => import('@/pages/SecurityAdmin'));
 const SIGINTAdmin = lazy(() => import('@/pages/SIGINTAdmin'));
 const SOC2ComplianceAdmin = lazy(() => import('@/pages/SOC2ComplianceAdmin'));
-const ApplyAIGMAdmin = lazy(() => import('@/pages/ApplyAIGMAdmin'));
 const NotFound = lazy(() => import('@/pages/NotFound'));
 // ATSIntegrationDashboard is a named export, wrap it for lazy loading
 const ATSIntegrationDashboard = lazy(() => 
@@ -97,7 +96,6 @@ export const adminRoutes: RouteConfig[] = [
   { path: '/security', component: SecurityAdmin, roles: ['admin'] },
   { path: '/sigint', component: SIGINTAdmin, roles: ['admin'] },
   { path: '/soc2-compliance', component: SOC2ComplianceAdmin, roles: ['admin'] },
-  { path: '/applyai-gm', component: ApplyAIGMAdmin, roles: ['admin'] },
 ];
 
 // Redirects - old paths to new paths
