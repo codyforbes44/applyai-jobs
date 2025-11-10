@@ -1,8 +1,15 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { Mic, X, Minimize2 } from "lucide-react";
+import { Mic, X, Minimize2, Download, FileText } from "lucide-react";
 import { VoiceAgentWidget, type TranscriptMessage } from "./VoiceAgentWidget";
+import { exportTranscriptAsText, exportTranscriptAsPDF } from "@/utils/transcriptExport";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 
 interface FloatingVoiceCTAProps {
   alwaysVisible?: boolean;
@@ -70,6 +77,14 @@ export const FloatingVoiceCTA = ({
     }
   };
 
+  const handleExportText = () => {
+    exportTranscriptAsText(transcript);
+  };
+
+  const handleExportPDF = () => {
+    exportTranscriptAsPDF(transcript);
+  };
+
   if (!isVisible || isDismissed) return null;
 
   const positionClasses = {
@@ -120,6 +135,32 @@ export const FloatingVoiceCTA = ({
               </CardDescription>
             </div>
             <div className="flex gap-1">
+              {/* Export Dropdown - only show if there's transcript */}
+              {transcript.length > 0 && (
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      className="h-8 w-8 rounded-full hover:bg-muted"
+                      title="Export transcript"
+                    >
+                      <Download className="h-4 w-4" />
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end">
+                    <DropdownMenuItem onClick={handleExportText}>
+                      <FileText className="h-4 w-4 mr-2" />
+                      Export as Text
+                    </DropdownMenuItem>
+                    <DropdownMenuItem onClick={handleExportPDF}>
+                      <Download className="h-4 w-4 mr-2" />
+                      Export as PDF
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              )}
+              
               <Button
                 variant="ghost"
                 size="icon"
