@@ -114,9 +114,19 @@ export default function InterviewManager() {
 
   const updateInterviewStatus = async (interviewId: string, status: string) => {
     try {
+      const updateData: any = { 
+        status, 
+        updated_at: new Date().toISOString() 
+      };
+      
+      // Explicitly set completed_at when marking as completed
+      if (status === 'completed') {
+        updateData.completed_at = new Date().toISOString();
+      }
+      
       const { error } = await supabase
         .from('interviews')
-        .update({ status, updated_at: new Date().toISOString() })
+        .update(updateData)
         .eq('id', interviewId);
 
       if (error) {
