@@ -27,6 +27,8 @@ export const getSecurityHeaders = (origin?: string) => {
       // Keep explicit hosts for HTTPS, and add explicit WSS endpoints
       "connect-src 'self' https://api.openai.com https://api.anthropic.com https://api.elevenlabs.io https://*.supabase.co wss://api.openai.com wss://api.elevenlabs.io wss://*.supabase.co",
       "media-src 'self' blob:",
+      "worker-src 'self' blob: https://cdn.jsdelivr.net",
+      "child-src 'self' blob:",
       "frame-ancestors 'none'",
       "base-uri 'self'",
       "form-action 'self'",
