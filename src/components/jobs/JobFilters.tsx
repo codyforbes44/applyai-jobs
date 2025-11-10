@@ -76,9 +76,9 @@ const JobFiltersComponent = ({ filters, onFiltersChange, onClearFilters, totalRe
         {/* Job Type and Sort */}
         <div className="grid md:grid-cols-2 gap-4">
           <div className="space-y-2">
-            <Label>Job Type</Label>
+            <Label htmlFor="job-type">Job Type</Label>
             <Select value={filters.jobType} onValueChange={(value) => handleFilterChange('jobType', value)}>
-              <SelectTrigger>
+              <SelectTrigger id="job-type">
                 <Briefcase className="h-4 w-4 mr-2" />
                 <SelectValue placeholder="All job types" />
               </SelectTrigger>
@@ -93,13 +93,13 @@ const JobFiltersComponent = ({ filters, onFiltersChange, onClearFilters, totalRe
             </Select>
           </div>
           <div className="space-y-2">
-            <Label>Sort By</Label>
+            <Label htmlFor="sort-by">Sort By</Label>
             <Select value={`${filters.sortBy}_${filters.sortOrder}`} onValueChange={(value) => {
               const [sortBy, sortOrder] = value.split('_');
               handleFilterChange('sortBy', sortBy);
               handleFilterChange('sortOrder', sortOrder as 'asc' | 'desc');
             }}>
-              <SelectTrigger>
+              <SelectTrigger id="sort-by">
                 <SelectValue placeholder="Sort by..." />
               </SelectTrigger>
               <SelectContent>
