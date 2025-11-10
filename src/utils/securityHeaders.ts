@@ -25,10 +25,11 @@ export const getSecurityHeaders = (origin?: string) => {
       "font-src 'self' data: https://fonts.gstatic.com",
       // Allow HTTPS and WebSocket connections to required backends
       // Keep explicit hosts for HTTPS, and add explicit WSS endpoints
-      "connect-src 'self' https://api.openai.com https://api.anthropic.com https://api.elevenlabs.io https://*.supabase.co wss://api.openai.com wss://api.elevenlabs.io wss://*.supabase.co",
+      "connect-src 'self' https://api.openai.com https://api.anthropic.com https://*.elevenlabs.io https://*.supabase.co wss://api.openai.com wss://*.elevenlabs.io wss://*.supabase.co",
       "media-src 'self' blob:",
       "worker-src 'self' blob: https://cdn.jsdelivr.net",
       "child-src 'self' blob:",
+      "frame-src https://*.elevenlabs.io wss://*.elevenlabs.io",
       "frame-ancestors 'none'",
       "base-uri 'self'",
       "form-action 'self'",
