@@ -144,6 +144,8 @@ export const MemoizedHeroSection = memo(({
       <p className="text-xl text-muted-foreground mb-8">{subtitle}</p>
       <div className="flex gap-4 max-w-2xl mx-auto">
         <input
+          id="hero-job-search"
+          name="job-search"
           type="text"
           placeholder="Job title or keyword"
           value={searchValue}
@@ -151,6 +153,8 @@ export const MemoizedHeroSection = memo(({
           className="flex-1 px-4 py-2 border rounded-lg"
         />
         <input
+          id="hero-location-search"
+          name="location-search"
           type="text"
           placeholder="Location"
           value={locationValue}
