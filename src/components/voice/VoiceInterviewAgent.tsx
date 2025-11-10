@@ -157,23 +157,36 @@ export const VoiceInterviewAgent: React.FC<VoiceInterviewAgentProps> = ({
             <div 
               ref={(el) => {
                 if (el && signedUrl && !el.querySelector('elevenlabs-convai')) {
-                  // Function to initialize widget after script loads
-                  const initializeWidget = () => {
-                    const widget = document.createElement('elevenlabs-convai');
-                    widget.setAttribute('signed-url', signedUrl);
-                    widget.setAttribute('variant', 'expanded');
-                    el.appendChild(widget);
-                    logger.info('ElevenLabs widget initialized');
+                  // Function to initialize widget after custom element is defined
+                  const initializeWidget = async () => {
+                    try {
+                      // Wait for custom element to be defined
+                      await customElements.whenDefined('elevenlabs-convai');
+                      logger.info('Custom element elevenlabs-convai is defined');
+                      
+                      const widget = document.createElement('elevenlabs-convai');
+                      widget.setAttribute('signed-url', signedUrl);
+                      widget.setAttribute('variant', 'expanded');
+                      el.appendChild(widget);
+                      logger.info('ElevenLabs widget initialized successfully');
+                    } catch (error) {
+                      logger.error('Failed to initialize widget', error);
+                      toast({
+                        title: "Widget Error",
+                        description: "Failed to initialize voice interface. Please try again.",
+                        variant: "destructive"
+                      });
+                    }
                   };
 
                   // Check if script is already loaded
                   const existingScript = document.querySelector('script[src*="convai-widget-embed"]');
                   
                   if (existingScript) {
-                    // Script exists, initialize widget
+                    // Script exists, wait for element definition and initialize
                     initializeWidget();
                   } else {
-                    // Load script and wait for it
+                    // Load script first
                     const script = document.createElement('script');
                     script.src = 'https://unpkg.com/@elevenlabs/convai-widget-embed';
                     script.async = true;
@@ -181,14 +194,17 @@ export const VoiceInterviewAgent: React.FC<VoiceInterviewAgentProps> = ({
                     
                     script.onload = () => {
                       logger.info('ElevenLabs script loaded successfully');
-                      initializeWidget();
+                      // Wait a bit for script to register the custom element
+                      setTimeout(() => {
+                        initializeWidget();
+                      }, 100);
                     };
                     
                     script.onerror = () => {
                       logger.error('Failed to load ElevenLabs script');
                       toast({
                         title: "Widget Load Error",
-                        description: "Failed to load voice interface. Please refresh the page.",
+                        description: "Failed to load voice interface. Please check your connection and try again.",
                         variant: "destructive"
                       });
                     };
