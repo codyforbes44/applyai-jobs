@@ -167,7 +167,7 @@ Deno.serve(async (req) => {
 
     // Log voice interaction with new schema
     const conversationId = crypto.randomUUID();
-    await supabaseAdmin.from('voice_interactions').insert({
+    const { error: voiceLogError } = await supabaseAdmin.from('voice_interactions').insert({
       user_id: userId,
       session_id: conversationId,
       conversation_id: conversationId,
@@ -184,9 +184,11 @@ Deno.serve(async (req) => {
         is_anonymous: !userId,
         client_ip: clientIp
       }
-    }).catch(err => {
-      logger.warn('Failed to log voice interaction', { error: err });
     });
+
+    if (voiceLogError) {
+      logger.warn('Failed to log voice interaction', { error: voiceLogError });
+    }
 
     // Create response with metadata
     const metadata = {
