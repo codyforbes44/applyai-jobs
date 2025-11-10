@@ -1,15 +1,17 @@
 import Layout from "@/components/Layout";
 import { SEO } from "@/components/SEO";
-import SecurityExplanation from "@/components/onboarding/SecurityExplanation";
+import { SecurityDashboard } from "@/components/admin/SecurityDashboard";
 
 const Security = () => {
   return (
     <Layout>
       <SEO 
-        title="Security & Privacy - Apply AI" 
-        description="Learn how Apply AI protects your data with enterprise-grade security."
+        title="Security Dashboard - Apply AI" 
+        description="Monitor security metrics, events, and run security scans."
       />
-      <SecurityExplanation />
+      <div className="container mx-auto py-8 px-4">
+        <SecurityDashboard />
+      </div>
     </Layout>
   );
 };
