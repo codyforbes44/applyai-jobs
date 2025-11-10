@@ -1,6 +1,7 @@
 import { useEffect, useCallback, useState, useRef } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
+import { useDeviceType } from '@/hooks/use-mobile';
 import { Mic, MicOff, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
@@ -11,6 +12,7 @@ interface VoiceAgentProps {
 
 export const VoiceAgent = ({ onEnd, jobContext }: VoiceAgentProps) => {
   const { toast } = useToast();
+  const deviceType = useDeviceType();
   const [isInitializing, setIsInitializing] = useState(false);
   const [isConnected, setIsConnected] = useState(false);
   const [isSpeaking, setIsSpeaking] = useState(false);
@@ -216,8 +218,17 @@ export const VoiceAgent = ({ onEnd, jobContext }: VoiceAgentProps) => {
     };
   }, []);
 
+  // Responsive sizes based on device type
+  const indicatorSize = deviceType === 'mobile' ? 'w-24 h-24' : deviceType === 'tabletPortrait' ? 'w-28 h-28' : 'w-32 h-32';
+  const iconSize = deviceType === 'mobile' ? 'w-10 h-10' : deviceType === 'tabletPortrait' ? 'w-11 h-11' : 'w-12 h-12';
+  const buttonIconSize = deviceType === 'mobile' ? 'w-5 h-5' : 'w-4 h-4';
+  const padding = deviceType === 'mobile' ? 'p-4 pb-safe' : deviceType === 'tabletPortrait' ? 'p-6' : 'p-8';
+  const gap = deviceType === 'mobile' ? 'gap-4' : 'gap-6';
+  const titleSize = deviceType === 'mobile' ? 'text-lg' : 'text-xl';
+  const descSize = deviceType === 'mobile' ? 'text-xs' : 'text-sm';
+
   return (
-    <div className="flex flex-col items-center justify-center gap-6 p-8">
+    <div className={`flex flex-col items-center justify-center ${gap} ${padding} min-h-[400px] sm:min-h-[500px]`}>
       {/* Widget Container */}
       <div ref={containerRef} className="w-full" />
 
@@ -226,56 +237,57 @@ export const VoiceAgent = ({ onEnd, jobContext }: VoiceAgentProps) => {
           {/* Voice Indicator */}
           <div className="relative">
             <div
-              className={`w-32 h-32 rounded-full flex items-center justify-center transition-all duration-300 ${
+              className={`${indicatorSize} rounded-full flex items-center justify-center transition-all duration-300 ${
                 isConnected
                   ? 'bg-primary/20'
                   : 'bg-muted'
               }`}
             >
               {isInitializing ? (
-                <Loader2 className="w-12 h-12 text-primary animate-spin" />
+                <Loader2 className={`${iconSize} text-primary animate-spin`} />
               ) : isConnected ? (
-                <Mic className="w-12 h-12 text-primary" />
+                <Mic className={`${iconSize} text-primary`} />
               ) : (
-                <MicOff className="w-12 h-12 text-muted-foreground" />
+                <MicOff className={`${iconSize} text-muted-foreground`} />
               )}
             </div>
           </div>
 
           {/* Status Text */}
-          <div className="text-center">
-            <h3 className="text-xl font-semibold mb-2">
+          <div className="text-center px-4">
+            <h3 className={`${titleSize} font-semibold mb-2`}>
               {isInitializing
                 ? 'Connecting...'
                 : isConnected
                 ? 'Ready to talk'
                 : 'Voice Agent'}
             </h3>
-            <p className="text-sm text-muted-foreground">
+            <p className={`${descSize} text-muted-foreground`}>
               {isInitializing
                 ? 'Setting up voice connection'
                 : isConnected
                 ? 'Speak naturally, I\'m here to help'
-                : 'Click the button below to start'}
+                : 'Tap the button below to start'}
             </p>
           </div>
 
           {/* Control Buttons */}
-          <div className="flex gap-4">
+          <div className="flex gap-3 w-full max-w-sm px-4">
             <Button
               size="lg"
               onClick={startConversation}
               disabled={isInitializing || !scriptLoaded}
+              className="flex-1 min-h-[44px] touch-manipulation"
             >
               {isInitializing ? (
                 <>
-                  <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                  Connecting...
+                  <Loader2 className={`${buttonIconSize} mr-2 animate-spin`} />
+                  <span className={deviceType === 'mobile' ? 'text-sm' : ''}>Connecting...</span>
                 </>
               ) : (
                 <>
-                  <Mic className="w-4 h-4 mr-2" />
-                  Start Voice Chat
+                  <Mic className={`${buttonIconSize} mr-2`} />
+                  <span className={deviceType === 'mobile' ? 'text-sm' : ''}>Start Voice Chat</span>
                 </>
               )}
             </Button>
@@ -283,7 +295,7 @@ export const VoiceAgent = ({ onEnd, jobContext }: VoiceAgentProps) => {
 
           {/* Tips */}
           {!isInitializing && (
-            <div className="text-xs text-muted-foreground text-center max-w-md">
+            <div className={`${deviceType === 'mobile' ? 'text-[10px]' : 'text-xs'} text-muted-foreground text-center max-w-md px-4`}>
               <p>💡 Tip: Make sure your microphone is enabled and you're in a quiet environment for the best experience.</p>
             </div>
           )}
@@ -295,13 +307,13 @@ export const VoiceAgent = ({ onEnd, jobContext }: VoiceAgentProps) => {
           {/* AI Speaking Indicator */}
           <div className="relative">
             <div
-              className={`w-32 h-32 rounded-full flex items-center justify-center transition-all duration-300 ${
+              className={`${indicatorSize} rounded-full flex items-center justify-center transition-all duration-300 ${
                 isSpeaking
                   ? 'bg-primary animate-pulse scale-110'
                   : 'bg-primary/20'
               }`}
             >
-              <Mic className={`w-12 h-12 ${isSpeaking ? 'text-primary-foreground' : 'text-primary'}`} />
+              <Mic className={`${iconSize} ${isSpeaking ? 'text-primary-foreground' : 'text-primary'}`} />
             </div>
             {isSpeaking && (
               <>
@@ -312,23 +324,24 @@ export const VoiceAgent = ({ onEnd, jobContext }: VoiceAgentProps) => {
           </div>
 
           {/* Status Text */}
-          <div className="text-center">
-            <h3 className="text-xl font-semibold mb-2">
+          <div className="text-center px-4">
+            <h3 className={`${titleSize} font-semibold mb-2`}>
               {isSpeaking ? 'AI is speaking...' : 'Listening...'}
             </h3>
-            <p className="text-sm text-muted-foreground">
+            <p className={`${descSize} text-muted-foreground`}>
               {isSpeaking ? 'The AI assistant is responding' : 'Speak naturally, I\'m here to help'}
             </p>
           </div>
 
-          <div className="flex gap-4">
+          <div className="flex gap-3 w-full max-w-sm px-4">
             <Button
               size="lg"
               variant="destructive"
               onClick={endConversation}
+              className="flex-1 min-h-[44px] touch-manipulation"
             >
-              <MicOff className="w-4 h-4 mr-2" />
-              End Session
+              <MicOff className={`${buttonIconSize} mr-2`} />
+              <span className={deviceType === 'mobile' ? 'text-sm' : ''}>End Session</span>
             </Button>
           </div>
         </>
