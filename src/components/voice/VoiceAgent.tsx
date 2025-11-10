@@ -1,5 +1,4 @@
-import { useConversation } from '@11labs/react';
-import { useEffect, useCallback, useState } from 'react';
+import { useEffect, useCallback, useState, useRef } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 import { Mic, MicOff, Loader2 } from 'lucide-react';
@@ -13,63 +12,54 @@ interface VoiceAgentProps {
 export const VoiceAgent = ({ onEnd, jobContext }: VoiceAgentProps) => {
   const { toast } = useToast();
   const [isInitializing, setIsInitializing] = useState(false);
+  const [isConnected, setIsConnected] = useState(false);
   const [conversationId, setConversationId] = useState<string | null>(null);
+  const [scriptLoaded, setScriptLoaded] = useState(false);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const widgetRef = useRef<HTMLElement | null>(null);
 
-  const conversation = useConversation({
-    onConnect: () => {
-      console.log('Voice agent connected');
+  // Load ElevenLabs widget script
+  useEffect(() => {
+    const existingScript = document.querySelector('script[src*="convai-widget-embed"]');
+    if (existingScript) {
+      setScriptLoaded(true);
+      return;
+    }
+
+    const script = document.createElement('script');
+    script.src = 'https://unpkg.com/@elevenlabs/convai-widget-embed';
+    script.async = true;
+    
+    script.onload = () => {
+      console.log('ElevenLabs widget script loaded');
+      setScriptLoaded(true);
+    };
+    
+    script.onerror = () => {
+      console.error('Failed to load ElevenLabs widget script');
       toast({
-        title: "Connected",
-        description: "Voice agent is ready. Start speaking!",
-      });
-    },
-    onDisconnect: () => {
-      console.log('Voice agent disconnected');
-    },
-    onError: (error) => {
-      console.error('Voice agent error:', error);
-      toast({
-        title: "Connection Error",
-        description: "There was an issue with the voice connection.",
+        title: "Script Load Error",
+        description: "Failed to load voice widget. Please refresh the page.",
         variant: "destructive",
       });
-    },
-    onMessage: (message) => {
-      console.log('Voice agent message:', message);
-    },
-    overrides: {
-      agent: {
-        prompt: {
-          prompt: `You are a helpful AI recruiting assistant for Apply AI. ${jobContext || 'Help users find jobs and answer questions about the platform.'}
+    };
 
-Be conversational, friendly, and professional. Keep responses concise and natural.`,
-        },
-        firstMessage: "Hello! I'm your AI recruiting assistant. How can I help you find your perfect job today?",
-        language: "en",
-      },
-      tts: {
-        voiceId: "EXAVITQu4vr4xnSDxMaL", // Sarah
-      },
-    },
-    clientTools: {
-      searchJobs: async (parameters: { query: string; location?: string }) => {
-        console.log('Searching jobs:', parameters);
-        // This would integrate with your job search API
-        return JSON.stringify({
-          message: "I'm searching for jobs matching your criteria. You can visit the jobs page to see all available positions.",
-          action: "redirect_to_jobs"
-        });
-      },
-      getJobDetails: async (parameters: { jobId: string }) => {
-        console.log('Getting job details:', parameters);
-        return JSON.stringify({
-          message: "Let me get those details for you.",
-        });
-      },
-    },
-  });
+    document.head.appendChild(script);
+
+    return () => {
+      // Don't remove script on unmount to avoid reloading
+    };
+  }, [toast]);
 
   const startConversation = useCallback(async () => {
+    if (!scriptLoaded) {
+      toast({
+        title: "Loading...",
+        description: "Voice widget is still loading. Please wait.",
+      });
+      return;
+    }
+
     try {
       setIsInitializing(true);
 
@@ -90,12 +80,49 @@ Be conversational, friendly, and professional. Keep responses concise and natura
 
       setConversationId(data.conversation_id);
 
-      // Start the conversation
-      await conversation.startSession({ 
-        signedUrl: data.signed_url 
-      });
+      // Create the widget element
+      if (containerRef.current) {
+        const widget = document.createElement('elevenlabs-convai') as HTMLElement;
+        widget.setAttribute('signed-url', data.signed_url);
+        widget.setAttribute('variant', 'expanded');
+        
+        // Add event listeners if needed
+        widget.addEventListener('connected', () => {
+          console.log('Voice agent connected');
+          setIsConnected(true);
+          setIsInitializing(false);
+          toast({
+            title: "Connected",
+            description: "Voice agent is ready. Start speaking!",
+          });
+        });
 
-      setIsInitializing(false);
+        widget.addEventListener('disconnected', () => {
+          console.log('Voice agent disconnected');
+          setIsConnected(false);
+        });
+
+        widget.addEventListener('error', (e: any) => {
+          console.error('Voice agent error:', e);
+          setIsInitializing(false);
+          toast({
+            title: "Connection Error",
+            description: "There was an issue with the voice connection.",
+            variant: "destructive",
+          });
+        });
+
+        containerRef.current.appendChild(widget);
+        widgetRef.current = widget;
+      }
+
+      // Set connected after a short delay if no error occurs
+      setTimeout(() => {
+        if (!widgetRef.current) return;
+        setIsConnected(true);
+        setIsInitializing(false);
+      }, 2000);
+
     } catch (error: any) {
       console.error('Failed to start conversation:', error);
       setIsInitializing(false);
@@ -120,11 +147,17 @@ Be conversational, friendly, and professional. Keep responses concise and natura
         });
       }
     }
-  }, [conversation, toast]);
+  }, [scriptLoaded, toast]);
 
   const endConversation = useCallback(async () => {
     try {
-      await conversation.endSession();
+      // Remove the widget
+      if (widgetRef.current && containerRef.current) {
+        containerRef.current.removeChild(widgetRef.current);
+        widgetRef.current = null;
+      }
+
+      setIsConnected(false);
       
       // Update conversation end time in database
       if (conversationId) {
@@ -143,86 +176,97 @@ Be conversational, friendly, and professional. Keep responses concise and natura
     } catch (error) {
       console.error('Failed to end conversation:', error);
     }
-  }, [conversation, conversationId, onEnd, toast]);
+  }, [conversationId, onEnd, toast]);
 
   useEffect(() => {
     return () => {
-      if (conversation.status === 'connected') {
-        conversation.endSession();
+      // Cleanup widget on unmount
+      if (widgetRef.current && containerRef.current) {
+        try {
+          containerRef.current.removeChild(widgetRef.current);
+        } catch (e) {
+          // Widget may already be removed
+        }
       }
     };
-  }, [conversation]);
-
-  const isConnected = conversation.status === 'connected';
-  const isSpeaking = conversation.isSpeaking;
+  }, []);
 
   return (
     <div className="flex flex-col items-center justify-center gap-6 p-8">
-      {/* Voice Indicator */}
-      <div className="relative">
-        <div
-          className={`w-32 h-32 rounded-full flex items-center justify-center transition-all duration-300 ${
-            isSpeaking
-              ? 'bg-primary animate-pulse scale-110'
-              : isConnected
-              ? 'bg-primary/20'
-              : 'bg-muted'
-          }`}
-        >
-          {isInitializing ? (
-            <Loader2 className="w-12 h-12 text-primary animate-spin" />
-          ) : isConnected ? (
-            <Mic className="w-12 h-12 text-primary" />
-          ) : (
-            <MicOff className="w-12 h-12 text-muted-foreground" />
+      {/* Widget Container */}
+      <div ref={containerRef} className="w-full" />
+
+      {!isConnected && (
+        <>
+          {/* Voice Indicator */}
+          <div className="relative">
+            <div
+              className={`w-32 h-32 rounded-full flex items-center justify-center transition-all duration-300 ${
+                isConnected
+                  ? 'bg-primary/20'
+                  : 'bg-muted'
+              }`}
+            >
+              {isInitializing ? (
+                <Loader2 className="w-12 h-12 text-primary animate-spin" />
+              ) : isConnected ? (
+                <Mic className="w-12 h-12 text-primary" />
+              ) : (
+                <MicOff className="w-12 h-12 text-muted-foreground" />
+              )}
+            </div>
+          </div>
+
+          {/* Status Text */}
+          <div className="text-center">
+            <h3 className="text-xl font-semibold mb-2">
+              {isInitializing
+                ? 'Connecting...'
+                : isConnected
+                ? 'Ready to talk'
+                : 'Voice Agent'}
+            </h3>
+            <p className="text-sm text-muted-foreground">
+              {isInitializing
+                ? 'Setting up voice connection'
+                : isConnected
+                ? 'Speak naturally, I\'m here to help'
+                : 'Click the button below to start'}
+            </p>
+          </div>
+
+          {/* Control Buttons */}
+          <div className="flex gap-4">
+            <Button
+              size="lg"
+              onClick={startConversation}
+              disabled={isInitializing || !scriptLoaded}
+            >
+              {isInitializing ? (
+                <>
+                  <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                  Connecting...
+                </>
+              ) : (
+                <>
+                  <Mic className="w-4 h-4 mr-2" />
+                  Start Voice Chat
+                </>
+              )}
+            </Button>
+          </div>
+
+          {/* Tips */}
+          {!isInitializing && (
+            <div className="text-xs text-muted-foreground text-center max-w-md">
+              <p>💡 Tip: Make sure your microphone is enabled and you're in a quiet environment for the best experience.</p>
+            </div>
           )}
-        </div>
-        {isSpeaking && (
-          <div className="absolute inset-0 rounded-full bg-primary/30 animate-ping" />
-        )}
-      </div>
+        </>
+      )}
 
-      {/* Status Text */}
-      <div className="text-center">
-        <h3 className="text-xl font-semibold mb-2">
-          {isInitializing
-            ? 'Connecting...'
-            : isConnected
-            ? isSpeaking
-              ? 'Listening...'
-              : 'Ready to talk'
-            : 'Voice Agent'}
-        </h3>
-        <p className="text-sm text-muted-foreground">
-          {isInitializing
-            ? 'Setting up voice connection'
-            : isConnected
-            ? 'Speak naturally, I\'m here to help'
-            : 'Click the button below to start'}
-        </p>
-      </div>
-
-      {/* Control Buttons */}
-      <div className="flex gap-4">
-        {!isConnected ? (
-          <Button
-            size="lg"
-            onClick={startConversation}
-            disabled={isInitializing}
-          >
-            {isInitializing ? (
-              <>
-                <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                Connecting...
-              </>
-            ) : (
-              <>
-                <Mic className="w-4 h-4 mr-2" />
-                Start Voice Chat
-              </>
-            )}
-          </Button>
-        ) : (
+      {isConnected && (
+        <div className="flex gap-4 mt-4">
           <Button
             size="lg"
             variant="destructive"
@@ -231,13 +275,6 @@ Be conversational, friendly, and professional. Keep responses concise and natura
             <MicOff className="w-4 h-4 mr-2" />
             End Session
           </Button>
-        )}
-      </div>
-
-      {/* Tips */}
-      {!isConnected && !isInitializing && (
-        <div className="text-xs text-muted-foreground text-center max-w-md">
-          <p>💡 Tip: Make sure your microphone is enabled and you're in a quiet environment for the best experience.</p>
         </div>
       )}
     </div>
