@@ -23,13 +23,21 @@ export const InterviewLauncher = ({
   mode
 }: InterviewLauncherProps) => {
   const [step, setStep] = useState<'intro' | 'interview'>('intro');
+  const [error, setError] = useState<string | null>(null);
 
   const handleStartInterview = () => {
+    setError(null);
     setStep('interview');
   };
 
   const handleInterviewComplete = () => {
+    setError(null);
     onClose();
+    setStep('intro');
+  };
+
+  const handleInterviewError = (errorMessage: string) => {
+    setError(errorMessage);
     setStep('intro');
   };
 
@@ -49,6 +57,13 @@ export const InterviewLauncher = ({
             </DialogHeader>
 
             <div className="space-y-4 py-4">
+              {/* Error Display */}
+              {error && (
+                <Alert variant="destructive">
+                  <AlertDescription>{error}</AlertDescription>
+                </Alert>
+              )}
+
               {/* Mode Badge */}
               <Alert className={mode === 'instant' ? 'border-primary bg-primary/5' : 'border-secondary bg-secondary/5'}>
                 <div className="flex items-start gap-2">

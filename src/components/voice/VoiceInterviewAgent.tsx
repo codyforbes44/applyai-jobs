@@ -54,8 +54,17 @@ export const VoiceInterviewAgent: React.FC<VoiceInterviewAgentProps> = ({
       if (data?.signed_url) {
         logger.info('Job context loaded', data.job_context);
         
-        // Open ElevenLabs conversation with job context
-        window.open(data.signed_url, 'AI Interview', 'width=700,height=850,popup');
+        // Mobile detection - use full redirect for better mobile UX
+        const isMobileDevice = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+        
+        if (isMobileDevice) {
+          // Redirect in same window for mobile
+          window.location.href = data.signed_url;
+        } else {
+          // Popup for desktop
+          window.open(data.signed_url, 'AI Interview', 'width=700,height=850,popup');
+        }
+        
         setIsConnected(true);
         
         const jobInfo = data.job_context 
@@ -79,11 +88,30 @@ export const VoiceInterviewAgent: React.FC<VoiceInterviewAgentProps> = ({
       }
     } catch (error) {
       logger.error('Error starting interview', { error, jobId, mode });
+      
+      // Enhanced error messages
+      let errorTitle = "Connection Error";
+      let errorDescription = "Failed to start voice interview. Please try again.";
+      
+      if (error instanceof Error) {
+        if (error.message.includes('Permission denied') || error.message.includes('NotAllowedError')) {
+          errorTitle = "Microphone Access Required";
+          errorDescription = "Please allow microphone access to start the voice interview.";
+        } else if (error.message.includes('Job not found')) {
+          errorTitle = "Job Unavailable";
+          errorDescription = "This job is no longer available for interviews.";
+        } else if (error.message.includes('rate limit') || error.message.includes('429')) {
+          errorTitle = "Daily Limit Reached";
+          errorDescription = "You've reached your daily interview limit. Please try again tomorrow.";
+        } else if (error.message.includes('ELEVENLABS')) {
+          errorTitle = "Service Configuration Error";
+          errorDescription = "Voice service is temporarily unavailable. Please contact support.";
+        }
+      }
+      
       toast({
-        title: "Connection Error",
-        description: error instanceof Error && error.message.includes('Permission denied')
-          ? "Microphone access is required for voice interviews"
-          : "Failed to start voice interview. Please try again.",
+        title: errorTitle,
+        description: errorDescription,
         variant: "destructive"
       });
     } finally {

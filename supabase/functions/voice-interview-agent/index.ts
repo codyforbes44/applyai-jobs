@@ -107,7 +107,7 @@ Deno.serve(async (req) => {
     // Fetch job details to pass context
     const { data: job, error: jobError } = await supabaseAdmin
       .from('jobs')
-      .select('id, title, company, category')
+      .select('id, title, company, location, job_type, description')
       .eq('id', jobId)
       .single();
 

@@ -30,7 +30,15 @@ export const HeroSection = memo(() => {
       if (error) throw error;
 
       if (data?.signed_url) {
-        window.open(data.signed_url, 'AI Job Search', 'width=600,height=800,popup');
+        // Mobile detection
+        const isMobileDevice = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+        
+        if (isMobileDevice) {
+          window.location.href = data.signed_url;
+        } else {
+          window.open(data.signed_url, 'AI Job Search', 'width=600,height=800,popup');
+        }
+        
         toast({
           title: "🎙️ Voice Interview Started",
           description: "Talk naturally with our AI to explore opportunities",
@@ -39,16 +47,24 @@ export const HeroSection = memo(() => {
         throw new Error('Unable to connect to voice agent');
       }
     } catch (error) {
+      let errorTitle = "Connection Error";
       let errorMessage = "Failed to start voice interview. Please try again.";
+      
       if (error instanceof Error) {
-        if (error.message.includes('Permission denied')) {
-          errorMessage = "Microphone access is required for voice interviews";
-        } else if (error.message.includes('rate limit')) {
-          errorMessage = "Daily session limit reached. Please try again tomorrow.";
+        if (error.message.includes('Permission denied') || error.message.includes('NotAllowedError')) {
+          errorTitle = "Microphone Access Required";
+          errorMessage = "Please allow microphone access to start the voice interview.";
+        } else if (error.message.includes('rate limit') || error.message.includes('429')) {
+          errorTitle = "Daily Limit Reached";
+          errorMessage = "You've reached your daily interview limit. Please try again tomorrow.";
+        } else if (error.message.includes('ELEVENLABS')) {
+          errorTitle = "Service Unavailable";
+          errorMessage = "Voice service is temporarily unavailable. Please try again later.";
         }
       }
+      
       toast({
-        title: "Connection Error",
+        title: errorTitle,
         description: errorMessage,
         variant: "destructive"
       });
