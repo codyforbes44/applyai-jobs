@@ -1,7 +1,7 @@
 import { Suspense, lazy } from "react";
 import { Routes, Route } from "react-router-dom";
 import { PageErrorBoundary } from "@/components/PageErrorBoundary";
-import { RouteRenderer, RedirectRenderer } from "@/components/routing/RouteRenderer";
+import { renderRoutes, renderRedirects } from "@/components/routing/RouteRenderer";
 import { publicRoutes, protectedRoutes, adminRoutes, redirects } from "@/config/routes";
 import { LoadingSpinner } from "@/components/common/LoadingSpinner";
 
@@ -15,16 +15,16 @@ export function AppRoutes() {
   return (
     <Routes>
       {/* Public Routes */}
-      <RouteRenderer routes={publicRoutes} />
+      {renderRoutes(publicRoutes)}
 
       {/* Protected Routes */}
-      <RouteRenderer routes={protectedRoutes} protected />
+      {renderRoutes(protectedRoutes, true)}
 
       {/* Admin Routes */}
-      <RouteRenderer routes={adminRoutes} protected />
+      {renderRoutes(adminRoutes, true)}
 
       {/* Redirects */}
-      <RedirectRenderer redirects={redirects} />
+      {renderRedirects(redirects)}
 
       {/* 404 Route */}
       <Route

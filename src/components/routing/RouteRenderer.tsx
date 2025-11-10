@@ -11,39 +11,35 @@ interface RouteRendererProps {
 }
 
 /**
- * Renders a collection of routes with consistent wrapping
- * Handles error boundaries, suspense, and protected route logic
+ * Utility to render routes with consistent wrapping
+ * Returns an array of Route elements for use inside <Routes>
  */
-export const RouteRenderer = ({ routes, protected: isProtected = false }: RouteRendererProps) => {
-  return (
-    <>
-      {routes.map((route) => (
-        <Route
-          key={route.path}
-          path={route.path}
-          element={
-            <PageErrorBoundary>
-              <Suspense
-                fallback={
-                  <div className="flex items-center justify-center min-h-screen">
-                    <LoadingSpinner size="lg" text="Loading..." />
-                  </div>
-                }
-              >
-                {isProtected ? (
-                  <ProtectedRoute allowedRoles={route.roles}>
-                    <route.component />
-                  </ProtectedRoute>
-                ) : (
-                  <route.component />
-                )}
-              </Suspense>
-            </PageErrorBoundary>
-          }
-        />
-      ))}
-    </>
-  );
+export const renderRoutes = (routes: RouteConfig[], isProtected = false) => {
+  return routes.map((route) => (
+    <Route
+      key={route.path}
+      path={route.path}
+      element={
+        <PageErrorBoundary>
+          <Suspense
+            fallback={
+              <div className="flex items-center justify-center min-h-screen">
+                <LoadingSpinner size="lg" text="Loading..." />
+              </div>
+            }
+          >
+            {isProtected ? (
+              <ProtectedRoute allowedRoles={route.roles}>
+                <route.component />
+              </ProtectedRoute>
+            ) : (
+              <route.component />
+            )}
+          </Suspense>
+        </PageErrorBoundary>
+      }
+    />
+  ));
 };
 
 interface RedirectRendererProps {
@@ -51,18 +47,15 @@ interface RedirectRendererProps {
 }
 
 /**
- * Renders redirect routes
+ * Utility to render redirect routes
+ * Returns an array of Route elements for use inside <Routes>
  */
-export const RedirectRenderer = ({ redirects }: RedirectRendererProps) => {
-  return (
-    <>
-      {redirects.map((redirect) => (
-        <Route
-          key={redirect.from}
-          path={redirect.from}
-          element={<Navigate to={redirect.to} replace />}
-        />
-      ))}
-    </>
-  );
+export const renderRedirects = (redirects: { from: string; to: string }[]) => {
+  return redirects.map((redirect) => (
+    <Route
+      key={redirect.from}
+      path={redirect.from}
+      element={<Navigate to={redirect.to} replace />}
+    />
+  ));
 };
