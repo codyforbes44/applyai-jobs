@@ -34,6 +34,8 @@ export const MobileJobFilters = ({ filters, onFiltersChange, onClearFilters, tot
       <div className="flex-1 relative">
         <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
         <Input
+          id="mobile-quick-search"
+          name="search"
           placeholder="Search jobs..."
           value={filters.search}
           onChange={(e) => handleFilterChange('search', e.target.value)}
@@ -83,6 +85,7 @@ export const MobileJobFilters = ({ filters, onFiltersChange, onClearFilters, tot
                 <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                 <Input
                   id="mobile-search"
+                  name="mobile-search"
                   placeholder="Job title, keywords, company..."
                   value={filters.search}
                   onChange={(e) => handleFilterChange('search', e.target.value)}
