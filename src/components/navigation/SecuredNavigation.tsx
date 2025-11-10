@@ -79,8 +79,8 @@ export default function SecuredNavigation({ isMobile = false, isCollapsed = fals
 
   return (
     <div className="space-y-6">
-      {/* User Profile Section - hide when collapsed */}
-      {!isCollapsed && (
+      {/* User Profile Section - show on mobile and desktop non-collapsed */}
+      {(isMobile || !isCollapsed) && (
         <div className="space-y-3">
           <div className="flex items-center space-x-3 px-2">
             <Avatar className="h-10 w-10">
@@ -105,8 +105,8 @@ export default function SecuredNavigation({ isMobile = false, isCollapsed = fals
         </div>
       )}
 
-      {/* Collapsed state - just show avatar */}
-      {isCollapsed && (
+      {/* Collapsed state - just show avatar (desktop only) */}
+      {isCollapsed && !isMobile && (
         <div className="flex justify-center pb-3">
           <Avatar className="h-8 w-8">
             <AvatarFallback className="text-xs font-medium">
@@ -118,13 +118,18 @@ export default function SecuredNavigation({ isMobile = false, isCollapsed = fals
 
       {/* Navigation Sections */}
       <div className="space-y-6">
-        {!isCollapsed && renderNavigationSection("Dashboard", navigationSections.main)}
-        {!isCollapsed && renderNavigationSection("Tools", navigationSections.tools)}
-        {!isCollapsed && hasAnyRole(["admin", "hr"] as AppRole[]) && renderNavigationSection("Administration", navigationSections.admin)}
-        {!isCollapsed && renderNavigationSection("Account", navigationSections.account)}
+        {/* Show all sections on mobile and desktop non-collapsed */}
+        {(isMobile || !isCollapsed) && (
+          <>
+            {renderNavigationSection("Dashboard", navigationSections.main)}
+            {renderNavigationSection("Tools", navigationSections.tools)}
+            {hasAnyRole(["admin", "hr"] as AppRole[]) && renderNavigationSection("Administration", navigationSections.admin)}
+            {renderNavigationSection("Account", navigationSections.account)}
+          </>
+        )}
         
-        {/* Collapsed state - show only icons */}
-        {isCollapsed && (
+        {/* Collapsed state - show only icons (desktop only) */}
+        {isCollapsed && !isMobile && (
           <div className="space-y-1">
             {[...navigationSections.main, ...navigationSections.tools, ...(hasAnyRole(["admin", "hr"] as AppRole[]) ? navigationSections.admin : []), ...navigationSections.account]
               .filter(item => !item.roles || hasAnyRole(item.roles))
@@ -144,7 +149,7 @@ export default function SecuredNavigation({ isMobile = false, isCollapsed = fals
       </div>
 
       {/* Sign Out */}
-      {!isCollapsed && (
+      {(isMobile || !isCollapsed) && (
         <div className="space-y-2">
           <Separator />
           <Button 
@@ -162,7 +167,7 @@ export default function SecuredNavigation({ isMobile = false, isCollapsed = fals
         </div>
       )}
       
-      {isCollapsed && (
+      {isCollapsed && !isMobile && (
         <div className="flex justify-center pt-2">
           <Button 
             variant="ghost" 
