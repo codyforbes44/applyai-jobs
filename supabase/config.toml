@@ -109,6 +109,9 @@ verify_jwt = false
 [functions.auto-security-monitoring]
 verify_jwt = false
 
-# ElevenLabs Voice Agent - NEW
+# ElevenLabs Voice Agent
 [functions.elevenlabs-signed-url]
+verify_jwt = false
+
+[functions.elevenlabs-webhook]
 verify_jwt = false
