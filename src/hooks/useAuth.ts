@@ -3,23 +3,53 @@ import { User, Session } from '@supabase/supabase-js';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { createComponentLogger } from '@/utils/logger';
+import { validateEmail, validatePassword } from '@/utils/validation';
+import { RATE_LIMITS } from '@/config/constants';
 
 const logger = createComponentLogger('useAuth');
 
-export function useAuth() {
+interface UseAuthOptions {
+  enableValidation?: boolean;
+  enableSecurityLogging?: boolean;
+}
+
+interface SignInOptions {
+  skipValidation?: boolean;
+}
+
+interface SignUpOptions {
+  skipValidation?: boolean;
+  metadata?: any;
+}
+
+export function useAuth(options: UseAuthOptions = {}) {
+  const { enableValidation = true, enableSecurityLogging = true } = options;
+  
   const [user, setUser] = useState<User | null>(null);
   const [session, setSession] = useState<Session | null>(null);
   const [loading, setLoading] = useState(true);
+  const [securityEvents, setSecurityEvents] = useState<string[]>([]);
+
+  // Add security event to history
+  const addSecurityEvent = (event: string) => {
+    if (!enableSecurityLogging) return;
+    setSecurityEvents(prev => [...prev.slice(-9), event]);
+  };
 
   // Security: Rate limiting for auth attempts using secure RPC
-  const checkRateLimit = async (identifier: string, attemptType: string): Promise<boolean> => {
+  const checkRateLimit = async (
+    identifier: string, 
+    attemptType: 'login' | 'signup'
+  ): Promise<boolean> => {
     try {
+      const limits = attemptType === 'login' ? RATE_LIMITS.LOGIN : RATE_LIMITS.SIGNUP;
+      
       const { data, error } = await supabase.rpc('check_rate_limit', {
         p_identifier: identifier,
         p_attempt_type: attemptType,
-        p_max_attempts: 5,
-        p_window_minutes: 15,
-        p_block_minutes: 30
+        p_max_attempts: limits.max,
+        p_window_minutes: limits.windowMinutes,
+        p_block_minutes: limits.blockMinutes
       });
 
       if (error) {
@@ -113,11 +143,28 @@ export function useAuth() {
     }
   };
 
-  // Enhanced sign in with rate limiting and security logging
-  const signIn = async (email: string, password: string) => {
+  // Enhanced sign in with rate limiting, validation, and security logging
+  const signIn = async (email: string, password: string, options: SignInOptions = {}) => {
+    const { skipValidation = false } = options;
+
+    // Input validation
+    if (enableValidation && !skipValidation) {
+      const emailValidation = validateEmail(email);
+      if (!emailValidation.isValid) {
+        toast.error(emailValidation.error || 'Invalid email');
+        return { error: { message: emailValidation.error || 'Invalid email' } };
+      }
+
+      const passwordValidation = validatePassword(password);
+      if (!passwordValidation.isValid) {
+        toast.error('Invalid password format');
+        return { error: { message: 'Invalid password format' } };
+      }
+    }
     // Security: Check rate limit before attempting sign in
     const canAttempt = await checkRateLimit(email, 'login');
     if (!canAttempt) {
+      addSecurityEvent('Rate limit exceeded - login');
       toast.error('Too many login attempts. Please try again later.');
       return { error: { message: 'Rate limit exceeded' } };
     }
@@ -129,14 +176,18 @@ export function useAuth() {
       });
 
       if (error) {
+        addSecurityEvent(`Failed login: ${email}`);
+        
         // Log failed login attempt to security events
-        try {
-          await supabase.from('security_events').insert({
-            event_type: 'failed_login',
-            event_details: { email, error: error.message }
-          });
-        } catch (logError) {
-          logger.error('Failed to log security event', { logError });
+        if (enableSecurityLogging) {
+          try {
+            await supabase.from('security_events').insert({
+              event_type: 'failed_login',
+              event_details: { email, error: error.message }
+            });
+          } catch (logError) {
+            logger.error('Failed to log security event', { logError });
+          }
         }
         
         toast.error(error.message);
@@ -145,13 +196,17 @@ export function useAuth() {
 
       // Log successful login
       if (data.user) {
-        try {
-          await supabase.from('security_events').insert({
-            event_type: 'successful_login',
-            event_details: { email }
-          });
-        } catch (logError) {
-          logger.error('Failed to log security event', { logError });
+        addSecurityEvent(`Successful login: ${email}`);
+        
+        if (enableSecurityLogging) {
+          try {
+            await supabase.from('security_events').insert({
+              event_type: 'successful_login',
+              event_details: { email }
+            });
+          } catch (logError) {
+            logger.error('Failed to log security event', { logError });
+          }
         }
       }
 
@@ -163,11 +218,29 @@ export function useAuth() {
     }
   };
 
-  // Enhanced sign up with rate limiting
-  const signUp = async (email: string, password: string, metadata?: any) => {
+  // Enhanced sign up with rate limiting and validation
+  const signUp = async (email: string, password: string, options: SignUpOptions = {}) => {
+    const { skipValidation = false, metadata } = options;
+
+    // Input validation
+    if (enableValidation && !skipValidation) {
+      const emailValidation = validateEmail(email);
+      if (!emailValidation.isValid) {
+        toast.error(emailValidation.error || 'Invalid email');
+        return { error: { message: emailValidation.error || 'Invalid email' } };
+      }
+
+      const passwordValidation = validatePassword(password);
+      if (!passwordValidation.isValid) {
+        const errorMsg = passwordValidation.errors[0] || 'Invalid password format';
+        toast.error(errorMsg);
+        return { error: { message: errorMsg } };
+      }
+    }
     // Security: Check rate limit before attempting sign up
     const canAttempt = await checkRateLimit(email, 'signup');
     if (!canAttempt) {
+      addSecurityEvent('Rate limit exceeded - signup');
       toast.error('Too many signup attempts. Please try again later.');
       return { error: { message: 'Rate limit exceeded' } };
     }
@@ -183,12 +256,17 @@ export function useAuth() {
       });
 
       if (error) {
+        addSecurityEvent(`Failed signup: ${email}`);
         toast.error(error.message);
         return { error };
       }
 
-      if (data.user && !data.session) {
-        toast.success('Check your email for the confirmation link!');
+      if (data.user) {
+        addSecurityEvent(`Successful signup: ${email}`);
+        
+        if (!data.session) {
+          toast.success('Check your email for the confirmation link!');
+        }
       }
 
       return { data, error: null };
@@ -208,5 +286,6 @@ export function useAuth() {
     signUp,
     checkRateLimit,
     isAuthenticated: !!user,
+    securityEvents: enableSecurityLogging ? securityEvents : [],
   };
 }

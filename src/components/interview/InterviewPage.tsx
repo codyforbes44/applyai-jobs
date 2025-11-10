@@ -10,11 +10,7 @@ import { MobileInterviewSession } from "./MobileInterviewSession";
 import { MobileInterviewProgress } from "./MobileInterviewProgress";
 import { InterviewLoadingState, InterviewErrorState, InterviewInvalidState } from "./InterviewStates";
 import { InterviewHeader } from "./InterviewHeader";
-
-const JOB_TITLES: { [key: string]: string } = {
-  "1": "Senior Software Engineer",
-  "2": "Product Manager"
-};
+import { JOB_TITLES } from "@/config/constants";
 
 export const InterviewPage = () => {
   const isMobile = useIsMobile();

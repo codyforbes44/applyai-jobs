@@ -1,15 +1,13 @@
 import "https://deno.land/x/xhr@0.1.0/mod.ts";
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
-
-const corsHeaders = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
-};
+import { corsHeaders, handleCORS } from '../_shared/cors.ts';
+import { getAISettings, getAIResponse } from '../_shared/aiProvider.ts';
+import { createSupabaseClient } from '../_shared/supabase-client.ts';
 
 Deno.serve(async (req) => {
-  if (req.method === 'OPTIONS') {
-    return new Response('ok', { headers: corsHeaders });
-  }
+  // Handle CORS preflight
+  const corsResponse = handleCORS(req);
+  if (corsResponse) return corsResponse;
 
   try {
     const { jobId, jobCategory } = await req.json();
@@ -31,21 +29,11 @@ Deno.serve(async (req) => {
 
     console.log('Fetching interview questions for job:', jobId, 'category:', jobCategory);
 
-    // Initialize Supabase client - JWT verification is handled by platform
-    const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
-    const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
-    const supabase = createClient(supabaseUrl, supabaseServiceKey);
+    // Initialize Supabase client
+    const supabase = createSupabaseClient();
 
     // Get AI settings
-    const { data: aiSettings, error: settingsError } = await supabase
-      .from('ai_settings')
-      .select('*')
-      .single();
-
-    if (settingsError) {
-      console.error('Error fetching AI settings:', settingsError);
-      throw new Error('Failed to get AI settings');
-    }
+    const aiSettings = await getAISettings(supabase);
 
     // Get job details
     const { data: job, error: jobError } = await supabase
@@ -115,97 +103,26 @@ Format your response as a JSON array of questions:
 ]
 `;
 
-      let aiResponse;
-      
-      // Use the configured AI provider
-      if (aiSettings.default_ai_provider === 'anthropic') {
-        const anthropicResponse = await fetch('https://api.anthropic.com/v1/messages', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'x-api-key': Deno.env.get('ANTHROPIC_API_KEY')!,
-            'anthropic-version': '2023-06-01'
-          },
-          body: JSON.stringify({
-            model: 'claude-sonnet-4-20250514',
-            max_tokens: 1000,
-            messages: [
-              {
-                role: 'user',
-                content: generationPrompt
-              }
-            ]
-          })
-        });
+      try {
+        // Use shared AI provider utility
+        const aiResponse = await getAIResponse(
+          aiSettings.default_ai_provider,
+          [
+            {
+              role: 'system',
+              content: 'You are an expert HR interviewer. Generate relevant, professional interview questions.'
+            },
+            {
+              role: 'user',
+              content: generationPrompt
+            }
+          ],
+          { maxTokens: 1000, temperature: 0.7 }
+        );
 
-        if (anthropicResponse.ok) {
-          const anthropicData = await anthropicResponse.json();
-          aiResponse = anthropicData.content[0].text;
-        }
-      } else if (aiSettings.default_ai_provider === 'xai') {
-        // xAI Grok
-        const xaiResponse = await fetch('https://api.x.ai/v1/chat/completions', {
-          method: 'POST',
-          headers: {
-            'Authorization': `Bearer ${Deno.env.get('XAI_API_KEY')}`,
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({
-            model: 'grok-beta',
-            messages: [
-              {
-                role: 'system',
-                content: 'You are an expert HR interviewer. Generate relevant, professional interview questions.'
-              },
-              {
-                role: 'user',
-                content: generationPrompt
-              }
-            ],
-            max_tokens: 1000,
-            temperature: 0.7
-          }),
-        });
-
-        if (xaiResponse.ok) {
-          const xaiData = await xaiResponse.json();
-          aiResponse = xaiData.choices[0].message.content;
-        }
-      } else {
-        // Default to OpenAI
-        const openaiResponse = await fetch('https://api.openai.com/v1/chat/completions', {
-          method: 'POST',
-          headers: {
-            'Authorization': `Bearer ${Deno.env.get('OPENAI_API_KEY')}`,
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({
-            model: 'gpt-4.1-2025-04-14',
-            messages: [
-              {
-                role: 'system',
-                content: 'You are an expert HR interviewer. Generate relevant, professional interview questions.'
-              },
-              {
-                role: 'user',
-                content: generationPrompt
-              }
-            ],
-            max_tokens: 1000,
-            temperature: 0.7
-          }),
-        });
-
-        if (openaiResponse.ok) {
-          const openaiData = await openaiResponse.json();
-          aiResponse = openaiData.choices[0].message.content;
-        }
-      }
-
-      // Parse and add generated questions
-      if (aiResponse) {
-        try {
-          const generatedQuestions = JSON.parse(aiResponse);
+        // Parse and add generated questions
+        if (aiResponse.success) {
+          const generatedQuestions = JSON.parse(aiResponse.content);
           if (Array.isArray(generatedQuestions)) {
             allQuestions = [...allQuestions, ...generatedQuestions.map(q => ({
               ...q,
@@ -213,9 +130,10 @@ Format your response as a JSON array of questions:
               generated: true
             }))];
           }
-        } catch (e) {
-          console.error('Failed to parse generated questions:', e);
         }
+      } catch (e) {
+        console.error('Failed to generate questions with AI:', e);
+        // Continue with existing questions
       }
     }
 
