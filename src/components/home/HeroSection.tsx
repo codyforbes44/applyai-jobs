@@ -6,7 +6,7 @@ import { useNavigate } from "react-router-dom";
 import { cn } from "@/lib/utils";
 import { useHiringStats } from "@/hooks/useHiringStats";
 import { useIsMobile, useIsTablet } from "@/hooks/use-mobile";
-import { VoiceAgent } from "@/components/voice/VoiceAgent";
+import { VoiceAgentWidget } from "@/components/voice/VoiceAgentWidget";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 
 export const HeroSection = memo(() => {
@@ -141,7 +141,7 @@ export const HeroSection = memo(() => {
           <DialogHeader>
             <DialogTitle>Secure AI Voice Interview</DialogTitle>
           </DialogHeader>
-          <VoiceAgent onEnd={() => setIsVoiceAgentOpen(false)} />
+          <VoiceAgentWidget onEnd={() => setIsVoiceAgentOpen(false)} />
         </DialogContent>
       </Dialog>
     </section>

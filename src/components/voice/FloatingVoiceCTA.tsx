@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { Mic, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
-import { VoiceAgent } from './VoiceAgent';
+import { VoiceAgentWidget } from './VoiceAgentWidget';
 
 interface FloatingVoiceCTAProps {
   alwaysVisible?: boolean;
@@ -78,7 +78,7 @@ export const FloatingVoiceCTA = ({
             <X className="w-4 h-4" />
           </Button>
           
-          <VoiceAgent onEnd={handleClose} />
+          <VoiceAgentWidget onEnd={handleClose} />
         </Card>
       </div>
     );
