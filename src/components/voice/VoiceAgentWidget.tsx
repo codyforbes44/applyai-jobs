@@ -8,18 +8,18 @@ export const VoiceAgentWidget = ({ onEnd }: VoiceAgentWidgetProps) => {
   const widgetRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    // Load the ElevenLabs widget script
-    const script = document.createElement('script');
-    script.src = 'https://unpkg.com/@elevenlabs/convai-widget-embed';
-    script.async = true;
-    document.body.appendChild(script);
+    // Check if script is already loaded to prevent duplicate registration
+    const existingScript = document.querySelector('script[src="https://unpkg.com/@elevenlabs/convai-widget-embed"]');
+    
+    if (!existingScript) {
+      const script = document.createElement('script');
+      script.src = 'https://unpkg.com/@elevenlabs/convai-widget-embed';
+      script.async = true;
+      script.id = 'elevenlabs-widget-script';
+      document.body.appendChild(script);
+    }
 
-    return () => {
-      // Cleanup script on unmount
-      if (document.body.contains(script)) {
-        document.body.removeChild(script);
-      }
-    };
+    // Don't remove the script on unmount - it's a shared global resource
   }, []);
 
   useEffect(() => {
