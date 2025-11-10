@@ -12,6 +12,7 @@ export const FloatingCTA = () => {
   const [isVisible, setIsVisible] = useState(false);
   const [isDismissed, setIsDismissed] = useState(false);
   const [isStarting, setIsStarting] = useState(false);
+  const [signedUrl, setSignedUrl] = useState<string | null>(null);
   const { toast } = useToast();
   const isMobile = useIsMobile();
   const isTablet = useIsTablet();
@@ -55,8 +56,8 @@ export const FloatingCTA = () => {
       if (error) throw error;
 
       if (data?.signed_url) {
-        // Open AI voice agent in modal or redirect
-        window.open(data.signed_url, 'AI Job Search', 'width=600,height=800,popup');
+        // Store URL and open in lightbox
+        setSignedUrl(data.signed_url);
         
         toast({
           title: "🎙️ Voice Agent Started",
@@ -99,6 +100,37 @@ export const FloatingCTA = () => {
   };
 
   if (!isVisible || isDismissed) return null;
+
+  // Full-screen lightbox when voice session is active
+  if (signedUrl) {
+    return (
+      <div className="fixed inset-0 z-50 bg-background">
+        <div className="h-full flex flex-col">
+          <div className="flex items-center justify-between p-4 border-b bg-background/95 backdrop-blur">
+            <div className="flex items-center gap-2">
+              <div className="h-2 w-2 bg-success rounded-full animate-pulse" />
+              <span className="text-sm font-medium">Voice Job Search Active</span>
+            </div>
+            <Button 
+              onClick={() => setSignedUrl(null)}
+              variant="destructive"
+              size="sm"
+            >
+              <X className="h-4 w-4 mr-2" />
+              End Session
+            </Button>
+          </div>
+          
+          <iframe
+            src={signedUrl}
+            className="flex-1 w-full border-0"
+            allow="microphone"
+            title="Voice Job Search"
+          />
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="fixed bottom-6 right-6 z-50 animate-fade-in">

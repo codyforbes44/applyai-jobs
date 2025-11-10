@@ -1,7 +1,7 @@
 import { memo, useState } from 'react';
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { ArrowRight, Play, MessageSquare, CheckCircle, Clock, Zap, Mic, Loader2, Phone } from "lucide-react";
+import { ArrowRight, Play, MessageSquare, CheckCircle, Clock, Zap, Mic, Loader2, Phone, MicOff } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { cn } from "@/lib/utils";
 import { useHiringStats } from "@/hooks/useHiringStats";
@@ -14,6 +14,7 @@ export const HeroSection = memo(() => {
   const { hiredThisMonth, loading } = useHiringStats();
   const { toast } = useToast();
   const [isStarting, setIsStarting] = useState(false);
+  const [signedUrl, setSignedUrl] = useState<string | null>(null);
   const isMobile = useIsMobile();
   const isTablet = useIsTablet();
   const isNonDesktop = isMobile || isTablet;
@@ -30,12 +31,8 @@ export const HeroSection = memo(() => {
       if (error) throw error;
 
       if (data?.signed_url) {
-        // Open in new window - iOS Safari requires this
-        const newWindow = window.open(data.signed_url, '_blank');
-        
-        if (!newWindow) {
-          throw new Error('POPUP_BLOCKED');
-        }
+        // Store URL and open in lightbox
+        setSignedUrl(data.signed_url);
         
         toast({
           title: "🎙️ Voice Interview Started",
@@ -49,10 +46,7 @@ export const HeroSection = memo(() => {
       let errorMessage = "Failed to start voice interview. Please try again.";
       
       if (error instanceof Error) {
-        if (error.message === 'POPUP_BLOCKED') {
-          errorTitle = "Popup Blocked";
-          errorMessage = "Please allow popups for this site in your browser settings, then try again.";
-        } else if (error.message.includes('Permission denied') || error.message.includes('NotAllowedError')) {
+        if (error.message.includes('Permission denied') || error.message.includes('NotAllowedError')) {
           errorTitle = "Microphone Access Required";
           errorMessage = "Please allow microphone access to start the voice interview.";
         } else if (error.message.includes('rate limit') || error.message.includes('429')) {
@@ -80,6 +74,37 @@ export const HeroSection = memo(() => {
     { icon: Zap, text: "Fraud Protected", color: "text-primary" },
     { icon: ArrowRight, text: "Fast Hiring", color: "text-secondary" }
   ];
+
+  // Full-screen lightbox when voice session is active
+  if (signedUrl) {
+    return (
+      <div className="fixed inset-0 z-50 bg-background">
+        <div className="h-full flex flex-col">
+          <div className="flex items-center justify-between p-4 border-b bg-background/95 backdrop-blur">
+            <div className="flex items-center gap-2">
+              <div className="h-2 w-2 bg-success rounded-full animate-pulse" />
+              <span className="text-sm font-medium">AI Voice Interview Active</span>
+            </div>
+            <Button 
+              onClick={() => setSignedUrl(null)}
+              variant="destructive"
+              size="sm"
+            >
+              <MicOff className="h-4 w-4 mr-2" />
+              End Session
+            </Button>
+          </div>
+          
+          <iframe
+            src={signedUrl}
+            className="flex-1 w-full border-0"
+            allow="microphone"
+            title="AI Voice Interview"
+          />
+        </div>
+      </div>
+    );
+  }
 
   return (
     <section className="relative min-h-screen flex items-center justify-center overflow-hidden bg-gradient-to-br from-primary/10 via-background to-accent/20">

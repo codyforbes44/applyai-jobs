@@ -33,6 +33,7 @@ export const VoiceInterviewAgent: React.FC<VoiceInterviewAgentProps> = ({
   const [isConnecting, setIsConnecting] = useState(false);
   const [isConnected, setIsConnected] = useState(false);
   const [interviewComplete, setInterviewComplete] = useState(false);
+  const [signedUrl, setSignedUrl] = useState<string | null>(null);
   const { toast } = useToast();
 
   const startInterview = async () => {
@@ -54,15 +55,8 @@ export const VoiceInterviewAgent: React.FC<VoiceInterviewAgentProps> = ({
       if (data?.signed_url) {
         logger.info('Job context loaded', data.job_context);
         
-        // Open in new window/tab for all devices
-        // iOS Safari requires this to be in direct response to user action
-        const newWindow = window.open(data.signed_url, '_blank');
-        
-        if (!newWindow) {
-          // Popup blocked - show manual link
-          throw new Error('POPUP_BLOCKED');
-        }
-        
+        // Store signed URL and open in iframe lightbox
+        setSignedUrl(data.signed_url);
         setIsConnected(true);
         
         const jobInfo = data.job_context 
@@ -92,10 +86,7 @@ export const VoiceInterviewAgent: React.FC<VoiceInterviewAgentProps> = ({
       let errorDescription = "Failed to start voice interview. Please try again.";
       
       if (error instanceof Error) {
-        if (error.message === 'POPUP_BLOCKED') {
-          errorTitle = "Popup Blocked";
-          errorDescription = "Please allow popups for this site in your browser settings, then try again.";
-        } else if (error.message.includes('Permission denied') || error.message.includes('NotAllowedError')) {
+        if (error.message.includes('Permission denied') || error.message.includes('NotAllowedError')) {
           errorTitle = "Microphone Access Required";
           errorDescription = "Please allow microphone access to start the voice interview.";
         } else if (error.message.includes('Job not found')) {
@@ -122,6 +113,7 @@ export const VoiceInterviewAgent: React.FC<VoiceInterviewAgentProps> = ({
 
   const endInterview = () => {
     setIsConnected(false);
+    setSignedUrl(null);
     setInterviewComplete(true);
     
     toast({
@@ -133,6 +125,44 @@ export const VoiceInterviewAgent: React.FC<VoiceInterviewAgentProps> = ({
       onComplete({ jobId, completed: true });
     }
   };
+
+  // Full-screen lightbox for active interview
+  if (isConnected && signedUrl) {
+    return (
+      <div className="fixed inset-0 z-50 bg-background">
+        <div className="h-full flex flex-col">
+          {/* Header with close button */}
+          <div className="flex items-center justify-between p-4 border-b bg-background/95 backdrop-blur">
+            <div className="flex items-center gap-2">
+              <Badge variant="default" className="animate-pulse">
+                <Mic className="h-3 w-3 mr-1" />
+                Live
+              </Badge>
+              <span className="text-sm font-medium">
+                {mode === 'exploratory' ? 'Voice Job Search' : `${jobTitle} Interview`}
+              </span>
+            </div>
+            <Button 
+              onClick={endInterview}
+              variant="destructive"
+              size="sm"
+            >
+              <MicOff className="h-4 w-4 mr-2" />
+              End Session
+            </Button>
+          </div>
+          
+          {/* Full-screen iframe */}
+          <iframe
+            src={signedUrl}
+            className="flex-1 w-full border-0"
+            allow="microphone"
+            title="Voice Interview"
+          />
+        </div>
+      </div>
+    );
+  }
 
   if (interviewComplete) {
     const completionMessage = mode === 'exploratory'
