@@ -1,7 +1,11 @@
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { CheckCircle, Clock, MessageSquare, Mic } from "lucide-react";
+import { CheckCircle, Clock, MessageSquare, Mic, Loader2 } from "lucide-react";
 import { MobileVideoArea } from "./MobileVideoArea";
+import { useToast } from "@/hooks/use-toast";
+import { supabase } from "@/integrations/supabase/client";
+import { useIsMobile } from "@/hooks/use-mobile";
 
 interface MobileInterviewSetupProps {
   jobTitle: string;
@@ -24,6 +28,70 @@ export const MobileInterviewSetup = ({
   setAudioEnabled,
   onStartInterview
 }: MobileInterviewSetupProps) => {
+  const { toast } = useToast();
+  const [isStarting, setIsStarting] = useState(false);
+  const isMobile = useIsMobile();
+
+  const handleStartInterview = async () => {
+    try {
+      setIsStarting(true);
+      
+      // Request microphone permission
+      await navigator.mediaDevices.getUserMedia({ audio: true });
+      
+      // Get the job ID from the URL or context (you may need to pass this as a prop)
+      const urlParams = new URLSearchParams(window.location.search);
+      const jobId = urlParams.get('jobId');
+      
+      if (!jobId) {
+        throw new Error('Job ID not found');
+      }
+      
+      // Get signed URL for voice interview agent
+      const { data, error } = await supabase.functions.invoke('voice-interview-agent', {
+        body: { jobId }
+      });
+
+      if (error) throw error;
+
+      if (data?.signed_url) {
+        // For mobile, open in same window for better experience
+        if (isMobile) {
+          window.location.href = data.signed_url;
+        } else {
+          window.open(data.signed_url, 'AI Interview', 'width=600,height=800,popup');
+        }
+        
+        toast({
+          title: "🎙️ Voice Interview Started",
+          description: "Start talking to begin your interview",
+        });
+      } else {
+        throw new Error('Unable to connect to voice agent');
+      }
+    } catch (error) {
+      let errorMessage = "Failed to start voice interview. Please try again.";
+      
+      if (error instanceof Error) {
+        if (error.message.includes('Permission denied')) {
+          errorMessage = "Microphone access is required for voice interviews";
+        } else if (error.message.includes('rate limit')) {
+          errorMessage = "Daily session limit reached. Please try again tomorrow.";
+        } else {
+          errorMessage = error.message;
+        }
+      }
+      
+      toast({
+        title: "Connection Error",
+        description: errorMessage,
+        variant: "destructive"
+      });
+    } finally {
+      setIsStarting(false);
+    }
+  };
+
   return (
     <div className="px-4 py-6 space-y-6">
       {/* Header */}
@@ -113,13 +181,24 @@ export const MobileInterviewSetup = ({
       <div className="space-y-3">
         <Button 
           size="lg" 
-          onClick={() => window.location.href = 'tel:+14782427759'}
+          onClick={handleStartInterview}
+          disabled={isStarting}
           className="w-full h-12 text-base font-medium bg-gradient-to-r from-primary to-secondary"
         >
-          Start AI Interview
+          {isStarting ? (
+            <>
+              <Loader2 className="mr-2 h-5 w-5 animate-spin" />
+              Connecting...
+            </>
+          ) : (
+            <>
+              <Mic className="mr-2 h-5 w-5" />
+              Start AI Interview
+            </>
+          )}
         </Button>
         <p className="text-xs text-center text-muted-foreground">
-          Call to begin your AI interview
+          Voice interview will start in your browser
         </p>
       </div>
     </div>

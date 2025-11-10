@@ -17,14 +17,9 @@ export const VoiceJobSearchWidget: React.FC = () => {
   const isTablet = useIsTablet();
   const isNonDesktop = isMobile || isTablet;
 
-  const handleVoiceSearch = () => {
-    if (isNonDesktop) {
-      // Direct phone call for mobile/tablet
-      window.location.href = "tel:+12512775924";
-    } else {
-      // Desktop: use voice connect
-      startVoiceSearch();
-    }
+  const handleVoiceSearch = async () => {
+    // Use voice connect for all devices
+    await startVoiceSearch();
   };
 
   const startVoiceSearch = async () => {
@@ -96,12 +91,7 @@ export const VoiceJobSearchWidget: React.FC = () => {
           size="lg"
           className="flex-1 min-h-[56px] active:scale-95 transition-transform"
         >
-          {isNonDesktop ? (
-            <>
-              <Phone className="h-5 w-5 mr-2" />
-              Call for Voice Job Search
-            </>
-          ) : isConnecting ? (
+          {isConnecting ? (
             <>
               <Loader2 className="h-5 w-5 mr-2 animate-spin" />
               Connecting...
@@ -120,7 +110,7 @@ export const VoiceJobSearchWidget: React.FC = () => {
         </Button>
       </div>
       <p className="text-xs text-muted-foreground mt-2 text-center">
-        {isNonDesktop ? 'Call to search for jobs using your voice' : 'Search for jobs using your voice'}
+        Search for jobs using your voice
       </p>
     </Card>
   );

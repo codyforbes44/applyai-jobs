@@ -16,12 +16,6 @@ export const CTASection = () => {
   const isNonDesktop = isMobile || isTablet;
 
   const handleStartInterview = async () => {
-    if (isNonDesktop) {
-      // Direct phone call for mobile/tablet
-      window.location.href = "tel:+12512775924";
-      return;
-    }
-
     try {
       setIsStarting(true);
       
@@ -100,12 +94,7 @@ export const CTASection = () => {
               disabled={isStarting}
               className="w-full sm:w-auto min-h-[56px] bg-gradient-to-r from-primary to-primary-hover hover:from-primary-hover hover:to-primary shadow-lg text-base sm:text-lg px-6 sm:px-8 py-4 sm:py-6 active:scale-95 transition-transform"
             >
-              {isNonDesktop ? (
-                <>
-                  <Phone className="ml-2 h-5 w-5" />
-                  Call for Free AI Interview
-                </>
-              ) : isStarting ? (
+              {isStarting ? (
                 <>
                   <Loader2 className="ml-2 h-5 w-5 animate-spin" />
                   Connecting...

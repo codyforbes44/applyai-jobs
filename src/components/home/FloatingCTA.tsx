@@ -31,14 +31,9 @@ export const FloatingCTA = () => {
     return () => window.removeEventListener('scroll', handleScroll);
   }, [isDismissed]);
 
-  const handleVoiceSearch = () => {
-    if (isNonDesktop) {
-      // Direct phone call for mobile/tablet
-      window.location.href = "tel:+12512775924";
-    } else {
-      // Desktop: use voice connect
-      startVoiceJobSearch();
-    }
+  const handleVoiceSearch = async () => {
+    // Use voice connect for all devices
+    await startVoiceJobSearch();
   };
 
   const startVoiceJobSearch = async () => {
@@ -113,12 +108,7 @@ export const FloatingCTA = () => {
           size="lg"
           className="w-full bg-gradient-to-r from-primary to-primary-hover hover:from-primary-hover hover:to-primary shadow-lg"
         >
-          {isNonDesktop ? (
-            <>
-              <Phone className="h-5 w-5 mr-2" />
-              Call for Voice Job Search
-            </>
-          ) : isStarting ? (
+          {isStarting ? (
             <>
               <Loader2 className="h-5 w-5 mr-2 animate-spin" />
               Connecting...
@@ -132,7 +122,7 @@ export const FloatingCTA = () => {
         </Button>
         
         <p className="text-[10px] text-muted-foreground mt-3 text-center">
-          💬 {isNonDesktop ? 'Call to explore jobs and opportunities' : 'Explore jobs, get recommendations, or apply - all through conversation'}
+          💬 Explore jobs, get recommendations, or apply - all through conversation
         </p>
       </div>
     </div>
