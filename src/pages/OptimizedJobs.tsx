@@ -285,7 +285,7 @@ const OptimizedJobs = memo(() => {
           </div>
         )}
         
-        <FloatingVoiceCTA alwaysVisible position="bottom-center" />
+        <FloatingVoiceCTA alwaysVisible position="bottom-right" />
       </div>
     </Layout>
   );
