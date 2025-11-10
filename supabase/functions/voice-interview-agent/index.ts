@@ -129,25 +129,16 @@ Deno.serve(async (req) => {
     // Interview agent ID
     const agentId = "agent_3001k1v7zbqdf80txwzf51e209rm";
 
-    console.log('📞 Requesting signed URL from ElevenLabs with job context...');
+    console.log('📞 Requesting signed URL from ElevenLabs...');
 
-    // Request signed URL with job context metadata
+    // Request signed URL from ElevenLabs (job context will be delivered via webhook)
     const response = await fetch(
-      `https://api.elevenlabs.io/v1/convai/conversation/get_signed_url`,
+      `https://api.elevenlabs.io/v1/convai/conversation/get_signed_url?agent_id=${agentId}`,
       {
-        method: 'POST',
+        method: 'GET',
         headers: {
           'xi-api-key': elevenLabsApiKey,
-          'Content-Type': 'application/json'
         },
-        body: JSON.stringify({
-          agent_id: agentId,
-          variables: {
-            job_id: jobId,
-            job_title: job.title,
-            company: job.company
-          }
-        })
       }
     );
 
