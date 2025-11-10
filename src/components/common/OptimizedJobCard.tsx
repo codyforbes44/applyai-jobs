@@ -70,26 +70,16 @@ export const OptimizedJobCard = memo(({ job, onStartInterview, formatTimeAgo }: 
   const { isOpen, mode, selectedJob, openLauncher, closeLauncher } = useInterviewLauncher();
   
   const handleInstantInterview = useCallback(() => {
-    if (isMobile) {
-      // For mobile, use direct dial number for voice interview
-      window.location.href = "tel:+14782427759";
-    } else {
-      // Open interview launcher in instant mode
-      openLauncher(job.id, job.title, job.company, 'instant');
-      onStartInterview?.(job.id);
-    }
-  }, [isMobile, job.id, job.title, job.company, openLauncher, onStartInterview]);
+    // Use voice connect for all devices
+    openLauncher(job.id, job.title, job.company, 'instant');
+    onStartInterview?.(job.id);
+  }, [job.id, job.title, job.company, openLauncher, onStartInterview]);
 
   const handleScheduledInterview = useCallback(() => {
-    if (isMobile) {
-      // For mobile, use direct dial number for voice interview
-      window.location.href = "tel:+14782427759";
-    } else {
-      // Open interview launcher in scheduled mode
-      openLauncher(job.id, job.title, job.company, 'scheduled');
-      onStartInterview?.(job.id);
-    }
-  }, [isMobile, job.id, job.title, job.company, openLauncher, onStartInterview]);
+    // Use voice connect for all devices
+    openLauncher(job.id, job.title, job.company, 'scheduled');
+    onStartInterview?.(job.id);
+  }, [job.id, job.title, job.company, openLauncher, onStartInterview]);
 
   const formattedJobType = job.job_type.replace("_", " ");
 
@@ -125,17 +115,9 @@ export const OptimizedJobCard = memo(({ job, onStartInterview, formatTimeAgo }: 
                 </Badge>
               </div>
               <Button onClick={handleInstantInterview} size="lg" className="w-full sm:w-auto bg-gradient-to-r from-primary to-secondary hover:from-primary/90 hover:to-secondary/90">
-                {isMobile ? (
-                  <>
-                    <Mic className="h-4 w-4 mr-1" />
-                    Call for Interview
-                  </>
-                ) : (
-                  <>
-                    Start Interview
-                    <ArrowRight className="h-4 w-4 ml-1" />
-                  </>
-                )}
+                <Mic className="h-4 w-4 mr-1" />
+                Start Interview
+                <ArrowRight className="h-4 w-4 ml-1" />
               </Button>
             </div>
           </div>
@@ -161,7 +143,7 @@ export const OptimizedJobCard = memo(({ job, onStartInterview, formatTimeAgo }: 
               <span className="font-medium">Secure Interview Process:</span> MFA verification • Identity protection • Background checks • AI-powered interview
             </div>
             <Button onClick={handleScheduledInterview} size="lg" className="w-full lg:w-auto bg-gradient-to-r from-primary to-secondary hover:from-primary/90 hover:to-secondary/90">
-              {isMobile ? 'Call for Interview' : 'Schedule Secure Interview'}
+              Schedule Secure Interview
             </Button>
           </div>
         </CardFooter>

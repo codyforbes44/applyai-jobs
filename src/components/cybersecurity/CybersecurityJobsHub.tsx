@@ -12,6 +12,8 @@ import { toast } from 'sonner';
 import { useAuth } from '@/hooks/useAuth';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { VoiceInterviewAgent } from '@/components/voice/VoiceInterviewAgent';
+import { InterviewLauncher } from '@/components/interview/InterviewLauncher';
+import { useInterviewLauncher } from '@/hooks/useInterviewLauncher';
 import { 
   Shield, 
   Search, 
@@ -90,6 +92,7 @@ export default function CybersecurityJobsHub() {
   const navigate = useNavigate();
   const { user } = useAuth();
   const isMobile = useIsMobile();
+  const { isOpen, mode, selectedJob, openLauncher, closeLauncher } = useInterviewLauncher();
 
   useEffect(() => {
     fetchData();
@@ -188,6 +191,16 @@ export default function CybersecurityJobsHub() {
 
   return (
     <div className="max-w-7xl mx-auto p-6 space-y-6">
+      {selectedJob && (
+        <InterviewLauncher
+          isOpen={isOpen}
+          onClose={closeLauncher}
+          jobId={selectedJob.id}
+          jobTitle={selectedJob.title}
+          company={selectedJob.company}
+          mode={mode}
+        />
+      )}
       <div className="text-center mb-8">
         <h1 className="text-4xl font-bold text-foreground mb-4">
           Cybersecurity Career Hub
@@ -395,27 +408,14 @@ export default function CybersecurityJobsHub() {
                           </CardDescription>
                         </div>
                         <div className="text-right">
-                          {isMobile ? (
-                            <a 
-                              href="tel:+14782427759"
-                              className="inline-flex items-center justify-center rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 bg-primary text-primary-foreground hover:bg-primary/90 h-9 px-3 mt-2"
-                            >
-                              <Mic className="h-4 w-4 mr-2" />
-                              Call for Interview
-                            </a>
-                          ) : (
-                            <Button 
-                              size="sm" 
-                              className="mt-2"
-                              onClick={() => {
-                                setSelectedJobForInterview(job);
-                                setShowInterviewModal(true);
-                              }}
-                            >
-                              <Mic className="h-4 w-4 mr-2" />
-                              Voice Interview
-                            </Button>
-                          )}
+                          <Button 
+                            size="sm" 
+                            className="mt-2"
+                            onClick={() => openLauncher(job.id, job.title, job.company, 'instant')}
+                          >
+                            <Mic className="h-4 w-4 mr-2" />
+                            Start Interview
+                          </Button>
                         </div>
                       </div>
                     </CardHeader>

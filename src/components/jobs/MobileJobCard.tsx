@@ -19,14 +19,9 @@ export const MobileJobCard = ({ job, onStartInterview, formatTimeAgo }: MobileJo
   const { isOpen, mode, selectedJob, openLauncher, closeLauncher } = useInterviewLauncher();
   
   const handleInstantInterview = () => {
-    if (isMobile) {
-      // For mobile, use direct dial number for voice interview
-      window.location.href = "tel:+14782427759";
-    } else {
-      // Open interview launcher in instant mode
-      openLauncher(job.id, job.title, job.company, 'instant');
-      onStartInterview?.(job.id);
-    }
+    // Use voice connect for all devices
+    openLauncher(job.id, job.title, job.company, 'instant');
+    onStartInterview?.(job.id);
   };
 
   return (
@@ -100,17 +95,8 @@ export const MobileJobCard = ({ job, onStartInterview, formatTimeAgo }: MobileJo
             className="w-full h-10 text-sm font-medium"
             size="sm"
           >
-            {isMobile ? (
-              <>
-                <Mic className="h-4 w-4 mr-2" />
-                Call for Interview
-              </>
-            ) : (
-              <>
-                <Zap className="h-4 w-4 mr-2" />
-                Start Interview
-              </>
-            )}
+            <Mic className="h-4 w-4 mr-2" />
+            Start Interview
           </Button>
           
           <div className="flex items-center justify-center text-xs text-muted-foreground bg-accent/30 rounded-md py-2 px-3">
