@@ -90,24 +90,6 @@ verify_jwt = true
 [functions.secure-ai-interview]
 verify_jwt = true
 
-[functions.elevenlabs-webhook]
-verify_jwt = false
-
-[functions.elevenlabs-voice-agent]
-verify_jwt = false
-
-[functions.elevenlabs-websocket-relay]
-verify_jwt = false
-
-[functions.voice-interview-agent]
-verify_jwt = false
-
-[functions.job-search-agent]
-verify_jwt = false
-
-[functions.voice-job-search]
-verify_jwt = false
-
 [functions.openai-realtime-session]
 verify_jwt = false
 
@@ -121,11 +103,12 @@ verify_jwt = false
 [functions.interview-completion-security]
 verify_jwt = false
 
-[functions.elevenlabs-job-webhook]
-verify_jwt = false
-
 [functions.bot-detection]
 verify_jwt = false
 
 [functions.auto-security-monitoring]
+verify_jwt = false
+
+# ElevenLabs Voice Agent - NEW
+[functions.elevenlabs-signed-url]
 verify_jwt = false
