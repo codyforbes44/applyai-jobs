@@ -1,4 +1,4 @@
-const CACHE_NAME = 'apply-ai-v1.0.1';
+const CACHE_NAME = 'apply-ai-v1.0.2';
 
 // Cache priority resources (only static assets that exist)
 const CORE_CACHE_URLS = [
@@ -70,12 +70,13 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Handle API requests with network-first strategy
+  // Handle API requests with network-first strategy (only cache GET requests)
   if (url.pathname.includes('/api/') || url.hostname.includes('supabase.co')) {
     event.respondWith(
       fetch(request)
         .then((response) => {
-          if (response.status === 200) {
+          // Only cache successful GET requests
+          if (response.status === 200 && request.method === 'GET') {
             const responseClone = response.clone();
             caches.open(CACHE_NAME)
               .then((cache) => cache.put(request, responseClone));
@@ -83,14 +84,18 @@ self.addEventListener('fetch', (event) => {
           return response;
         })
         .catch(() => {
-          return caches.match(request);
+          // Only try to return cached response for GET requests
+          if (request.method === 'GET') {
+            return caches.match(request);
+          }
+          throw new Error('Network request failed');
         })
     );
     return;
   }
 
-  // Handle static assets with cache-first strategy
-  if (shouldCacheResource(request.url)) {
+  // Handle static assets with cache-first strategy (only GET requests)
+  if (shouldCacheResource(request.url) && request.method === 'GET') {
     event.respondWith(
       caches.match(request)
         .then((response) => {
