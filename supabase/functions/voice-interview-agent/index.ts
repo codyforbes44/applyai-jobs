@@ -12,31 +12,32 @@ Deno.serve(async (req) => {
   }
 
   try {
-    // Verify authentication
-    const authHeader = req.headers.get('Authorization');
-    if (!authHeader) {
-      return new Response(
-        JSON.stringify({ error: 'Authentication required' }),
-        { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-      );
-    }
-
     const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
     const supabaseAnonKey = Deno.env.get('SUPABASE_ANON_KEY')!;
-    const supabase = createClient(supabaseUrl, supabaseAnonKey, {
-      global: { headers: { Authorization: authHeader } }
-    });
+    
+    // Optional authentication - support both authenticated and anonymous users
+    const authHeader = req.headers.get('Authorization');
+    let user = null;
+    let userId = 'anonymous';
+    let isAnonymous = true;
 
-    // Get authenticated user
-    const { data: { user }, error: authError } = await supabase.auth.getUser();
-    if (authError || !user) {
-      return new Response(
-        JSON.stringify({ error: 'Invalid authentication token' }),
-        { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-      );
+    if (authHeader) {
+      const supabase = createClient(supabaseUrl, supabaseAnonKey, {
+        global: { headers: { Authorization: authHeader } }
+      });
+      
+      const { data: { user: authUser }, error: authError } = await supabase.auth.getUser();
+      if (!authError && authUser) {
+        user = authUser;
+        userId = authUser.id;
+        isAnonymous = false;
+        console.log('🔐 Authenticated user:', userId);
+      } else {
+        console.log('⚠️ Invalid auth token, treating as anonymous');
+      }
+    } else {
+      console.log('👤 Anonymous user access');
     }
-
-    console.log('🔐 Authenticated user:', user.id);
 
     const { jobId } = await req.json();
 
@@ -55,37 +56,53 @@ Deno.serve(async (req) => {
       );
     }
 
-    // Check rate limiting (5 interviews per day per user)
+    // Rate limiting - different logic for authenticated vs anonymous users
     const supabaseAdmin = createClient(
       Deno.env.get('SUPABASE_URL')!,
       Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!
     );
 
-    const oneDayAgo = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
-    const { count, error: rateLimitError } = await supabaseAdmin
-      .from('embed_rate_limits')
-      .select('*', { count: 'exact', head: true })
-      .eq('user_id', user.id)
-      .eq('endpoint', 'voice-interview-agent')
-      .gte('created_at', oneDayAgo);
+    if (isAnonymous) {
+      // Anonymous users: 10 interviews per hour per IP
+      const { checkPublicRateLimit } = await import('../_shared/publicRateLimiter.ts');
+      const rateCheck = await checkPublicRateLimit(supabaseAdmin, req, 10, 60);
+      
+      if (!rateCheck.allowed) {
+        console.log('❌ Anonymous rate limit exceeded');
+        return rateCheck.error!;
+      }
+      
+      console.log(`✅ Anonymous rate limit OK (${rateCheck.remaining} remaining)`);
+    } else {
+      // Authenticated users: 5 interviews per day
+      const oneDayAgo = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
+      const { count, error: rateLimitError } = await supabaseAdmin
+        .from('embed_rate_limits')
+        .select('*', { count: 'exact', head: true })
+        .eq('user_id', userId)
+        .eq('endpoint', 'voice-interview-agent')
+        .gte('created_at', oneDayAgo);
 
-    if (rateLimitError) {
-      console.error('Rate limit check error:', rateLimitError);
+      if (rateLimitError) {
+        console.error('Rate limit check error:', rateLimitError);
+      }
+
+      if (count && count >= 5) {
+        return new Response(
+          JSON.stringify({ error: 'Daily interview limit reached. Please try again tomorrow.' }),
+          { status: 429, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        );
+      }
+
+      // Log this request for rate limiting
+      await supabaseAdmin.from('embed_rate_limits').insert({
+        user_id: userId,
+        endpoint: 'voice-interview-agent',
+        created_at: new Date().toISOString()
+      });
+      
+      console.log(`✅ Authenticated rate limit OK (${5 - (count || 0)} remaining today)`);
     }
-
-    if (count && count >= 5) {
-      return new Response(
-        JSON.stringify({ error: 'Daily interview limit reached. Please try again tomorrow.' }),
-        { status: 429, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-      );
-    }
-
-    // Log this request for rate limiting
-    await supabaseAdmin.from('embed_rate_limits').insert({
-      user_id: user.id,
-      endpoint: 'voice-interview-agent',
-      created_at: new Date().toISOString()
-    });
 
     // Fetch job details to pass context
     const { data: job, error: jobError } = await supabaseAdmin
@@ -135,7 +152,7 @@ Deno.serve(async (req) => {
     console.log('✅ Interview session signed URL obtained');
 
     // Log interview session start
-    await supabase.from('voice_interactions').insert({
+    await supabaseAdmin.from('voice_interactions').insert({
       conversation_id: data.conversation_id || crypto.randomUUID(),
       agent_id: agentId,
       event_type: 'interview_started',
@@ -143,7 +160,8 @@ Deno.serve(async (req) => {
         job_id: jobId,
         job_title: job.title,
         company: job.company,
-        user_id: user.id
+        user_id: userId,
+        is_anonymous: isAnonymous
       }
     });
 
