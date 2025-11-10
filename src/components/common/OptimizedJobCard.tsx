@@ -143,7 +143,7 @@ export const OptimizedJobCard = memo(({ job, onStartInterview, formatTimeAgo }: 
               <span className="font-medium">Secure Interview Process:</span> MFA verification • Identity protection • Background checks • AI-powered interview
             </div>
             <Button onClick={handleScheduledInterview} size="lg" className="w-full lg:w-auto bg-gradient-to-r from-primary to-secondary hover:from-primary/90 hover:to-secondary/90">
-              Schedule Secure Interview
+              Start Secure Interview
             </Button>
           </div>
         </CardFooter>
