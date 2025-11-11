@@ -13,6 +13,7 @@ import { GlobalErrorBoundary } from "./components/common/GlobalErrorBoundary";
 import { NetworkStatus } from "./components/common/NetworkStatus";
 import { UpdatePrompt } from "./components/common/UpdatePrompt";
 import { InstallPromptBanner } from "./components/pwa/InstallPromptBanner";
+import { NotificationPermissionPrompt } from "./components/notifications/NotificationPermissionPrompt";
 import { CookieConsentBanner } from "@/components/legal/CookieConsentBanner";
 import { AppRoutes } from "./routes/AppRoutes";
 import { useBotDetection } from "@/hooks/useBotDetection";
@@ -75,6 +76,7 @@ function App() {
                 <NetworkStatus />
                 <UpdatePrompt />
                 <InstallPromptBanner />
+                <NotificationPermissionPrompt />
                 <CookieConsentBanner />
                 <AppRoutes />
                 <Toaster />

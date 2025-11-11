@@ -41,6 +41,7 @@ const SOC2ComplianceAdmin = lazy(() => import('@/pages/SOC2ComplianceAdmin'));
 const NotFound = lazy(() => import('@/pages/NotFound'));
 const ConversationHistoryPage = lazy(() => import('@/pages/ConversationHistoryPage'));
 const Install = lazy(() => import('@/pages/Install'));
+const NotificationSettings = lazy(() => import('@/pages/NotificationSettings'));
 // ATSIntegrationDashboard is a named export, wrap it for lazy loading
 const ATSIntegrationDashboard = lazy(() => 
   import('@/components/ats/ATSIntegrationDashboard').then(module => ({
@@ -90,6 +91,7 @@ export const protectedRoutes: RouteConfig[] = [
   { path: '/company-profile', component: CompanyProfile },
   { path: '/ats-integrations', component: ATSIntegrationDashboard },
   { path: '/conversation-history', component: ConversationHistoryPage },
+  { path: '/settings/notifications', component: NotificationSettings },
 ];
 
 // Admin routes - role-based access

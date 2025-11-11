@@ -2151,6 +2151,42 @@ export type Database = {
           },
         ]
       }
+      notification_preferences: {
+        Row: {
+          application_updates: boolean | null
+          created_at: string
+          id: string
+          interview_reminders: boolean | null
+          job_matches: boolean | null
+          marketing: boolean | null
+          system_updates: boolean | null
+          updated_at: string
+          user_id: string | null
+        }
+        Insert: {
+          application_updates?: boolean | null
+          created_at?: string
+          id?: string
+          interview_reminders?: boolean | null
+          job_matches?: boolean | null
+          marketing?: boolean | null
+          system_updates?: boolean | null
+          updated_at?: string
+          user_id?: string | null
+        }
+        Update: {
+          application_updates?: boolean | null
+          created_at?: string
+          id?: string
+          interview_reminders?: boolean | null
+          job_matches?: boolean | null
+          marketing?: boolean | null
+          system_updates?: boolean | null
+          updated_at?: string
+          user_id?: string | null
+        }
+        Relationships: []
+      }
       page_access_logs: {
         Row: {
           access_granted: boolean
@@ -2501,6 +2537,42 @@ export type Database = {
           template?: string
           updated_at?: string
           variables?: Json | null
+        }
+        Relationships: []
+      }
+      push_subscriptions: {
+        Row: {
+          auth: string
+          created_at: string
+          endpoint: string
+          id: string
+          last_used_at: string | null
+          p256dh: string
+          updated_at: string
+          user_agent: string | null
+          user_id: string | null
+        }
+        Insert: {
+          auth: string
+          created_at?: string
+          endpoint: string
+          id?: string
+          last_used_at?: string | null
+          p256dh: string
+          updated_at?: string
+          user_agent?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          auth?: string
+          created_at?: string
+          endpoint?: string
+          id?: string
+          last_used_at?: string | null
+          p256dh?: string
+          updated_at?: string
+          user_agent?: string | null
+          user_id?: string | null
         }
         Relationships: []
       }
