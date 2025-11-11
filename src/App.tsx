@@ -12,6 +12,7 @@ import ScrollToTop from "./components/ScrollToTop";
 import { GlobalErrorBoundary } from "./components/common/GlobalErrorBoundary";
 import { NetworkStatus } from "./components/common/NetworkStatus";
 import { UpdatePrompt } from "./components/common/UpdatePrompt";
+import { InstallPromptBanner } from "./components/pwa/InstallPromptBanner";
 import { CookieConsentBanner } from "@/components/legal/CookieConsentBanner";
 import { AppRoutes } from "./routes/AppRoutes";
 import { useBotDetection } from "@/hooks/useBotDetection";
@@ -73,6 +74,7 @@ function App() {
                 <ScrollToTop />
                 <NetworkStatus />
                 <UpdatePrompt />
+                <InstallPromptBanner />
                 <CookieConsentBanner />
                 <AppRoutes />
                 <Toaster />

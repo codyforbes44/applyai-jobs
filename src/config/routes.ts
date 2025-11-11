@@ -40,6 +40,7 @@ const SIGINTAdmin = lazy(() => import('@/pages/SIGINTAdmin'));
 const SOC2ComplianceAdmin = lazy(() => import('@/pages/SOC2ComplianceAdmin'));
 const NotFound = lazy(() => import('@/pages/NotFound'));
 const ConversationHistoryPage = lazy(() => import('@/pages/ConversationHistoryPage'));
+const Install = lazy(() => import('@/pages/Install'));
 // ATSIntegrationDashboard is a named export, wrap it for lazy loading
 const ATSIntegrationDashboard = lazy(() => 
   import('@/components/ats/ATSIntegrationDashboard').then(module => ({
@@ -73,6 +74,7 @@ export const publicRoutes: RouteConfig[] = [
   { path: '/case-studies', component: CaseStudies },
   { path: '/auth', component: Auth },
   { path: '/interview', component: Interview },
+  { path: '/install', component: Install },
 ];
 
 // Protected routes - authentication required

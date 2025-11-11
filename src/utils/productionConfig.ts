@@ -130,11 +130,33 @@ class ProductionManager {
     window.addEventListener('beforeinstallprompt', (e) => {
       e.preventDefault();
       deferredPrompt = e;
+      
+      // Track that install is available
+      this.sendAnalytics('pwa_install_available', {
+        timestamp: Date.now(),
+        userAgent: navigator.userAgent,
+        platform: this.detectPlatform(),
+      });
     });
 
     window.addEventListener('appinstalled', () => {
-      this.sendAnalytics('app_installed', { timestamp: Date.now() });
+      this.sendAnalytics('pwa_installed', {
+        timestamp: Date.now(),
+        platform: this.detectPlatform(),
+      });
+      
+      // Clear any install-related localStorage
+      localStorage.removeItem('pwa_install_dismissed_count');
+      localStorage.removeItem('pwa_install_last_shown');
     });
+  }
+  
+  private detectPlatform(): string {
+    const userAgent = navigator.userAgent.toLowerCase();
+    if (/iphone|ipad|ipod/.test(userAgent)) return 'ios';
+    if (/android/.test(userAgent)) return 'android';
+    if (!/mobile/.test(userAgent)) return 'desktop';
+    return 'unknown';
   }
 
   private setupOfflineDetection() {
