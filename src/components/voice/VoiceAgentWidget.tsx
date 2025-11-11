@@ -15,18 +15,35 @@ export interface TranscriptMessage {
   timestamp: Date;
 }
 
+interface JobContext {
+  jobId: string;
+  jobTitle: string;
+  company: string;
+  description: string;
+  requirements: string[];
+  benefits: string[];
+}
+
 interface VoiceAgentWidgetProps {
   onEnd?: () => void;
   onTranscriptUpdate?: (messages: TranscriptMessage[]) => void;
   onConversationId?: (conversationId: string) => void;
+  agentId?: string;
+  jobContext?: JobContext;
 }
 
-export const VoiceAgentWidget = ({ onEnd, onTranscriptUpdate, onConversationId }: VoiceAgentWidgetProps) => {
+export const VoiceAgentWidget = ({ 
+  onEnd, 
+  onTranscriptUpdate, 
+  onConversationId,
+  agentId: customAgentId,
+  jobContext
+}: VoiceAgentWidgetProps) => {
   const widgetRef = useRef<HTMLDivElement>(null);
   const messagesRef = useRef<TranscriptMessage[]>([]);
   const [conversationId, setConversationId] = useState<string | null>(null);
   const [callEnded, setCallEnded] = useState(false);
-  const agentId = import.meta.env.VITE_ELEVENLABS_AGENT_ID;
+  const agentId = customAgentId || import.meta.env.VITE_ELEVENLABS_AGENT_ID;
   const { anonymousUser } = useAnonymousUserContext();
 
   // Fetch transcript from database when call ends
@@ -155,14 +172,27 @@ export const VoiceAgentWidget = ({ onEnd, onTranscriptUpdate, onConversationId }
       widget.removeEventListener('elevenlabs-convai:user-transcript', handleMessage);
       widget.removeEventListener('elevenlabs-convai:end', handleCallEnd);
     };
-  }, [onEnd, onTranscriptUpdate, onConversationId]);
+  }, [onEnd, onTranscriptUpdate, onConversationId, agentId, anonymousUser]);
+
+  // Format job context for dynamic variables
+  const dynamicVariables = jobContext ? JSON.stringify({
+    job_title: jobContext.jobTitle,
+    company_name: jobContext.company,
+    job_description: jobContext.description,
+    job_requirements: jobContext.requirements.join('; '),
+    job_benefits: jobContext.benefits.join('; '),
+    job_id: jobContext.jobId
+  }) : undefined;
 
   return (
     <div 
       ref={widgetRef} 
       className="flex flex-col items-center justify-center min-h-[400px] sm:min-h-[500px] w-full"
     >
-      <elevenlabs-convai agent-id={agentId} />
+      <elevenlabs-convai 
+        agent-id={agentId}
+        {...(dynamicVariables && { 'dynamic-variables': dynamicVariables })}
+      />
       {callEnded && transcriptLoading && (
         <div className="mt-4 text-sm text-muted-foreground animate-pulse">
           Loading complete transcript...

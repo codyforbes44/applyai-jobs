@@ -70,16 +70,30 @@ export const OptimizedJobCard = memo(({ job, onStartInterview, formatTimeAgo }: 
   const { isOpen, mode, selectedJob, openLauncher, closeLauncher } = useInterviewLauncher();
   
   const handleInstantInterview = useCallback(() => {
-    // Use voice connect for all devices
-    openLauncher(job.id, job.title, job.company, 'instant');
+    openLauncher(
+      job.id, 
+      job.title, 
+      job.company, 
+      'instant',
+      job.description,
+      job.requirements,
+      job.benefits
+    );
     onStartInterview?.(job.id);
-  }, [job.id, job.title, job.company, openLauncher, onStartInterview]);
+  }, [job.id, job.title, job.company, job.description, job.requirements, job.benefits, openLauncher, onStartInterview]);
 
   const handleScheduledInterview = useCallback(() => {
-    // Use voice connect for all devices
-    openLauncher(job.id, job.title, job.company, 'scheduled');
+    openLauncher(
+      job.id, 
+      job.title, 
+      job.company, 
+      'scheduled',
+      job.description,
+      job.requirements,
+      job.benefits
+    );
     onStartInterview?.(job.id);
-  }, [job.id, job.title, job.company, openLauncher, onStartInterview]);
+  }, [job.id, job.title, job.company, job.description, job.requirements, job.benefits, openLauncher, onStartInterview]);
 
   const formattedJobType = job.job_type.replace("_", " ");
 
@@ -92,6 +106,9 @@ export const OptimizedJobCard = memo(({ job, onStartInterview, formatTimeAgo }: 
           jobId={selectedJob.id}
           jobTitle={selectedJob.title}
           company={selectedJob.company}
+          jobDescription={selectedJob.description}
+          jobRequirements={selectedJob.requirements}
+          jobBenefits={selectedJob.benefits}
           mode={mode}
         />
       )}

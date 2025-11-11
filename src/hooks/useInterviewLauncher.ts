@@ -11,6 +11,9 @@ interface InterviewLauncherState {
     id: string;
     title: string;
     company: string;
+    description?: string;
+    requirements?: string[];
+    benefits?: string[];
   } | null;
 }
 
@@ -21,11 +24,26 @@ export const useInterviewLauncher = ({ onComplete }: UseInterviewLauncherProps =
     selectedJob: null
   });
 
-  const openLauncher = useCallback((jobId: string, jobTitle: string, company: string, mode: 'instant' | 'scheduled' = 'instant') => {
+  const openLauncher = useCallback((
+    jobId: string, 
+    jobTitle: string, 
+    company: string, 
+    mode: 'instant' | 'scheduled' = 'instant',
+    description?: string,
+    requirements?: string[],
+    benefits?: string[]
+  ) => {
     setLauncherState({
       isOpen: true,
       mode,
-      selectedJob: { id: jobId, title: jobTitle, company }
+      selectedJob: { 
+        id: jobId, 
+        title: jobTitle, 
+        company,
+        description,
+        requirements,
+        benefits
+      }
     });
   }, []);
 

@@ -19,8 +19,15 @@ export const MobileJobCard = ({ job, onStartInterview, formatTimeAgo }: MobileJo
   const { isOpen, mode, selectedJob, openLauncher, closeLauncher } = useInterviewLauncher();
   
   const handleInstantInterview = () => {
-    // Use voice connect for all devices
-    openLauncher(job.id, job.title, job.company, 'instant');
+    openLauncher(
+      job.id, 
+      job.title, 
+      job.company, 
+      'instant',
+      job.description,
+      job.requirements,
+      job.benefits
+    );
     onStartInterview?.(job.id);
   };
 
@@ -33,6 +40,9 @@ export const MobileJobCard = ({ job, onStartInterview, formatTimeAgo }: MobileJo
           jobId={selectedJob.id}
           jobTitle={selectedJob.title}
           company={selectedJob.company}
+          jobDescription={selectedJob.description}
+          jobRequirements={selectedJob.requirements}
+          jobBenefits={selectedJob.benefits}
           mode={mode}
         />
       )}

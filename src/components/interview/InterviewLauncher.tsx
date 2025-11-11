@@ -3,7 +3,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { Button } from '@/components/ui/button';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Shield, Mic, Zap, Info } from 'lucide-react';
-// Voice interview functionality removed - will be reimplemented
+import { VoiceAgentWidget } from '@/components/voice/VoiceAgentWidget';
 
 interface InterviewLauncherProps {
   isOpen: boolean;
@@ -11,7 +11,10 @@ interface InterviewLauncherProps {
   jobId: string;
   jobTitle: string;
   company: string;
-  mode: 'instant' | 'scheduled'; // instant = start now, scheduled = with security checks
+  mode: 'instant' | 'scheduled';
+  jobDescription?: string;
+  jobRequirements?: string[];
+  jobBenefits?: string[];
 }
 
 export const InterviewLauncher = ({
@@ -20,7 +23,10 @@ export const InterviewLauncher = ({
   jobId,
   jobTitle,
   company,
-  mode
+  mode,
+  jobDescription,
+  jobRequirements,
+  jobBenefits
 }: InterviewLauncherProps) => {
   const [step, setStep] = useState<'intro' | 'interview'>('intro');
   const [error, setError] = useState<string | null>(null);
@@ -138,15 +144,36 @@ export const InterviewLauncher = ({
           <>
             <DialogHeader>
               <DialogTitle>Voice Interview Active</DialogTitle>
+              <DialogDescription>
+                Interview for {jobTitle} at {company}
+              </DialogDescription>
             </DialogHeader>
-            <div className="p-6 text-center">
-              <p className="text-muted-foreground mb-4">
-                Voice interview functionality will be reimplemented soon.
-              </p>
-              <Button onClick={handleInterviewComplete}>
-                Close
-              </Button>
-            </div>
+            
+            {mode === 'instant' ? (
+              <div className="p-4">
+                <VoiceAgentWidget
+                  agentId="agent_3001k1v7zbqdf80txwzf51e209rm"
+                  jobContext={{
+                    jobId,
+                    jobTitle,
+                    company,
+                    description: jobDescription || '',
+                    requirements: jobRequirements || [],
+                    benefits: jobBenefits || []
+                  }}
+                  onEnd={handleInterviewComplete}
+                />
+              </div>
+            ) : (
+              <div className="p-6 text-center">
+                <p className="text-muted-foreground mb-4">
+                  Secure interview process will launch with identity verification...
+                </p>
+                <Button onClick={handleInterviewComplete}>
+                  Close
+                </Button>
+              </div>
+            )}
           </>
         )}
       </DialogContent>
