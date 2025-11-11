@@ -119,17 +119,21 @@ serve(async (req) => {
           transcript_length: event.transcript?.length || 0
         });
 
-        // Store full transcript in database
+        // Store full transcript in database (upsert as safety fallback)
         const { error: updateError } = await supabase
           .from("voice_conversations")
-          .update({
+          .upsert({
+            conversation_id: event.conversation_id,
+            agent_id: event.agent_id || null,
             ended_at: new Date().toISOString(),
             metadata: {
               transcript: event.transcript || [],
               transcription_completed_at: event.timestamp || new Date().toISOString()
             }
-          })
-          .eq("conversation_id", event.conversation_id);
+          }, {
+            onConflict: 'conversation_id',
+            ignoreDuplicates: false
+          });
 
         if (updateError) {
           logger.error("Failed to store transcript", { error: updateError.message });

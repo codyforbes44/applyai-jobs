@@ -47,7 +47,8 @@ export const useVoiceTranscript = ({
       }
 
       if (!conversation) {
-        console.log('Conversation not found yet:', conversationId);
+        console.warn('No voice conversation record found for conversation_id:', conversationId, 'Attempt:', pollingAttempts + 1);
+        setError('Conversation record not found - it may still be creating');
         return;
       }
 

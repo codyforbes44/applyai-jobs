@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useVoiceTranscript } from '@/hooks/useVoiceTranscript';
+import { supabase } from '@/integrations/supabase/client';
 
 export interface TranscriptMessage {
   id: string;
@@ -72,13 +73,33 @@ export const VoiceAgentWidget = ({ onEnd, onTranscriptUpdate, onConversationId }
     if (!widget) return;
 
     // Listen for conversation start to capture conversation_id
-    const handleConversationStart = (event: any) => {
+    const handleConversationStart = async (event: any) => {
       const detail = event.detail || {};
       const convId = detail.conversationId || detail.conversation_id;
       if (convId) {
         console.log('Conversation started with ID:', convId);
         setConversationId(convId);
         onConversationId?.(convId);
+
+        // Create initial voice_conversations record
+        try {
+          const { error } = await supabase
+            .from('voice_conversations')
+            .insert({
+              conversation_id: convId,
+              agent_id: agentId,
+              started_at: new Date().toISOString(),
+              user_id: (await supabase.auth.getUser()).data.user?.id || null
+            });
+
+          if (error) {
+            console.error('Failed to create voice conversation record:', error);
+          } else {
+            console.log('Voice conversation record created successfully');
+          }
+        } catch (err) {
+          console.error('Error creating voice conversation record:', err);
+        }
       }
     };
 
