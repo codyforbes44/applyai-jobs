@@ -3570,6 +3570,7 @@ export type Database = {
           position_title: string
         }[]
       }
+      get_secure_interview_statistics: { Args: never; Returns: Json }
       get_soc2_compliance_status: {
         Args: never
         Returns: {

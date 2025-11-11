@@ -94,6 +94,12 @@ export const adminSections: AdminSection[] = [
         description: "Schedule, manage, and review interview sessions",
       },
       {
+        id: "secure-interviews",
+        title: "Secure Interview Sessions",
+        icon: ShieldCheck,
+        description: "Monitor MFA-protected interviews with audit logs and metrics",
+      },
+      {
         id: "applications",
         title: "Applications",
         icon: FileCheck,

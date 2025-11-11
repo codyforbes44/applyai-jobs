@@ -5,6 +5,7 @@ import AdvancedAIControls from "./AdvancedAIControls";
 import ApplicationsManager from "./ApplicationsManager";
 import UserManager from "./UserManager";
 import InterviewManager from "./InterviewManager";
+import SecureInterviewSessionsManager from "./SecureInterviewSessionsManager";
 import { AIAccessManager } from "./AIAccessManager";
 import CybersecurityTaxonomyManager from "./CybersecurityTaxonomyManager";
 import AccessibilityManager from "../accessibility/AccessibilityManager";
@@ -52,6 +53,8 @@ export default function AdminContentRenderer({ activeTab }: AdminContentRenderer
         return <IntegrationsManager />;
       case "interviews":
         return <InterviewManager />;
+      case "secure-interviews":
+        return <SecureInterviewSessionsManager />;
       case "applications":
         return <ApplicationsManager />;
       case "advanced":
