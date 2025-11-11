@@ -18,6 +18,7 @@ import PageAccessManager from "./PageAccessManager";
 import { SecurityMonitoringDashboard } from "./SecurityMonitoringDashboard";
 import { XMLJobFeedManager } from "./XMLJobFeedManager";
 import { IntegrationsManager } from "./IntegrationsManager";
+import { OnetJobImporter } from "./OnetJobImporter";
 import { findSectionItem } from "@/config/adminSections";
 
 interface AdminContentRendererProps {
@@ -75,6 +76,8 @@ export default function AdminContentRenderer({ activeTab }: AdminContentRenderer
         return <PageAccessManager />;
       case "xml-job-feeds":
         return <XMLJobFeedManager />;
+      case "onet-importer":
+        return <OnetJobImporter />;
       default:
         return <ProductionDashboard />;
     }

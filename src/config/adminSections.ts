@@ -18,6 +18,7 @@ import {
   Activity,
   ShieldCheck,
   Download,
+  Database,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
@@ -176,6 +177,12 @@ export const adminSections: AdminSection[] = [
         title: "XML Job Feeds",
         icon: Download,
         description: "Import job listings from external XML feeds with field mapping",
+      },
+      {
+        id: "onet-importer",
+        title: "O*NET Job Importer",
+        icon: Database,
+        description: "Import standardized job data from O*NET occupational taxonomy",
       },
       {
         id: "partnership-chat",
