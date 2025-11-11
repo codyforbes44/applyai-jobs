@@ -26,6 +26,8 @@ export const FloatingVoiceCTA = ({
   const [isExpanded, setIsExpanded] = useState(false);
   const [isDismissed, setIsDismissed] = useState(false);
   const [transcript, setTranscript] = useState<TranscriptMessage[]>([]);
+  const [conversationId, setConversationId] = useState<string | null>(null);
+  const [callEnded, setCallEnded] = useState(false);
   const transcriptEndRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -68,6 +70,14 @@ export const FloatingVoiceCTA = ({
 
   const handleTranscriptUpdate = useCallback((messages: TranscriptMessage[]) => {
     setTranscript(messages);
+  }, []);
+
+  const handleConversationId = useCallback((convId: string) => {
+    setConversationId(convId);
+  }, []);
+
+  const handleCallEnd = useCallback(() => {
+    setCallEnded(true);
   }, []);
 
   const handleToggleExpand = () => {
@@ -223,6 +233,8 @@ export const FloatingVoiceCTA = ({
             <div className="flex-shrink-0 h-[280px] md:h-[320px]">
               <VoiceAgentWidget 
                 onTranscriptUpdate={handleTranscriptUpdate}
+                onConversationId={handleConversationId}
+                onEnd={handleCallEnd}
               />
             </div>
           </CardContent>

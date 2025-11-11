@@ -1,4 +1,5 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { useVoiceTranscript } from '@/hooks/useVoiceTranscript';
 
 export interface TranscriptMessage {
   id: string;
@@ -10,12 +11,23 @@ export interface TranscriptMessage {
 interface VoiceAgentWidgetProps {
   onEnd?: () => void;
   onTranscriptUpdate?: (messages: TranscriptMessage[]) => void;
+  onConversationId?: (conversationId: string) => void;
 }
 
-export const VoiceAgentWidget = ({ onEnd, onTranscriptUpdate }: VoiceAgentWidgetProps) => {
+export const VoiceAgentWidget = ({ onEnd, onTranscriptUpdate, onConversationId }: VoiceAgentWidgetProps) => {
   const widgetRef = useRef<HTMLDivElement>(null);
   const messagesRef = useRef<TranscriptMessage[]>([]);
+  const [conversationId, setConversationId] = useState<string | null>(null);
+  const [callEnded, setCallEnded] = useState(false);
   const agentId = import.meta.env.VITE_ELEVENLABS_AGENT_ID;
+
+  // Fetch transcript from database when call ends
+  const { transcript: dbTranscript, loading: transcriptLoading } = useVoiceTranscript({
+    conversationId,
+    enabled: callEnded && !!conversationId,
+    pollingInterval: 2000,
+    maxPollingAttempts: 15
+  });
 
   // Check if agent ID is configured
   if (!agentId || agentId === 'your_agent_id_here') {
@@ -46,9 +58,29 @@ export const VoiceAgentWidget = ({ onEnd, onTranscriptUpdate }: VoiceAgentWidget
     // Don't remove the script on unmount - it's a shared global resource
   }, []);
 
+  // Update transcript when database version is fetched
+  useEffect(() => {
+    if (dbTranscript.length > 0 && callEnded) {
+      console.log('Loaded transcript from database:', dbTranscript.length, 'messages');
+      messagesRef.current = dbTranscript;
+      onTranscriptUpdate?.(dbTranscript);
+    }
+  }, [dbTranscript, callEnded, onTranscriptUpdate]);
+
   useEffect(() => {
     const widget = widgetRef.current?.querySelector('elevenlabs-convai');
     if (!widget) return;
+
+    // Listen for conversation start to capture conversation_id
+    const handleConversationStart = (event: any) => {
+      const detail = event.detail || {};
+      const convId = detail.conversationId || detail.conversation_id;
+      if (convId) {
+        console.log('Conversation started with ID:', convId);
+        setConversationId(convId);
+        onConversationId?.(convId);
+      }
+    };
 
     // Listen for transcription events
     const handleMessage = (event: any) => {
@@ -73,30 +105,37 @@ export const VoiceAgentWidget = ({ onEnd, onTranscriptUpdate }: VoiceAgentWidget
     // Listen for end event
     const handleCallEnd = (event: any) => {
       console.log('Voice call ended:', event);
-      // Keep transcript visible - will be replaced by database version when webhook completes
+      setCallEnded(true);
       onEnd?.();
     };
 
     // Try multiple event types that ElevenLabs might emit
+    widget.addEventListener('elevenlabs-convai:start', handleConversationStart);
     widget.addEventListener('elevenlabs-convai:message', handleMessage);
     widget.addEventListener('elevenlabs-convai:agent-response', handleMessage);
     widget.addEventListener('elevenlabs-convai:user-transcript', handleMessage);
     widget.addEventListener('elevenlabs-convai:end', handleCallEnd);
 
     return () => {
+      widget.removeEventListener('elevenlabs-convai:start', handleConversationStart);
       widget.removeEventListener('elevenlabs-convai:message', handleMessage);
       widget.removeEventListener('elevenlabs-convai:agent-response', handleMessage);
       widget.removeEventListener('elevenlabs-convai:user-transcript', handleMessage);
       widget.removeEventListener('elevenlabs-convai:end', handleCallEnd);
     };
-  }, [onEnd, onTranscriptUpdate]);
+  }, [onEnd, onTranscriptUpdate, onConversationId]);
 
   return (
     <div 
       ref={widgetRef} 
-      className="flex items-center justify-center min-h-[400px] sm:min-h-[500px] w-full"
+      className="flex flex-col items-center justify-center min-h-[400px] sm:min-h-[500px] w-full"
     >
       <elevenlabs-convai agent-id={agentId} />
+      {callEnded && transcriptLoading && (
+        <div className="mt-4 text-sm text-muted-foreground animate-pulse">
+          Loading complete transcript...
+        </div>
+      )}
     </div>
   );
 };
