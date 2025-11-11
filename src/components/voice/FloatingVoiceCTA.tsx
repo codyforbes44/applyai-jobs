@@ -1,7 +1,8 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { Mic, X, Minimize2, Download, FileText } from "lucide-react";
+import { Mic, X, Minimize2, Download, FileText, History } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 import { VoiceAgentWidget, type TranscriptMessage } from "./VoiceAgentWidget";
 import { exportTranscriptAsText, exportTranscriptAsPDF } from "@/utils/transcriptExport";
 import {
@@ -93,6 +94,12 @@ export const FloatingVoiceCTA = ({
     exportTranscriptAsPDF(transcript);
   };
 
+  const navigate = useNavigate();
+  
+  const handleViewHistory = () => {
+    navigate('/conversation-history');
+  };
+
   if (!isVisible || isDismissed) return null;
 
   const positionClasses = {
@@ -143,6 +150,17 @@ export const FloatingVoiceCTA = ({
               </CardDescription>
             </div>
             <div className="flex gap-1">
+              {/* View History Button */}
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={handleViewHistory}
+                className="h-8 w-8 rounded-full hover:bg-muted"
+                title="View conversation history"
+              >
+                <History className="h-4 w-4" />
+              </Button>
+              
               {/* Export Dropdown - only show if there's transcript */}
               {transcript.length > 0 && (
                 <DropdownMenu>
