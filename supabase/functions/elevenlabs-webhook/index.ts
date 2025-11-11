@@ -119,12 +119,21 @@ serve(async (req) => {
           transcript_length: event.transcript?.length || 0
         });
 
+        // Get existing record to preserve user IDs
+        const { data: existing } = await supabase
+          .from("voice_conversations")
+          .select("anonymous_user_id, user_id")
+          .eq("conversation_id", event.conversation_id)
+          .maybeSingle();
+
         // Store full transcript in database (upsert as safety fallback)
         const { error: updateError } = await supabase
           .from("voice_conversations")
           .upsert({
             conversation_id: event.conversation_id,
             agent_id: event.agent_id || null,
+            user_id: existing?.user_id || null,
+            anonymous_user_id: existing?.anonymous_user_id || null,
             ended_at: new Date().toISOString(),
             metadata: {
               transcript: event.transcript || [],

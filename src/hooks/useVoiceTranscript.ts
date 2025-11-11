@@ -4,6 +4,7 @@ import type { TranscriptMessage } from '@/components/voice/VoiceAgentWidget';
 
 interface UseVoiceTranscriptOptions {
   conversationId: string | null;
+  anonymousUserId?: string | null;
   enabled?: boolean;
   pollingInterval?: number;
   maxPollingAttempts?: number;

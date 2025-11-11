@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useVoiceTranscript } from '@/hooks/useVoiceTranscript';
 import { supabase } from '@/integrations/supabase/client';
+import { useAnonymousUserContext } from '@/components/AnonymousUserProvider';
 
 export interface TranscriptMessage {
   id: string;
@@ -21,6 +22,7 @@ export const VoiceAgentWidget = ({ onEnd, onTranscriptUpdate, onConversationId }
   const [conversationId, setConversationId] = useState<string | null>(null);
   const [callEnded, setCallEnded] = useState(false);
   const agentId = import.meta.env.VITE_ELEVENLABS_AGENT_ID;
+  const { anonymousUser } = useAnonymousUserContext();
 
   // Fetch transcript from database when call ends
   const { transcript: dbTranscript, loading: transcriptLoading } = useVoiceTranscript({
@@ -83,13 +85,16 @@ export const VoiceAgentWidget = ({ onEnd, onTranscriptUpdate, onConversationId }
 
         // Create initial voice_conversations record
         try {
+          const { data: { user } } = await supabase.auth.getUser();
+          
           const { error } = await supabase
             .from('voice_conversations')
             .insert({
               conversation_id: convId,
               agent_id: agentId,
               started_at: new Date().toISOString(),
-              user_id: (await supabase.auth.getUser()).data.user?.id || null
+              user_id: user?.id || null,
+              anonymous_user_id: user ? null : (anonymousUser?.id || null)
             });
 
           if (error) {
