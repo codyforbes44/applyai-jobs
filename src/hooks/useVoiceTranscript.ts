@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import type { TranscriptMessage } from '@/components/voice/VoiceAgentWidget';
+import type { VoiceConversationMetadata, TranscriptMessageData } from '@/types/elevenlabs';
 
 interface UseVoiceTranscriptOptions {
   conversationId: string | null;
@@ -53,17 +54,19 @@ export const useVoiceTranscript = ({
         return;
       }
 
-      const metadata = conversation.metadata as any;
+      const metadata = conversation.metadata as VoiceConversationMetadata | null;
       const transcript = metadata?.transcript || [];
       const conversationEnded = !!conversation.ended_at;
 
       // Convert transcript format if needed
-      const formattedTranscript: TranscriptMessage[] = transcript.map((msg: any, index: number) => ({
-        id: `db-${index}-${Date.now()}`,
-        role: msg.role === 'user' ? 'user' : 'agent',
-        text: msg.text || msg.message || '',
-        timestamp: msg.timestamp ? new Date(msg.timestamp) : new Date()
-      }));
+      const formattedTranscript: TranscriptMessage[] = transcript.map(
+        (msg: TranscriptMessageData, index: number) => ({
+          id: `db-${index}-${Date.now()}`,
+          role: msg.role === 'user' ? 'user' : 'agent',
+          text: msg.text || msg.message || '',
+          timestamp: msg.timestamp ? new Date(msg.timestamp) : new Date()
+        })
+      );
 
       setData({
         transcript: formattedTranscript,

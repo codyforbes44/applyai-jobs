@@ -92,26 +92,34 @@ export const VoiceAgent = ({ onEnd, jobContext }: VoiceAgentProps) => {
         signedUrl: data.signed_url 
       });
 
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error('Failed to start conversation:', error);
       setIsInitializing(false);
 
-      if (error.name === 'NotAllowedError' || error.name === 'PermissionDeniedError') {
+      // Type guard for error with name property
+      if (error instanceof DOMException && 
+          (error.name === 'NotAllowedError' || error.name === 'PermissionDeniedError')) {
         toast({
           title: "Microphone Access Required",
           description: "Please allow microphone access to use voice features.",
           variant: "destructive",
         });
-      } else if (error.code === 'RATE_LIMIT_EXCEEDED') {
+      } else if (
+        error && 
+        typeof error === 'object' && 
+        'code' in error && 
+        error.code === 'RATE_LIMIT_EXCEEDED'
+      ) {
         toast({
           title: "Rate Limit Exceeded",
           description: "You've reached the maximum number of voice sessions. Please try again later.",
           variant: "destructive",
         });
       } else {
+        const errorMessage = error instanceof Error ? error.message : "Unable to start voice agent. Please try again.";
         toast({
           title: "Connection Failed",
-          description: error.message || "Unable to start voice agent. Please try again.",
+          description: errorMessage,
           variant: "destructive",
         });
       }

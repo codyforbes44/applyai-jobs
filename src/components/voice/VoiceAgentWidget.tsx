@@ -2,6 +2,11 @@ import { useEffect, useRef, useState } from 'react';
 import { useVoiceTranscript } from '@/hooks/useVoiceTranscript';
 import { supabase } from '@/integrations/supabase/client';
 import { useAnonymousUserContext } from '@/components/AnonymousUserProvider';
+import type { 
+  ElevenLabsConversationEvent, 
+  ElevenLabsMessageEvent, 
+  ElevenLabsEndEvent 
+} from '@/types/elevenlabs';
 
 export interface TranscriptMessage {
   id: string;
@@ -76,7 +81,7 @@ export const VoiceAgentWidget = ({ onEnd, onTranscriptUpdate, onConversationId }
     if (!widget) return;
 
     // Listen for conversation start to capture conversation_id
-    const handleConversationStart = async (event: any) => {
+    const handleConversationStart = async (event: ElevenLabsConversationEvent) => {
       const detail = event.detail || {};
       const convId = detail.conversationId || detail.conversation_id;
       if (convId) {
@@ -110,7 +115,7 @@ export const VoiceAgentWidget = ({ onEnd, onTranscriptUpdate, onConversationId }
     };
 
     // Listen for transcription events
-    const handleMessage = (event: any) => {
+    const handleMessage = (event: ElevenLabsMessageEvent) => {
       console.log('ElevenLabs message event:', event);
       const detail = event.detail || {};
       const text = detail.text || detail.message;
@@ -130,7 +135,7 @@ export const VoiceAgentWidget = ({ onEnd, onTranscriptUpdate, onConversationId }
     };
 
     // Listen for end event
-    const handleCallEnd = (event: any) => {
+    const handleCallEnd = (event: ElevenLabsEndEvent) => {
       console.log('Voice call ended:', event);
       setCallEnded(true);
       onEnd?.();
