@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Shield, Mic, Zap, Info } from 'lucide-react';
 import { VoiceAgentWidget } from '@/components/voice/VoiceAgentWidget';
+import { SecureInterviewWizard } from './SecureInterviewWizard';
 
 interface InterviewLauncherProps {
   isOpen: boolean;
@@ -165,13 +166,16 @@ export const InterviewLauncher = ({
                 />
               </div>
             ) : (
-              <div className="p-6 text-center">
-                <p className="text-muted-foreground mb-4">
-                  Secure interview process will launch with identity verification...
-                </p>
-                <Button onClick={handleInterviewComplete}>
-                  Close
-                </Button>
+              <div className="p-4">
+                <SecureInterviewWizard
+                  jobId={jobId}
+                  jobTitle={jobTitle}
+                  company={company}
+                  jobDescription={jobDescription}
+                  jobRequirements={jobRequirements}
+                  jobBenefits={jobBenefits}
+                  onComplete={handleInterviewComplete}
+                />
               </div>
             )}
           </>

@@ -2543,6 +2543,133 @@ export type Database = {
         }
         Relationships: []
       }
+      secure_interview_audit_log: {
+        Row: {
+          created_at: string
+          event_details: Json | null
+          event_type: string
+          id: string
+          ip_address: unknown
+          session_id: string | null
+          user_agent: string | null
+        }
+        Insert: {
+          created_at?: string
+          event_details?: Json | null
+          event_type: string
+          id?: string
+          ip_address?: unknown
+          session_id?: string | null
+          user_agent?: string | null
+        }
+        Update: {
+          created_at?: string
+          event_details?: Json | null
+          event_type?: string
+          id?: string
+          ip_address?: unknown
+          session_id?: string | null
+          user_agent?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "secure_interview_audit_log_session_id_fkey"
+            columns: ["session_id"]
+            isOneToOne: false
+            referencedRelation: "secure_interview_sessions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      secure_interview_sessions: {
+        Row: {
+          application_id: string | null
+          candidate_email: string
+          candidate_name: string
+          candidate_phone: string | null
+          conversation_id: string | null
+          created_at: string
+          device_fingerprint: string | null
+          expires_at: string
+          id: string
+          identity_verification_method: string | null
+          identity_verified: boolean
+          identity_verified_at: string | null
+          interview_completed_at: string | null
+          interview_duration_seconds: number | null
+          interview_started_at: string | null
+          ip_address: unknown
+          job_id: string
+          mfa_method: string | null
+          mfa_verified: boolean
+          mfa_verified_at: string | null
+          session_token: string
+          status: string
+          updated_at: string
+          user_agent: string | null
+        }
+        Insert: {
+          application_id?: string | null
+          candidate_email: string
+          candidate_name: string
+          candidate_phone?: string | null
+          conversation_id?: string | null
+          created_at?: string
+          device_fingerprint?: string | null
+          expires_at?: string
+          id?: string
+          identity_verification_method?: string | null
+          identity_verified?: boolean
+          identity_verified_at?: string | null
+          interview_completed_at?: string | null
+          interview_duration_seconds?: number | null
+          interview_started_at?: string | null
+          ip_address?: unknown
+          job_id: string
+          mfa_method?: string | null
+          mfa_verified?: boolean
+          mfa_verified_at?: string | null
+          session_token: string
+          status?: string
+          updated_at?: string
+          user_agent?: string | null
+        }
+        Update: {
+          application_id?: string | null
+          candidate_email?: string
+          candidate_name?: string
+          candidate_phone?: string | null
+          conversation_id?: string | null
+          created_at?: string
+          device_fingerprint?: string | null
+          expires_at?: string
+          id?: string
+          identity_verification_method?: string | null
+          identity_verified?: boolean
+          identity_verified_at?: string | null
+          interview_completed_at?: string | null
+          interview_duration_seconds?: number | null
+          interview_started_at?: string | null
+          ip_address?: unknown
+          job_id?: string
+          mfa_method?: string | null
+          mfa_verified?: boolean
+          mfa_verified_at?: string | null
+          session_token?: string
+          status?: string
+          updated_at?: string
+          user_agent?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "secure_interview_sessions_application_id_fkey"
+            columns: ["application_id"]
+            isOneToOne: false
+            referencedRelation: "applications"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       security_alerts: {
         Row: {
           alert_type: string
