@@ -27,6 +27,7 @@ export const VoiceAgentWidget = ({ onEnd, onTranscriptUpdate, onConversationId }
   // Fetch transcript from database when call ends
   const { transcript: dbTranscript, loading: transcriptLoading } = useVoiceTranscript({
     conversationId,
+    anonymousUserId: anonymousUser?.id || null,
     enabled: callEnded && !!conversationId,
     pollingInterval: 2000,
     maxPollingAttempts: 15
