@@ -73,7 +73,7 @@ export const VoiceAgentWidget = ({ onEnd, onTranscriptUpdate }: VoiceAgentWidget
     // Listen for end event
     const handleCallEnd = (event: any) => {
       console.log('Voice call ended:', event);
-      messagesRef.current = []; // Reset transcript on end
+      // Keep transcript visible - will be replaced by database version when webhook completes
       onEnd?.();
     };
 

@@ -72,9 +72,7 @@ export const FloatingVoiceCTA = ({
 
   const handleToggleExpand = () => {
     setIsExpanded(!isExpanded);
-    if (isExpanded) {
-      setTranscript([]); // Clear transcript when closing
-    }
+    // Keep transcript when minimizing so user can re-expand to read it
   };
 
   const handleExportText = () => {

@@ -6,21 +6,15 @@ import { createLogger } from "../_shared/logger.ts";
 const logger = createLogger({ function: "elevenlabs-webhook" });
 
 interface ElevenLabsWebhookEvent {
-  type: string;
+  type: 'voice_removal_notice' | 'transcription_completed';
   conversation_id: string;
   agent_id?: string;
-  metadata?: Record<string, unknown>;
   timestamp?: string;
-  duration_seconds?: number;
-  error?: {
-    message: string;
-    code?: string;
-  };
-  tool_call?: {
-    name: string;
-    arguments: Record<string, unknown>;
-    call_id: string;
-  };
+  transcript?: Array<{
+    role: 'user' | 'agent';
+    text: string;
+    timestamp: string;
+  }>;
 }
 
 serve(async (req) => {
@@ -31,18 +25,50 @@ serve(async (req) => {
   const supabase = createSupabaseClient();
 
   try {
+    // Parse request body once
+    const body = await req.text();
+    const event: ElevenLabsWebhookEvent = JSON.parse(body);
+    
     // Validate webhook signature if available
     const signature = req.headers.get("x-elevenlabs-signature");
     const webhookSecret = Deno.env.get("ELEVENLABS_WEBHOOK_SECRET");
     
     if (webhookSecret && signature) {
-      // TODO: Implement signature validation when ElevenLabs provides the spec
-      logger.debug("Webhook signature received", { signature: signature.substring(0, 10) + "..." });
+      const encoder = new TextEncoder();
+      const key = await crypto.subtle.importKey(
+        "raw",
+        encoder.encode(webhookSecret),
+        { name: "HMAC", hash: "SHA-256" },
+        false,
+        ["sign"]
+      );
+      const signatureBuffer = await crypto.subtle.sign(
+        "HMAC",
+        key,
+        encoder.encode(body)
+      );
+      const expectedSignature = Array.from(new Uint8Array(signatureBuffer))
+        .map(b => b.toString(16).padStart(2, '0'))
+        .join('');
+
+      if (signature !== expectedSignature) {
+        logger.warn("Invalid webhook signature", { 
+          conversation_id: event.conversation_id || "unknown" 
+        });
+        return new Response(
+          JSON.stringify({ error: "Invalid signature" }),
+          { status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+        );
+      }
+      
+      logger.debug("Webhook signature validated");
     }
 
-    // Parse webhook payload
-    const event: ElevenLabsWebhookEvent = await req.json();
-    logger.info("Webhook event received", { type: event.type, conversation_id: event.conversation_id });
+    logger.info("Webhook event received", { 
+      type: event.type, 
+      conversation_id: event.conversation_id,
+      authenticated: !!(webhookSecret && signature)
+    });
 
     // Rate limiting check
     const clientIp = req.headers.get("x-forwarded-for") || req.headers.get("x-real-ip") || "unknown";
@@ -64,188 +90,61 @@ serve(async (req) => {
 
     // Handle different event types
     switch (event.type) {
-      case "conversation_initiation_metadata": {
-        logger.info("Conversation initiated", { conversation_id: event.conversation_id });
+      case "voice_removal_notice": {
+        logger.info("Voice removal notice received", { conversation_id: event.conversation_id });
 
-        // Look up conversation in database to get job context
-        const { data: conversation, error: fetchError } = await supabase
-          .from("voice_conversations")
-          .select("*, job_id")
-          .eq("conversation_id", event.conversation_id)
-          .single();
-
-        if (fetchError || !conversation) {
-          logger.warn("Conversation not found in database", { 
-            conversation_id: event.conversation_id,
-            error: fetchError?.message 
-          });
-          
-          // Return empty context if no job associated
-          return new Response(
-            JSON.stringify({ 
-              status: "ok",
-              context: {
-                message: "Welcome! How can I help you today?"
-              }
-            }),
-            { headers: { ...corsHeaders, "Content-Type": "application/json" } }
-          );
-        }
-
-        // If job_id exists, fetch job details
-        let jobContext = null;
-        if (conversation.job_id) {
-          const { data: job, error: jobError } = await supabase
-            .from("jobs")
-            .select("id, title, company, description, requirements, location, job_type, salary_range")
-            .eq("id", conversation.job_id)
-            .single();
-
-          if (!jobError && job) {
-            jobContext = {
-              job_title: job.title,
-              company: job.company,
-              description: job.description,
-              requirements: job.requirements,
-              location: job.location,
-              job_type: job.job_type,
-              salary_range: job.salary_range,
-            };
-            logger.info("Job context prepared", { job_id: job.id, title: job.title });
-          }
-        }
-
-        // Update conversation with initiation event
-        await supabase
-          .from("voice_conversations")
-          .update({
-            metadata: {
-              ...conversation.metadata,
-              initiated_at: event.timestamp || new Date().toISOString(),
-              webhook_ip: clientIp,
-              event_logs: [
-                ...(conversation.metadata?.event_logs || []),
-                { type: event.type, timestamp: new Date().toISOString() }
-              ]
-            }
-          })
-          .eq("id", conversation.id);
-
-        // Return job context to agent
-        return new Response(
-          JSON.stringify({
-            status: "ok",
-            context: jobContext || {
-              message: "Welcome! Feel free to explore our job opportunities or ask me anything about your career search."
-            }
-          }),
-          { headers: { ...corsHeaders, "Content-Type": "application/json" } }
-        );
-      }
-
-      case "conversation_ended": {
-        logger.info("Conversation ended", { 
-          conversation_id: event.conversation_id,
-          duration: event.duration_seconds 
-        });
-
-        // Update conversation record
+        // Update conversation with voice removal timestamp
         const { error: updateError } = await supabase
           .from("voice_conversations")
           .update({
-            ended_at: new Date().toISOString(),
-            duration_seconds: event.duration_seconds,
             metadata: {
-              ended_at: event.timestamp || new Date().toISOString(),
-              duration: event.duration_seconds,
-              final_metadata: event.metadata
+              voice_removed_at: event.timestamp || new Date().toISOString()
             }
           })
           .eq("conversation_id", event.conversation_id);
 
         if (updateError) {
-          logger.error("Failed to update conversation", { error: updateError.message });
+          logger.error("Failed to update voice removal", { error: updateError.message });
         }
 
         return new Response(
-          JSON.stringify({ status: "ok", message: "Conversation ended successfully" }),
+          JSON.stringify({ status: "ok", message: "Voice removal logged" }),
           { headers: { ...corsHeaders, "Content-Type": "application/json" } }
         );
       }
 
-      case "tool_call": {
-        logger.info("Tool call received", { 
+      case "transcription_completed": {
+        logger.info("Transcription completed", { 
           conversation_id: event.conversation_id,
-          tool_name: event.tool_call?.name 
+          transcript_length: event.transcript?.length || 0
         });
 
-        // Log tool call in conversation metadata
-        const { data: conversation } = await supabase
+        // Store full transcript in database
+        const { error: updateError } = await supabase
           .from("voice_conversations")
-          .select("metadata")
-          .eq("conversation_id", event.conversation_id)
-          .single();
+          .update({
+            ended_at: new Date().toISOString(),
+            metadata: {
+              transcript: event.transcript || [],
+              transcription_completed_at: event.timestamp || new Date().toISOString()
+            }
+          })
+          .eq("conversation_id", event.conversation_id);
 
-        if (conversation) {
-          await supabase
-            .from("voice_conversations")
-            .update({
-              metadata: {
-                ...conversation.metadata,
-                tool_calls: [
-                  ...(conversation.metadata?.tool_calls || []),
-                  {
-                    name: event.tool_call?.name,
-                    arguments: event.tool_call?.arguments,
-                    call_id: event.tool_call?.call_id,
-                    timestamp: new Date().toISOString()
-                  }
-                ]
-              }
-            })
-            .eq("conversation_id", event.conversation_id);
+        if (updateError) {
+          logger.error("Failed to store transcript", { error: updateError.message });
+          return new Response(
+            JSON.stringify({ error: "Failed to store transcript" }),
+            { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+          );
         }
 
-        return new Response(
-          JSON.stringify({ status: "ok", message: "Tool call logged" }),
-          { headers: { ...corsHeaders, "Content-Type": "application/json" } }
-        );
-      }
-
-      case "error": {
-        logger.error("ElevenLabs error event", { 
-          conversation_id: event.conversation_id,
-          error: event.error 
+        logger.info("Transcript stored successfully", { 
+          conversation_id: event.conversation_id 
         });
 
-        // Log error in conversation
-        const { data: conversation } = await supabase
-          .from("voice_conversations")
-          .select("metadata")
-          .eq("conversation_id", event.conversation_id)
-          .single();
-
-        if (conversation) {
-          await supabase
-            .from("voice_conversations")
-            .update({
-              metadata: {
-                ...conversation.metadata,
-                errors: [
-                  ...(conversation.metadata?.errors || []),
-                  {
-                    message: event.error?.message,
-                    code: event.error?.code,
-                    timestamp: new Date().toISOString()
-                  }
-                ]
-              }
-            })
-            .eq("conversation_id", event.conversation_id);
-        }
-
         return new Response(
-          JSON.stringify({ status: "ok", message: "Error logged" }),
+          JSON.stringify({ status: "ok", message: "Transcript stored successfully" }),
           { headers: { ...corsHeaders, "Content-Type": "application/json" } }
         );
       }
@@ -253,7 +152,7 @@ serve(async (req) => {
       default: {
         logger.warn("Unknown event type", { type: event.type });
         return new Response(
-          JSON.stringify({ status: "ok", message: "Event received but not handled" }),
+          JSON.stringify({ status: "ok", message: "Event type not handled" }),
           { headers: { ...corsHeaders, "Content-Type": "application/json" } }
         );
       }
