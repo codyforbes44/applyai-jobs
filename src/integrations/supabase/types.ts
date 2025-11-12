@@ -839,6 +839,54 @@ export type Database = {
         }
         Relationships: []
       }
+      authors: {
+        Row: {
+          bio: string | null
+          created_at: string | null
+          credentials: string[] | null
+          expertise_areas: string[] | null
+          id: string
+          image_url: string | null
+          is_active: boolean | null
+          job_title: string | null
+          name: string
+          slug: string
+          social_profiles: Json | null
+          updated_at: string | null
+          years_experience: number | null
+        }
+        Insert: {
+          bio?: string | null
+          created_at?: string | null
+          credentials?: string[] | null
+          expertise_areas?: string[] | null
+          id?: string
+          image_url?: string | null
+          is_active?: boolean | null
+          job_title?: string | null
+          name: string
+          slug: string
+          social_profiles?: Json | null
+          updated_at?: string | null
+          years_experience?: number | null
+        }
+        Update: {
+          bio?: string | null
+          created_at?: string | null
+          credentials?: string[] | null
+          expertise_areas?: string[] | null
+          id?: string
+          image_url?: string | null
+          is_active?: boolean | null
+          job_title?: string | null
+          name?: string
+          slug?: string
+          social_profiles?: Json | null
+          updated_at?: string | null
+          years_experience?: number | null
+        }
+        Relationships: []
+      }
       blocked_ips: {
         Row: {
           block_type: string | null
@@ -1222,6 +1270,41 @@ export type Database = {
             columns: ["taxonomy_id"]
             isOneToOne: false
             referencedRelation: "cybersecurity_taxonomy"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      content_authors: {
+        Row: {
+          author_id: string | null
+          content_id: string
+          content_type: string
+          created_at: string | null
+          id: string
+          role: string | null
+        }
+        Insert: {
+          author_id?: string | null
+          content_id: string
+          content_type: string
+          created_at?: string | null
+          id?: string
+          role?: string | null
+        }
+        Update: {
+          author_id?: string | null
+          content_id?: string
+          content_type?: string
+          created_at?: string | null
+          id?: string
+          role?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "content_authors_author_id_fkey"
+            columns: ["author_id"]
+            isOneToOne: false
+            referencedRelation: "authors"
             referencedColumns: ["id"]
           },
         ]

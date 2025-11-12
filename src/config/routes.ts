@@ -48,6 +48,10 @@ const ATSIntegrationDashboard = lazy(() =>
     default: module.ATSIntegrationDashboard
   }))
 );
+const EditorialPolicy = lazy(() => import('@/pages/EditorialPolicy'));
+const Authors = lazy(() => import('@/pages/Authors'));
+const Author = lazy(() => import('@/pages/Author'));
+const Certifications = lazy(() => import('@/pages/Certifications'));
 
 export interface RouteConfig {
   path: string;
@@ -76,6 +80,10 @@ export const publicRoutes: RouteConfig[] = [
   { path: '/auth', component: Auth },
   { path: '/interview', component: Interview },
   { path: '/install', component: Install },
+  { path: '/editorial-policy', component: EditorialPolicy },
+  { path: '/authors', component: Authors },
+  { path: '/author/:slug', component: Author },
+  { path: '/certifications', component: Certifications },
 ];
 
 // Protected routes - authentication required

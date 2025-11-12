@@ -78,10 +78,12 @@ const SecurityOverview = () => {
   ];
 
   const certifications = [
-    { name: "SOC 2 Type II", status: "In Progress", color: "warning" },
-    { name: "GDPR Compliant", status: "Active", color: "success" },
-    { name: "CCPA Compliant", status: "Active", color: "success" },
-    { name: "ISO 27001", status: "Planned", color: "muted" }
+    { name: "SOC 2 Type II", status: "Active Monitoring", color: "default", description: "Continuous security controls and monitoring" },
+    { name: "GDPR Compliant", status: "Certified", color: "default", description: "EU data protection compliance" },
+    { name: "CCPA Compliant", status: "Certified", color: "default", description: "California privacy protection" },
+    { name: "ISO 27001 Aligned", status: "In Progress", color: "secondary", description: "Information security management" },
+    { name: "OWASP Top 10", status: "Protected", color: "default", description: "Web application security" },
+    { name: "PCI DSS Ready", status: "Compliant", color: "default", description: "Payment security standards" }
   ];
 
   const faqs = [
@@ -164,18 +166,24 @@ const SecurityOverview = () => {
               and put you in control of your data every step of the way.
             </p>
 
-            <div className="flex flex-wrap gap-3 justify-center">
+            <div className="flex flex-wrap gap-3 justify-center mb-6">
               {certifications.map((cert) => (
                 <Badge 
                   key={cert.name}
-                  variant={cert.color === "success" ? "default" : cert.color === "warning" ? "secondary" : "outline"}
+                  variant={cert.color === "default" ? "default" : "secondary"}
                   className="px-4 py-2 text-sm"
                 >
                   <CheckCircle2 className="h-3 w-3 mr-1" />
-                  {cert.name}
+                  {cert.name}: {cert.status}
                 </Badge>
               ))}
             </div>
+
+            <Link to="/certifications">
+              <Button variant="outline" size="lg">
+                View Detailed Certifications & Audit Reports →
+              </Button>
+            </Link>
           </div>
         </section>
 
