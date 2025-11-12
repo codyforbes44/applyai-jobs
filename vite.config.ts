@@ -24,24 +24,17 @@ export default defineConfig(({ mode }) => ({
     rollupOptions: {
       output: {
         // Optimize chunk splitting for better caching and reduced unused JS
-        manualChunks: (id) => {
-          // Vendor chunks
-          if (id.includes('node_modules')) {
-            if (id.includes('react') || id.includes('react-dom')) return 'vendor';
-            if (id.includes('react-router-dom')) return 'router';
-            if (id.includes('@radix-ui')) return 'ui';
-            if (id.includes('@supabase')) return 'supabase';
-            if (id.includes('@tanstack/react-query')) return 'query';
-            if (id.includes('lucide-react')) return 'icons';
-            if (id.includes('recharts')) return 'charts';
-            if (id.includes('react-hook-form') || id.includes('zod')) return 'forms';
-            if (id.includes('openai')) return 'ai';
-          }
+        manualChunks: {
+          vendor: ['react', 'react-dom'],
+          router: ['react-router-dom'],
+          ui: ['@radix-ui/react-dialog', '@radix-ui/react-dropdown-menu', '@radix-ui/react-select'],
+          supabase: ['@supabase/supabase-js'],
+          query: ['@tanstack/react-query'],
+          icons: ['lucide-react'],
+          charts: ['recharts'],
+          forms: ['react-hook-form', '@hookform/resolvers', 'zod'],
           
-          // Feature-based chunks
-          if (id.includes('src/components/admin')) return 'admin';
-          if (id.includes('src/components/seo')) return 'seo';
-          if (id.includes('src/utils/performance')) return 'performance';
+          ai: ['openai']
         },
         // Optimize CSS extraction with better caching
         assetFileNames: (assetInfo) => {
@@ -71,11 +64,9 @@ export default defineConfig(({ mode }) => ({
     // Reduce bundle size with modern target
     target: 'es2020',
     // Enable source maps for debugging and SEO optimization
-    sourcemap: mode === 'production',
+    sourcemap: true,
     // Optimize chunk size warnings
-    chunkSizeWarningLimit: 500,
-    // Report compressed sizes for better bundle analysis
-    reportCompressedSize: true,
+    chunkSizeWarningLimit: 1000,
   },
   css: {
     // Enable CSS optimization
@@ -100,12 +91,9 @@ export default defineConfig(({ mode }) => ({
   },
   // Performance optimizations
   esbuild: {
-    // Remove console logs and debugger statements in production
-    drop: mode === 'production' ? ['console', 'debugger'] : [],
-    pure: mode === 'production' ? ['console.log', 'console.debug', 'console.info'] : [],
-    // Optimize for modern browsers
-    target: 'es2020',
-    legalComments: 'none',
+    // Remove console logs and debugger statements
+    drop: ['console', 'debugger'],
+    pure: ['console.log', 'console.debug', 'console.info'],
   },
   // Enable experimental features for better performance
   experimental: {

@@ -26,7 +26,6 @@ const ResponsiveIndex = memo(() => {
       <SEO 
         title={homePageSeo.title}
         description={homePageSeo.description}
-        keywords={homePageSeo.keywords}
         ogImage={homePageSeo.ogImage}
         structuredData={homePageSeo.structuredData}
       />

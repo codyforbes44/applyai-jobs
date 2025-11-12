@@ -3,28 +3,8 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { BrainCircuit, Target, Sparkles, Shield, Users, Mail, Linkedin, Heart } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { AuthorCard } from '@/components/seo/AuthorCard';
-import { useState, useEffect } from 'react';
-import { supabase } from '@/integrations/supabase/client';
 
 export default function About() {
-  const [authors, setAuthors] = useState<any[]>([]);
-
-  useEffect(() => {
-    fetchAuthors();
-  }, []);
-
-  const fetchAuthors = async () => {
-    const { data } = await supabase
-      .from("authors")
-      .select("*")
-      .eq("is_active", true)
-      .order("name")
-      .limit(3);
-    
-    if (data) setAuthors(data);
-  };
-
   return (
     <>
       <SEO
@@ -275,28 +255,6 @@ export default function About() {
                   </ul>
                 </CardContent>
               </Card>
-            </div>
-          </div>
-        </section>
-
-        {/* Team Section */}
-        <section className="py-16 bg-secondary/5">
-          <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-            <h2 className="text-3xl font-bold text-center mb-4">Meet Our Expert Team</h2>
-            <p className="text-center text-muted-foreground mb-12 max-w-3xl mx-auto">
-              Led by certified security professionals, AI specialists, and HR technology experts
-            </p>
-            {authors.length > 0 && (
-              <div className="grid md:grid-cols-3 gap-6 mb-8">
-                {authors.map((author) => (
-                  <AuthorCard key={author.id} author={author} variant="full" />
-                ))}
-              </div>
-            )}
-            <div className="text-center">
-              <Link to="/authors" className="text-primary hover:underline font-medium">
-                View All Team Members →
-              </Link>
             </div>
           </div>
         </section>

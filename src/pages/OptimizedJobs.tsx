@@ -11,8 +11,6 @@ import { useIsMobile } from "@/hooks/use-mobile";
 import { JobList } from "@/components/jobs/JobList";
 import { MobileJobList } from "@/components/jobs/MobileJobList";
 import { SEO } from "@/components/SEO";
-import { JobSEO } from "@/components/seo/JobSEO";
-import { jobsPageSeo } from "@/config/seo/jobsPageSeo";
 import { FloatingVoiceCTA } from '@/components/voice/FloatingVoiceCTA';
 import { useAuth } from "@/hooks/useAuth";
 import { track } from "@/utils/analytics";
@@ -173,21 +171,7 @@ const OptimizedJobs = memo(() => {
 
   return (
     <Layout>
-      <SEO 
-        title={jobsPageSeo.title}
-        description={jobsPageSeo.description}
-        keywords={jobsPageSeo.keywords}
-        ogImage={jobsPageSeo.ogImage}
-        structuredData={jobsPageSeo.structuredData}
-        breadcrumbs={[
-          { label: 'Home', url: 'https://applyai.jobs' },
-          { label: 'Jobs', url: 'https://applyai.jobs/jobs' }
-        ]}
-      />
-      {/* Add JobPosting schema to top displayed jobs */}
-      {paginatedJobs.slice(0, 10).map(job => (
-        <JobSEO key={job.id} job={job} />
-      ))}
+      <SEO title="Jobs - Apply AI" description="Browse AI-matched jobs and start instant AI interviews." />
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
 
         {/* Enhanced Mobile Header */}

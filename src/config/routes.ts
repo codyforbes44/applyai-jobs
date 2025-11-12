@@ -40,18 +40,12 @@ const SIGINTAdmin = lazy(() => import('@/pages/SIGINTAdmin'));
 const SOC2ComplianceAdmin = lazy(() => import('@/pages/SOC2ComplianceAdmin'));
 const NotFound = lazy(() => import('@/pages/NotFound'));
 const ConversationHistoryPage = lazy(() => import('@/pages/ConversationHistoryPage'));
-const Install = lazy(() => import('@/pages/Install'));
-const NotificationSettings = lazy(() => import('@/pages/NotificationSettings'));
 // ATSIntegrationDashboard is a named export, wrap it for lazy loading
 const ATSIntegrationDashboard = lazy(() => 
   import('@/components/ats/ATSIntegrationDashboard').then(module => ({
     default: module.ATSIntegrationDashboard
   }))
 );
-const EditorialPolicy = lazy(() => import('@/pages/EditorialPolicy'));
-const Authors = lazy(() => import('@/pages/Authors'));
-const Author = lazy(() => import('@/pages/Author'));
-const Certifications = lazy(() => import('@/pages/Certifications'));
 
 export interface RouteConfig {
   path: string;
@@ -79,11 +73,6 @@ export const publicRoutes: RouteConfig[] = [
   { path: '/case-studies', component: CaseStudies },
   { path: '/auth', component: Auth },
   { path: '/interview', component: Interview },
-  { path: '/install', component: Install },
-  { path: '/editorial-policy', component: EditorialPolicy },
-  { path: '/authors', component: Authors },
-  { path: '/author/:slug', component: Author },
-  { path: '/certifications', component: Certifications },
 ];
 
 // Protected routes - authentication required
@@ -99,7 +88,6 @@ export const protectedRoutes: RouteConfig[] = [
   { path: '/company-profile', component: CompanyProfile },
   { path: '/ats-integrations', component: ATSIntegrationDashboard },
   { path: '/conversation-history', component: ConversationHistoryPage },
-  { path: '/settings/notifications', component: NotificationSettings },
 ];
 
 // Admin routes - role-based access

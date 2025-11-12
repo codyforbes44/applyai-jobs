@@ -16,11 +16,6 @@ export default function Comparison() {
       <SEO 
         title="Apply AI vs Traditional ATS & AI Hiring Tools - Security Comparison 2025"
         description="See how Apply AI's 7-layer fraud protection compares to Greenhouse, Lever, HireVue, Tenstreet, and other hiring platforms. Zero fraud cases, 100% MFA verification, and position-based pricing."
-        keywords={['ATS comparison', 'AI hiring tools comparison', 'Apply AI vs Greenhouse', 'Apply AI vs Lever', 'secure ATS', 'hiring platform comparison', 'recruitment software comparison']}
-        breadcrumbs={[
-          { label: 'Home', url: 'https://applyai.jobs' },
-          { label: 'Comparison', url: 'https://applyai.jobs/comparison' }
-        ]}
       />
       
       <StickyComparisonToolbar />
