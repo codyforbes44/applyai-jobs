@@ -68,6 +68,12 @@ export const pageAccessConfigs: PageAccessConfig[] = [
     description: 'Interview System',
   },
   {
+    path: '/admin/secure-interviews',
+    adminSectionId: 'secure-interviews',
+    defaultRoles: ['admin', 'hr'],
+    description: 'Secure Interview Sessions',
+  },
+  {
     path: '/admin/applications',
     adminSectionId: 'applications',
     defaultRoles: ['admin', 'hr'],
@@ -108,6 +114,12 @@ export const pageAccessConfigs: PageAccessConfig[] = [
 
   // Security & Compliance section
   {
+    path: '/admin/security-monitoring',
+    adminSectionId: 'security-monitoring',
+    defaultRoles: ['admin'],
+    description: 'Security Monitoring Dashboard',
+  },
+  {
     path: '/admin/security',
     adminSectionId: 'security',
     defaultRoles: ['admin'],
@@ -138,6 +150,30 @@ export const pageAccessConfigs: PageAccessConfig[] = [
     adminSectionId: 'production',
     defaultRoles: ['admin'],
     description: 'Production Dashboard',
+  },
+  {
+    path: '/admin/integrations',
+    adminSectionId: 'integrations',
+    defaultRoles: ['admin', 'hr'],
+    description: 'Integrations Manager',
+  },
+  {
+    path: '/admin/xml-job-feeds',
+    adminSectionId: 'xml-job-feeds',
+    defaultRoles: ['admin', 'hr'],
+    description: 'XML Job Feeds',
+  },
+  {
+    path: '/admin/onet-importer',
+    adminSectionId: 'onet-importer',
+    defaultRoles: ['admin', 'hr'],
+    description: 'O*NET Job Importer',
+  },
+  {
+    path: '/admin/partnership-chat',
+    adminSectionId: 'partnership-chat',
+    defaultRoles: ['admin', 'hr'],
+    description: 'Partnership Chat',
   },
   {
     path: '/admin/elevenlabs-webhooks',
