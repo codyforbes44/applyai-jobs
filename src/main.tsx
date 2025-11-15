@@ -1,9 +1,8 @@
 import { createRoot } from 'react-dom/client'
 import App from './App.tsx'
 import './index.css'
-import { disableConsoleInProduction } from './utils/productionLogger'
 
-// Disable console in production for security and performance
-disableConsoleInProduction();
+// Note: Console statements are now handled by the unified monitoring system
+// In production, only warnings and errors are logged automatically
 
 createRoot(document.getElementById("root")!).render(<App />);
