@@ -31,6 +31,7 @@ export class PageErrorBoundary extends Component<PageErrorBoundaryProps, PageErr
     const errorId = this.state.errorId;
     
     logger.error("Page Error Boundary caught error", {
+      component: "PageErrorBoundary",
       errorId,
       page: this.props.pageName || 'Unknown',
       error: {
@@ -44,7 +45,7 @@ export class PageErrorBoundary extends Component<PageErrorBoundaryProps, PageErr
       url: window.location.href,
       userAgent: navigator.userAgent,
       timestamp: new Date().toISOString(),
-    }, "PageErrorBoundary");
+    });
   }
 
   handleRetry = () => {

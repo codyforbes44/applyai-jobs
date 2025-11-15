@@ -4,6 +4,7 @@
 
 import { performanceMonitor } from './performanceMonitor';
 import { errorTracker } from './errorTracking';
+import { logger, monitoring } from './monitoring';
 
 export interface ProductionConfig {
   analytics: {
@@ -89,10 +90,18 @@ class ProductionManager {
       }
 
       this.initialized = true;
+      logger.info('Production manager initialized', { 
+        environment: this.config.analytics.enabled ? 'production' : 'development' 
+      });
 
     } catch (error) {
+      const errorMessage = error instanceof Error ? error.message : String(error);
+      logger.critical('Production initialization failed', { 
+        error: errorMessage,
+        config: this.config 
+      });
       errorTracker.handleError({
-        message: `Production initialization failed: ${error}`,
+        message: `Production initialization failed: ${errorMessage}`,
         severity: 'critical',
         category: 'javascript',
         context: { config: this.config }
@@ -101,10 +110,14 @@ class ProductionManager {
   }
 
   private initializePerformanceMonitoring() {
+    // Initialize unified monitoring hub
+    monitoring.initialize();
+    
     // Monitor Core Web Vitals and send to analytics
     setTimeout(() => {
       const summary = performanceMonitor.getSummary();
       this.sendAnalytics('performance_summary', summary);
+      logger.info('Performance summary generated', { summary });
     }, 5000);
   }
 

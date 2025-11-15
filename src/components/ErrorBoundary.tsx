@@ -33,8 +33,9 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
   }
 
   componentDidCatch(error: Error, errorInfo: any) {
-    // Log error with structured logging instead of console
+    // Log error with structured logging
     logger.error("Application Error Boundary caught error", {
+      component: "ErrorBoundary",
       error: {
         name: error?.name,
         message: error?.message,
@@ -46,7 +47,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
       errorType: this.state.errorType,
       url: window.location.href,
       userAgent: navigator.userAgent,
-    }, "ErrorBoundary");
+    });
 
     // Call custom error handler if provided
     this.props.onError?.(error, errorInfo);
