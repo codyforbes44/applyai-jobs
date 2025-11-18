@@ -44,6 +44,8 @@ export type ErrorCategory =
   | 'api'
   | 'ui'
   | 'javascript'
+  | 'analytics'
+  | 'application'
   | 'unknown';
 
 export interface PerformanceMetrics {
@@ -84,7 +86,7 @@ export interface UserAction {
 export interface AnalyticsEvent {
   event: string;
   properties?: Record<string, any>;
-  timestamp: string;
+  timestamp?: string;
   userId?: string;
-  sessionId: string;
+  sessionId?: string;
 }
