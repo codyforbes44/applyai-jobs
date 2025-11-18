@@ -1,9 +1,11 @@
 /**
- * WEEK 2: Analytics Service Integration
- * Production-ready analytics tracking with privacy controls
+ * Analytics Service - Facade to Unified Monitoring System
+ * 
+ * @deprecated Use @/utils/monitoring directly for better integration
  */
 
 import { supabase } from "@/integrations/supabase/client";
+import { logger, monitoring } from './monitoring';
 
 interface AnalyticsEvent {
   eventName: string;
@@ -86,6 +88,17 @@ class AnalyticsService {
     try {
       const { data: { user } } = await supabase.auth.getUser();
 
+      // Use unified monitoring system
+      monitoring.trackEvent({
+        event: event.eventName,
+        properties: {
+          ...event.properties,
+          ...event.userProperties,
+          user_id: user?.id,
+          session_id: this.sessionId
+        }
+      });
+
       // Store in our database
       await supabase.from('analytics_events' as any).insert({
         event_type: event.eventName,
@@ -99,25 +112,21 @@ class AnalyticsService {
         user_agent: navigator.userAgent
       });
 
-      // In production, also send to external analytics service
-      if (process.env.NODE_ENV === 'production') {
-        // TODO: Add Google Analytics 4 or Plausible Analytics integration here
-        // Example for GA4:
-        // if (typeof gtag !== 'undefined') {
-        //   gtag('event', event.eventName, event.properties);
-        // }
-        
-        // Example for Plausible:
-        // if (typeof plausible !== 'undefined') {
-        //   plausible(event.eventName, { props: event.properties });
-        // }
-      }
-
-      if (process.env.NODE_ENV === 'development') {
-        console.log('📊 Analytics Event:', event);
-      }
+      logger.debug(`Analytics event tracked: ${event.eventName}`, {
+        event: event.eventName,
+        properties: event.properties
+      });
     } catch (error) {
-      console.warn('Failed to track event:', error);
+      logger.error('Failed to track event', { 
+        error: error instanceof Error ? error.message : 'Unknown error',
+        event: event.eventName 
+      });
+      monitoring.captureError({
+        name: 'AnalyticsError',
+        message: `Failed to track event: ${event.eventName}`,
+        severity: 'low',
+        category: 'analytics'
+      });
     }
   }
 
@@ -154,12 +163,11 @@ class AnalyticsService {
 
   public trackError(errorType: string, errorMessage: string) {
     // Always track errors regardless of consent (legitimate interest)
-    this.trackEvent({
-      eventName: 'error',
-      properties: {
-        error_type: errorType,
-        error_message: errorMessage
-      }
+    monitoring.captureError({
+      name: errorType,
+      message: errorMessage,
+      severity: 'medium',
+      category: 'application'
     });
   }
 

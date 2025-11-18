@@ -1,16 +1,27 @@
-// Analytics utility functions
+/**
+ * Analytics - Facade to Unified Monitoring System
+ * 
+ * @deprecated Use @/utils/monitoring directly
+ */
+
+import { logger, monitoring } from './monitoring';
+
 export const initializeAnalytics = () => {
-  // Initialize analytics tracking
-  console.log('Analytics initialized');
+  monitoring.initialize();
+  logger.info('Analytics initialized');
 };
 
 export const trackPageView = (page?: string) => {
-  // Track page view
-  console.log('Page view tracked:', page || window.location.pathname);
+  monitoring.trackEvent({
+    event: 'page_view',
+    properties: {
+      page_path: page || window.location.pathname,
+      page_title: document.title
+    }
+  });
 };
 
 export const trackEvent = (eventName: string, properties?: Record<string, any>) => {
-  // Track custom event
   // Map legacy event names to new interview-focused names
   const eventMap: Record<string, string> = {
     'apply_start': 'interview_start',
@@ -19,7 +30,10 @@ export const trackEvent = (eventName: string, properties?: Record<string, any>) 
   };
   
   const mappedEventName = eventMap[eventName] || eventName;
-  console.log('Event tracked:', mappedEventName, properties);
+  monitoring.trackEvent({
+    event: mappedEventName,
+    properties
+  });
 };
 
 // Alias for trackEvent to maintain compatibility
