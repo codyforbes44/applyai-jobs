@@ -144,9 +144,9 @@ export const IndustriesSection = () => {
                 Browse All Jobs
               </button>
             </Link>
-            <Link to="/cybersecurity">
+            <Link to="/employer-partnership">
               <button className="px-8 py-3 border border-border rounded-lg hover:border-primary/30 transition-colors font-medium">
-                Explore Cybersecurity Hub
+                For Employers
               </button>
             </Link>
           </div>

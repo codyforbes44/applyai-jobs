@@ -1,6 +1,6 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Users, Building2, Briefcase, Shield } from "lucide-react";
+import { Users, Building2, Briefcase } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 
 export default function UserTypeSelection() {
@@ -10,7 +10,7 @@ export default function UserTypeSelection() {
     {
       type: "job-seeker",
       title: "Job Seeker",
-      description: "Find your next cybersecurity role with AI-powered matching",
+      description: "Find your next role with AI-powered matching",
       icon: Users,
       features: [
         "Voice-powered profile building",
@@ -24,7 +24,7 @@ export default function UserTypeSelection() {
     {
       type: "employer",
       title: "Employer",
-      description: "Streamline hiring for critical cybersecurity positions",
+      description: "Streamline hiring with secure, fraud-preventing interviews",
       icon: Building2,
       features: [
         "AI-powered screening",
@@ -36,23 +36,9 @@ export default function UserTypeSelection() {
       buttonText: "Explore Partnership"
     },
     {
-      type: "cybersecurity-pro",
-      title: "Cybersecurity Professional",
-      description: "Advance your career with specialized tools and insights",
-      icon: Shield,
-      features: [
-        "Career advancement tracking",
-        "Certification roadmaps",
-        "Salary benchmarking",
-        "Industry networking"
-      ],
-      action: () => navigate("/cybersecurity"),
-      buttonText: "Access Hub"
-    },
-    {
       type: "recruiter",
       title: "Recruiter/HR",
-      description: "Enhanced recruiting tools for cybersecurity talent",
+      description: "Enhanced recruiting tools and analytics",
       icon: Briefcase,
       features: [
         "Talent pool insights",
@@ -70,11 +56,11 @@ export default function UserTypeSelection() {
       <div className="text-center mb-12">
         <h1 className="text-4xl font-bold mb-4">Welcome to Apply AI</h1>
         <p className="text-xl text-muted-foreground max-w-3xl mx-auto">
-          Choose your path to get started with our AI-powered cybersecurity hiring and career platform
+          Choose your path to get started with our AI-powered hiring and career platform
         </p>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         {userTypes.map((userType) => {
           const IconComponent = userType.icon;
           
