@@ -1,13 +1,13 @@
 export const homePageSeo = {
-  title: "Apply AI - Secure AI Job Interviews with MFA & Fraud Protection",
-  description: "Bank-level security with multi-factor authentication, background checks, and 6-layer fraud protection. The most secure AI hiring platform. Start your verified interview today.",
+  title: "Apply AI - Stop Fraudulent Applicants & Protect Your Earnings",
+  description: "Reduce hiring fraud by 30%+ with AI interviews that verify identity, prevent deepfakes, and protect occupancy. Secure hiring that pays for itself through better retention and quality hires.",
   ogImage: "/og-image-apply-ai-v3-security.png",
   structuredData: {
     '@type': 'Organization',
     name: 'Apply AI',
     url: 'https://applyai.jobs',
     logo: 'https://applyai.jobs/ai-recruit-logo-square.png',
-    description: 'The most secure AI hiring platform with MFA verification and fraud protection',
+    description: 'Stop fraudulent applicants and protect your earnings with AI-powered interviews focused on occupancy and retention',
     sameAs: [
       'https://www.linkedin.com/company/108142287',
       'https://x.com/applyai_jobs'

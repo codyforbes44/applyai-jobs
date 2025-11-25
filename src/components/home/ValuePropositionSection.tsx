@@ -4,18 +4,18 @@ import { Card } from "@/components/ui/card";
 export const ValuePropositionSection = () => {
   const comparisons = [
     {
-      problem: "Unsecure hiring with fake applicants",
-      solution: "MFA verification + background checks",
+      problem: "30% of applicants are fraudulent or automated",
+      solution: "AI verification saves $XXX,XXX in wasted screening time",
       icon: FileCheck,
     },
     {
-      problem: "Traditional hiring takes 6-8 weeks",
-      solution: "Verified interviews in 48 hours",
+      problem: "Traditional hiring focuses on speed",
+      solution: "We focus on retention and occupancy",
       icon: Clock,
     },
     {
-      problem: "Identity fraud & deepfakes",
-      solution: "Anti-fraud technology built-in",
+      problem: "Bad hires cost 6x salary in turnover",
+      solution: "Quality hires stay 8 months longer",
       icon: MessageSquare,
     },
   ];
@@ -25,13 +25,13 @@ export const ValuePropositionSection = () => {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center mb-12">
           <h2 className="text-3xl md:text-4xl font-bold mb-4">
-            The Most{" "}
-            <span className="bg-gradient-to-r from-primary to-primary-hover bg-clip-text text-transparent">
-              Secure Hiring Platform
+            Hiring That{" "}
+            <span className="bg-gradient-to-r from-primary to-success bg-clip-text text-transparent">
+              Protects Occupancy
             </span>
           </h2>
           <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-            Multi-layer security ensures every candidate is verified, authenticated, and genuine. No fake applicants, no fraud.
+            Focus on retention over speed. Better hires stay longer, cost less, and protect your earnings. This is the productive friction button.
           </p>
         </div>
 
@@ -63,21 +63,21 @@ export const ValuePropositionSection = () => {
         <div className="mt-12 bg-success/5 rounded-xl p-8 border border-success/20">
           <div className="flex flex-col md:flex-row items-center justify-between gap-6">
             <div className="flex-1">
-              <h3 className="text-2xl font-bold mb-2">7-Step Security Protocol</h3>
+              <h3 className="text-2xl font-bold mb-2">Occupancy-Focused Hiring</h3>
               <p className="text-muted-foreground">
-                Every interview includes: Job verification → Contact collection → MFA code → 
-                Compensation acknowledgment → Interview → ID verification → Background check → 
-                Knowledge-based authentication. The most comprehensive security in hiring.
+                Every interview includes 6-layer fraud prevention: Light-touch registration → MFA verification → 
+                AI voice interview with anti-deepfake → Behavioral analysis → Background & ID verification → 
+                Knowledge-based authentication. Stop fraudulent applicants and protect your earnings.
               </p>
             </div>
             <div className="flex gap-8 text-center">
               <div>
-                <div className="text-4xl font-bold text-success">100%</div>
-                <div className="text-sm text-muted-foreground">MFA Verified</div>
+                <div className="text-4xl font-bold text-success">6x</div>
+                <div className="text-sm text-muted-foreground">ROI Per Hire</div>
               </div>
               <div>
-                <div className="text-4xl font-bold text-success">0</div>
-                <div className="text-sm text-muted-foreground">Fraud Cases</div>
+                <div className="text-4xl font-bold text-success">30%</div>
+                <div className="text-sm text-muted-foreground">Fraud Reduction</div>
               </div>
             </div>
           </div>

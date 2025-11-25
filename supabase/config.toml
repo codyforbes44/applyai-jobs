@@ -115,3 +115,7 @@ verify_jwt = false
 
 [functions.elevenlabs-webhook]
 verify_jwt = false
+
+# Scheduled cleanup function - runs daily to remove stale data
+[functions.cleanup-stale-data]
+verify_jwt = false
