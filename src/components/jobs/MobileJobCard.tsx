@@ -75,27 +75,18 @@ export const MobileJobCard = ({ job, onStartInterview, formatTimeAgo }: MobileJo
 
         {/* Description (truncated) */}
         <p className="text-sm text-muted-foreground line-clamp-2 mb-4">
-          {job.description}
+          {job.general_statement || job.description}
         </p>
 
-        {/* Requirements (first 2) */}
-        {job.requirements.length > 0 && (
-          <div className="mb-4">
-            <p className="text-xs font-medium text-muted-foreground mb-1">Key Requirements:</p>
-            <div className="space-y-1">
-              {job.requirements.slice(0, 2).map((req, index) => (
-                <p key={index} className="text-xs text-muted-foreground flex items-start gap-1">
-                  <span className="text-primary mt-1">•</span>
-                  <span className="line-clamp-1">{req}</span>
-                </p>
-              ))}
-              {job.requirements.length > 2 && (
-                <p className="text-xs text-muted-foreground">
-                  +{job.requirements.length - 2} more requirements
-                </p>
-              )}
-            </div>
-          </div>
+        {job.external_job_url && (
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => window.open(job.external_job_url, '_blank')}
+            className="w-full mb-4 text-xs h-8"
+          >
+            View Full Job Details →
+          </Button>
         )}
 
         {/* Action Buttons */}

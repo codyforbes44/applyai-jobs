@@ -130,7 +130,7 @@ export const InterviewSession = ({
           <CheckCircle className="h-16 w-16 text-success mx-auto mb-4" />
           <h2 className="text-2xl font-bold mb-2">Interview Completed!</h2>
           <p className="text-muted-foreground mb-4">
-            Thank you for your time. Our AI is now analyzing your responses.
+            After your interview is complete, your responses will be shared with the employer, and the specific experiences you have shared about your previous employment and applied skills will be assessed.
           </p>
           <div className="flex items-center justify-center gap-2 text-sm text-muted-foreground">
             <RotateCcw className="h-4 w-4 animate-spin" />

@@ -8,11 +8,15 @@ export interface Job {
   title: string;
   company: string;
   job_type: string;
-  description: string;
-  requirements: string[];
-  benefits: string[];
+  description: string; // Will become general_statement (1-2 sentences)
+  requirements: string[]; // Legacy - not displayed on cards
+  benefits: string[]; // Legacy - not displayed on cards
   status: string;
   created_at: string;
+  // New fields for simplified job catalog
+  general_statement?: string; // Short 1-2 sentence description
+  external_job_url?: string; // Link to employer's full job posting
+  employer_contact?: string; // Optional contact info
   // Removed: location, application_count, salary range per admin requirements
   ai_match_score?: number;
   interview_count?: number;

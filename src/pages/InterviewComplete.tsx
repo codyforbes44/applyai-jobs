@@ -140,9 +140,9 @@ const InterviewComplete = () => {
                     <span className="text-primary font-semibold text-sm">1</span>
                   </div>
                   <div>
-                    <p className="font-medium">AI Analysis Complete</p>
+                    <p className="font-medium">Responses Shared with Employer</p>
                     <p className="text-sm text-muted-foreground">
-                      Your responses have been processed by our AI evaluation system
+                      Your responses and the specific experiences you shared about your previous employment and applied skills are being assessed
                     </p>
                   </div>
                 </div>
