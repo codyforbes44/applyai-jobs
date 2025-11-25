@@ -52,9 +52,7 @@ export const HeroSection = memo(() => {
           </h1>
           
           <p className="text-lg sm:text-xl md:text-2xl text-muted-foreground max-w-3xl mx-auto mb-8 leading-relaxed px-4">
-            30% of applicants are fake or automated. Our 6-layer fraud prevention saves $2.5K per eliminated applicant.
-            <br className="hidden sm:block" />
-            Secure hiring that protects occupancy and reduces turnover.
+            30% of applicants are fake or automated. Our 6-layer fraud prevention saves $2,500 per eliminated applicant—securing hiring that protects occupancy and reduces turnover.
           </p>
           
           {/* Benefits Grid - Mobile Optimized */}
