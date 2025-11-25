@@ -1525,6 +1525,63 @@ export type Database = {
         }
         Relationships: []
       }
+      employer_interview_transcripts: {
+        Row: {
+          audio_url: string | null
+          created_at: string
+          duration_seconds: number | null
+          employer_user_id: string
+          id: string
+          job_id: string
+          question_responses: Json | null
+          status: string
+          transcript_text: string | null
+          updated_at: string
+          video_url: string | null
+        }
+        Insert: {
+          audio_url?: string | null
+          created_at?: string
+          duration_seconds?: number | null
+          employer_user_id: string
+          id?: string
+          job_id: string
+          question_responses?: Json | null
+          status?: string
+          transcript_text?: string | null
+          updated_at?: string
+          video_url?: string | null
+        }
+        Update: {
+          audio_url?: string | null
+          created_at?: string
+          duration_seconds?: number | null
+          employer_user_id?: string
+          id?: string
+          job_id?: string
+          question_responses?: Json | null
+          status?: string
+          transcript_text?: string | null
+          updated_at?: string
+          video_url?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "employer_interview_transcripts_job_id_fkey"
+            columns: ["job_id"]
+            isOneToOne: false
+            referencedRelation: "employer_application_metrics"
+            referencedColumns: ["job_id"]
+          },
+          {
+            foreignKeyName: "employer_interview_transcripts_job_id_fkey"
+            columns: ["job_id"]
+            isOneToOne: false
+            referencedRelation: "jobs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       employer_job_customizations: {
         Row: {
           company_id: string
@@ -2187,6 +2244,7 @@ export type Database = {
           interview_count: number | null
           job_type: string
           location: string
+          market_insights: Json | null
           requirements: string[]
           salary_range: string | null
           status: string
@@ -2207,6 +2265,7 @@ export type Database = {
           interview_count?: number | null
           job_type?: string
           location: string
+          market_insights?: Json | null
           requirements?: string[]
           salary_range?: string | null
           status?: string
@@ -2227,6 +2286,7 @@ export type Database = {
           interview_count?: number | null
           job_type?: string
           location?: string
+          market_insights?: Json | null
           requirements?: string[]
           salary_range?: string | null
           status?: string
