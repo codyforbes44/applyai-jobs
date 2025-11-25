@@ -6,6 +6,7 @@ import { useIsMobile } from '@/hooks/use-mobile';
 import JobBookmarks from './JobBookmarks';
 import { InterviewLauncher } from '@/components/interview/InterviewLauncher';
 import { useInterviewLauncher } from '@/hooks/useInterviewLauncher';
+import { JobMarketInsights } from '@/components/jobs/JobMarketInsights';
 import type { Job } from '@/types/job';
 
 interface MobileJobCardProps {
@@ -91,14 +92,17 @@ export const MobileJobCard = ({ job, onStartInterview, formatTimeAgo }: MobileJo
 
         {/* Action Buttons */}
         <div className="space-y-2">
-          <Button 
-            onClick={handleInstantInterview} 
-            className="w-full h-10 text-sm font-medium"
-            size="sm"
-          >
-            <Mic className="h-4 w-4 mr-2" />
-            Start Interview
-          </Button>
+          <div className="flex gap-2">
+            <JobMarketInsights insights={job.market_insights} size="sm" />
+            <Button 
+              onClick={handleInstantInterview} 
+              className="flex-1 h-10 text-sm font-medium"
+              size="sm"
+            >
+              <Mic className="h-4 w-4 mr-2" />
+              Start Interview
+            </Button>
+          </div>
           
           <div className="flex items-center justify-center text-xs text-muted-foreground bg-accent/30 rounded-md py-2 px-3">
             <span>Direct interview • Start immediately</span>

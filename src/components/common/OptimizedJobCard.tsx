@@ -7,6 +7,7 @@ import { useIsMobile } from "@/hooks/use-mobile";
 import JobBookmarks from "@/components/jobs/JobBookmarks";
 import { InterviewLauncher } from "@/components/interview/InterviewLauncher";
 import { useInterviewLauncher } from "@/hooks/useInterviewLauncher";
+import { JobMarketInsights } from "@/components/jobs/JobMarketInsights";
 import type { Job } from "@/types/job";
 
 interface OptimizedJobCardProps {
@@ -137,18 +138,19 @@ export const OptimizedJobCard = memo(({ job, onStartInterview, formatTimeAgo }: 
             {job.general_statement || job.description}
           </p>
 
-          {job.external_job_url && (
-            <div className="mb-4">
+          <div className="flex flex-wrap gap-2">
+            <JobMarketInsights insights={job.market_insights} size="sm" />
+            
+            {job.external_job_url && (
               <Button
                 variant="outline"
                 size="sm"
                 onClick={() => window.open(job.external_job_url, '_blank')}
-                className="w-full"
               >
                 View Full Job Details
               </Button>
-            </div>
-          )}
+            )}
+          </div>
         </CardContent>
       </Card>
     </>
