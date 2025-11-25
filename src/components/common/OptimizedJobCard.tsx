@@ -82,19 +82,6 @@ export const OptimizedJobCard = memo(({ job, onStartInterview, formatTimeAgo }: 
     onStartInterview?.(job.id);
   }, [job.id, job.title, job.company, job.description, job.requirements, job.benefits, openLauncher, onStartInterview]);
 
-  const handleScheduledInterview = useCallback(() => {
-    openLauncher(
-      job.id, 
-      job.title, 
-      job.company, 
-      'scheduled',
-      job.description,
-      job.requirements,
-      job.benefits
-    );
-    onStartInterview?.(job.id);
-  }, [job.id, job.title, job.company, job.description, job.requirements, job.benefits, openLauncher, onStartInterview]);
-
   const formattedJobType = job.job_type.replace("_", " ");
 
   return (
@@ -153,17 +140,6 @@ export const OptimizedJobCard = memo(({ job, onStartInterview, formatTimeAgo }: 
             <BenefitsList benefits={job.benefits} />
           </div>
         </CardContent>
-        
-        <CardFooter className="bg-gradient-to-r from-primary/5 to-secondary/5 border-t border-border/30">
-          <div className="flex flex-col lg:flex-row lg:justify-between lg:items-center w-full gap-4">
-            <div className="text-sm text-muted-foreground text-center lg:text-left">
-              <span className="font-medium">Secure Interview Process:</span> MFA verification • Identity protection • Background checks • AI-powered interview
-            </div>
-            <Button onClick={handleScheduledInterview} size="lg" className="w-full lg:w-auto bg-gradient-to-r from-primary to-secondary hover:from-primary/90 hover:to-secondary/90">
-              Start Secure Interview
-            </Button>
-          </div>
-        </CardFooter>
       </Card>
     </>
   );
