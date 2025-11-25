@@ -133,12 +133,22 @@ export const OptimizedJobCard = memo(({ job, onStartInterview, formatTimeAgo }: 
         </CardHeader>
         
         <CardContent>
-          <p className="text-muted-foreground mb-4">{job.description}</p>
-          
-          <div className="grid sm:grid-cols-2 gap-4 sm:gap-6">
-            <RequirementsList requirements={job.requirements} />
-            <BenefitsList benefits={job.benefits} />
-          </div>
+          <p className="text-sm text-muted-foreground leading-relaxed mb-4">
+            {job.general_statement || job.description}
+          </p>
+
+          {job.external_job_url && (
+            <div className="mb-4">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => window.open(job.external_job_url, '_blank')}
+                className="w-full"
+              >
+                View Full Job Details
+              </Button>
+            </div>
+          )}
         </CardContent>
       </Card>
     </>

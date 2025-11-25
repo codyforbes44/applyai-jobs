@@ -2180,6 +2180,9 @@ export type Database = {
           created_at: string
           created_by_user_id: string | null
           description: string
+          employer_contact: string | null
+          external_job_url: string | null
+          general_statement: string | null
           id: string
           interview_count: number | null
           job_type: string
@@ -2197,6 +2200,9 @@ export type Database = {
           created_at?: string
           created_by_user_id?: string | null
           description: string
+          employer_contact?: string | null
+          external_job_url?: string | null
+          general_statement?: string | null
           id?: string
           interview_count?: number | null
           job_type?: string
@@ -2214,6 +2220,9 @@ export type Database = {
           created_at?: string
           created_by_user_id?: string | null
           description?: string
+          employer_contact?: string | null
+          external_job_url?: string | null
+          general_statement?: string | null
           id?: string
           interview_count?: number | null
           job_type?: string
