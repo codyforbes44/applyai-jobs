@@ -47,6 +47,7 @@ const ATSIntegrationDashboard = lazy(() =>
     default: module.ATSIntegrationDashboard
   }))
 );
+const ATSPartnerRedirect = lazy(() => import('@/pages/ATSPartnerRedirect'));
 
 export interface RouteConfig {
   path: string;
@@ -61,7 +62,7 @@ export const publicRoutes: RouteConfig[] = [
   { path: '/pricing', component: Pricing },
   { path: '/features', component: Features },
   // { path: '/comparison', component: Comparison },
-  { path: '/cybersecurity', component: Cybersecurity },
+  // Cybersecurity hub removed - redirected to /jobs
   { path: '/employer-partnership', component: EmployerPartnership },
   { path: '/guide', component: Guide },
   { path: '/privacy', component: Privacy },
@@ -88,6 +89,7 @@ export const protectedRoutes: RouteConfig[] = [
   { path: '/integrations', component: Integrations },
   { path: '/company-profile', component: CompanyProfile },
   { path: '/ats-integrations', component: ATSIntegrationDashboard },
+  { path: '/ats-partner-redirect', component: ATSPartnerRedirect },
   { path: '/conversation-history', component: ConversationHistoryPage },
   { path: '/employer-interview', component: EmployerInterview, roles: ['employer', 'hr', 'admin'] },
 ];
@@ -105,4 +107,5 @@ export const redirects: { from: string; to: string }[] = [
   { from: '/login', to: '/auth' },
   { from: '/signup', to: '/auth' },
   { from: '/admin/auth', to: '/auth?mode=admin' },
+  { from: '/cybersecurity', to: '/jobs' }, // Cybersecurity hub deprecated - use general jobs
 ];

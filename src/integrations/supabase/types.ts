@@ -809,6 +809,93 @@ export type Database = {
           },
         ]
       }
+      ats_partner_handoffs: {
+        Row: {
+          application_id: string
+          candidate_data: Json
+          completed_at: string | null
+          created_at: string
+          handoff_status: string
+          id: string
+          interview_data: Json
+          interview_id: string
+          job_data: Json
+          job_id: string
+          partner_response: Json | null
+          redirect_url: string | null
+          sent_at: string | null
+          updated_at: string
+        }
+        Insert: {
+          application_id: string
+          candidate_data: Json
+          completed_at?: string | null
+          created_at?: string
+          handoff_status?: string
+          id?: string
+          interview_data: Json
+          interview_id: string
+          job_data: Json
+          job_id: string
+          partner_response?: Json | null
+          redirect_url?: string | null
+          sent_at?: string | null
+          updated_at?: string
+        }
+        Update: {
+          application_id?: string
+          candidate_data?: Json
+          completed_at?: string | null
+          created_at?: string
+          handoff_status?: string
+          id?: string
+          interview_data?: Json
+          interview_id?: string
+          job_data?: Json
+          job_id?: string
+          partner_response?: Json | null
+          redirect_url?: string | null
+          sent_at?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ats_partner_handoffs_application_id_fkey"
+            columns: ["application_id"]
+            isOneToOne: false
+            referencedRelation: "applications"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ats_partner_handoffs_interview_id_fkey"
+            columns: ["interview_id"]
+            isOneToOne: false
+            referencedRelation: "interview_sessions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ats_partner_handoffs_interview_id_fkey"
+            columns: ["interview_id"]
+            isOneToOne: false
+            referencedRelation: "job_interviews_view"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ats_partner_handoffs_job_id_fkey"
+            columns: ["job_id"]
+            isOneToOne: false
+            referencedRelation: "employer_application_metrics"
+            referencedColumns: ["job_id"]
+          },
+          {
+            foreignKeyName: "ats_partner_handoffs_job_id_fkey"
+            columns: ["job_id"]
+            isOneToOne: false
+            referencedRelation: "jobs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       auth_rate_limits: {
         Row: {
           attempt_type: string
