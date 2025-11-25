@@ -5,6 +5,10 @@ import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Shield, Mic, Zap, Info } from 'lucide-react';
 import { VoiceAgentWidget } from '@/components/voice/VoiceAgentWidget';
 import { SecureInterviewWizard } from './SecureInterviewWizard';
+import { LightTouchRegistration } from './LightTouchRegistration';
+import { useAuth } from '@/hooks/useAuth';
+import { supabase } from '@/integrations/supabase/client';
+import { toast } from 'sonner';
 
 interface InterviewLauncherProps {
   isOpen: boolean;
@@ -29,12 +33,48 @@ export const InterviewLauncher = ({
   jobRequirements,
   jobBenefits
 }: InterviewLauncherProps) => {
-  const [step, setStep] = useState<'intro' | 'interview'>('intro');
+  const { user } = useAuth();
+  const [step, setStep] = useState<'intro' | 'collect-info' | 'interview'>('intro');
   const [error, setError] = useState<string | null>(null);
+  const [candidateInfo, setCandidateInfo] = useState<{ name: string; email: string; phone?: string } | null>(null);
 
   const handleStartInterview = () => {
     setError(null);
-    setStep('interview');
+    // If user is already authenticated, skip data collection
+    if (user) {
+      setStep('interview');
+    } else {
+      setStep('collect-info');
+    }
+  };
+
+  const handleLightTouchSubmit = async (data: { name: string; email: string; phone?: string }) => {
+    setCandidateInfo(data);
+    
+    // Create anonymous application record for tracking
+    try {
+      const { error: appError } = await supabase
+        .from('applications')
+        .insert({
+          job_id: jobId,
+          name: data.name,
+          email: data.email,
+          phone: data.phone,
+          is_anonymous: true,
+          status: 'pending',
+        });
+
+      if (appError) {
+        console.error('Failed to create application record:', appError);
+        toast.error('Failed to start interview. Please try again.');
+        throw new Error('Failed to create application record');
+      }
+
+      toast.success('Interview session created! Starting interview...');
+      setStep('interview');
+    } catch (err) {
+      throw err;
+    }
   };
 
   const handleInterviewComplete = () => {
@@ -114,7 +154,7 @@ export const InterviewLauncher = ({
                   </li>
                   <li className="flex items-start gap-2">
                     <span className="text-primary mt-1">•</span>
-                    <span>Your responses will be analyzed by AI for best fit</span>
+                    <span>After your interview is complete, your responses will be shared with the employer</span>
                   </li>
                 </ul>
               </div>
@@ -139,6 +179,27 @@ export const InterviewLauncher = ({
                 <Mic className="h-4 w-4 mr-2" />
                 Start Interview
               </Button>
+            </div>
+          </>
+        ) : step === 'collect-info' ? (
+          <>
+            <DialogHeader>
+              <DialogTitle className="text-2xl flex items-center gap-2">
+                <Shield className="h-6 w-6 text-primary" />
+                Secure Interview Session
+              </DialogTitle>
+              <DialogDescription className="text-base">
+                {jobTitle} at {company}
+              </DialogDescription>
+            </DialogHeader>
+
+            <div className="py-4">
+              <LightTouchRegistration
+                onSubmit={handleLightTouchSubmit}
+                onCancel={() => setStep('intro')}
+                jobTitle={jobTitle}
+                company={company}
+              />
             </div>
           </>
         ) : (

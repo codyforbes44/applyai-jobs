@@ -24,6 +24,7 @@ const Cybersecurity = lazy(() => import('@/pages/Cybersecurity'));
 const Integrations = lazy(() => import('@/pages/Integrations'));
 const CompanyProfile = lazy(() => import('@/pages/CompanyProfile'));
 const EmployerPartnership = lazy(() => import('@/pages/EmployerPartnership'));
+const EmployerInterview = lazy(() => import('@/pages/EmployerInterview'));
 const Guide = lazy(() => import('@/pages/Guide'));
 const InterviewPrep = lazy(() => import('@/pages/InterviewPrep'));
 const Privacy = lazy(() => import('@/pages/Privacy'));
@@ -88,6 +89,7 @@ export const protectedRoutes: RouteConfig[] = [
   { path: '/company-profile', component: CompanyProfile },
   { path: '/ats-integrations', component: ATSIntegrationDashboard },
   { path: '/conversation-history', component: ConversationHistoryPage },
+  { path: '/employer-interview', component: EmployerInterview, roles: ['employer', 'hr', 'admin'] },
 ];
 
 // Admin routes - role-based access
