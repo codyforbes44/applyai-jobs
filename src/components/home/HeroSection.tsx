@@ -1,6 +1,6 @@
 import { memo } from 'react';
 import { Badge } from "@/components/ui/badge";
-import { ArrowRight, Play, MessageSquare, CheckCircle, Clock, Zap } from "lucide-react";
+import { Play, MessageSquare, CheckCircle, Clock, Shield, TrendingUp } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useHiringStats } from "@/hooks/useHiringStats";
 import { useIsMobile, useIsTablet } from "@/hooks/use-mobile";
@@ -12,10 +12,10 @@ export const HeroSection = memo(() => {
   const isNonDesktop = isMobile || isTablet;
 
   const benefits = [
-    { icon: Clock, text: "24/7 Secure Interviews", color: "text-primary" },
-    { icon: CheckCircle, text: "MFA Verified", color: "text-success" },
-    { icon: Zap, text: "Fraud Protected", color: "text-primary" },
-    { icon: ArrowRight, text: "Fast Hiring", color: "text-secondary" }
+    { icon: Shield, text: "30% Fraud Reduction", color: "text-destructive" },
+    { icon: TrendingUp, text: "6x ROI Per Hire", color: "text-success" },
+    { icon: Clock, text: "8 Months Longer Tenure", color: "text-primary" },
+    { icon: CheckCircle, text: "100% Verified", color: "text-success" }
   ];
 
   return (
@@ -29,14 +29,14 @@ export const HeroSection = memo(() => {
         <div className="text-center animate-fade-in">
           {/* Trust Badges */}
           <div className="flex flex-col sm:flex-row gap-3 justify-center items-center mb-6">
-            <Badge variant="outline" className="px-4 py-2 text-sm border-primary/30 bg-primary/5 backdrop-blur-sm">
-              🔒 Bank-Level Security • MFA Verified
-            </Badge>
-            <Badge variant="secondary" className="px-4 py-2 text-sm">
-              🎯 {loading ? '...' : hiredThisMonth.toLocaleString()} hired this month
+            <Badge variant="destructive" className="px-4 py-2 text-sm">
+              🛡️ 30% Fraud Reduction on Average
             </Badge>
             <Badge variant="outline" className="px-4 py-2 text-sm border-success/30 bg-success/5">
-              ✓ 100% Fraud Protected
+              💰 6x ROI Per Quality Hire
+            </Badge>
+            <Badge variant="secondary" className="px-4 py-2 text-sm">
+              📈 8 Months Longer Tenure
             </Badge>
           </div>
           
@@ -45,16 +45,16 @@ export const HeroSection = memo(() => {
             "text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold text-foreground mb-6 leading-tight",
             "max-w-5xl mx-auto"
           )}>
-            Secure, Verified{" "}
-            <span className="bg-gradient-to-r from-primary via-primary-hover to-secondary bg-clip-text text-transparent">
-              AI Job Interviews
+            Stop Fraudulent Applicants.{" "}
+            <span className="bg-gradient-to-r from-primary via-primary-hover to-success bg-clip-text text-transparent">
+              Protect Your Earnings.
             </span>
           </h1>
           
           <p className="text-lg sm:text-xl md:text-2xl text-muted-foreground max-w-3xl mx-auto mb-8 leading-relaxed px-4">
-            Multi-factor authentication • Background checks • Identity verification
+            30% of applicants are fake or automated. Our 6-layer fraud prevention saves $2.5K per eliminated applicant.
             <br className="hidden sm:block" />
-            The most secure AI hiring platform. Start your verified interview today.
+            Secure hiring that protects occupancy and reduces turnover.
           </p>
           
           {/* Benefits Grid - Mobile Optimized */}
@@ -71,33 +71,33 @@ export const HeroSection = memo(() => {
           </div>
           
           <p className="text-xs sm:text-sm text-muted-foreground mb-12 px-4">
-            ✓ MFA Verified • ✓ Always free for job seekers • ✓ Fraud Protection Included
+            ✓ Focus on Occupancy, Not Speed • ✓ Always free for job seekers • ✓ 6-Layer Fraud Prevention
           </p>
           
           {/* Feature Cards */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8 max-w-5xl mx-auto px-4">
             <div className="text-center p-6 rounded-xl bg-background/50 backdrop-blur-sm border border-success/20 hover:border-success/40 transition-all duration-300 hover:shadow-lg">
               <div className="w-12 h-12 bg-success/10 rounded-lg flex items-center justify-center mx-auto mb-3">
-                <CheckCircle className="h-6 w-6 text-success" />
+                <TrendingUp className="h-6 w-6 text-success" />
               </div>
-              <h2 className="font-semibold mb-2 text-base sm:text-lg">MFA Verified</h2>
-              <p className="text-sm text-muted-foreground">6-digit code authentication for every interview</p>
+              <h2 className="font-semibold mb-2 text-base sm:text-lg">Protect Earnings</h2>
+              <p className="text-sm text-muted-foreground">Quality hires stay 8 months longer, reducing turnover costs</p>
+            </div>
+            
+            <div className="text-center p-6 rounded-xl bg-background/50 backdrop-blur-sm border border-destructive/20 hover:border-destructive/40 transition-all duration-300 hover:shadow-lg">
+              <div className="w-12 h-12 bg-destructive/10 rounded-lg flex items-center justify-center mx-auto mb-3">
+                <Shield className="h-6 w-6 text-destructive" />
+              </div>
+              <h2 className="font-semibold mb-2 text-base sm:text-lg">Eliminate Fraud</h2>
+              <p className="text-sm text-muted-foreground">30% reduction in fraudulent applicants, $2.5K saved per fake</p>
             </div>
             
             <div className="text-center p-6 rounded-xl bg-background/50 backdrop-blur-sm border border-primary/10 hover:border-primary/30 transition-all duration-300 hover:shadow-lg">
               <div className="w-12 h-12 bg-primary/10 rounded-lg flex items-center justify-center mx-auto mb-3">
-                <MessageSquare className="h-6 w-6 text-primary" />
+                <CheckCircle className="h-6 w-6 text-primary" />
               </div>
-              <h2 className="font-semibold mb-2 text-base sm:text-lg">Background Checks</h2>
-              <p className="text-sm text-muted-foreground">ID & education verification included</p>
-            </div>
-            
-            <div className="text-center p-6 rounded-xl bg-background/50 backdrop-blur-sm border border-primary/10 hover:border-primary/30 transition-all duration-300 hover:shadow-lg">
-              <div className="w-12 h-12 bg-primary/10 rounded-lg flex items-center justify-center mx-auto mb-3">
-                <Play className="h-6 w-6 text-primary" />
-              </div>
-              <h2 className="font-semibold mb-2 text-base sm:text-lg">Fraud Protection</h2>
-              <p className="text-sm text-muted-foreground">Anti-deepfake & identity verification</p>
+              <h2 className="font-semibold mb-2 text-base sm:text-lg">6x ROI</h2>
+              <p className="text-sm text-muted-foreground">Better retention = higher occupancy = protected earnings</p>
             </div>
           </div>
         </div>
