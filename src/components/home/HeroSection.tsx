@@ -13,7 +13,6 @@ export const HeroSection = memo(() => {
 
   const benefits = [
     { icon: Shield, text: "30% Fraud Reduction", color: "text-destructive" },
-    { icon: TrendingUp, text: "6x ROI Per Hire", color: "text-success" },
     { icon: Clock, text: "8 Months Longer Tenure", color: "text-primary" },
     { icon: CheckCircle, text: "100% Verified", color: "text-success" }
   ];
@@ -31,9 +30,6 @@ export const HeroSection = memo(() => {
           <div className="flex flex-col sm:flex-row gap-3 justify-center items-center mb-6">
             <Badge variant="destructive" className="px-4 py-2 text-sm">
               🎯 Achieve 100% Occupancy on Critical Positions
-            </Badge>
-            <Badge variant="outline" className="px-4 py-2 text-sm border-success/30 bg-success/5">
-              💰 6x ROI Per Quality Hire
             </Badge>
             <Badge variant="secondary" className="px-4 py-2 text-sm">
               📈 8 Months Longer Tenure
