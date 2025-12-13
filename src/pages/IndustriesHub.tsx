@@ -16,7 +16,7 @@ const IndustriesHub = () => {
       name: "Technology & Software",
       description: "Connect top tech talent with innovative companies. From startups to Fortune 500.",
       roles: ["Software Engineers", "Product Managers", "DevOps Engineers", "Data Scientists"],
-      stats: "500+ active tech positions",
+      stats: "Active tech positions",
       color: "text-blue-600",
       bgColor: "bg-blue-100 dark:bg-blue-900/20",
     },
@@ -25,7 +25,7 @@ const IndustriesHub = () => {
       name: "Cybersecurity & InfoSec",
       description: "Specialized hub for security professionals. Advanced AI screening for clearance-ready candidates.",
       roles: ["Security Analysts", "Penetration Testers", "SOC Engineers", "Compliance Specialists"],
-      stats: "300+ security roles available",
+      stats: "Security roles available",
       color: "text-red-600",
       bgColor: "bg-red-100 dark:bg-red-900/20",
       featured: true,
@@ -36,7 +36,7 @@ const IndustriesHub = () => {
       name: "Healthcare & Biotech",
       description: "Connecting healthcare professionals with leading medical institutions and biotech companies.",
       roles: ["Clinical Staff", "Healthcare IT", "Biotech Researchers", "Medical Professionals"],
-      stats: "250+ healthcare opportunities",
+      stats: "Healthcare opportunities",
       color: "text-green-600",
       bgColor: "bg-green-100 dark:bg-green-900/20",
     },
@@ -45,7 +45,7 @@ const IndustriesHub = () => {
       name: "Financial Services",
       description: "Banking, fintech, and investment opportunities with top financial institutions.",
       roles: ["Financial Analysts", "Risk Managers", "Investment Bankers", "Fintech Developers"],
-      stats: "400+ finance positions",
+      stats: "Finance positions",
       color: "text-yellow-600",
       bgColor: "bg-yellow-100 dark:bg-yellow-900/20",
     },
@@ -54,7 +54,7 @@ const IndustriesHub = () => {
       name: "Government & Defense",
       description: "Federal, state, and local government positions. Clearance-ready candidate screening.",
       roles: ["Program Managers", "Systems Engineers", "Policy Analysts", "Defense Contractors"],
-      stats: "200+ government jobs",
+      stats: "Government jobs",
       color: "text-purple-600",
       bgColor: "bg-purple-100 dark:bg-purple-900/20",
     },
@@ -63,7 +63,7 @@ const IndustriesHub = () => {
       name: "Marketing & Creative",
       description: "Creative roles in digital marketing, content creation, and brand management.",
       roles: ["Digital Marketers", "Content Creators", "Designers", "Brand Managers"],
-      stats: "150+ creative opportunities",
+      stats: "Creative opportunities",
       color: "text-pink-600",
       bgColor: "bg-pink-100 dark:bg-pink-900/20",
     },
@@ -72,7 +72,7 @@ const IndustriesHub = () => {
       name: "Sales & Business Development",
       description: "High-growth sales roles across industries. AI-powered candidate assessment for top performers.",
       roles: ["Sales Representatives", "Account Managers", "BDRs", "Revenue Operations"],
-      stats: "350+ sales positions",
+      stats: "Sales positions",
       color: "text-orange-600",
       bgColor: "bg-orange-100 dark:bg-orange-900/20",
     },
@@ -81,7 +81,7 @@ const IndustriesHub = () => {
       name: "Engineering & Manufacturing",
       description: "Engineering roles in mechanical, electrical, civil, and manufacturing operations.",
       roles: ["Mechanical Engineers", "Electrical Engineers", "Manufacturing Ops", "Quality Assurance"],
-      stats: "180+ engineering jobs",
+      stats: "Engineering jobs",
       color: "text-teal-600",
       bgColor: "bg-teal-100 dark:bg-teal-900/20",
     },
@@ -209,9 +209,9 @@ const IndustriesHub = () => {
                     Browse All Jobs
                   </Button>
                 </Link>
-                <Link to="/ai-chat">
+                <Link to="/guide">
                   <Button size="lg" variant="outline">
-                    Chat with AI Career Advisor
+                    Career Guidance
                   </Button>
                 </Link>
               </div>

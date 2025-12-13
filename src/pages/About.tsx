@@ -77,8 +77,8 @@ export default function About() {
                 making hiring more fair, efficient, and focused on what truly matters: skills, potential, and fit.
               </p>
               <p className="text-lg leading-relaxed">
-                Today, Apply AI serves thousands of job seekers and hundreds of employers, facilitating tens of 
-                thousands of AI-powered interviews and helping people find careers where they can thrive. 
+                Today, Apply AI serves a growing community of job seekers and employers, facilitating 
+                AI-powered interviews and helping people find careers where they can thrive. 
                 We're proud to be at the forefront of the AI revolution in recruitment, but we're just getting started.
               </p>
             </div>
@@ -234,8 +234,8 @@ export default function About() {
                   <ul className="space-y-3 text-muted-foreground">
                     <li className="flex items-start gap-2">
                       <span className="text-primary mt-1">✓</span>
-                      <span><strong>Intelligent Screening:</strong> AI-powered candidate screening reduces time-to-hire 
-                            by up to 80%</span>
+                      <span><strong>Intelligent Screening:</strong> AI-powered candidate screening helps 
+                            streamline your hiring process</span>
                     </li>
                     <li className="flex items-start gap-2">
                       <span className="text-primary mt-1">✓</span>
@@ -351,7 +351,7 @@ export default function About() {
           <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
             <h2 className="text-3xl font-bold mb-6">Ready to Get Started?</h2>
             <p className="text-lg text-muted-foreground mb-8">
-              Join thousands of job seekers and employers already transforming their hiring experience with AI.
+              Join job seekers and employers transforming their hiring experience with AI.
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <Button asChild size="lg" className="min-w-[200px]">

@@ -4,6 +4,7 @@ import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/integrations/supabase/client';
 import Layout from '@/components/Layout';
+import { SEO } from '@/components/SEO';
 import { InterviewPrepPage } from '@/components/interview-prep/InterviewPrepPage';
 
 export interface PrepModule {
@@ -235,6 +236,15 @@ export default function InterviewPrep() {
 
   return (
     <Layout>
+      <SEO 
+        title="Interview Preparation - Apply AI"
+        description="Master your interview skills with AI-powered preparation modules. Practice behavioral, technical, and culture fit questions."
+        structuredData={{
+          '@type': 'WebPage',
+          name: 'Interview Preparation',
+          description: 'AI-powered interview preparation and practice'
+        }}
+      />
       <InterviewPrepPage
         modules={modules}
         onUpdateModule={createOrUpdateModule}

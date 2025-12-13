@@ -82,7 +82,7 @@ const HelpCenter = () => {
         },
         {
           question: "How does AI screening save time?",
-          answer: "Our AI conducts initial interviews with all applicants, analyzing responses for relevance, communication skills, and cultural fit. You only review candidates who pass the AI screening, reducing time spent on unqualified applications by 80%.",
+          answer: "Our AI conducts initial interviews with all applicants, analyzing responses for relevance, communication skills, and cultural fit. You only review candidates who pass the AI screening, significantly reducing time spent on unqualified applications.",
         },
         {
           question: "Can I integrate with my existing ATS?",

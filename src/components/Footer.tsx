@@ -7,7 +7,6 @@ const Footer = () => {
   const footerSections = {
     product: [
       { name: "Jobs", href: "/jobs" },
-      { name: "AI Chat", href: "/ai-chat" },
       { name: "Interview Prep", href: "/interview-prep" },
       { name: "Integrations", href: "/integrations" },
     ],

@@ -89,14 +89,14 @@ export const FAQSection = () => {
         <div className="mt-12 text-center bg-primary/5 rounded-xl p-8 border border-primary/20">
           <h3 className="text-xl font-bold mb-3">Still have questions?</h3>
           <p className="text-muted-foreground mb-6">
-            Chat with our AI assistant to get instant answers to your specific questions
+            Contact our support team for personalized assistance
           </p>
           <Button 
-            onClick={() => navigate('/ai-chat')}
+            onClick={() => navigate('/help')}
             size="lg"
           >
             <MessageSquare className="mr-2 h-5 w-5" />
-            Chat with AI Assistant
+            Visit Help Center
           </Button>
         </div>
       </div>

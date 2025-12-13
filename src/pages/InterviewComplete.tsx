@@ -214,7 +214,7 @@ const InterviewComplete = () => {
                 Have questions about your interview or application?
               </p>
               <p className="text-sm">
-                <strong>Email:</strong> support@airecruit.com |{" "}
+                <strong>Email:</strong> support@aiapply.dev |{" "}
                 <strong>Response time:</strong> Within 2 hours
               </p>
             </div>

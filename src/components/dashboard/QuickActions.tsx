@@ -41,10 +41,10 @@ export function QuickActions() {
       path: '/profile'
     },
     {
-      title: 'AI Career Chat',
-      description: 'Get personalized advice',
+      title: 'Career Guide',
+      description: 'Get career guidance',
       icon: Brain,
-      path: '/ai-chat'
+      path: '/guide'
     },
     {
       title: 'Voice Interview',
