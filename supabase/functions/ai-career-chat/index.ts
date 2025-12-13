@@ -73,12 +73,35 @@ Deno.serve(async (req) => {
 
     const { message, conversationHistory = [] } = await req.json();
     
+    // Input validation - message must be a non-empty string
     if (!message || typeof message !== 'string') {
       return new Response(
         JSON.stringify({ error: 'Valid message is required' }),
         { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }
+
+    // Message length limit to prevent token abuse
+    if (message.length > 2000) {
+      return new Response(
+        JSON.stringify({ error: 'Message too long. Maximum 2000 characters allowed.' }),
+        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+
+    // Validate and sanitize conversation history
+    const validHistory = Array.isArray(conversationHistory) 
+      ? conversationHistory
+          .slice(-10) // Only keep last 10 messages
+          .filter((m: any) => 
+            m && 
+            typeof m === 'object' &&
+            ['user', 'assistant'].includes(m.role) && 
+            typeof m.content === 'string' && 
+            m.content.length < 5000
+          )
+          .map((m: any) => ({ role: m.role, content: m.content.slice(0, 5000) }))
+      : [];
 
     const openAIApiKey = Deno.env.get('OPENAI_API_KEY');
     
@@ -108,10 +131,10 @@ Your responses should be:
 
 Remember: You're here to empower job seekers to achieve their career goals through personalized, intelligent guidance.`;
 
-    // Prepare messages for OpenAI API
+    // Prepare messages for OpenAI API using validated history
     const messages = [
       { role: 'system', content: systemPrompt },
-      ...conversationHistory.slice(-10), // Keep last 10 messages for context
+      ...validHistory, // Use validated and sanitized history
       { role: 'user', content: message }
     ];
 

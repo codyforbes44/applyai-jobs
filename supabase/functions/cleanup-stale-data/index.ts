@@ -13,12 +13,27 @@ serve(async (req) => {
   }
 
   try {
+    // Verify service role authentication - only authorized cron jobs can call this
+    const authHeader = req.headers.get('authorization');
+    const serviceRoleKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
+    
+    if (!authHeader || !authHeader.includes(serviceRoleKey)) {
+      console.warn('Unauthorized cleanup attempt blocked');
+      return new Response(
+        JSON.stringify({ error: 'Unauthorized. Service role key required.' }),
+        { 
+          status: 401, 
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' } 
+        }
+      );
+    }
+
     const supabase = createClient(
       Deno.env.get('SUPABASE_URL')!,
-      Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!
+      serviceRoleKey
     );
 
-    console.log('Starting cleanup of stale data...');
+    console.log('Starting authorized cleanup of stale data...');
 
     // 1. Delete anonymous applications older than 7 days
     const sevenDaysAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString();
