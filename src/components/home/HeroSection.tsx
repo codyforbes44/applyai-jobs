@@ -1,6 +1,6 @@
 import { memo } from "react";
 import { Badge } from "@/components/ui/badge";
-import { CheckCircle, Shield, TrendingUp, BadgeCheck, Bot } from "lucide-react";
+import { Shield, BadgeCheck, Bot, HardHat, Lock, Stethoscope } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useHiringStats } from "@/hooks/useHiringStats";
 import { useIsMobile, useIsTablet } from "@/hooks/use-mobile";
@@ -78,7 +78,7 @@ export const HeroSection = memo(() => {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8 max-w-5xl mx-auto px-4">
             <div className="text-center p-6 rounded-xl bg-background/50 backdrop-blur-sm border border-success/20 hover:border-success/40 transition-all duration-300 hover:shadow-lg">
               <div className="w-12 h-12 bg-success/10 rounded-lg flex items-center justify-center mx-auto mb-3">
-                <TrendingUp className="h-6 w-6 text-success" />
+                <HardHat className="h-6 w-6 text-success" />
               </div>
               <h2 className="font-semibold mb-2 text-base sm:text-lg">Trade Positions</h2>
               <p className="text-sm text-muted-foreground">
@@ -88,7 +88,7 @@ export const HeroSection = memo(() => {
 
             <div className="text-center p-6 rounded-xl bg-background/50 backdrop-blur-sm border border-destructive/20 hover:border-destructive/40 transition-all duration-300 hover:shadow-lg">
               <div className="w-12 h-12 bg-destructive/10 rounded-lg flex items-center justify-center mx-auto mb-3">
-                <Shield className="h-6 w-6 text-destructive" />
+                <Lock className="h-6 w-6 text-destructive" />
               </div>
               <h2 className="font-semibold mb-2 text-base sm:text-lg">Cyber Positions</h2>
               <p className="text-sm text-muted-foreground">
@@ -98,7 +98,7 @@ export const HeroSection = memo(() => {
 
             <div className="text-center p-6 rounded-xl bg-background/50 backdrop-blur-sm border border-primary/10 hover:border-primary/30 transition-all duration-300 hover:shadow-lg">
               <div className="w-12 h-12 bg-primary/10 rounded-lg flex items-center justify-center mx-auto mb-3">
-                <CheckCircle className="h-6 w-6 text-primary" />
+                <Stethoscope className="h-6 w-6 text-primary" />
               </div>
               <h2 className="font-semibold mb-2 text-base sm:text-lg">Healthcare Positions</h2>
               <p className="text-sm text-muted-foreground">
