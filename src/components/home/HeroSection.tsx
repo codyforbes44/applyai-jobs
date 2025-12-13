@@ -48,7 +48,7 @@ export const HeroSection = memo(() => {
           </h1>
           
           <p className="text-lg sm:text-xl md:text-2xl text-muted-foreground max-w-3xl mx-auto mb-8 leading-relaxed px-4">
-            30% of applicants are fake or automated. Our 6-layer fraud prevention saves $2,500 per eliminated applicant—securing hiring that protects occupancy and reduces turnover.
+            Job Scams have escalated by 400%. 31% of interviewed candidates are using fake identities, and 35% detect someone else participating during interviews—secured hiring reduces business risk.
           </p>
           
           {/* Benefits Grid - Mobile Optimized */}
