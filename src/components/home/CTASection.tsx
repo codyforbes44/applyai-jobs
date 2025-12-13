@@ -71,19 +71,19 @@ export const CTASection = () => {
         <div className="bg-gradient-to-r from-primary/10 to-primary-hover/10 rounded-2xl p-8 md:p-12 border border-primary/20 shadow-xl">
           <div className="text-center mb-8">
             <div className="inline-flex items-center gap-2 px-4 py-2 bg-primary/20 rounded-full text-sm font-medium text-primary mb-4">
-              🚀 Limited Time: Priority Matching Enabled
+              🎙️ AI-Powered Voice Interviews
             </div>
             
             <h2 className="text-3xl md:text-5xl font-bold mb-4 animate-fade-in-up">
-              Join 2,847 Professionals Who{" "}
+              Take the First Step Toward{" "}
               <span className="bg-gradient-to-r from-primary to-primary-hover bg-clip-text text-transparent">
-                Got Hired This Month
+                Your Next Role
               </span>
             </h2>
             
             <p className="text-lg md:text-xl text-muted-foreground mb-8 max-w-2xl mx-auto animate-fade-in">
-              Start your AI interview now and get matched with top employers in 48 hours. 
-              Your next career opportunity is one click away.
+              Complete your AI interview and share your verified experience with employers 
+              looking for candidates like you.
             </p>
           </div>
           
@@ -119,22 +119,22 @@ export const CTASection = () => {
 
           <div className="text-center">
             <p className="text-sm text-muted-foreground">
-              ✓ No credit card required • ✓ Always free for job seekers • ✓ 95% get interviews within 7 days
+              ✓ No credit card required • ✓ Always free for job seekers • ✓ Secure & Verified
             </p>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-8 pt-8 border-t border-primary/20">
             <div className="text-center">
-              <div className="text-2xl font-bold text-primary mb-1">15 min</div>
-              <div className="text-sm text-muted-foreground">Average interview time</div>
+              <div className="text-2xl font-bold text-primary mb-1">Quick Process</div>
+              <div className="text-sm text-muted-foreground">Complete in one session</div>
             </div>
             <div className="text-center">
-              <div className="text-2xl font-bold text-primary mb-1">48 hours</div>
-              <div className="text-sm text-muted-foreground">To first employer match</div>
+              <div className="text-2xl font-bold text-primary mb-1">AI-Verified</div>
+              <div className="text-sm text-muted-foreground">Skills & experience validated</div>
             </div>
             <div className="text-center">
-              <div className="text-2xl font-bold text-primary mb-1">50K+</div>
-              <div className="text-sm text-muted-foreground">Successful hires</div>
+              <div className="text-2xl font-bold text-primary mb-1">Employer Access</div>
+              <div className="text-sm text-muted-foreground">Share with hiring companies</div>
             </div>
           </div>
         </div>
