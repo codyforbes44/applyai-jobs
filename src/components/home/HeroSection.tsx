@@ -48,7 +48,7 @@ export const HeroSection = memo(() => {
           </h1>
           
           <p className="text-lg sm:text-xl md:text-2xl text-muted-foreground max-w-3xl mx-auto mb-8 leading-relaxed px-4">
-            Job Scams have escalated by 400%. 31% of interviewed candidates are using fake identities, and 35% detect someone else participating during interviews.
+            The FTC Job Scams have escalated by lost revenues by 400% while hiring managers are reporting 31% of interviews are using fake identities and 35% have someone else participating.
           </p>
           
           {/* Benefits Grid - Mobile Optimized */}
