@@ -8,7 +8,13 @@ Deno.serve(async (req) => {
 
   try {
     const supabase = createSupabaseClient();
-    const { sessionId, sessionToken, conversationId } = await req.json();
+    const { 
+      sessionId, 
+      sessionToken, 
+      conversationId, 
+      triggerATSHandoff,
+      handoffData 
+    } = await req.json();
 
     // Validate input
     if (!sessionId || !sessionToken) {
@@ -78,6 +84,85 @@ Deno.serve(async (req) => {
           interview_date: completedAt.toISOString(),
         })
         .eq('id', session.application_id);
+
+      // Create interview_sessions record for tracking
+      const { data: interviewSession, error: interviewError } = await supabase
+        .from('interview_sessions')
+        .insert({
+          application_id: session.application_id,
+          job_id: session.job_id || handoffData?.job_id,
+          status: 'completed',
+          completed_at: completedAt.toISOString(),
+          started_at: startedAt?.toISOString() || completedAt.toISOString(),
+          duration_minutes: durationSeconds ? Math.ceil(durationSeconds / 60) : null,
+        })
+        .select('id')
+        .single();
+
+      if (interviewError) {
+        console.error('Failed to create interview session record:', interviewError);
+      }
+
+      // Trigger ATS partner handoff if requested
+      if (triggerATSHandoff && handoffData) {
+        try {
+          const candidateData = handoffData.candidate_data || {
+            name: session.candidate_name,
+            email: session.candidate_email,
+            phone: session.candidate_phone,
+          };
+
+          const jobId = handoffData.job_id || session.job_id;
+
+          if (jobId && candidateData.email) {
+            // Get job data for handoff
+            const { data: jobData } = await supabase
+              .from('jobs')
+              .select('id, title, company')
+              .eq('id', jobId)
+              .single();
+
+            // Create ATS handoff record
+            const { data: handoff, error: handoffError } = await supabase
+              .from('ats_partner_handoffs')
+              .insert({
+                interview_id: interviewSession?.id || sessionId,
+                application_id: session.application_id,
+                job_id: jobId,
+                candidate_data: candidateData,
+                interview_data: {
+                  conversation_id: conversationId,
+                  duration_seconds: durationSeconds,
+                  completed_at: completedAt.toISOString(),
+                  secure_session_id: sessionId,
+                },
+                job_data: jobData || { id: jobId },
+                handoff_status: 'pending',
+                redirect_url: `/interview/handoff/${session.application_id}`,
+              })
+              .select('id, redirect_url')
+              .single();
+
+            if (handoffError) {
+              console.error('Failed to create ATS handoff record:', handoffError);
+            } else {
+              console.log('ATS handoff record created:', handoff?.id);
+              
+              // Update handoff status to sent
+              await supabase
+                .from('ats_partner_handoffs')
+                .update({
+                  handoff_status: 'sent',
+                  sent_at: new Date().toISOString(),
+                })
+                .eq('id', handoff.id);
+            }
+          }
+        } catch (handoffError) {
+          console.error('ATS handoff error (non-blocking):', handoffError);
+          // Don't fail the completion on handoff error
+        }
+      }
     }
 
     return new Response(
