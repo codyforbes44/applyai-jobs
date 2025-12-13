@@ -49,13 +49,9 @@ export const SecurityFeaturesSection = () => {
   ];
 
   return (
-    <section className="py-16 md:py-24 bg-gradient-to-b from-background to-success/5">
+    <section className="py-12 md:py-16 bg-gradient-to-b from-background to-success/5">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center mb-12">
-          <Badge variant="outline" className="mb-4 px-4 py-2 border-success/30 bg-success/5">
-            <Shield className="h-4 w-4 mr-2 inline" />
-            Bank-Level Security
-          </Badge>
+        <div className="text-center mb-10">
           <h2 className="text-3xl md:text-4xl font-bold mb-4">
             6 Layers of{" "}
             <span className="bg-gradient-to-r from-success to-primary bg-clip-text text-transparent">
