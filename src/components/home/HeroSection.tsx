@@ -30,7 +30,7 @@ export const HeroSection = memo(() => {
           {/* Trust Badges */}
           <div className="flex flex-col sm:flex-row gap-3 justify-center items-center mb-6">
             <Badge variant="destructive" className="px-4 py-2 text-sm">
-              🛡️ 30% Fraud Reduction on Average
+              🎯 Achieve 100% Occupancy on Critical Positions
             </Badge>
             <Badge variant="outline" className="px-4 py-2 text-sm border-success/30 bg-success/5">
               💰 6x ROI Per Quality Hire
