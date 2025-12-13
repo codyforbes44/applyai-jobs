@@ -5,11 +5,9 @@ import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Shield, Mic, Zap, Info } from 'lucide-react';
 import { VoiceAgentWidget } from '@/components/voice/VoiceAgentWidget';
 import { SecureInterviewWizard } from './SecureInterviewWizard';
-import { LightTouchRegistration } from './LightTouchRegistration';
+import { CaptchaVerification } from '@/components/security/CaptchaVerification';
 import { useAuth } from '@/hooks/useAuth';
-import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
-import { handoffToATSPartner } from '@/utils/atsPartnerHandoff';
 
 interface InterviewLauncherProps {
   isOpen: boolean;
@@ -35,52 +33,30 @@ export const InterviewLauncher = ({
   jobBenefits
 }: InterviewLauncherProps) => {
   const { user } = useAuth();
-  const [step, setStep] = useState<'intro' | 'collect-info' | 'interview'>('intro');
+  const [step, setStep] = useState<'intro' | 'captcha' | 'interview'>('intro');
   const [error, setError] = useState<string | null>(null);
-  const [candidateInfo, setCandidateInfo] = useState<{ name: string; email: string; phone?: string } | null>(null);
-  const [applicationId, setApplicationId] = useState<string | null>(null);
+  const [captchaToken, setCaptchaToken] = useState<string | null>(null);
   const [conversationId, setConversationId] = useState<string | null>(null);
 
   const handleStartInterview = () => {
     setError(null);
-    // If user is already authenticated, skip data collection
+    // If user is already authenticated, skip captcha
     if (user) {
       setStep('interview');
     } else {
-      setStep('collect-info');
+      setStep('captcha');
     }
   };
 
-  const handleLightTouchSubmit = async (data: { name: string; email: string; phone?: string }) => {
-    setCandidateInfo(data);
-    
-    // Create anonymous application record for tracking
-    try {
-      const { data: appData, error: appError } = await supabase
-        .from('applications')
-        .insert({
-          job_id: jobId,
-          name: data.name,
-          email: data.email,
-          phone: data.phone,
-          is_anonymous: true,
-          status: 'pending',
-        })
-        .select('id')
-        .single();
+  const handleCaptchaVerified = (token: string) => {
+    setCaptchaToken(token);
+    toast.success('Verification complete! Starting interview...');
+    setStep('interview');
+  };
 
-      if (appError) {
-        console.error('Failed to create application record:', appError);
-        toast.error('Failed to start interview. Please try again.');
-        throw new Error('Failed to create application record');
-      }
-
-      setApplicationId(appData.id);
-      toast.success('Interview session created! Starting interview...');
-      setStep('interview');
-    } catch (err) {
-      throw err;
-    }
+  const handleCaptchaError = (errorMessage: string) => {
+    setError(errorMessage);
+    toast.error('Verification failed. Please try again.');
   };
 
   const handleConversationId = useCallback((convId: string) => {
@@ -91,71 +67,16 @@ export const InterviewLauncher = ({
   const handleInterviewComplete = useCallback(async () => {
     setError(null);
     
-    const candidate = candidateInfo || (user ? { 
-      name: user.user_metadata?.full_name || user.email?.split('@')[0] || 'Unknown',
-      email: user.email || '',
-      phone: user.user_metadata?.phone
-    } : null);
-
-    // Only process if we have an application and candidate info
-    if (applicationId && candidate) {
-      try {
-        // Update application status
-        await supabase
-          .from('applications')
-          .update({ 
-            status: 'interview_completed',
-            updated_at: new Date().toISOString()
-          })
-          .eq('id', applicationId);
-
-        // Create interview session record
-        const { data: sessionData, error: sessionError } = await supabase
-          .from('interview_sessions')
-          .insert({
-            application_id: applicationId,
-            job_id: jobId,
-            status: 'completed',
-            completed_at: new Date().toISOString(),
-            started_at: new Date().toISOString(), // Approximate
-          })
-          .select('id')
-          .single();
-
-        if (sessionError) {
-          console.error('Failed to create interview session:', sessionError);
-        }
-
-        // Trigger ATS partner handoff
-        if (sessionData?.id) {
-          try {
-            await handoffToATSPartner({
-              interview_id: sessionData.id,
-              application_id: applicationId,
-              job_id: jobId,
-              candidate_data: candidate,
-              interview_completed_at: new Date().toISOString(),
-            });
-            console.log('ATS partner handoff triggered successfully');
-          } catch (handoffError) {
-            console.error('ATS handoff failed (non-blocking):', handoffError);
-            // Don't block completion on handoff failure
-          }
-        }
-
-        toast.success('Interview completed! Your responses have been submitted.');
-      } catch (err) {
-        console.error('Error updating interview status:', err);
-        toast.error('Interview recorded, but there was an issue updating status.');
-      }
-    }
+    // Application record and ATS handoff will be handled by the ElevenLabs webhook
+    // using candidate data collected during the voice interview
+    console.log('Interview completed. Conversation ID:', conversationId);
+    toast.success('Interview completed! Your responses have been submitted to the employer.');
     
     onClose();
     setStep('intro');
-    setApplicationId(null);
+    setCaptchaToken(null);
     setConversationId(null);
-    setCandidateInfo(null);
-  }, [applicationId, candidateInfo, user, jobId, onClose]);
+  }, [conversationId, onClose]);
 
   const handleInterviewError = (errorMessage: string) => {
     setError(errorMessage);
@@ -255,25 +176,33 @@ export const InterviewLauncher = ({
               </Button>
             </div>
           </>
-        ) : step === 'collect-info' ? (
+        ) : step === 'captcha' ? (
           <>
             <DialogHeader>
               <DialogTitle className="text-2xl flex items-center gap-2">
                 <Shield className="h-6 w-6 text-primary" />
-                Secure Interview Session
+                Security Verification
               </DialogTitle>
               <DialogDescription className="text-base">
-                {jobTitle} at {company}
+                Complete this quick verification to start your interview for {jobTitle} at {company}
               </DialogDescription>
             </DialogHeader>
 
-            <div className="py-4">
-              <LightTouchRegistration
-                onSubmit={handleLightTouchSubmit}
-                onCancel={() => setStep('intro')}
-                jobTitle={jobTitle}
-                company={company}
+            <div className="py-6 space-y-4">
+              <p className="text-sm text-muted-foreground text-center">
+                This verification helps us prevent fraudulent activity and ensures a secure interview experience.
+              </p>
+              
+              <CaptchaVerification
+                onVerify={handleCaptchaVerified}
+                onError={handleCaptchaError}
               />
+
+              <div className="flex justify-center pt-4">
+                <Button variant="ghost" onClick={() => setStep('intro')}>
+                  Go Back
+                </Button>
+              </div>
             </div>
           </>
         ) : (
