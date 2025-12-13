@@ -49,17 +49,18 @@ export default function Recommendations() {
     if (!user) return;
 
     try {
-      // Load bookmarked jobs (mock data for now)
-      const bookmarked = new Set(['job-1', 'job-2']);
+      // Load bookmarked jobs from database
+      const { data: bookmarks } = await supabase
+        .from('job_bookmarks')
+        .select('job_id')
+        .eq('user_id', user.id);
+      
+      const bookmarked = new Set(bookmarks?.map(b => b.job_id) || []);
       setBookmarkedJobs(bookmarked);
 
-      // Load job feedback (mock data for now)
-      const feedback = { 'job-1': 'liked' as const, 'job-3': 'disliked' as const };
-      setJobFeedback(feedback);
-
-      // Load viewed jobs (mock data for now)
-      const viewed = new Set(['job-1', 'job-2', 'job-3']);
-      setViewedJobs(viewed);
+      // Initialize empty feedback and viewed sets (can be expanded with database tables later)
+      setJobFeedback({});
+      setViewedJobs(new Set());
     } catch (error) {
       console.error('Error loading user preferences:', error);
     }

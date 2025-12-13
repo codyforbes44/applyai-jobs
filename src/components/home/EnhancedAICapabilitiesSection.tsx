@@ -15,7 +15,6 @@ export const EnhancedAICapabilitiesSection = () => {
       features: ["Real-time responses", "Accent-friendly", "Practice mode"],
       benefit: "24/7 available",
       demoLink: "/interview",
-      usageCount: "50K+ interviews",
       techStack: "OpenAI + ElevenLabs",
     },
     {
@@ -24,8 +23,7 @@ export const EnhancedAICapabilitiesSection = () => {
       description: "AI evaluates skills, experience, and cultural fit",
       features: ["Skill matching", "Bias reduction", "Fair scoring"],
       benefit: "Objective evaluation",
-      demoLink: "/ai-chat",
-      usageCount: "100K+ screenings",
+      demoLink: "/jobs",
       techStack: "GPT-4 + Claude",
     },
     {
@@ -35,7 +33,6 @@ export const EnhancedAICapabilitiesSection = () => {
       features: ["Contextual flow", "Depth analysis", "Follow-ups"],
       benefit: "Personalized experience",
       demoLink: "/interview-prep",
-      usageCount: "75K+ sessions",
       techStack: "Anthropic Claude",
     },
     {
@@ -45,7 +42,6 @@ export const EnhancedAICapabilitiesSection = () => {
       features: ["Detailed feedback", "Improvement tips", "Score breakdown"],
       benefit: "Continuous improvement",
       demoLink: "/dashboard",
-      usageCount: "200K+ reports",
       techStack: "Custom Analytics",
     },
   ];
@@ -108,7 +104,6 @@ export const EnhancedAICapabilitiesSection = () => {
 
                   <div className="flex items-center justify-between pt-4 border-t">
                     <div className="text-xs text-muted-foreground">
-                      <div className="font-medium text-foreground">{capability.usageCount}</div>
                       <div>{capability.techStack}</div>
                     </div>
                     <Button 

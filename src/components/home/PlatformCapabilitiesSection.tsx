@@ -30,9 +30,9 @@ export const PlatformCapabilitiesSection = () => {
     },
     {
       icon: DollarSign,
-      title: "Salary Negotiation AI",
-      description: "Data-driven insights to help you negotiate the best offer",
-      link: "/ai-chat",
+      title: "Salary Insights",
+      description: "Data-driven insights to help you understand market rates",
+      link: "/guide",
       badge: "Maximize Value",
     },
     {
@@ -45,8 +45,8 @@ export const PlatformCapabilitiesSection = () => {
     {
       icon: TrendingUp,
       title: "Career Path Advisor",
-      description: "Get personalized 5-year career roadmap with AI guidance",
-      link: "/ai-chat",
+      description: "Get personalized career guidance and development tips",
+      link: "/guide",
       badge: "Plan Ahead",
     },
   ];

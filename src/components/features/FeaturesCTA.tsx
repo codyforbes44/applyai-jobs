@@ -61,7 +61,7 @@ export default function FeaturesCTA() {
             Ready to Transform Your Hiring?
           </h2>
           <p className="text-lg text-muted-foreground mb-8 max-w-2xl mx-auto">
-            Join thousands of companies and candidates already using Apply AI to make better hiring decisions faster
+            Experience how Apply AI can help you make better hiring decisions with AI-powered interviews
           </p>
           
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
