@@ -52,7 +52,7 @@ export const HeroSection = memo(() => {
           </p>
           
           {/* Benefits Grid - Mobile Optimized */}
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 max-w-4xl mx-auto mb-8 px-4">
+          <div className="flex flex-wrap justify-center gap-3 max-w-4xl mx-auto mb-8 px-4">
             {benefits.map((benefit, idx) => (
               <div 
                 key={idx}
