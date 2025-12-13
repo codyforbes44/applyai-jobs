@@ -82,7 +82,7 @@ export const HeroSection = memo(() => {
               </div>
               <h2 className="font-semibold mb-2 text-base sm:text-lg">Trade Positions</h2>
               <p className="text-sm text-muted-foreground">
-                Tap Into the Non-Resume Market to Affirm Licensing and Safety First Experiences
+                Offer Critical Skilled and Resumeless Talent a Way to Affirm Licensing and Safety First Experiences
               </p>
             </div>
 
@@ -92,7 +92,7 @@ export const HeroSection = memo(() => {
               </div>
               <h2 className="font-semibold mb-2 text-base sm:text-lg">Cyber Positions</h2>
               <p className="text-sm text-muted-foreground">
-                Affirm True Interest and Avoid Catastrophic Breach or Compliance Failure
+                Eliminate Wasting Scarce IT Talent's Time and Avoid Catastrophic Breach or Compliance Failure
               </p>
             </div>
 
@@ -102,7 +102,7 @@ export const HeroSection = memo(() => {
               </div>
               <h2 className="font-semibold mb-2 text-base sm:text-lg">Healthcare Positions</h2>
               <p className="text-sm text-muted-foreground">
-                Reach the Specialized Technicians, Assistants, and Physicians
+                Reach Elusive Specialized Technicians, Assistants, and Physicians to Elevate Patient Care
               </p>
             </div>
           </div>
