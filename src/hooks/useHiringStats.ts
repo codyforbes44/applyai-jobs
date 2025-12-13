@@ -30,16 +30,16 @@ export const useHiringStats = (): HiringStats => {
 
         if (error) {
           logger.error('Error fetching hiring stats', { error });
-          // Fallback to a modest number if query fails
-          setHiredThisMonth(127);
+          // Show actual 0 if query fails - no fake fallback
+          setHiredThisMonth(0);
         } else {
-          // Use actual count, or show a modest number if count is low
-          setHiredThisMonth(Math.max(count || 0, 127));
+          // Use actual count only
+          setHiredThisMonth(count || 0);
         }
       } catch (error) {
         logger.error('Exception fetching hiring stats', { error });
-        // Fallback number
-        setHiredThisMonth(127);
+        // Show actual 0 - no fake fallback
+        setHiredThisMonth(0);
       } finally {
         setLoading(false);
       }

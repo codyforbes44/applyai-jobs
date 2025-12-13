@@ -41,8 +41,8 @@ export const PricingFAQ = () => {
       category: "Billing"
     },
     {
-      question: "How accurate is the AI job matching?",
-      answer: "Our AI matching algorithm has a 95% accuracy rate based on user feedback. The system continuously learns and improves, providing increasingly better matches over time.",
+      question: "How does the AI assessment work?",
+      answer: "Our AI conducts natural voice conversations to assess skills and experience. The system evaluates responses based on role-specific criteria and provides detailed feedback to employers. The matching improves over time as the system learns from outcomes.",
       category: "AI Features"
     },
     {

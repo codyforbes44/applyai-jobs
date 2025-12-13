@@ -1,121 +1,100 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { TrendingUp, Clock, Users, Star } from "lucide-react";
+import { Shield, Clock, Mic, Brain, AlertTriangle } from "lucide-react";
 
 export const SuccessMetrics = () => {
-  const metrics = [
+  const capabilities = [
     {
-      stat: "75%",
-      label: "Reduction in Time-to-Hire",
-      description: "Companies fill positions 75% faster with our AI screening",
-      icon: Clock,
+      label: "6-Layer Security",
+      description: "MFA, AI deepfake detection, behavioral analysis, and KBA verification",
+      icon: Shield,
       color: "text-primary",
       bgColor: "bg-primary/10",
     },
     {
-      stat: "80%",
-      label: "Screening Time Saved",
-      description: "Automated AI interviews eliminate manual resume review",
-      icon: TrendingUp,
-      color: "text-green-600",
-      bgColor: "bg-green-100 dark:bg-green-900/20",
+      label: "24/7 AI Interviews",
+      description: "Candidates complete interviews on their schedule, removing bottlenecks",
+      icon: Clock,
+      color: "text-success",
+      bgColor: "bg-success/10",
     },
     {
-      stat: "92%",
-      label: "Interview Completion Rate",
-      description: "Candidates complete AI interviews due to 24/7 availability",
-      icon: Users,
+      label: "Voice AI Technology",
+      description: "Natural conversations powered by ElevenLabs for authentic assessment",
+      icon: Mic,
       color: "text-blue-600",
       bgColor: "bg-blue-100 dark:bg-blue-900/20",
     },
     {
-      stat: "4.8/5",
-      label: "Candidate Satisfaction",
-      description: "Job seekers rate the interview experience highly",
-      icon: Star,
-      color: "text-yellow-600",
-      bgColor: "bg-yellow-100 dark:bg-yellow-900/20",
+      label: "Skills-Based Evaluation",
+      description: "AI assesses actual competencies through conversation, not just resume claims",
+      icon: Brain,
+      color: "text-purple-600",
+      bgColor: "bg-purple-100 dark:bg-purple-900/20",
     },
   ];
 
-  const caseStudies = [
+  const useCases = [
     {
-      industry: "Technology",
-      company: "Fortune 500 Tech Company",
-      result: "Processed 10,000+ applications/month with 75% reduction in time-to-interview",
-      badge: "Enterprise",
-      badgeColor: "bg-purple-100 dark:bg-purple-900/20 text-purple-700 dark:text-purple-400",
+      industry: "High-Volume Hiring",
+      description: "Reduce screening bottlenecks with 24/7 AI interviews that filter candidates automatically",
     },
     {
-      industry: "Healthcare",
-      company: "Mid-sized Healthcare Provider",
-      result: "Filled 50 cybersecurity roles in 3 months, previously taking 6+ months",
-      badge: "Premium",
-      badgeColor: "bg-primary/10 text-primary",
+      industry: "Specialized Roles",
+      description: "Verify skills and credentials through AI-powered assessment conversations",
     },
     {
-      industry: "Financial Services",
-      company: "Financial Services Firm",
-      result: "90% reduction in initial screening time, improving candidate quality scores",
-      badge: "Premium",
-      badgeColor: "bg-primary/10 text-primary",
+      industry: "Fraud Prevention",
+      description: "Multi-layer security filters out fake identities and impersonation attempts",
     },
   ];
 
   return (
     <Card className="border-primary/20">
       <CardHeader>
-        <CardTitle className="text-3xl">Proven Results from Real Companies</CardTitle>
+        <CardTitle className="text-3xl">Platform Capabilities</CardTitle>
         <p className="text-muted-foreground mt-2">
-          See the measurable impact Apply AI has on recruitment efficiency and candidate quality.
+          How Apply AI combines fraud prevention with AI-powered assessment
         </p>
       </CardHeader>
       <CardContent className="space-y-8">
-        {/* Key Metrics */}
+        {/* Key Capabilities */}
         <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
-          {metrics.map((metric, index) => {
-            const Icon = metric.icon;
+          {capabilities.map((capability, index) => {
+            const Icon = capability.icon;
             return (
               <div key={index} className="text-center">
-                <div className={`w-16 h-16 mx-auto mb-3 rounded-full ${metric.bgColor} flex items-center justify-center`}>
-                  <Icon className={`h-8 w-8 ${metric.color}`} />
+                <div className={`w-16 h-16 mx-auto mb-3 rounded-full ${capability.bgColor} flex items-center justify-center`}>
+                  <Icon className={`h-8 w-8 ${capability.color}`} />
                 </div>
-                <div className="text-4xl font-bold text-foreground mb-1">{metric.stat}</div>
-                <div className="font-semibold text-foreground mb-2">{metric.label}</div>
-                <p className="text-sm text-muted-foreground">{metric.description}</p>
+                <div className="font-semibold text-foreground mb-2">{capability.label}</div>
+                <p className="text-sm text-muted-foreground">{capability.description}</p>
               </div>
             );
           })}
         </div>
 
-        {/* Case Study Highlights */}
+        {/* Use Cases */}
         <div className="space-y-4">
-          <h3 className="text-xl font-semibold text-foreground mb-4">Success Stories</h3>
-          {caseStudies.map((study, index) => (
+          <h3 className="text-xl font-semibold text-foreground mb-4">Common Use Cases</h3>
+          {useCases.map((useCase, index) => (
             <Card key={index} className="border-border hover:border-primary/30 transition-colors">
               <CardContent className="p-6">
                 <div className="flex items-start justify-between mb-3">
-                  <div>
-                    <Badge variant="secondary" className="mb-2">
-                      {study.industry}
-                    </Badge>
-                    <h4 className="font-semibold text-foreground">{study.company}</h4>
-                  </div>
-                  <Badge className={study.badgeColor}>
-                    {study.badge}
-                  </Badge>
+                  <Badge variant="secondary">{useCase.industry}</Badge>
                 </div>
-                <p className="text-sm text-muted-foreground">{study.result}</p>
+                <p className="text-sm text-muted-foreground">{useCase.description}</p>
               </CardContent>
             </Card>
           ))}
         </div>
 
-        <div className="p-4 bg-muted/50 rounded-lg">
+        <div className="p-4 bg-muted/50 rounded-lg flex items-start gap-3">
+          <AlertTriangle className="h-5 w-5 text-muted-foreground flex-shrink-0 mt-0.5" />
           <p className="text-sm text-muted-foreground">
-            <strong className="text-foreground">Note:</strong> All metrics are based on aggregated data from active Apply AI customers. 
-            Individual results may vary based on industry, role complexity, and implementation. Case studies use anonymized company information 
-            to protect client confidentiality.
+            <strong className="text-foreground">Note:</strong> Results vary based on industry, 
+            implementation, and specific use cases. Contact us for a personalized assessment 
+            of how Apply AI can fit your organization's needs.
           </p>
         </div>
       </CardContent>

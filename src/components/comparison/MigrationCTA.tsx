@@ -68,7 +68,7 @@ export const MigrationCTA = () => {
               </div>
 
               <p className="text-sm text-muted-foreground">
-                Join 500+ companies that have switched to Apply AI for better security and lower costs
+                Switch to Apply AI for better security and fraud prevention
               </p>
             </div>
           </CardContent>
