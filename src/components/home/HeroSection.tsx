@@ -71,7 +71,7 @@ export const HeroSection = memo(() => {
           </div>
 
           <p className="text-xs sm:text-sm text-muted-foreground mb-12 px-4">
-            ✓ Trades Positions • ✓ Cyber and Specialized IT • ✓ Healthcare Personnel
+            ✓ Two Way Trust • ✓ Transparency • ✓ Secure Brand Position
           </p>
 
           {/* Feature Cards */}
@@ -80,9 +80,9 @@ export const HeroSection = memo(() => {
               <div className="w-12 h-12 bg-success/10 rounded-lg flex items-center justify-center mx-auto mb-3">
                 <TrendingUp className="h-6 w-6 text-success" />
               </div>
-              <h2 className="font-semibold mb-2 text-base sm:text-lg">Protect Earnings</h2>
+              <h2 className="font-semibold mb-2 text-base sm:text-lg">Trade Positions</h2>
               <p className="text-sm text-muted-foreground">
-                Quality hires stay 8 months longer, reducing turnover costs
+                Tap Into the Non-Resume Market to Affirm Licensing and Safety First Experiences
               </p>
             </div>
 
@@ -90,9 +90,9 @@ export const HeroSection = memo(() => {
               <div className="w-12 h-12 bg-destructive/10 rounded-lg flex items-center justify-center mx-auto mb-3">
                 <Shield className="h-6 w-6 text-destructive" />
               </div>
-              <h2 className="font-semibold mb-2 text-base sm:text-lg">Eliminate Fraud</h2>
+              <h2 className="font-semibold mb-2 text-base sm:text-lg">Cyber Positions</h2>
               <p className="text-sm text-muted-foreground">
-                30% reduction in fraudulent applicants, $2.5K saved per fake
+                Affirm True Interest and Avoid Catastrophic Breach or Compliance Failure
               </p>
             </div>
 
@@ -100,8 +100,10 @@ export const HeroSection = memo(() => {
               <div className="w-12 h-12 bg-primary/10 rounded-lg flex items-center justify-center mx-auto mb-3">
                 <CheckCircle className="h-6 w-6 text-primary" />
               </div>
-              <h2 className="font-semibold mb-2 text-base sm:text-lg">6x ROI</h2>
-              <p className="text-sm text-muted-foreground">Better retention = higher occupancy = protected earnings</p>
+              <h2 className="font-semibold mb-2 text-base sm:text-lg">Healthcare Positions</h2>
+              <p className="text-sm text-muted-foreground">
+                Reach the Specialized Technicians, Assistants, and Physicians
+              </p>
             </div>
           </div>
         </div>
