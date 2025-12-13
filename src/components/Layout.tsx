@@ -35,7 +35,7 @@ const Layout = ({ children }: LayoutProps) => {
           
           <div className="flex-1 flex flex-col w-full">
             {/* Header */}
-            <header className="border-b border-border/50 bg-background/80 backdrop-blur-sm sticky top-0 z-40 w-full">
+            <header className="border-b border-border/50 bg-background sticky top-0 z-40 w-full">
               <div className="flex justify-between items-center h-14 sm:h-16 px-3 sm:px-4 md:px-6 lg:px-8">
                 <div className="flex items-center space-x-3">
                   {/* Desktop Sidebar Trigger */}
@@ -101,7 +101,7 @@ const Layout = ({ children }: LayoutProps) => {
   return (
     <div className="min-h-screen bg-gradient-to-br from-background via-accent/20 to-background">
       {/* Header - Optimized for all device types */}
-      <header className="border-b border-border/50 bg-background/80 backdrop-blur-sm sticky top-0 z-50">
+      <header className="border-b border-border/50 bg-background sticky top-0 z-50">
         <div className="max-w-7xl mx-auto px-3 sm:px-4 md:px-6 lg:px-8">
           <div className="flex justify-between items-center h-14 sm:h-16">
             <Link to="/" className="flex items-center space-x-2">
