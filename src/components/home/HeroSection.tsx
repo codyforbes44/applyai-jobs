@@ -53,7 +53,7 @@ export const HeroSection = memo(() => {
           </h1>
 
           <p className="text-lg sm:text-xl md:text-2xl text-muted-foreground max-w-3xl mx-auto mb-8 leading-relaxed px-4">
-            The FTC Job Scams have escalated by lost revenues by 400% while hiring managers are reporting 31% of
+            The FTC reports that job scams have escalated by lost revenues by 400% while hiring managers are reporting 31% of
             interviews are using fake identities and 35% have someone else participating.
           </p>
 
