@@ -48,7 +48,7 @@ export const HeroSection = memo(() => {
           </h1>
           
           <p className="text-lg sm:text-xl md:text-2xl text-muted-foreground max-w-3xl mx-auto mb-8 leading-relaxed px-4">
-            Job Scams have escalated by 400%. 31% of interviewed candidates are using fake identities, and 35% detect someone else participating during interviews—secured hiring reduces business risk.
+            Job Scams have escalated by 400%. 31% of interviewed candidates are using fake identities, and 35% detect someone else participating during interviews.
           </p>
           
           {/* Benefits Grid - Mobile Optimized */}
