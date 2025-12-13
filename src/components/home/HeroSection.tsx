@@ -13,8 +13,8 @@ export const HeroSection = memo(() => {
 
   const benefits = [
     { icon: Shield, text: "Deepfake Defense", color: "text-destructive" },
-    { icon: Clock, text: "600% Better Assessments", color: "text-primary" },
-    { icon: CheckCircle, text: "100% Verified", color: "text-success" },
+    { icon: Trust, text: "Merit / Skill Validation ", color: "text-primary" },
+    { icon: Robot, text: "Resume Alteration Proof", color: "text-success" },
   ];
 
   return (
