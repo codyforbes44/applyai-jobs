@@ -1,6 +1,6 @@
 import { memo } from "react";
 import { Badge } from "@/components/ui/badge";
-import { Play, MessageSquare, CheckCircle, Clock, Shield, TrendingUp } from "lucide-react";
+import { CheckCircle, Shield, TrendingUp, BadgeCheck, Bot } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useHiringStats } from "@/hooks/useHiringStats";
 import { useIsMobile, useIsTablet } from "@/hooks/use-mobile";
@@ -13,8 +13,8 @@ export const HeroSection = memo(() => {
 
   const benefits = [
     { icon: Shield, text: "Deepfake Defense", color: "text-destructive" },
-    { icon: Trust, text: "Merit / Skill Validation ", color: "text-primary" },
-    { icon: Robot, text: "Resume Alteration Proof", color: "text-success" },
+    { icon: BadgeCheck, text: "Merit / Skill Validation ", color: "text-primary" },
+    { icon: Bot, text: "Resume Alteration Proof", color: "text-success" },
   ];
 
   return (
