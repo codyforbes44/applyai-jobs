@@ -2,19 +2,16 @@ import { memo } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Shield, BadgeCheck, Bot, HardHat, Lock, Stethoscope } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { useHiringStats } from "@/hooks/useHiringStats";
 import { useIsMobile, useIsTablet } from "@/hooks/use-mobile";
 
 export const HeroSection = memo(() => {
-  const { hiredThisMonth, loading } = useHiringStats();
   const isMobile = useIsMobile();
   const isTablet = useIsTablet();
-  const isNonDesktop = isMobile || isTablet;
 
   const benefits = [
     { icon: Shield, text: "Deepfake Defense", color: "text-destructive" },
-    { icon: BadgeCheck, text: "Merit / Skill Validation ", color: "text-primary" },
-    { icon: Bot, text: "Resume Alteration Proof", color: "text-success" },
+    { icon: BadgeCheck, text: "Skills Validation", color: "text-primary" },
+    { icon: Bot, text: "Fraud Detection", color: "text-success" },
   ];
 
   return (
@@ -32,10 +29,10 @@ export const HeroSection = memo(() => {
           {/* Trust Badges */}
           <div className="flex flex-col sm:flex-row gap-3 justify-center items-center mb-6">
             <Badge variant="destructive" className="px-4 py-2 text-sm">
-              🎯 Achieve 100% Occupancy on Critical Positions
+              🛡️ Multi-Layer Fraud Prevention
             </Badge>
             <Badge variant="secondary" className="px-4 py-2 text-sm">
-              📈 Increase Assessment Quality by 600%
+              🎤 AI-Powered Voice Interviews
             </Badge>
           </div>
 
@@ -48,13 +45,14 @@ export const HeroSection = memo(() => {
           >
             Stop Fraudulent Applicants.{" "}
             <span className="bg-gradient-to-r from-primary via-primary-hover to-success bg-clip-text text-transparent">
-              Protect Your Earnings.
+              Hire Real Talent.
             </span>
           </h1>
 
           <p className="text-lg sm:text-xl md:text-2xl text-muted-foreground max-w-3xl mx-auto mb-8 leading-relaxed px-4">
-            The FTC reports that job scams have escalated by lost revenues by 400% while hiring managers are reporting
-            31% of interviews are using fake identities and 35% have someone else participating.
+            The FTC reports job scams have increased significantly. Hiring managers report that 
+            a substantial portion of applications involve fake identities or impersonation. 
+            Apply AI helps filter them out.
           </p>
 
           {/* Benefits Grid - Mobile Optimized */}
@@ -82,7 +80,7 @@ export const HeroSection = memo(() => {
               </div>
               <h2 className="font-semibold mb-2 text-base sm:text-lg">Trade Positions</h2>
               <p className="text-sm text-muted-foreground">
-                Offer Critical Skilled and Resumeless Talent a Way to Affirm Licensing and Safety First Experiences
+                Verify licensing and safety experience for skilled trades without traditional resumes
               </p>
             </div>
 
@@ -92,7 +90,7 @@ export const HeroSection = memo(() => {
               </div>
               <h2 className="font-semibold mb-2 text-base sm:text-lg">Cyber Positions</h2>
               <p className="text-sm text-muted-foreground">
-                Eliminate Wasting Scarce IT Talent's Time and Avoid Catastrophic Breach or Compliance Failure
+                Protect scarce IT talent time and reduce risk of security incidents from bad hires
               </p>
             </div>
 
@@ -102,7 +100,7 @@ export const HeroSection = memo(() => {
               </div>
               <h2 className="font-semibold mb-2 text-base sm:text-lg">Healthcare Positions</h2>
               <p className="text-sm text-muted-foreground">
-                Reach Elusive Specialized Technicians, Assistants, and Physicians to Elevate Patient Care
+                Reach specialized technicians, assistants, and physicians with verified credentials
               </p>
             </div>
           </div>

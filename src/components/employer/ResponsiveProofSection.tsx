@@ -1,28 +1,24 @@
-
 import { ResponsiveContainer, ResponsiveGrid, ResponsiveStack, ResponsiveText } from "@/components/ui/responsive";
 import { ResponsiveCard } from "@/components/ui/responsive-components";
 import { TouchFriendly } from "@/components/ui/mobile-components";
-import { Timer, PiggyBank, Star } from "lucide-react";
+import { Shield, Clock, Mic, AlertTriangle } from "lucide-react";
 
 export default function ResponsiveProofSection() {
-  const metrics = [
+  const capabilities = [
     {
-      icon: Timer,
-      label: "Time-to-Hire",
-      value: "-70%",
-      description: "Average reduction after 30 days"
+      icon: Shield,
+      label: "Fraud Prevention",
+      description: "Multi-layer verification filters out fake applicants"
     },
     {
-      icon: PiggyBank,
-      label: "Cost per Hire",
-      value: "-40%",
-      description: "Through screening automation"
+      icon: Clock,
+      label: "24/7 Availability",
+      description: "AI interviews remove scheduling bottlenecks"
     },
     {
-      icon: Star,
-      label: "Quality of Hire",
-      value: "+25%",
-      description: "Based on 90-day retention"
+      icon: Mic,
+      label: "Voice AI Assessment",
+      description: "Natural conversations evaluate real skills"
     }
   ];
 
@@ -37,8 +33,8 @@ export default function ResponsiveProofSection() {
           }}
           gap="md"
         >
-          {metrics.map((metric, index) => {
-            const Icon = metric.icon;
+          {capabilities.map((capability, index) => {
+            const Icon = capability.icon;
             return (
               <TouchFriendly key={index}>
                 <ResponsiveCard 
@@ -51,29 +47,17 @@ export default function ResponsiveProofSection() {
                     gap="sm"
                     align="center"
                   >
-                    <ResponsiveStack
-                      direction={{ mobile: 'row' }}
-                      gap="sm"
-                      align="center"
-                      className="text-center justify-center"
-                    >
-                      <Icon className="h-4 w-4 sm:h-5 sm:w-5 text-primary" />
-                      <ResponsiveText
-                        as="h3"
-                        size={{ mobile: 'sm', tabletPortrait: 'base' }}
-                        weight="semibold"
-                        className="text-foreground"
-                      >
-                        {metric.label}
-                      </ResponsiveText>
-                    </ResponsiveStack>
+                    <div className="w-12 h-12 bg-primary/10 rounded-lg flex items-center justify-center">
+                      <Icon className="h-6 w-6 text-primary" />
+                    </div>
                     
                     <ResponsiveText
-                      size={{ mobile: '2xl', tabletPortrait: '3xl' }}
-                      weight="bold"
-                      className="text-primary"
+                      as="h3"
+                      size={{ mobile: 'base', tabletPortrait: 'lg' }}
+                      weight="semibold"
+                      className="text-foreground"
                     >
-                      {metric.value}
+                      {capability.label}
                     </ResponsiveText>
                     
                     <ResponsiveText
@@ -81,7 +65,7 @@ export default function ResponsiveProofSection() {
                       align={{ mobile: 'center' }}
                       className="text-muted-foreground"
                     >
-                      {metric.description}
+                      {capability.description}
                     </ResponsiveText>
                   </ResponsiveStack>
                 </ResponsiveCard>
@@ -89,6 +73,13 @@ export default function ResponsiveProofSection() {
             );
           })}
         </ResponsiveGrid>
+        
+        <div className="mt-6 p-3 bg-muted/50 rounded-lg flex items-start gap-2 text-center justify-center">
+          <AlertTriangle className="h-4 w-4 text-muted-foreground flex-shrink-0 mt-0.5" />
+          <ResponsiveText size={{ mobile: 'xs' }} className="text-muted-foreground">
+            Results vary by industry and implementation
+          </ResponsiveText>
+        </div>
       </ResponsiveContainer>
     </section>
   );

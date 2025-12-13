@@ -1,62 +1,87 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { TrendingUp, Users, Clock, Target } from "lucide-react";
+import { TrendingUp, Users, Clock, Target, Loader2 } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
 
 export const MobileAnalyticsOverview = () => {
+  // Fetch real application count
+  const { data: applicationCount, isLoading: loadingApplications } = useQuery({
+    queryKey: ['admin-application-count'],
+    queryFn: async () => {
+      const { count, error } = await supabase
+        .from('applications')
+        .select('*', { count: 'exact', head: true });
+      
+      if (error) throw error;
+      return count || 0;
+    }
+  });
+
+  // Fetch real interview count
+  const { data: interviewCount, isLoading: loadingInterviews } = useQuery({
+    queryKey: ['admin-interview-count'],
+    queryFn: async () => {
+      const { count, error } = await supabase
+        .from('interview_sessions')
+        .select('*', { count: 'exact', head: true });
+      
+      if (error) throw error;
+      return count || 0;
+    }
+  });
+
+  // Fetch recent activity
+  const { data: recentActivity, isLoading: loadingActivity } = useQuery({
+    queryKey: ['admin-recent-activity'],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('applications')
+        .select('id, name, status, created_at, job_id')
+        .order('created_at', { ascending: false })
+        .limit(5);
+      
+      if (error) throw error;
+      return data || [];
+    }
+  });
+
+  const isLoading = loadingApplications || loadingInterviews || loadingActivity;
+
   const metrics = [
     {
       title: "Total Applications",
-      value: "1,234",
-      change: "+12%",
+      value: applicationCount?.toString() || "0",
       icon: Users,
-      positive: true
     },
     {
-      title: "Avg Processing Time",
-      value: "2.3 days",
-      change: "-0.5 days",
+      title: "AI Interviews",
+      value: interviewCount?.toString() || "0",
       icon: Clock,
-      positive: true
     },
-    {
-      title: "Review Rate",
-      value: "87%",
-      change: "+5%",
-      icon: Target,
-      positive: true
-    },
-    {
-      title: "Growth",
-      value: "156%",
-      change: "+23%",
-      icon: TrendingUp,
-      positive: true
-    }
   ];
 
-  const recentActivity = [
-    {
-      action: "Application reviewed",
-      candidate: "John Smith",
-      job: "Software Engineer",
-      time: "2 min ago",
-      score: 92
-    },
-    {
-      action: "New application received",
-      candidate: "Sarah Johnson",
-      job: "Product Manager",
-      time: "5 min ago",
-      score: null
-    },
-    {
-      action: "Job posting created",
-      candidate: "HR Team",
-      job: "Data Analyst",
-      time: "1 hour ago",
-      score: null
-    }
-  ];
+  const formatTimeAgo = (dateString: string) => {
+    const date = new Date(dateString);
+    const now = new Date();
+    const diffMs = now.getTime() - date.getTime();
+    const diffMins = Math.floor(diffMs / 60000);
+    
+    if (diffMins < 1) return 'Just now';
+    if (diffMins < 60) return `${diffMins} min ago`;
+    const diffHours = Math.floor(diffMins / 60);
+    if (diffHours < 24) return `${diffHours} hr ago`;
+    const diffDays = Math.floor(diffHours / 24);
+    return `${diffDays} day${diffDays > 1 ? 's' : ''} ago`;
+  };
+
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center p-8">
+        <Loader2 className="h-6 w-6 animate-spin text-primary" />
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-4">
@@ -67,9 +92,6 @@ export const MobileAnalyticsOverview = () => {
             <CardContent className="p-4">
               <div className="flex items-center justify-between mb-2">
                 <metric.icon className="h-4 w-4 text-primary" />
-                <Badge variant={metric.positive ? "default" : "secondary"} className="text-xs">
-                  {metric.change}
-                </Badge>
               </div>
               <div className="text-lg font-bold">{metric.value}</div>
               <div className="text-xs text-muted-foreground">{metric.title}</div>
@@ -78,41 +100,33 @@ export const MobileAnalyticsOverview = () => {
         ))}
       </div>
 
-      {/* Performance Chart Placeholder */}
-      <Card>
-        <CardHeader className="pb-3">
-          <CardTitle className="text-base">Application Performance</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="h-32 bg-gradient-to-r from-primary/10 to-secondary/10 rounded-lg flex items-center justify-center">
-            <p className="text-sm text-muted-foreground">Performance chart placeholder</p>
-          </div>
-        </CardContent>
-      </Card>
-
       {/* Recent Activity */}
       <Card>
         <CardHeader className="pb-3">
-          <CardTitle className="text-base">Recent Activity</CardTitle>
+          <CardTitle className="text-base">Recent Applications</CardTitle>
         </CardHeader>
         <CardContent className="space-y-3">
-          {recentActivity.map((activity, index) => (
-            <div key={index} className="flex items-start gap-3 pb-3 border-b last:border-b-0 last:pb-0">
-              <div className="w-2 h-2 bg-primary rounded-full mt-2 flex-shrink-0"></div>
-              <div className="flex-1 min-w-0">
-                <p className="text-sm font-medium">{activity.action}</p>
-                <p className="text-xs text-muted-foreground">
-                  {activity.candidate} • {activity.job}
-                </p>
-                <p className="text-xs text-muted-foreground">{activity.time}</p>
-              </div>
-              {activity.score && (
-                <Badge variant="outline" className="text-xs">
-                  {activity.score}%
+          {recentActivity && recentActivity.length > 0 ? (
+            recentActivity.map((activity) => (
+              <div key={activity.id} className="flex items-start gap-3 pb-3 border-b last:border-b-0 last:pb-0">
+                <div className="w-2 h-2 bg-primary rounded-full mt-2 flex-shrink-0"></div>
+                <div className="flex-1 min-w-0">
+                  <p className="text-sm font-medium">{activity.name}</p>
+                  <p className="text-xs text-muted-foreground">
+                    Status: {activity.status}
+                  </p>
+                  <p className="text-xs text-muted-foreground">{formatTimeAgo(activity.created_at)}</p>
+                </div>
+                <Badge variant="outline" className="text-xs capitalize">
+                  {activity.status}
                 </Badge>
-              )}
-            </div>
-          ))}
+              </div>
+            ))
+          ) : (
+            <p className="text-sm text-muted-foreground text-center py-4">
+              No recent applications
+            </p>
+          )}
         </CardContent>
       </Card>
 

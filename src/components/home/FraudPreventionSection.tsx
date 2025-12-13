@@ -48,17 +48,17 @@ export const FraudPreventionSection = () => {
         <div className="text-center mb-12">
           <Badge variant="destructive" className="mb-4">
             <AlertTriangle className="h-4 w-4 mr-2" />
-            Industry Problem: 30% of applicants are fraudulent or automated
+            Industry Challenge: Fraudulent applications waste screening time
           </Badge>
           <h2 className="text-4xl font-bold mb-4">
-            The{" "}
+            Multi-Layer{" "}
             <span className="bg-gradient-to-r from-destructive to-primary bg-clip-text text-transparent">
-              Productive Friction Button
+              Fraud Prevention
             </span>
           </h2>
           <p className="text-xl text-muted-foreground max-w-3xl mx-auto">
             Create a secure environment that filters out fraud while welcoming genuine candidates. 
-            This is your competitive advantage.
+            Each layer adds verification without blocking qualified applicants.
           </p>
         </div>
 
@@ -78,29 +78,14 @@ export const FraudPreventionSection = () => {
           })}
         </div>
 
-        <div className="bg-success/5 rounded-xl p-8 border border-success/20">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 text-center">
-            <div>
-              <div className="text-4xl font-bold text-success mb-2">100%</div>
-              <div className="text-sm text-muted-foreground">Prevention Rate</div>
-              <p className="text-xs text-muted-foreground mt-2">
-                Against confirmed fraud attempts
-              </p>
-            </div>
-            <div>
-              <div className="text-4xl font-bold text-success mb-2">$2.5K</div>
-              <div className="text-sm text-muted-foreground">Avg. Savings</div>
-              <p className="text-xs text-muted-foreground mt-2">
-                Per eliminated fraudulent applicant
-              </p>
-            </div>
-            <div>
-              <div className="text-4xl font-bold text-success mb-2">12 hrs</div>
-              <div className="text-sm text-muted-foreground">Time Saved</div>
-              <p className="text-xs text-muted-foreground mt-2">
-                Per week on screening fake applicants
-              </p>
-            </div>
+        <div className="bg-primary/5 rounded-xl p-8 border border-primary/20">
+          <div className="text-center">
+            <h3 className="text-xl font-semibold mb-4">Why Multi-Layer Security Matters</h3>
+            <p className="text-muted-foreground max-w-2xl mx-auto">
+              Each verification step is designed to catch different types of fraud — from automated bots 
+              to impersonation attempts — while keeping the process smooth for genuine candidates. 
+              The result: less time wasted on unqualified applicants, more time with real talent.
+            </p>
           </div>
         </div>
       </div>

@@ -1,57 +1,38 @@
 import { Card, CardContent } from "@/components/ui/card";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import { Star, Quote } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { Shield, Clock, Mic, Target, Sparkles, Lock } from "lucide-react";
 
 export const TestimonialsSection = () => {
-  const testimonials = [
+  const valueProps = [
     {
-      name: "Sarah Chen",
-      role: "Software Engineer",
-      company: "Tech Corp",
-      content: "I was applying for 6 months with no luck. With Apply AI, I got 3 interview requests in the first week and accepted an offer within 2 weeks!",
-      rating: 5,
-      beforeAfter: "6 months → 2 weeks",
+      icon: Shield,
+      title: "Multi-Layer Fraud Prevention",
+      description: "6-step verification process including MFA, AI deepfake detection, and behavioral analysis to filter out fraudulent applicants.",
     },
     {
-      name: "Michael Rodriguez",
-      role: "Product Manager",
-      company: "Innovation Labs",
-      content: "The AI interview helped me practice and refine my responses. I felt so much more confident in my real interviews. Got my dream job!",
-      rating: 5,
-      beforeAfter: "Landed dream role",
+      icon: Clock,
+      title: "24/7 AI Interviews",
+      description: "Candidates can complete voice interviews anytime, removing scheduling bottlenecks and expanding your talent pool.",
     },
     {
-      name: "Emily Thompson",
-      role: "Data Analyst",
-      company: "Analytics Pro",
-      content: "The instant feedback after each AI interview was invaluable. I could see exactly what I needed to improve. Highly recommend!",
-      rating: 5,
-      beforeAfter: "23% salary increase",
+      icon: Mic,
+      title: "Natural Voice Conversations",
+      description: "Powered by ElevenLabs' advanced AI, interviews feel natural and allow candidates to showcase their communication skills.",
     },
     {
-      name: "James Park",
-      role: "Marketing Director",
-      company: "Brand Solutions",
-      content: "Apply AI matched me with roles I wouldn't have found on my own. The personalized job recommendations were spot-on.",
-      rating: 5,
-      beforeAfter: "Found hidden opportunities",
+      icon: Target,
+      title: "Skills-Based Assessment",
+      description: "AI evaluates actual competencies through conversation, going beyond resume claims to verify real experience.",
     },
     {
-      name: "Lisa Anderson",
-      role: "UX Designer",
-      company: "Design Studio",
-      content: "The 24/7 availability meant I could practice interviews at midnight after my kids went to bed. Game changer for working parents!",
-      rating: 5,
-      beforeAfter: "Flexible scheduling",
+      icon: Sparkles,
+      title: "Instant Feedback & Transcripts",
+      description: "Candidates receive immediate insights while employers get detailed transcripts and analysis for faster decisions.",
     },
     {
-      name: "David Kumar",
-      role: "Sales Executive",
-      company: "Enterprise Sales",
-      content: "I've used other job platforms, but nothing comes close to Apply AI. The AI interviewer felt incredibly natural and helped me showcase my skills.",
-      rating: 5,
-      beforeAfter: "Better than competitors",
+      icon: Lock,
+      title: "Enterprise Security",
+      description: "SOC 2 compliant infrastructure with 256-bit encryption. Your candidate data is protected at every step.",
     },
   ];
 
@@ -60,77 +41,53 @@ export const TestimonialsSection = () => {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center mb-12">
           <Badge variant="secondary" className="mb-4">
-            <Star className="h-3 w-3 mr-1 fill-primary text-primary" />
-            4.9/5 Average Rating
+            <Sparkles className="h-3 w-3 mr-1" />
+            Why Choose Apply AI
           </Badge>
           <h2 className="text-3xl md:text-4xl font-bold mb-4">
-            Trusted by{" "}
+            Secure, Verified{" "}
             <span className="bg-gradient-to-r from-primary to-primary-hover bg-clip-text text-transparent">
-              50,000+ Professionals
+              AI-Powered Interviews
             </span>
           </h2>
           <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-            Join thousands of job seekers who accelerated their careers with AI-powered interviews
+            A hiring platform built to protect both employers and candidates with transparency and trust
           </p>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-12">
-          {testimonials.map((testimonial, index) => (
-            <Card key={index} className="hover:shadow-lg transition-all hover:-translate-y-1">
-              <CardContent className="p-6">
-                <div className="flex items-start gap-4 mb-4">
-                  <Avatar>
-                    <AvatarFallback className="bg-primary/10 text-primary">
-                      {testimonial.name.split(' ').map(n => n[0]).join('')}
-                    </AvatarFallback>
-                  </Avatar>
-                  <div className="flex-1">
-                    <h4 className="font-semibold">{testimonial.name}</h4>
-                    <p className="text-sm text-muted-foreground">{testimonial.role}</p>
-                    <p className="text-xs text-muted-foreground">{testimonial.company}</p>
+          {valueProps.map((prop, index) => {
+            const Icon = prop.icon;
+            return (
+              <Card key={index} className="hover:shadow-lg transition-all hover:-translate-y-1">
+                <CardContent className="p-6">
+                  <div className="w-12 h-12 bg-primary/10 rounded-lg flex items-center justify-center mb-4">
+                    <Icon className="h-6 w-6 text-primary" />
                   </div>
-                </div>
-                
-                <div className="flex mb-3">
-                  {[...Array(testimonial.rating)].map((_, i) => (
-                    <Star key={i} className="h-4 w-4 fill-primary text-primary" />
-                  ))}
-                </div>
-
-                <div className="relative mb-3">
-                  <Quote className="absolute -top-1 -left-1 h-6 w-6 text-primary/20" />
-                  <p className="text-sm text-muted-foreground pl-6">
-                    {testimonial.content}
-                  </p>
-                </div>
-
-                <Badge variant="outline" className="text-xs">
-                  {testimonial.beforeAfter}
-                </Badge>
-              </CardContent>
-            </Card>
-          ))}
+                  <h3 className="font-semibold text-lg mb-2">{prop.title}</h3>
+                  <p className="text-sm text-muted-foreground">{prop.description}</p>
+                </CardContent>
+              </Card>
+            );
+          })}
         </div>
 
         <div className="bg-primary/5 rounded-xl p-8 border border-primary/20">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 text-center">
-            <div>
-              <div className="text-4xl font-bold text-primary mb-2">95%</div>
-              <p className="text-sm text-muted-foreground">
-                Get interview requests within 7 days
-              </p>
-            </div>
-            <div>
-              <div className="text-4xl font-bold text-primary mb-2">2.3 days</div>
-              <p className="text-sm text-muted-foreground">
-                Average time to first interview
-              </p>
-            </div>
-            <div>
-              <div className="text-4xl font-bold text-primary mb-2">34%</div>
-              <p className="text-sm text-muted-foreground">
-                Interview-to-offer conversion rate
-              </p>
+          <div className="text-center">
+            <h3 className="text-xl font-semibold mb-4">Built on Industry-Leading Technology</h3>
+            <div className="flex flex-wrap justify-center gap-6 text-sm text-muted-foreground">
+              <span className="flex items-center gap-2">
+                <span className="w-2 h-2 bg-primary rounded-full"></span>
+                OpenAI GPT-4 Analysis
+              </span>
+              <span className="flex items-center gap-2">
+                <span className="w-2 h-2 bg-primary rounded-full"></span>
+                ElevenLabs Voice AI
+              </span>
+              <span className="flex items-center gap-2">
+                <span className="w-2 h-2 bg-primary rounded-full"></span>
+                Supabase Infrastructure
+              </span>
             </div>
           </div>
         </div>
