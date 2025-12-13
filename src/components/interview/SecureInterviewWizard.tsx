@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useCallback } from 'react';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import { Shield, CheckCircle2, Video, Lock, FileCheck } from 'lucide-react';
@@ -6,6 +6,9 @@ import MFAVerificationStep from '@/components/application/MFAVerificationStep';
 import { VoiceAgentWidget } from '@/components/voice/VoiceAgentWidget';
 import { useSecureInterviewSession } from '@/hooks/useSecureInterviewSession';
 import { toast } from 'sonner';
+
+// Interview agent ID for job-specific interviews
+const INTERVIEW_AGENT_ID = 'agent_3001k1v7zbqdf80txwzf51e209rm';
 
 interface SecureInterviewWizardProps {
   jobId: string;
@@ -32,6 +35,12 @@ export const SecureInterviewWizard = ({
     name: '',
     phone: '',
   });
+  const [interviewConversationId, setInterviewConversationId] = useState<string | null>(null);
+
+  const handleConversationId = useCallback((convId: string) => {
+    console.log('Secure interview conversation ID:', convId);
+    setInterviewConversationId(convId);
+  }, []);
 
   const steps = [
     { id: 'intro', label: 'Introduction', icon: Shield },
@@ -91,9 +100,15 @@ export const SecureInterviewWizard = ({
 
   const handleInterviewComplete = async () => {
     try {
-      await completeSession();
+      await completeSession(interviewConversationId || undefined, {
+        jobId,
+        candidateData: {
+          name: candidateInfo.name,
+          email: candidateInfo.email,
+          phone: candidateInfo.phone || undefined,
+        },
+      });
       toast.success('Secure interview completed successfully');
-      onComplete();
     } catch (error) {
       console.error('Failed to complete interview:', error);
     }
@@ -274,7 +289,7 @@ export const SecureInterviewWizard = ({
             </div>
 
             <VoiceAgentWidget
-              agentId={import.meta.env.VITE_ELEVENLABS_AGENT_ID}
+              agentId={INTERVIEW_AGENT_ID}
               jobContext={{
                 jobId,
                 jobTitle,
@@ -284,6 +299,7 @@ export const SecureInterviewWizard = ({
                 benefits: jobBenefits || [],
               }}
               onEnd={handleInterviewComplete}
+              onConversationId={handleConversationId}
             />
           </div>
         )}

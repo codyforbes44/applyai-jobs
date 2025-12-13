@@ -94,7 +94,17 @@ export const useSecureInterviewSession = () => {
     }
   };
 
-  const completeSession = async (conversationId?: string) => {
+  const completeSession = async (
+    conversationId?: string,
+    handoffData?: {
+      jobId: string;
+      candidateData: {
+        name: string;
+        email: string;
+        phone?: string;
+      };
+    }
+  ) => {
     if (!session.sessionId || !session.sessionToken) return;
 
     try {
@@ -103,6 +113,11 @@ export const useSecureInterviewSession = () => {
           sessionId: session.sessionId,
           sessionToken: session.sessionToken,
           conversationId,
+          triggerATSHandoff: true,
+          handoffData: handoffData ? {
+            job_id: handoffData.jobId,
+            candidate_data: handoffData.candidateData,
+          } : undefined,
         },
       });
 

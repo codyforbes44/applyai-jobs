@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useCallback } from 'react';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Alert, AlertDescription } from '@/components/ui/alert';
@@ -9,6 +9,7 @@ import { LightTouchRegistration } from './LightTouchRegistration';
 import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
+import { handoffToATSPartner } from '@/utils/atsPartnerHandoff';
 
 interface InterviewLauncherProps {
   isOpen: boolean;
@@ -37,6 +38,8 @@ export const InterviewLauncher = ({
   const [step, setStep] = useState<'intro' | 'collect-info' | 'interview'>('intro');
   const [error, setError] = useState<string | null>(null);
   const [candidateInfo, setCandidateInfo] = useState<{ name: string; email: string; phone?: string } | null>(null);
+  const [applicationId, setApplicationId] = useState<string | null>(null);
+  const [conversationId, setConversationId] = useState<string | null>(null);
 
   const handleStartInterview = () => {
     setError(null);
@@ -53,7 +56,7 @@ export const InterviewLauncher = ({
     
     // Create anonymous application record for tracking
     try {
-      const { error: appError } = await supabase
+      const { data: appData, error: appError } = await supabase
         .from('applications')
         .insert({
           job_id: jobId,
@@ -62,7 +65,9 @@ export const InterviewLauncher = ({
           phone: data.phone,
           is_anonymous: true,
           status: 'pending',
-        });
+        })
+        .select('id')
+        .single();
 
       if (appError) {
         console.error('Failed to create application record:', appError);
@@ -70,6 +75,7 @@ export const InterviewLauncher = ({
         throw new Error('Failed to create application record');
       }
 
+      setApplicationId(appData.id);
       toast.success('Interview session created! Starting interview...');
       setStep('interview');
     } catch (err) {
@@ -77,11 +83,79 @@ export const InterviewLauncher = ({
     }
   };
 
-  const handleInterviewComplete = () => {
+  const handleConversationId = useCallback((convId: string) => {
+    console.log('Interview conversation ID received:', convId);
+    setConversationId(convId);
+  }, []);
+
+  const handleInterviewComplete = useCallback(async () => {
     setError(null);
+    
+    const candidate = candidateInfo || (user ? { 
+      name: user.user_metadata?.full_name || user.email?.split('@')[0] || 'Unknown',
+      email: user.email || '',
+      phone: user.user_metadata?.phone
+    } : null);
+
+    // Only process if we have an application and candidate info
+    if (applicationId && candidate) {
+      try {
+        // Update application status
+        await supabase
+          .from('applications')
+          .update({ 
+            status: 'interview_completed',
+            updated_at: new Date().toISOString()
+          })
+          .eq('id', applicationId);
+
+        // Create interview session record
+        const { data: sessionData, error: sessionError } = await supabase
+          .from('interview_sessions')
+          .insert({
+            application_id: applicationId,
+            job_id: jobId,
+            status: 'completed',
+            completed_at: new Date().toISOString(),
+            started_at: new Date().toISOString(), // Approximate
+          })
+          .select('id')
+          .single();
+
+        if (sessionError) {
+          console.error('Failed to create interview session:', sessionError);
+        }
+
+        // Trigger ATS partner handoff
+        if (sessionData?.id) {
+          try {
+            await handoffToATSPartner({
+              interview_id: sessionData.id,
+              application_id: applicationId,
+              job_id: jobId,
+              candidate_data: candidate,
+              interview_completed_at: new Date().toISOString(),
+            });
+            console.log('ATS partner handoff triggered successfully');
+          } catch (handoffError) {
+            console.error('ATS handoff failed (non-blocking):', handoffError);
+            // Don't block completion on handoff failure
+          }
+        }
+
+        toast.success('Interview completed! Your responses have been submitted.');
+      } catch (err) {
+        console.error('Error updating interview status:', err);
+        toast.error('Interview recorded, but there was an issue updating status.');
+      }
+    }
+    
     onClose();
     setStep('intro');
-  };
+    setApplicationId(null);
+    setConversationId(null);
+    setCandidateInfo(null);
+  }, [applicationId, candidateInfo, user, jobId, onClose]);
 
   const handleInterviewError = (errorMessage: string) => {
     setError(errorMessage);
@@ -224,6 +298,7 @@ export const InterviewLauncher = ({
                     benefits: jobBenefits || []
                   }}
                   onEnd={handleInterviewComplete}
+                  onConversationId={handleConversationId}
                 />
               </div>
             ) : (
