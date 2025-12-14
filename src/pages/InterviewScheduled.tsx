@@ -191,7 +191,7 @@ const InterviewScheduled = () => {
               <CardContent className="space-y-3 text-sm text-muted-foreground">
                 <p>If you need accommodations or have technical issues:</p>
                 <div className="space-y-2">
-                  <p><strong>Email:</strong> support@airecruit.com</p>
+                  <p><strong>Email:</strong> support@aiapply.dev</p>
                   <p><strong>Response time:</strong> Within 2 hours</p>
                 </div>
                 <p className="text-xs">

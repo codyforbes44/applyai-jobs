@@ -16,7 +16,7 @@ export default function About() {
           name: 'Apply AI',
           url: 'https://applyai.jobs',
           logo: 'https://applyai.jobs/ai-recruit-logo-square.png',
-          description: 'Building the most secure AI hiring platform with fraud prevention',
+          description: 'Building the most secure AI hiring platform with fraud protection',
           foundingDate: '2024',
           sameAs: [
             'https://www.linkedin.com/company/108142287',
