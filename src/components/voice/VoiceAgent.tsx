@@ -5,6 +5,7 @@ import { useToast } from '@/hooks/use-toast';
 import { useDeviceType } from '@/hooks/use-mobile';
 import { Mic, MicOff, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { VoiceAgentAvatar, VoiceAgentStatus } from './VoiceAgentAvatar';
 
 interface VoiceAgentProps {
   onEnd?: () => void;
@@ -54,6 +55,14 @@ export const VoiceAgent = ({ onEnd, jobContext }: VoiceAgentProps) => {
 
   const isConnected = conversation.status === 'connected';
   const isSpeaking = conversation.isSpeaking || false;
+
+  // Derive status for the avatar component
+  const getAvatarStatus = (): VoiceAgentStatus => {
+    if (isInitializing) return 'connecting';
+    if (!isConnected) return 'idle';
+    if (isSpeaking) return 'speaking';
+    return 'listening';
+  };
 
   const startConversation = useCallback(async () => {
     try {
@@ -158,129 +167,59 @@ export const VoiceAgent = ({ onEnd, jobContext }: VoiceAgentProps) => {
   }, [conversation]);
 
   // Responsive sizes based on device type
-  const indicatorSize = deviceType === 'mobile' ? 'w-24 h-24' : deviceType === 'tabletPortrait' ? 'w-28 h-28' : 'w-32 h-32';
-  const iconSize = deviceType === 'mobile' ? 'w-10 h-10' : deviceType === 'tabletPortrait' ? 'w-11 h-11' : 'w-12 h-12';
+  const avatarSize = deviceType === 'mobile' ? 'md' : 'lg';
   const buttonIconSize = deviceType === 'mobile' ? 'w-5 h-5' : 'w-4 h-4';
   const padding = deviceType === 'mobile' ? 'p-4 pb-safe' : deviceType === 'tabletPortrait' ? 'p-6' : 'p-8';
   const gap = deviceType === 'mobile' ? 'gap-4' : 'gap-6';
-  const titleSize = deviceType === 'mobile' ? 'text-lg' : 'text-xl';
-  const descSize = deviceType === 'mobile' ? 'text-xs' : 'text-sm';
 
   return (
     <div className={`flex flex-col items-center justify-center ${gap} ${padding} min-h-[400px] sm:min-h-[500px]`}>
-      {!isConnected && (
-        <>
-          {/* Voice Indicator */}
-          <div className="relative">
-            <div
-              className={`${indicatorSize} rounded-full flex items-center justify-center transition-all duration-300 ${
-                isConnected
-                  ? 'bg-primary/20'
-                  : 'bg-muted'
-              }`}
-            >
-              {isInitializing ? (
-                <Loader2 className={`${iconSize} text-primary animate-spin`} />
-              ) : isConnected ? (
-                <Mic className={`${iconSize} text-primary`} />
-              ) : (
-                <MicOff className={`${iconSize} text-muted-foreground`} />
-              )}
-            </div>
-          </div>
+      {/* Voice Agent Avatar */}
+      <VoiceAgentAvatar 
+        status={getAvatarStatus()} 
+        size={avatarSize}
+        showLabel={true}
+      />
 
-          {/* Status Text */}
-          <div className="text-center px-4">
-            <h3 className={`${titleSize} font-semibold mb-2`}>
-              {isInitializing
-                ? 'Connecting...'
-                : isConnected
-                ? 'Ready to talk'
-                : 'Voice Agent'}
-            </h3>
-            <p className={`${descSize} text-muted-foreground`}>
-              {isInitializing
-                ? 'Setting up voice connection'
-                : isConnected
-                ? 'Speak naturally, I\'m here to help'
-                : 'Tap the button below to start'}
-            </p>
-          </div>
-
-          {/* Control Buttons */}
-          <div className="flex gap-3 w-full max-w-sm px-4">
-            <Button
-              size="lg"
-              onClick={startConversation}
-              disabled={isInitializing}
-              className="flex-1 min-h-[44px] touch-manipulation"
-            >
-              {isInitializing ? (
-                <>
-                  <Loader2 className={`${buttonIconSize} mr-2 animate-spin`} />
-                  <span className={deviceType === 'mobile' ? 'text-sm' : ''}>Connecting...</span>
-                </>
-              ) : (
-                <>
-                  <Mic className={`${buttonIconSize} mr-2`} />
-                  <span className={deviceType === 'mobile' ? 'text-sm' : ''}>Start Voice Chat</span>
-                </>
-              )}
-            </Button>
-          </div>
-
-          {/* Tips */}
-          {!isInitializing && (
-            <div className={`${deviceType === 'mobile' ? 'text-[10px]' : 'text-xs'} text-muted-foreground text-center max-w-md px-4`}>
-              <p>💡 Tip: Make sure your microphone and speakers are enabled for the best experience.</p>
-            </div>
-          )}
-        </>
-      )}
-
-      {isConnected && (
-        <>
-          {/* AI Speaking Indicator */}
-          <div className="relative">
-            <div
-              className={`${indicatorSize} rounded-full flex items-center justify-center transition-all duration-300 ${
-                isSpeaking
-                  ? 'bg-primary animate-pulse scale-110'
-                  : 'bg-primary/20'
-              }`}
-            >
-              <Mic className={`${iconSize} ${isSpeaking ? 'text-primary-foreground' : 'text-primary'}`} />
-            </div>
-            {isSpeaking && (
+      {/* Control Buttons */}
+      <div className="flex gap-3 w-full max-w-sm px-4">
+        {!isConnected ? (
+          <Button
+            size="lg"
+            onClick={startConversation}
+            disabled={isInitializing}
+            className="flex-1 min-h-[44px] touch-manipulation"
+          >
+            {isInitializing ? (
               <>
-                <div className="absolute inset-0 rounded-full bg-primary/30 animate-ping" />
-                <div className="absolute inset-0 rounded-full bg-primary/20 animate-pulse" style={{ animationDelay: '150ms' }} />
+                <Loader2 className={`${buttonIconSize} mr-2 animate-spin`} />
+                <span className={deviceType === 'mobile' ? 'text-sm' : ''}>Connecting...</span>
+              </>
+            ) : (
+              <>
+                <Mic className={`${buttonIconSize} mr-2`} />
+                <span className={deviceType === 'mobile' ? 'text-sm' : ''}>Start Voice Chat</span>
               </>
             )}
-          </div>
+          </Button>
+        ) : (
+          <Button
+            size="lg"
+            variant="destructive"
+            onClick={endConversation}
+            className="flex-1 min-h-[44px] touch-manipulation"
+          >
+            <MicOff className={`${buttonIconSize} mr-2`} />
+            <span className={deviceType === 'mobile' ? 'text-sm' : ''}>End Session</span>
+          </Button>
+        )}
+      </div>
 
-          {/* Status Text */}
-          <div className="text-center px-4">
-            <h3 className={`${titleSize} font-semibold mb-2`}>
-              {isSpeaking ? 'AI is speaking...' : 'Listening...'}
-            </h3>
-            <p className={`${descSize} text-muted-foreground`}>
-              {isSpeaking ? 'The AI assistant is responding' : 'Speak naturally, I\'m here to help'}
-            </p>
-          </div>
-
-          <div className="flex gap-3 w-full max-w-sm px-4">
-            <Button
-              size="lg"
-              variant="destructive"
-              onClick={endConversation}
-              className="flex-1 min-h-[44px] touch-manipulation"
-            >
-              <MicOff className={`${buttonIconSize} mr-2`} />
-              <span className={deviceType === 'mobile' ? 'text-sm' : ''}>End Session</span>
-            </Button>
-          </div>
-        </>
+      {/* Tips - only show when not connected */}
+      {!isConnected && !isInitializing && (
+        <div className={`${deviceType === 'mobile' ? 'text-[10px]' : 'text-xs'} text-muted-foreground text-center max-w-md px-4`}>
+          <p>💡 Tip: Make sure your microphone and speakers are enabled for the best experience.</p>
+        </div>
       )}
     </div>
   );
