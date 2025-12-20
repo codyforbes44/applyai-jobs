@@ -26,14 +26,15 @@ export function ResponsiveOAuthButtons({ disabled }: ResponsiveOAuthButtonsProps
 
   // Secondary providers - shown in expandable section on mobile
   const secondaryProviders = [
+    { provider: 'twitter' as const, oauthProvider: 'twitter' as const },
     { provider: 'linkedin' as const, oauthProvider: 'linkedin_oidc' as const },
     { provider: 'azure' as const, oauthProvider: 'azure' as const },
     { provider: 'github' as const, oauthProvider: 'github' as const },
   ];
 
   const renderOAuthButton = (
-    provider: 'google' | 'github' | 'apple' | 'linkedin' | 'azure',
-    oauthProvider: 'google' | 'github' | 'apple' | 'linkedin_oidc' | 'azure'
+    provider: 'google' | 'github' | 'apple' | 'linkedin' | 'azure' | 'twitter',
+    oauthProvider: 'google' | 'github' | 'apple' | 'linkedin_oidc' | 'azure' | 'twitter'
   ) => (
     <OAuthButton
       key={provider}

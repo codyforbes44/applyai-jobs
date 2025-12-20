@@ -4,7 +4,7 @@ import { cn } from '@/lib/utils';
 import { useDeviceType } from '@/hooks/use-mobile';
 
 interface OAuthButtonProps {
-  provider: 'google' | 'github' | 'apple' | 'linkedin' | 'azure';
+  provider: 'google' | 'github' | 'apple' | 'linkedin' | 'azure' | 'twitter';
   onClick: () => void;
   loading?: boolean;
   disabled?: boolean;
@@ -59,12 +59,19 @@ const MicrosoftIcon = () => (
   </svg>
 );
 
+const XIcon = () => (
+  <svg className="h-5 w-5" viewBox="0 0 24 24" fill="currentColor">
+    <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+  </svg>
+);
+
 const providerConfig = {
   google: { icon: GoogleIcon, label: 'Google' },
   github: { icon: GitHubIcon, label: 'GitHub' },
   apple: { icon: AppleIcon, label: 'Apple' },
   linkedin: { icon: LinkedInIcon, label: 'LinkedIn' },
   azure: { icon: MicrosoftIcon, label: 'Microsoft' },
+  twitter: { icon: XIcon, label: 'X' },
 };
 
 export function OAuthButton({ provider, onClick, loading, disabled, iconOnly = false }: OAuthButtonProps) {
@@ -82,6 +89,8 @@ export function OAuthButton({ provider, onClick, loading, disabled, iconOnly = f
         return "hover:bg-[#0A66C2]/10 border-[#0A66C2]/30 hover:border-[#0A66C2]";
       case 'azure':
         return "hover:bg-[#00A4EF]/10 border-[#00A4EF]/30 hover:border-[#00A4EF]";
+      case 'twitter':
+        return "hover:bg-foreground hover:text-background";
       default:
         return "hover:bg-muted/50 border-border";
     }
