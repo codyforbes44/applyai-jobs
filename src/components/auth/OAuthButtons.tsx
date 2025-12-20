@@ -29,6 +29,12 @@ export function OAuthButtons({ disabled }: OAuthButtonsProps) {
         disabled={disabled || (loading && activeProvider !== 'linkedin_oidc')}
       />
       <OAuthButton
+        provider="azure"
+        onClick={() => signInWithOAuth('azure')}
+        loading={loading && activeProvider === 'azure'}
+        disabled={disabled || (loading && activeProvider !== 'azure')}
+      />
+      <OAuthButton
         provider="github"
         onClick={() => signInWithOAuth('github')}
         loading={loading && activeProvider === 'github'}

@@ -3,7 +3,7 @@ import { Loader2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 interface OAuthButtonProps {
-  provider: 'google' | 'github' | 'apple' | 'linkedin';
+  provider: 'google' | 'github' | 'apple' | 'linkedin' | 'azure';
   onClick: () => void;
   loading?: boolean;
   disabled?: boolean;
@@ -48,11 +48,21 @@ const LinkedInIcon = () => (
   </svg>
 );
 
+const MicrosoftIcon = () => (
+  <svg className="h-5 w-5" viewBox="0 0 24 24">
+    <path fill="#F25022" d="M1 1h10v10H1z" />
+    <path fill="#00A4EF" d="M1 13h10v10H1z" />
+    <path fill="#7FBA00" d="M13 1h10v10H13z" />
+    <path fill="#FFB900" d="M13 13h10v10H13z" />
+  </svg>
+);
+
 const providerConfig = {
   google: { icon: GoogleIcon, label: 'Google' },
   github: { icon: GitHubIcon, label: 'GitHub' },
   apple: { icon: AppleIcon, label: 'Apple' },
   linkedin: { icon: LinkedInIcon, label: 'LinkedIn' },
+  azure: { icon: MicrosoftIcon, label: 'Microsoft' },
 };
 
 export function OAuthButton({ provider, onClick, loading, disabled }: OAuthButtonProps) {
@@ -66,6 +76,8 @@ export function OAuthButton({ provider, onClick, loading, disabled }: OAuthButto
         return "hover:bg-foreground hover:text-background";
       case 'linkedin':
         return "hover:bg-[#0A66C2]/10 border-[#0A66C2]/30 hover:border-[#0A66C2]";
+      case 'azure':
+        return "hover:bg-[#00A4EF]/10 border-[#00A4EF]/30 hover:border-[#00A4EF]";
       default:
         return "hover:bg-muted/50 border-border";
     }
