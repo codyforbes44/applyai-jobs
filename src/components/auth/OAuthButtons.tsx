@@ -17,6 +17,12 @@ export function OAuthButtons({ disabled }: OAuthButtonsProps) {
         disabled={disabled || (loading && activeProvider !== 'google')}
       />
       <OAuthButton
+        provider="apple"
+        onClick={() => signInWithOAuth('apple')}
+        loading={loading && activeProvider === 'apple'}
+        disabled={disabled || (loading && activeProvider !== 'apple')}
+      />
+      <OAuthButton
         provider="github"
         onClick={() => signInWithOAuth('github')}
         loading={loading && activeProvider === 'github'}
