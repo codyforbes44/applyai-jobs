@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 
-type OAuthProvider = 'google' | 'github' | 'apple' | 'linkedin_oidc' | 'azure';
+type OAuthProvider = 'google' | 'github' | 'apple' | 'linkedin_oidc' | 'azure' | 'twitter';
 
 export function useOAuthSignIn() {
   const [loading, setLoading] = useState(false);
