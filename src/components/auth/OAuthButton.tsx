@@ -1,12 +1,14 @@
 import { Button } from '@/components/ui/button';
 import { Loader2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { useDeviceType } from '@/hooks/use-mobile';
 
 interface OAuthButtonProps {
   provider: 'google' | 'github' | 'apple' | 'linkedin' | 'azure';
   onClick: () => void;
   loading?: boolean;
   disabled?: boolean;
+  iconOnly?: boolean;
 }
 
 const GoogleIcon = () => (
@@ -65,8 +67,10 @@ const providerConfig = {
   azure: { icon: MicrosoftIcon, label: 'Microsoft' },
 };
 
-export function OAuthButton({ provider, onClick, loading, disabled }: OAuthButtonProps) {
+export function OAuthButton({ provider, onClick, loading, disabled, iconOnly = false }: OAuthButtonProps) {
   const { icon: Icon, label } = providerConfig[provider];
+  const deviceType = useDeviceType();
+  const isMobile = deviceType === 'mobile';
 
   const getButtonStyles = () => {
     switch (provider) {
@@ -83,12 +87,37 @@ export function OAuthButton({ provider, onClick, loading, disabled }: OAuthButto
     }
   };
 
+  if (iconOnly) {
+    return (
+      <Button
+        type="button"
+        variant="outline"
+        size="icon"
+        className={cn(
+          "transition-all",
+          isMobile && "min-h-[48px] min-w-[48px]",
+          getButtonStyles()
+        )}
+        onClick={onClick}
+        disabled={loading || disabled}
+        aria-label={`Continue with ${label}`}
+      >
+        {loading ? (
+          <Loader2 className="h-5 w-5 animate-spin" />
+        ) : (
+          <Icon />
+        )}
+      </Button>
+    );
+  }
+
   return (
     <Button
       type="button"
       variant="outline"
       className={cn(
-        "w-full gap-3 h-11 font-medium transition-all",
+        "w-full gap-3 font-medium transition-all",
+        isMobile ? "min-h-[48px] text-base" : "h-11",
         getButtonStyles()
       )}
       onClick={onClick}
