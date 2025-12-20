@@ -12,6 +12,7 @@ import { Alert, AlertDescription } from '@/components/ui/alert';
 import { z } from 'zod';
 import { AuthFormLayout } from '@/components/auth/AuthFormLayout';
 import { EmailPasswordForm } from '@/components/auth/EmailPasswordForm';
+import { OAuthButtons } from '@/components/auth/OAuthButtons';
 import { useAuthSignIn } from '@/hooks/useAuthSignIn';
 import { SEO } from '@/components/SEO';
 import { CaptchaVerification } from '@/components/security/CaptchaVerification';
@@ -403,6 +404,8 @@ export default function Auth() {
                 </TabsList>
                 
                 <TabsContent value="signin" className="space-y-4 mt-6">
+                  <OAuthButtons disabled={loading || signInLoading} />
+                  
                   <form onSubmit={handleSignIn} className="space-y-4" noValidate>
                     <EmailPasswordForm
                       email={email}
@@ -438,6 +441,8 @@ export default function Auth() {
                 </TabsContent>
                 
                 <TabsContent value="signup" className="space-y-4 mt-6">
+                  <OAuthButtons disabled={loading} />
+                  
                   <form onSubmit={handleSignUp} className="space-y-4" noValidate>
                     {/* User Type Selection */}
                     <div className="space-y-2">
