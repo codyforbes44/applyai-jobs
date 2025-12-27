@@ -180,3 +180,35 @@ self.addEventListener('notificationclick', (event) => {
     );
   }
 });
+
+// Handle HARD_REFRESH message from client
+self.addEventListener('message', (event) => {
+  if (event.data && event.data.type === 'HARD_REFRESH') {
+    console.log('Service Worker: Hard refresh requested');
+    
+    // Clear all caches
+    event.waitUntil(
+      caches.keys().then((cacheNames) => {
+        return Promise.all(
+          cacheNames.map((cacheName) => {
+            console.log('Service Worker: Clearing cache', cacheName);
+            return caches.delete(cacheName);
+          })
+        );
+      }).then(() => {
+        // Skip waiting to activate immediately
+        return self.skipWaiting();
+      }).then(() => {
+        // Claim all clients
+        return self.clients.claim();
+      }).then(() => {
+        console.log('Service Worker: Hard refresh complete');
+      })
+    );
+  }
+  
+  // Handle SKIP_WAITING message
+  if (event.data && event.data.type === 'SKIP_WAITING') {
+    self.skipWaiting();
+  }
+});

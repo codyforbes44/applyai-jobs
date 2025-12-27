@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { clearAllCaches } from '@/utils/hardRefresh';
 
 interface ServiceWorkerState {
   registration: ServiceWorkerRegistration | null;
@@ -12,6 +13,7 @@ interface ServiceWorkerState {
 interface UseServiceWorkerReturn extends ServiceWorkerState {
   updateServiceWorker: () => void;
   skipWaiting: () => void;
+  hardRefresh: () => Promise<void>;
 }
 
 export const useServiceWorker = (): UseServiceWorkerReturn => {
@@ -111,10 +113,29 @@ export const useServiceWorker = (): UseServiceWorkerReturn => {
     }
   };
 
+  const hardRefresh = async () => {
+    // Clear all caches first
+    await clearAllCaches();
+    
+    // Notify service worker
+    if (navigator.serviceWorker.controller) {
+      navigator.serviceWorker.controller.postMessage({ type: 'HARD_REFRESH' });
+    }
+    
+    // Update service worker
+    if (state.registration) {
+      await state.registration.update();
+    }
+    
+    // Reload the page
+    window.location.reload();
+  };
+
   return {
     ...state,
     updateServiceWorker,
-    skipWaiting
+    skipWaiting,
+    hardRefresh
   };
 };
 
