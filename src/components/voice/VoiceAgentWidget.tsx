@@ -39,11 +39,53 @@ export const VoiceAgentWidget = ({
   agentId: customAgentId,
   jobContext
 }: VoiceAgentWidgetProps) => {
+  // CRITICAL: Check agent ID FIRST, before any hooks are called
+  // This prevents React Rules of Hooks violations
+  const agentId = customAgentId || import.meta.env.VITE_ELEVENLABS_AGENT_ID;
+  const isConfigured = agentId && agentId !== 'your_agent_id_here';
+
+  // Early return BEFORE hooks if not configured
+  // This ensures hooks are never called conditionally
+  if (!isConfigured) {
+    return (
+      <div className="flex items-center justify-center min-h-[200px] w-full">
+        <div className="text-center p-6 bg-muted rounded-lg border border-border">
+          <p className="text-muted-foreground text-sm">
+            Voice agent is currently unavailable.
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  // All hooks below will always be called in the same order when isConfigured is true
+  return <VoiceAgentWidgetInner 
+    agentId={agentId}
+    onEnd={onEnd}
+    onTranscriptUpdate={onTranscriptUpdate}
+    onConversationId={onConversationId}
+    jobContext={jobContext}
+  />;
+};
+
+// Inner component that contains all hooks - only rendered when agentId is valid
+const VoiceAgentWidgetInner = ({ 
+  agentId,
+  onEnd, 
+  onTranscriptUpdate, 
+  onConversationId,
+  jobContext
+}: {
+  agentId: string;
+  onEnd?: () => void;
+  onTranscriptUpdate?: (messages: TranscriptMessage[]) => void;
+  onConversationId?: (conversationId: string) => void;
+  jobContext?: JobContext;
+}) => {
   const widgetRef = useRef<HTMLDivElement>(null);
   const messagesRef = useRef<TranscriptMessage[]>([]);
   const [conversationId, setConversationId] = useState<string | null>(null);
   const [callEnded, setCallEnded] = useState(false);
-  const agentId = customAgentId || import.meta.env.VITE_ELEVENLABS_AGENT_ID;
   const { anonymousUser } = useAnonymousUserContext();
 
   // Fetch transcript from database when call ends
@@ -54,20 +96,6 @@ export const VoiceAgentWidget = ({
     pollingInterval: 2000,
     maxPollingAttempts: 15
   });
-
-  // Check if agent ID is configured
-  if (!agentId || agentId === 'your_agent_id_here') {
-    console.warn('Voice agent is not configured. Please set VITE_ELEVENLABS_AGENT_ID in .env and restart the dev server.');
-    return (
-      <div className="flex items-center justify-center min-h-[400px] sm:min-h-[500px] w-full">
-        <div className="text-center p-8 bg-muted rounded-lg border border-border">
-          <p className="text-muted-foreground">
-            Voice agent is not configured. Please set VITE_ELEVENLABS_AGENT_ID in .env and restart.
-          </p>
-        </div>
-      </div>
-    );
-  }
 
   useEffect(() => {
     // Check if script is already loaded to prevent duplicate registration

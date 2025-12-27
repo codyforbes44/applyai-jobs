@@ -1,7 +1,7 @@
-import { useState, useEffect, useCallback, useRef } from "react";
+import { useState, useEffect, useCallback, useRef, Component, ErrorInfo, ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { Mic, X, Minimize2, Download, FileText, History } from "lucide-react";
+import { Mic, X, Minimize2, Download, FileText, History, AlertCircle } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { VoiceAgentWidget, type TranscriptMessage } from "./VoiceAgentWidget";
 import { exportTranscriptAsText, exportTranscriptAsPDF } from "@/utils/transcriptExport";
@@ -11,6 +11,43 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+
+// Error boundary specifically for voice components to prevent crashes from affecting the page
+interface VoiceErrorBoundaryState {
+  hasError: boolean;
+}
+
+class VoiceErrorBoundary extends Component<{ children: ReactNode; fallback?: ReactNode }, VoiceErrorBoundaryState> {
+  constructor(props: { children: ReactNode; fallback?: ReactNode }) {
+    super(props);
+    this.state = { hasError: false };
+  }
+
+  static getDerivedStateFromError(): VoiceErrorBoundaryState {
+    return { hasError: true };
+  }
+
+  componentDidCatch(error: Error, errorInfo: ErrorInfo) {
+    console.error('Voice component error:', error, errorInfo);
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return this.props.fallback || (
+        <div className="flex items-center justify-center p-6 text-center min-h-[200px]">
+          <div className="space-y-2">
+            <AlertCircle className="w-8 h-8 text-muted-foreground mx-auto" />
+            <p className="text-sm text-muted-foreground">
+              Voice agent temporarily unavailable
+            </p>
+          </div>
+        </div>
+      );
+    }
+
+    return this.props.children;
+  }
+}
 
 interface FloatingVoiceCTAProps {
   alwaysVisible?: boolean;
@@ -247,13 +284,15 @@ export const FloatingVoiceCTA = ({
               )}
             </div>
 
-            {/* Voice Widget */}
+            {/* Voice Widget with Error Boundary */}
             <div className="flex-shrink-0 h-[280px] md:h-[320px]">
-              <VoiceAgentWidget 
-                onTranscriptUpdate={handleTranscriptUpdate}
-                onConversationId={handleConversationId}
-                onEnd={handleCallEnd}
-              />
+              <VoiceErrorBoundary>
+                <VoiceAgentWidget 
+                  onTranscriptUpdate={handleTranscriptUpdate}
+                  onConversationId={handleConversationId}
+                  onEnd={handleCallEnd}
+                />
+              </VoiceErrorBoundary>
             </div>
           </CardContent>
         </Card>
