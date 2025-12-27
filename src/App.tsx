@@ -15,6 +15,7 @@ import { UpdatePrompt } from "./components/common/UpdatePrompt";
 import { CookieConsentBanner } from "@/components/legal/CookieConsentBanner";
 import { AppRoutes } from "./routes/AppRoutes";
 import { useBotDetection } from "@/hooks/useBotDetection";
+import { useHardRefresh } from "@/hooks/useHardRefresh";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { ShieldAlert } from "lucide-react";
 
@@ -29,6 +30,9 @@ const queryClient = new QueryClient({
 
 function App() {
   const { isBot, blocked, loading: botCheckLoading } = useBotDetection();
+  
+  // Enable automatic hard refresh on page reload
+  useHardRefresh();
 
   useEffect(() => {
     initializeAnalytics();
