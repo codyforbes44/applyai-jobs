@@ -3,34 +3,39 @@ import { useConversation } from '@11labs/react';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 import { useDeviceType } from '@/hooks/use-mobile';
-import { Mic, MicOff, Loader2 } from 'lucide-react';
+import { Mic, MicOff, Loader2, Zap } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { VoiceAgentAvatar, VoiceAgentStatus } from './VoiceAgentAvatar';
 
 interface VoiceAgentProps {
   onEnd?: () => void;
   jobContext?: string;
+  preferWebRTC?: boolean; // New prop to prefer WebRTC connection
 }
 
-export const VoiceAgent = ({ onEnd, jobContext }: VoiceAgentProps) => {
+type ConnectionType = 'websocket' | 'webrtc';
+
+export const VoiceAgent = ({ onEnd, jobContext, preferWebRTC = true }: VoiceAgentProps) => {
   const { toast } = useToast();
   const deviceType = useDeviceType();
   const [isInitializing, setIsInitializing] = useState(false);
   const [conversationId, setConversationId] = useState<string | null>(null);
+  const [connectionType, setConnectionType] = useState<ConnectionType | null>(null);
 
   // Initialize native ElevenLabs conversation hook
   const conversation = useConversation({
     onConnect: () => {
-      console.log('Voice agent connected');
+      console.log(`Voice agent connected via ${connectionType}`);
       console.log('🔊 Audio should now be playing. Check your system volume!');
       setIsInitializing(false);
       toast({
         title: "Connected",
-        description: "Voice agent is ready. Start speaking!",
+        description: `Voice agent is ready${connectionType === 'webrtc' ? ' (low latency)' : ''}. Start speaking!`,
       });
     },
     onDisconnect: () => {
       console.log('Voice agent disconnected');
+      setConnectionType(null);
     },
     onError: (error) => {
       console.error('Voice agent error:', error);
@@ -83,7 +88,32 @@ export const VoiceAgent = ({ onEnd, jobContext }: VoiceAgentProps) => {
         // Don't close it - let the library manage it
       }
 
-      // Get signed URL from backend
+      // Try WebRTC first if preferred (lower latency)
+      if (preferWebRTC) {
+        try {
+          console.log('Attempting WebRTC connection...');
+          const { data: tokenData, error: tokenError } = await supabase.functions.invoke('elevenlabs-conversation-token', {
+            body: {}
+          });
+
+          if (!tokenError && tokenData?.token) {
+            setConversationId(tokenData.conversation_id);
+            setConnectionType('webrtc');
+            
+            // Start conversation with WebRTC token
+            await conversation.startSession({ 
+              conversationToken: tokenData.token,
+              connectionType: 'webrtc'
+            });
+            return; // Success with WebRTC
+          }
+          console.log('WebRTC token failed, falling back to WebSocket signed URL');
+        } catch (webrtcError) {
+          console.warn('WebRTC connection failed, falling back to WebSocket:', webrtcError);
+        }
+      }
+
+      // Fallback to signed URL (WebSocket)
       const { data, error } = await supabase.functions.invoke('elevenlabs-signed-url', {
         body: {}
       });
@@ -95,8 +125,9 @@ export const VoiceAgent = ({ onEnd, jobContext }: VoiceAgentProps) => {
       }
 
       setConversationId(data.conversation_id);
+      setConnectionType('websocket');
 
-      // Start conversation with native hook
+      // Start conversation with signed URL
       await conversation.startSession({ 
         signedUrl: data.signed_url 
       });
@@ -104,6 +135,7 @@ export const VoiceAgent = ({ onEnd, jobContext }: VoiceAgentProps) => {
     } catch (error: unknown) {
       console.error('Failed to start conversation:', error);
       setIsInitializing(false);
+      setConnectionType(null);
 
       // Type guard for error with name property
       if (error instanceof DOMException && 
@@ -133,7 +165,7 @@ export const VoiceAgent = ({ onEnd, jobContext }: VoiceAgentProps) => {
         });
       }
     }
-  }, [conversation, toast]);
+  }, [conversation, toast, preferWebRTC]);
 
   const endConversation = useCallback(async () => {
     try {
@@ -153,6 +185,7 @@ export const VoiceAgent = ({ onEnd, jobContext }: VoiceAgentProps) => {
         description: "Voice session has been ended.",
       });
 
+      setConnectionType(null);
       onEnd?.();
     } catch (error) {
       console.error('Failed to end conversation:', error);
@@ -180,6 +213,14 @@ export const VoiceAgent = ({ onEnd, jobContext }: VoiceAgentProps) => {
         size={avatarSize}
         showLabel={true}
       />
+
+      {/* Connection type indicator when connected */}
+      {isConnected && connectionType && (
+        <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+          {connectionType === 'webrtc' && <Zap className="w-3 h-3 text-green-500" />}
+          <span>{connectionType === 'webrtc' ? 'Low latency mode' : 'Standard mode'}</span>
+        </div>
+      )}
 
       {/* Control Buttons */}
       <div className="flex gap-3 w-full max-w-sm px-4">

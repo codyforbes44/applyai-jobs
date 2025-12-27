@@ -64,7 +64,7 @@ async function getAnthropicResponse(
       'anthropic-version': '2023-06-01'
     },
     body: JSON.stringify({
-      model: 'claude-sonnet-4-20250514',
+      model: 'claude-3-5-sonnet-20241022',
       max_tokens: maxTokens,
       messages: messages.filter(m => m.role !== 'system'),
       system: messages.find(m => m.role === 'system')?.content
@@ -104,7 +104,7 @@ async function getXAIResponse(
       'Content-Type': 'application/json',
     },
     body: JSON.stringify({
-      model: 'grok-beta',
+      model: 'grok-2',
       messages,
       max_tokens: maxTokens,
       temperature
@@ -144,7 +144,7 @@ async function getOpenAIResponse(
       'Content-Type': 'application/json',
     },
     body: JSON.stringify({
-      model: 'gpt-4.1-2025-04-14',
+      model: 'gpt-4o',
       messages,
       max_tokens: maxTokens,
       temperature

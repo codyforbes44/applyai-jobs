@@ -12,7 +12,7 @@ serve(async (req) => {
   }
 
   try {
-    const { messages, model = 'grok-beta', temperature = 0.7, max_tokens = 1000 } = await req.json();
+    const { messages, model = 'grok-2', temperature = 0.7, max_tokens = 1000 } = await req.json();
 
     if (!messages || !Array.isArray(messages)) {
       throw new Error('Messages array is required');
