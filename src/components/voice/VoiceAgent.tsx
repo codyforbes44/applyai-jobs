@@ -7,27 +7,55 @@ import { Mic, MicOff, Loader2, Zap } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { VoiceAgentAvatar, VoiceAgentStatus } from './VoiceAgentAvatar';
 
+interface TranscriptMessage {
+  id: string;
+  role: 'user' | 'agent';
+  text: string;
+  timestamp: Date;
+}
+
 interface VoiceAgentProps {
   onEnd?: () => void;
+  onTranscriptUpdate?: (messages: TranscriptMessage[]) => void;
+  onConversationId?: (conversationId: string) => void;
   jobContext?: string;
-  preferWebRTC?: boolean; // New prop to prefer WebRTC connection
+  preferWebRTC?: boolean;
 }
 
 type ConnectionType = 'websocket' | 'webrtc';
 
-export const VoiceAgent = ({ onEnd, jobContext, preferWebRTC = true }: VoiceAgentProps) => {
+export const VoiceAgent = ({ 
+  onEnd, 
+  onTranscriptUpdate,
+  onConversationId,
+  jobContext, 
+  preferWebRTC = true 
+}: VoiceAgentProps) => {
   const { toast } = useToast();
   const deviceType = useDeviceType();
   const [isInitializing, setIsInitializing] = useState(false);
   const [conversationId, setConversationId] = useState<string | null>(null);
   const [connectionType, setConnectionType] = useState<ConnectionType | null>(null);
+  const [transcriptMessages, setTranscriptMessages] = useState<TranscriptMessage[]>([]);
 
-  // Initialize native ElevenLabs conversation hook
+  // Initialize native ElevenLabs conversation hook with transcript handling
   const conversation = useConversation({
     onConnect: () => {
       console.log(`Voice agent connected via ${connectionType}`);
       console.log('🔊 Audio should now be playing. Check your system volume!');
       setIsInitializing(false);
+      
+      // Get the real conversation ID from the SDK
+      const realConvId = conversation.getId?.();
+      if (realConvId && realConvId !== conversationId) {
+        console.log('Got real conversation ID from SDK:', realConvId);
+        setConversationId(realConvId);
+        onConversationId?.(realConvId);
+        
+        // Update database record with real conversation ID
+        updateConversationIdInDatabase(realConvId);
+      }
+      
       toast({
         title: "Connected",
         description: `Voice agent is ready${connectionType === 'webrtc' ? ' (low latency)' : ''}. Start speaking!`,
@@ -54,9 +82,75 @@ export const VoiceAgent = ({ onEnd, jobContext, preferWebRTC = true }: VoiceAgen
       });
     },
     onMessage: (message) => {
-      console.log('Received message:', message);
+      console.log('ElevenLabs SDK message:', message);
+      
+      // Handle different message types for transcript forwarding
+      const messageType = (message as { type?: string })?.type;
+      const messageData = message as { 
+        type?: string;
+        user_transcription_event?: { user_transcript?: string };
+        agent_response_event?: { agent_response?: string };
+        text?: string;
+        role?: string;
+      };
+      
+      let text: string | undefined;
+      let role: 'user' | 'agent' = 'agent';
+      
+      if (messageType === 'user_transcript' && messageData.user_transcription_event?.user_transcript) {
+        text = messageData.user_transcription_event.user_transcript;
+        role = 'user';
+      } else if (messageType === 'agent_response' && messageData.agent_response_event?.agent_response) {
+        text = messageData.agent_response_event.agent_response;
+        role = 'agent';
+      } else if (messageData.text) {
+        text = messageData.text;
+        role = messageData.role === 'user' ? 'user' : 'agent';
+      }
+      
+      if (text && text.trim()) {
+        const newMessage: TranscriptMessage = {
+          id: `sdk-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
+          role,
+          text: text.trim(),
+          timestamp: new Date()
+        };
+        
+        setTranscriptMessages(prev => {
+          const updated = [...prev, newMessage];
+          onTranscriptUpdate?.(updated);
+          return updated;
+        });
+      }
     }
   });
+  
+  // Helper to update conversation ID in database
+  const updateConversationIdInDatabase = async (realConvId: string) => {
+    try {
+      // First try to update any pending records for this session
+      const { error } = await supabase
+        .from('voice_conversations')
+        .update({ conversation_id: realConvId })
+        .eq('conversation_id', 'pending')
+        .order('created_at', { ascending: false })
+        .limit(1);
+      
+      if (error) {
+        console.warn('Could not update pending record, creating new one:', error);
+        // Create a new record with the real ID
+        const { data: { user } } = await supabase.auth.getUser();
+        await supabase.from('voice_conversations').insert({
+          conversation_id: realConvId,
+          agent_id: import.meta.env.VITE_ELEVENLABS_AGENT_ID,
+          started_at: new Date().toISOString(),
+          user_id: user?.id || null
+        });
+      }
+    } catch (err) {
+      console.error('Error updating conversation ID:', err);
+    }
+  };
 
   const isConnected = conversation.status === 'connected';
   const isSpeaking = conversation.isSpeaking || false;
@@ -97,7 +191,9 @@ export const VoiceAgent = ({ onEnd, jobContext, preferWebRTC = true }: VoiceAgen
           });
 
           if (!tokenError && tokenData?.token) {
-            setConversationId(tokenData.conversation_id);
+            const convId = tokenData.conversation_id;
+            setConversationId(convId);
+            if (convId) onConversationId?.(convId);
             setConnectionType('webrtc');
             
             // Start conversation with WebRTC token
@@ -124,7 +220,9 @@ export const VoiceAgent = ({ onEnd, jobContext, preferWebRTC = true }: VoiceAgen
         throw new Error('No signed URL received');
       }
 
-      setConversationId(data.conversation_id);
+      const convId = data.conversation_id;
+      setConversationId(convId);
+      if (convId) onConversationId?.(convId);
       setConnectionType('websocket');
 
       // Start conversation with signed URL
@@ -165,7 +263,7 @@ export const VoiceAgent = ({ onEnd, jobContext, preferWebRTC = true }: VoiceAgen
         });
       }
     }
-  }, [conversation, toast, preferWebRTC]);
+  }, [conversation, toast, preferWebRTC, onConversationId]);
 
   const endConversation = useCallback(async () => {
     try {

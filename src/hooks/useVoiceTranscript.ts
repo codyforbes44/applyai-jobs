@@ -6,6 +6,7 @@ import type { VoiceConversationMetadata, TranscriptMessageData } from '@/types/e
 interface UseVoiceTranscriptOptions {
   conversationId: string | null;
   anonymousUserId?: string | null;
+  userId?: string | null;
   enabled?: boolean;
   pollingInterval?: number;
   maxPollingAttempts?: number;
@@ -19,6 +20,8 @@ interface VoiceTranscriptData {
 
 export const useVoiceTranscript = ({
   conversationId,
+  anonymousUserId,
+  userId,
   enabled = true,
   pollingInterval = 2000,
   maxPollingAttempts = 30
@@ -29,18 +32,33 @@ export const useVoiceTranscript = ({
   const [pollingAttempts, setPollingAttempts] = useState(0);
 
   const fetchTranscript = useCallback(async () => {
-    if (!conversationId || !enabled) return;
+    if (!enabled) return;
+    
+    // Allow fetching by conversationId OR by anonymousUserId/userId as fallback
+    if (!conversationId && !anonymousUserId && !userId) return;
 
     try {
       setLoading(true);
       setError(null);
 
-      // Fetch from voice_conversations table
-      const { data: conversation, error: fetchError } = await supabase
+      let query = supabase
         .from('voice_conversations')
         .select('metadata, ended_at, conversation_id')
-        .eq('conversation_id', conversationId)
-        .maybeSingle();
+        .order('created_at', { ascending: false })
+        .limit(1);
+
+      // Primary: query by conversation_id if we have a real one (not "pending")
+      if (conversationId && conversationId !== 'pending') {
+        query = query.eq('conversation_id', conversationId);
+      } else if (anonymousUserId) {
+        // Fallback: query by anonymous_user_id for most recent conversation
+        query = query.eq('anonymous_user_id', anonymousUserId);
+      } else if (userId) {
+        // Fallback: query by user_id for most recent conversation
+        query = query.eq('user_id', userId);
+      }
+
+      const { data: conversation, error: fetchError } = await query.maybeSingle();
 
       if (fetchError) {
         console.error('Error fetching transcript:', fetchError);
@@ -49,7 +67,7 @@ export const useVoiceTranscript = ({
       }
 
       if (!conversation) {
-        console.warn('No voice conversation record found for conversation_id:', conversationId, 'Attempt:', pollingAttempts + 1);
+        console.warn('No voice conversation record found. Attempt:', pollingAttempts + 1);
         setError('Conversation record not found - it may still be creating');
         return;
       }
@@ -84,18 +102,19 @@ export const useVoiceTranscript = ({
     } finally {
       setLoading(false);
     }
-  }, [conversationId, enabled, pollingAttempts, maxPollingAttempts]);
+  }, [conversationId, anonymousUserId, userId, enabled, pollingAttempts, maxPollingAttempts]);
 
   // Initial fetch
   useEffect(() => {
-    if (conversationId && enabled) {
+    if (enabled && (conversationId || anonymousUserId || userId)) {
       fetchTranscript();
     }
-  }, [conversationId, enabled, fetchTranscript]);
+  }, [conversationId, anonymousUserId, userId, enabled, fetchTranscript]);
 
   // Polling effect
   useEffect(() => {
-    if (!conversationId || !enabled || pollingAttempts >= maxPollingAttempts) {
+    const hasIdentifier = conversationId || anonymousUserId || userId;
+    if (!hasIdentifier || !enabled || pollingAttempts >= maxPollingAttempts) {
       return;
     }
 
@@ -108,7 +127,7 @@ export const useVoiceTranscript = ({
 
       return () => clearInterval(intervalId);
     }
-  }, [conversationId, enabled, pollingInterval, pollingAttempts, maxPollingAttempts, data, fetchTranscript]);
+  }, [conversationId, anonymousUserId, userId, enabled, pollingInterval, pollingAttempts, maxPollingAttempts, data, fetchTranscript]);
 
   const refetch = useCallback(() => {
     setPollingAttempts(0);
