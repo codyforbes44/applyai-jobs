@@ -47,9 +47,9 @@ jwt_expiry = 3600
 enable_signup = true
 enable_confirmations = false
 
-# Secure edge functions - only public endpoints remain without JWT
+# Edge functions requiring auth (anonymous sessions are acceptable)
 [functions.submit-application]
-verify_jwt = false
+verify_jwt = true
 
 [functions.get-elevenlabs-agent-url]
 verify_jwt = false
@@ -103,7 +103,7 @@ verify_jwt = false
 verify_jwt = false
 
 [functions.bot-detection]
-verify_jwt = false
+verify_jwt = true
 
 [functions.auto-security-monitoring]
 verify_jwt = false

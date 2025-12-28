@@ -21,9 +21,18 @@ export const useBotDetection = () => {
   useEffect(() => {
     const checkBotStatus = async () => {
       try {
+        // Ensure we have a Supabase session (anonymous is fine) so the Edge Function
+        // call includes an Authorization JWT when verify_jwt=true.
+        const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
+        if (sessionError) throw sessionError;
+        if (!sessionData.session) {
+          const { error: anonError } = await supabase.auth.signInAnonymously();
+          if (anonError) throw anonError;
+        }
+
         // Generate a simple JavaScript execution token
         const jsToken = btoa(Date.now().toString());
-        
+
         // Call bot detection edge function
         const { data, error } = await supabase.functions.invoke('bot-detection', {
           headers: {
