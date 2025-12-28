@@ -32,6 +32,15 @@ const OpenAIRealtimeInterview: React.FC<OpenAIRealtimeInterviewProps> = ({ jobTi
       // Ensure user gesture by starting on button click only
       await navigator.mediaDevices.getUserMedia({ audio: true });
 
+      // Ensure we have a Supabase session (anonymous is fine) so the Edge Function
+      // call includes an Authorization JWT when verify_jwt=true.
+      const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
+      if (sessionError) throw sessionError;
+      if (!sessionData.session) {
+        const { error: anonError } = await supabase.auth.signInAnonymously();
+        if (anonError) throw anonError;
+      }
+
       const { data, error } = await supabase.functions.invoke('openai-realtime-session', {
         body: { mode: 'interview', jobContext }
       });

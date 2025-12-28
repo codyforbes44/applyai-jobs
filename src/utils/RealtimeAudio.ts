@@ -74,6 +74,15 @@ export class RealtimeChat {
   async init() {
     try {
       // Get ephemeral token from our Supabase Edge Function
+      // Ensure we have a Supabase session (anonymous is fine) so the Edge Function
+      // call includes an Authorization JWT when verify_jwt=true.
+      const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
+      if (sessionError) throw sessionError;
+      if (!sessionData.session) {
+        const { error: anonError } = await supabase.auth.signInAnonymously();
+        if (anonError) throw anonError;
+      }
+
       const { data, error } = await supabase.functions.invoke("openai-realtime-session", {
         body: {}
       });
