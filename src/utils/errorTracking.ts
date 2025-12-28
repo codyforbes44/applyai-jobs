@@ -156,25 +156,22 @@ class ErrorTracker {
   }
 
   private getCurrentUserId(): string | undefined {
-    // Try to get user ID from various sources
+    // For privacy and security, we only retrieve anonymized session identifiers
+    // We don't read full user objects from localStorage to avoid exposing PII
+    // The Supabase auth session is handled securely by the SDK
     try {
-      // From localStorage (common pattern)
-      const userData = localStorage.getItem('user');
-      if (userData) {
-        const user = JSON.parse(userData);
-        return user.id || user.user_id;
-      }
-      
-      // From session storage
-      const sessionData = sessionStorage.getItem('user');
-      if (sessionData) {
-        const user = JSON.parse(sessionData);
-        return user.id || user.user_id;
+      // Only get an anonymized session ID if available (not sensitive PII)
+      const sessionId = sessionStorage.getItem('analytics_session_id');
+      if (sessionId && typeof sessionId === 'string' && sessionId.length < 100) {
+        // Return a hashed/anonymized identifier, not the actual user ID
+        return `anon_${sessionId.substring(0, 8)}`;
       }
     } catch (e) {
-      // Ignore JSON parse errors
+      // Ignore errors silently for security
     }
     
+    // Don't read user objects from localStorage - this is a security risk
+    // User authentication should be handled by Supabase auth, not localStorage parsing
     return undefined;
   }
 
