@@ -73,6 +73,15 @@ export default function OpenAIVoiceProfileFiller({
       await navigator.mediaDevices.getUserMedia({ audio: true });
       
       // Get session from our edge function
+      // Ensure we have a Supabase session (anonymous is fine) so the Edge Function
+      // call includes an Authorization JWT when verify_jwt=true.
+      const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
+      if (sessionError) throw sessionError;
+      if (!sessionData.session) {
+        const { error: anonError } = await supabase.auth.signInAnonymously();
+        if (anonError) throw anonError;
+      }
+
       const { data, error } = await supabase.functions.invoke('openai-realtime-session', {
         body: { currentProfile }
       });

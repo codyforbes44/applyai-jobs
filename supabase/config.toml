@@ -1,4 +1,3 @@
-
 project_id = "shfmhmreawwfjbaeiogp"
 
 [api]
@@ -91,7 +90,7 @@ verify_jwt = true
 verify_jwt = true
 
 [functions.openai-realtime-session]
-verify_jwt = false
+verify_jwt = true
 
 # MFA and security check functions - no JWT required for public access
 [functions.send-mfa-verification]
