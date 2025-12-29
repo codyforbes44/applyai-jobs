@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 
 export type AppRole = 'admin' | 'hr' | 'jobseeker' | 'employer' | 'unauthorized';
@@ -22,19 +22,41 @@ interface AnonymousProfile {
   applied_jobs: string[];
 }
 
+/**
+ * Non-blocking anonymous user tracking.
+ * Initializes in background without blocking UI.
+ */
 export function useAnonymousUser() {
   const [anonymousUser, setAnonymousUser] = useState<AnonymousUser | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false); // Start as false - non-blocking
+  const initializingRef = useRef(false);
 
   useEffect(() => {
-    initializeAnonymousUser();
+    // Skip on auth pages
+    const isAuthPage = window.location.pathname.startsWith('/auth') || 
+                       window.location.pathname.startsWith('/login') ||
+                       window.location.pathname.startsWith('/signup');
+    
+    if (isAuthPage || initializingRef.current) return;
+    
+    initializingRef.current = true;
+    
+    // Use requestIdleCallback for non-blocking initialization
+    const initializeAsync = () => {
+      initializeAnonymousUser();
+    };
+    
+    if ('requestIdleCallback' in window) {
+      (window as any).requestIdleCallback(initializeAsync, { timeout: 2000 });
+    } else {
+      setTimeout(initializeAsync, 100);
+    }
   }, []);
 
   const initializeAnonymousUser = async () => {
     try {
       setLoading(true);
       
-      // Check if we have a stored session
       const storedSessionId = localStorage.getItem('anonymous_session_id');
       
       const { data, error } = await supabase.functions.invoke('manage-anonymous-user', {
@@ -51,7 +73,6 @@ export function useAnonymousUser() {
       if (error) throw error;
 
       if (data.success) {
-        // Store session ID for future use
         localStorage.setItem('anonymous_session_id', data.sessionId);
         
         setAnonymousUser({
@@ -59,8 +80,8 @@ export function useAnonymousUser() {
           sessionId: data.sessionId
         });
 
-        // Load profile data
-        await loadAnonymousProfile(data.anonymousUserId);
+        // Load profile in background
+        loadAnonymousProfile(data.anonymousUserId);
       }
     } catch (error) {
       console.error('Error initializing anonymous user:', error);
@@ -71,7 +92,6 @@ export function useAnonymousUser() {
 
   const loadAnonymousProfile = async (anonymousUserId: string) => {
     try {
-      // Use edge function to get profile since types aren't updated yet
       const { data: response, error } = await supabase.functions.invoke('manage-anonymous-user', {
         body: { sessionId: anonymousUserId, getProfile: true }
       });
@@ -112,8 +132,7 @@ export function useAnonymousUser() {
     if (!anonymousUser?.profile) return;
 
     try {
-      // Use edge function to update profile
-      const { data, error } = await supabase.functions.invoke('manage-anonymous-user', {
+      const { error } = await supabase.functions.invoke('manage-anonymous-user', {
         body: { 
           sessionId: anonymousUser.sessionId, 
           updateProfile: updates 
@@ -122,13 +141,11 @@ export function useAnonymousUser() {
 
       if (error) throw error;
 
-      // Update local state
       setAnonymousUser(prev => prev ? {
         ...prev,
         profile: prev.profile ? { ...prev.profile, ...updates } : undefined
       } : null);
 
-      // Track profile update
       await trackInteraction('profile_update', updates);
     } catch (error) {
       console.error('Error updating anonymous profile:', error);
@@ -138,14 +155,12 @@ export function useAnonymousUser() {
 
   const addJobSearch = async (searchTerm: string) => {
     if (!anonymousUser?.profile) return;
-
     const updatedSearches = [...(anonymousUser.profile.job_searches || []), searchTerm];
     await updateProfile({ job_searches: updatedSearches });
   };
 
   const addViewedJob = async (jobId: string) => {
     if (!anonymousUser?.profile) return;
-
     const updatedViewed = [...(anonymousUser.profile.viewed_jobs || []), jobId];
     await updateProfile({ viewed_jobs: updatedViewed });
     await trackInteraction('job_view', { jobId });
@@ -153,7 +168,6 @@ export function useAnonymousUser() {
 
   const addAppliedJob = async (jobId: string) => {
     if (!anonymousUser?.profile) return;
-
     const updatedApplied = [...(anonymousUser.profile.applied_jobs || []), jobId];
     await updateProfile({ applied_jobs: updatedApplied });
     await trackInteraction('job_application', { jobId });
@@ -163,7 +177,6 @@ export function useAnonymousUser() {
     if (!anonymousUser) return;
 
     try {
-      // Use edge function to get interactions since types aren't updated yet
       const { data: response, error } = await supabase.functions.invoke('manage-anonymous-user', {
         body: { 
           sessionId: anonymousUser.sessionId, 
@@ -173,13 +186,11 @@ export function useAnonymousUser() {
 
       if (error) throw error;
 
-      // Extract skills from interaction data (simplified)
       const inferredSkills = new Set<string>();
       
       response?.interactions?.forEach((interaction: any) => {
         const data = interaction.interaction_data;
         if (data.searchTerm) {
-          // Extract potential skills from search terms
           const terms = data.searchTerm.toLowerCase().split(' ');
           terms.forEach((term: string) => {
             if (['javascript', 'react', 'python', 'sql', 'aws', 'docker', 'kubernetes'].includes(term)) {
@@ -203,7 +214,6 @@ export function useAnonymousUser() {
     if (!anonymousUser?.profile) return [];
 
     try {
-      // Get active jobs
       const { data: jobs, error: jobsError } = await supabase
         .from('jobs')
         .select('*')
@@ -215,11 +225,9 @@ export function useAnonymousUser() {
       const recommendations = [];
       
       for (const job of jobs || []) {
-        // Simple matching logic based on anonymous profile
         const profile = anonymousUser.profile;
         let score = 0;
 
-        // Skills match
         if (profile.skills?.length > 0) {
           const jobSkills = (job.requirements || []).join(' ').toLowerCase();
           const matchingSkills = profile.skills.filter(skill => 
@@ -228,12 +236,10 @@ export function useAnonymousUser() {
           score += (matchingSkills.length / profile.skills.length) * 40;
         }
 
-        // Location preference
         if (profile.preferred_location && job.location?.toLowerCase().includes(profile.preferred_location.toLowerCase())) {
           score += 20;
         }
 
-        // Role preferences
         if (profile.role_preferences?.length > 0) {
           const jobTitle = job.title.toLowerCase();
           const matchingRoles = profile.role_preferences.filter(role => 
@@ -242,12 +248,11 @@ export function useAnonymousUser() {
           score += (matchingRoles.length / profile.role_preferences.length) * 30;
         }
 
-        // Interaction history boost
         if (profile.viewed_jobs?.includes(job.id)) {
           score += 10;
         }
 
-        if (score >= 20) { // Minimum threshold
+        if (score >= 20) {
           recommendations.push({
             job,
             score: Math.min(Math.round(score), 100),
@@ -260,7 +265,6 @@ export function useAnonymousUser() {
         }
       }
 
-      // Sort by score
       recommendations.sort((a, b) => b.score - a.score);
       
       await trackInteraction('recommendations_generated', { count: recommendations.length });
@@ -282,7 +286,7 @@ export function useAnonymousUser() {
     addAppliedJob,
     inferSkillsFromInteractions,
     generateRecommendations,
-    isUnauthorized: true, // Always true for anonymous users
+    isUnauthorized: true,
     role: 'unauthorized' as AppRole
   };
 }
