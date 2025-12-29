@@ -3,11 +3,10 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { LogOut, Shield, Building2 } from "lucide-react";
-import { useAuth } from "@/hooks/useAuth";
-import { useUserRoles, type AppRole } from "@/hooks/useUserRoles";
+import { useAuthContext } from "@/contexts/AuthContext";
 import { navigationSections } from '@/config/navigation';
 import NavigationLink from './NavigationLink';
-import { type NavigationItem } from '@/types/common';
+import { type NavigationItem, type AppRole } from '@/types/common';
 
 interface SecuredNavigationProps {
   isMobile?: boolean;
@@ -16,19 +15,18 @@ interface SecuredNavigationProps {
 }
 
 export default function SecuredNavigation({ isMobile = false, isCollapsed = false, onNavigate }: SecuredNavigationProps) {
-  const { user, signOut } = useAuth();
-  const { hasAnyRole, getPrimaryRole, userRoles, isAdmin, loading } = useUserRoles();
+  const { user, signOut, hasAnyRole, getPrimaryRole, userRoles, isAdmin, rolesLoading } = useAuthContext();
 
   const userRole = getPrimaryRole() || 'candidate';
 
-  console.log('SecuredNavigation - User roles:', userRoles, 'Is Admin:', isAdmin, 'Loading:', loading);
-
-  // Don't render navigation sections until roles are loaded
-  if (loading) {
+  // Show skeleton while roles are loading, but don't block completely
+  if (rolesLoading) {
     return (
-      <div className="space-y-6">
-        <div className="px-2">
-          <div className="h-10 bg-muted animate-pulse rounded"></div>
+      <div className="space-y-6 animate-pulse">
+        <div className="px-2 space-y-2">
+          <div className="h-10 bg-muted rounded" />
+          <div className="h-6 bg-muted rounded w-2/3" />
+          <div className="h-6 bg-muted rounded w-1/2" />
         </div>
       </div>
     );
@@ -51,9 +49,8 @@ export default function SecuredNavigation({ isMobile = false, isCollapsed = fals
   };
 
   const renderNavigationSection = (title: string, items: NavigationItem[]) => {
-    // For admins, show all items. For others, filter by roles
     const filteredItems = items.filter(item => {
-      if (!item.roles) return true; // No role restriction
+      if (!item.roles) return true;
       return hasAnyRole(item.roles);
     });
     
@@ -79,7 +76,7 @@ export default function SecuredNavigation({ isMobile = false, isCollapsed = fals
 
   return (
     <div className="space-y-6">
-      {/* User Profile Section - show on mobile and desktop non-collapsed */}
+      {/* User Profile Section */}
       {(isMobile || !isCollapsed) && (
         <div className="space-y-3">
           <div className="flex items-center space-x-3 px-2">
@@ -105,7 +102,7 @@ export default function SecuredNavigation({ isMobile = false, isCollapsed = fals
         </div>
       )}
 
-      {/* Collapsed state - just show avatar (desktop only) */}
+      {/* Collapsed state avatar */}
       {isCollapsed && !isMobile && (
         <div className="flex justify-center pb-3">
           <Avatar className="h-8 w-8">
@@ -118,7 +115,6 @@ export default function SecuredNavigation({ isMobile = false, isCollapsed = fals
 
       {/* Navigation Sections */}
       <div className="space-y-6">
-        {/* Show all sections on mobile and desktop non-collapsed */}
         {(isMobile || !isCollapsed) && (
           <>
             {renderNavigationSection("Dashboard", navigationSections.main)}
@@ -128,7 +124,7 @@ export default function SecuredNavigation({ isMobile = false, isCollapsed = fals
           </>
         )}
         
-        {/* Collapsed state - show only icons (desktop only) */}
+        {/* Collapsed state - icons only */}
         {isCollapsed && !isMobile && (
           <div className="space-y-1">
             {[...navigationSections.main, ...navigationSections.tools, ...(hasAnyRole(["admin", "hr"] as AppRole[]) ? navigationSections.admin : []), ...navigationSections.account]

@@ -1,12 +1,13 @@
 import { useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useAuth } from './useAuth';
+import { useAuthContext } from '@/contexts/AuthContext';
 
 /**
- * Hook to require authentication and redirect to auth page if not authenticated
+ * Hook to require authentication and redirect to auth page if not authenticated.
+ * Uses the shared AuthContext to avoid duplicate session fetches.
  */
 export function useRequireAuth() {
-  const { user, loading } = useAuth();
+  const { user, loading } = useAuthContext();
   const navigate = useNavigate();
   const checkUserRef = useRef(false);
 
@@ -18,9 +19,7 @@ export function useRequireAuth() {
       checkUserRef.current = true;
       navigate('/auth', { replace: true });
     }
-    // navigate is stable from react-router-dom, doesn't need to be in deps
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [user, loading]);
+  }, [user, loading, navigate]);
 
   return { user, loading };
 }
