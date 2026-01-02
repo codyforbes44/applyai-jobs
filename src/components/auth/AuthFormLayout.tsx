@@ -1,8 +1,8 @@
 import { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowLeft, User, Shield } from 'lucide-react';
-import { useDeviceType } from '@/hooks/use-mobile';
 import { cn } from '@/lib/utils';
+import { ResponsiveContainer } from '@/components/ui/responsive-components';
 
 interface AuthFormLayoutProps {
   children: ReactNode;
@@ -10,10 +10,6 @@ interface AuthFormLayoutProps {
 }
 
 export function AuthFormLayout({ children, isAdminMode = false }: AuthFormLayoutProps) {
-  const deviceType = useDeviceType();
-  const isMobile = deviceType === 'mobile';
-  const isTablet = deviceType === 'tabletPortrait';
-
   return (
     <div className={cn(
       "min-h-screen flex flex-col bg-gradient-to-br",
@@ -22,65 +18,37 @@ export function AuthFormLayout({ children, isAdminMode = false }: AuthFormLayout
         : 'from-background via-accent/30 to-background'
     )}>
       {/* Safe area padding for notched devices */}
-      <div className={cn(
-        "container mx-auto flex-1 flex items-center justify-center",
-        isMobile ? "px-4 py-6 pt-safe pb-safe" : "px-4 py-8"
-      )}>
-        <div className={cn(
-          "w-full",
-          isMobile ? "max-w-full" : isTablet ? "max-w-lg" : "max-w-md"
-        )}>
+      <div className="container mx-auto flex-1 flex items-center justify-center px-4 py-6 sm:py-8 pt-safe pb-safe">
+        <ResponsiveContainer maxWidth="md" className="w-full">
           {/* Header */}
-          <div className={cn(
-            "text-center",
-            isMobile ? "mb-6" : "mb-8"
-          )}>
+          <div className="text-center mb-6 sm:mb-8">
             <Link 
               to="/" 
-              className={cn(
-                "inline-flex items-center text-muted-foreground hover:text-foreground transition-colors",
-                isMobile ? "text-sm mb-4 min-h-[44px]" : "text-sm mb-6"
-              )}
+              className="inline-flex items-center text-muted-foreground hover:text-foreground transition-colors text-sm mb-4 sm:mb-6 min-h-[44px] sm:min-h-0"
             >
-              <ArrowLeft className={cn(
-                "mr-2",
-                isMobile ? "h-5 w-5" : "h-4 w-4"
-              )} />
+              <ArrowLeft className="mr-2 h-5 w-5 sm:h-4 sm:w-4" />
               Back to Home
             </Link>
             
             {/* Icon */}
             <div className="flex justify-center mb-4">
               <div className={cn(
-                "rounded-full",
-                isAdminMode ? 'bg-destructive/10' : 'bg-primary/10',
-                isMobile ? "p-4" : "p-3"
+                "rounded-full p-3 sm:p-3",
+                isAdminMode ? 'bg-destructive/10' : 'bg-primary/10'
               )}>
                 {isAdminMode ? (
-                  <Shield className={cn(
-                    "text-destructive",
-                    isMobile ? "h-10 w-10" : "h-8 w-8"
-                  )} />
+                  <Shield className="text-destructive h-8 w-8 sm:h-8 sm:w-8" />
                 ) : (
-                  <User className={cn(
-                    "text-primary",
-                    isMobile ? "h-10 w-10" : "h-8 w-8"
-                  )} />
+                  <User className="text-primary h-8 w-8 sm:h-8 sm:w-8" />
                 )}
               </div>
             </div>
             
             {/* Title */}
-            <h1 className={cn(
-              "font-bold text-foreground",
-              isMobile ? "text-xl" : "text-2xl"
-            )}>
+            <h1 className="font-bold text-foreground text-xl sm:text-2xl">
               {isAdminMode ? 'Administrator Access' : 'Welcome to Apply AI'}
             </h1>
-            <p className={cn(
-              "text-muted-foreground mt-2",
-              isMobile && "text-sm"
-            )}>
+            <p className="text-muted-foreground mt-2 text-sm sm:text-base">
               {isAdminMode 
                 ? 'Secure sign-in for system administrators' 
                 : 'Sign in to access your account'}
@@ -92,14 +60,11 @@ export function AuthFormLayout({ children, isAdminMode = false }: AuthFormLayout
 
           {/* Footer */}
           {isAdminMode && (
-            <p className={cn(
-              "text-center text-muted-foreground mt-6",
-              isMobile ? "text-xs px-4" : "text-xs"
-            )}>
+            <p className="text-center text-muted-foreground mt-6 text-xs px-2 sm:px-0">
               Protected by role-based access control. Unauthorized access attempts will be reported.
             </p>
           )}
-        </div>
+        </ResponsiveContainer>
       </div>
     </div>
   );

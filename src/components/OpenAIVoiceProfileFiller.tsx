@@ -1,9 +1,9 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
 import { Mic, MicOff, Volume2, Loader2 } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { AudioRecorder, encodeAudioForAPI, playAudioData, clearAudioQueue } from '@/utils/RealtimeAudio';
+import { ResponsiveButton, ResponsiveCard, ResponsiveStack, ResponsiveText } from '@/components/ui/responsive-components';
 
 interface Profile {
   id: string;
@@ -286,37 +286,40 @@ export default function OpenAIVoiceProfileFiller({
   };
 
   return (
-    <div className="flex flex-col items-center gap-4 p-6 bg-card rounded-lg border">
-      <div className="text-center">
-        <h3 className="text-lg font-semibold mb-2">AI Voice Profile Assistant</h3>
-        <p className="text-sm text-muted-foreground">
-          Use voice to quickly fill out your profile information with OpenAI
-        </p>
-      </div>
+    <ResponsiveCard className="w-full">
+      <ResponsiveStack direction={{ mobile: 'col', desktop: 'col' }} align="center" gap="md">
+        <div className="text-center">
+          <ResponsiveText as="h3" size="lg" weight="semibold" className="mb-2">
+            AI Voice Profile Assistant
+          </ResponsiveText>
+          <ResponsiveText size="sm" className="text-muted-foreground">
+            Use voice to quickly fill out your profile information with OpenAI
+          </ResponsiveText>
+        </div>
 
-      {!isConnected ? (
-        <Button
-          onClick={startConversation}
-          disabled={isConnecting}
-          size="lg"
-          className="bg-primary hover:bg-primary/90"
-        >
-          {isConnecting ? (
-            <>
-              <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-              Connecting...
-            </>
-          ) : (
-            <>
-              <Mic className="h-4 w-4 mr-2" />
-              Start Voice Assistant
-            </>
-          )}
-        </Button>
-      ) : (
-        <div className="flex flex-col items-center gap-3">
-          <div className="flex items-center gap-2">
-            <div className={`flex items-center gap-2 px-3 py-2 rounded-full ${
+        {!isConnected ? (
+          <ResponsiveButton
+            onClick={startConversation}
+            disabled={isConnecting}
+            size="lg"
+            fullWidth
+            className="bg-primary hover:bg-primary/90"
+          >
+            {isConnecting ? (
+              <>
+                <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                Connecting...
+              </>
+            ) : (
+              <>
+                <Mic className="h-4 w-4 mr-2" />
+                Start Voice Assistant
+              </>
+            )}
+          </ResponsiveButton>
+        ) : (
+          <ResponsiveStack direction={{ mobile: 'col', desktop: 'col' }} align="center" gap="sm" className="w-full">
+            <div className={`flex items-center gap-2 px-4 py-2.5 rounded-full ${
               isSpeaking ? 'bg-primary/10' : 'bg-muted'
             }`}>
               {isSpeaking ? (
@@ -326,29 +329,30 @@ export default function OpenAIVoiceProfileFiller({
                 </>
               ) : (
                 <>
-                  <Mic className="h-4 w-4 text-green-500 animate-pulse" />
+                  <Mic className="h-4 w-4 text-success animate-pulse" />
                   <span className="text-sm">Listening...</span>
                 </>
               )}
             </div>
-          </div>
-          
-          {currentTranscript && (
-            <div className="max-w-md p-3 bg-muted rounded-lg text-center">
-              <p className="text-sm">{currentTranscript}</p>
-            </div>
-          )}
-          
-          <Button 
-            onClick={endConversation} 
-            variant="outline" 
-            size="lg"
-          >
-            <MicOff className="h-4 w-4 mr-2" />
-            End Session
-          </Button>
-        </div>
-      )}
-    </div>
+            
+            {currentTranscript && (
+              <div className="w-full max-w-md p-3 bg-muted rounded-lg text-center">
+                <p className="text-sm">{currentTranscript}</p>
+              </div>
+            )}
+            
+            <ResponsiveButton 
+              onClick={endConversation} 
+              variant="outline" 
+              size="lg"
+              fullWidth
+            >
+              <MicOff className="h-4 w-4 mr-2" />
+              End Session
+            </ResponsiveButton>
+          </ResponsiveStack>
+        )}
+      </ResponsiveStack>
+    </ResponsiveCard>
   );
 }
