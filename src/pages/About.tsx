@@ -1,8 +1,9 @@
 import { SEO } from '@/components/SEO';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { BrainCircuit, Target, Sparkles, Shield, Users, Mail, Linkedin, Heart } from 'lucide-react';
+import { Target, Sparkles, Shield, Users, Mail, Linkedin, Heart, BrainCircuit } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { Logo } from '@/components/ui/Logo';
 
 export default function About() {
   return (
@@ -15,7 +16,7 @@ export default function About() {
           '@type': 'Organization',
           name: 'Apply AI',
           url: 'https://applyai.jobs',
-          logo: 'https://applyai.jobs/ai-recruit-logo-square.png',
+          logo: 'https://applyai.jobs/apply-ai-logo.png',
           description: 'Building the most secure AI hiring platform with fraud protection',
           foundingDate: '2024',
           sameAs: [
@@ -29,7 +30,7 @@ export default function About() {
         <section className="relative bg-gradient-to-br from-primary/10 via-background to-secondary/10 py-20">
           <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
             <div className="flex justify-center mb-6">
-              <BrainCircuit className="h-20 w-20 text-primary animate-pulse" />
+              <Logo size="xl" showText={false} className="animate-pulse" />
             </div>
             <h1 className="text-5xl font-bold text-foreground mb-6">
               Transforming Careers with AI
