@@ -1,13 +1,13 @@
 import { memo, useCallback } from 'react';
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Clock, ArrowRight, Mic } from "lucide-react";
-import { useIsMobile } from "@/hooks/use-mobile";
 import JobBookmarks from "@/components/jobs/JobBookmarks";
 import { InterviewLauncher } from "@/components/interview/InterviewLauncher";
 import { useInterviewLauncher } from "@/hooks/useInterviewLauncher";
 import { JobMarketInsights } from "@/components/jobs/JobMarketInsights";
+import { ResponsiveStack, ResponsiveButton } from "@/components/ui/responsive-components";
 import type { Job } from "@/types/job";
 
 interface OptimizedJobCardProps {
@@ -67,7 +67,6 @@ const BenefitsList = memo(({ benefits }: { benefits: string[] }) => (
 BenefitsList.displayName = 'BenefitsList';
 
 export const OptimizedJobCard = memo(({ job, onStartInterview, formatTimeAgo }: OptimizedJobCardProps) => {
-  const isMobile = useIsMobile();
   const { isOpen, mode, selectedJob, openLauncher, closeLauncher } = useInterviewLauncher();
   
   const handleInstantInterview = useCallback(() => {
@@ -102,30 +101,35 @@ export const OptimizedJobCard = memo(({ job, onStartInterview, formatTimeAgo }: 
       )}
 
       <Card className="group shadow-lg hover:shadow-2xl transition-all duration-300 border-border/50 hover:border-primary/30 bg-gradient-to-br from-background to-accent/5">
-        <CardHeader>
-          <div className="flex flex-col lg:flex-row lg:justify-between lg:items-start gap-4">
-            <div className="flex-1">
-              <CardTitle className="text-xl sm:text-2xl mb-3 leading-tight group-hover:text-primary transition-colors">
+        <CardHeader className="p-4 sm:p-6">
+          <ResponsiveStack direction={{ mobile: 'col', desktop: 'row' }} justify="between" align="start" gap="md">
+            <div className="flex-1 min-w-0">
+              <CardTitle className="text-lg sm:text-xl lg:text-2xl mb-2 sm:mb-3 leading-tight group-hover:text-primary transition-colors">
                 {job.title}
               </CardTitle>
-              <CardDescription className="text-base sm:text-lg font-medium text-foreground">
+              <CardDescription className="text-sm sm:text-base lg:text-lg font-medium text-foreground">
                 {job.company}
               </CardDescription>
             </div>
-            <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3">
-              <div className="flex items-center gap-2">
+            <ResponsiveStack direction={{ mobile: 'col', desktop: 'row' }} align="center" gap="sm" className="w-full lg:w-auto">
+              <div className="flex items-center gap-2 justify-between sm:justify-start">
                 <JobBookmarks jobId={job.id} />
-                <Badge variant="secondary" className="w-fit px-3 py-1">
+                <Badge variant="secondary" className="w-fit px-2.5 sm:px-3 py-1 text-xs sm:text-sm">
                   {formattedJobType}
                 </Badge>
               </div>
-              <Button onClick={handleInstantInterview} size="lg" className="w-full sm:w-auto bg-gradient-to-r from-primary to-secondary hover:from-primary/90 hover:to-secondary/90">
+              <ResponsiveButton 
+                onClick={handleInstantInterview} 
+                size="lg" 
+                fullWidth 
+                className="bg-gradient-to-r from-primary to-secondary hover:from-primary/90 hover:to-secondary/90"
+              >
                 <Mic className="h-4 w-4 mr-1" />
                 Start Interview
                 <ArrowRight className="h-4 w-4 ml-1" />
-              </Button>
-            </div>
-          </div>
+              </ResponsiveButton>
+            </ResponsiveStack>
+          </ResponsiveStack>
           
           <JobMetadata
             created_at={job.created_at}
@@ -133,8 +137,8 @@ export const OptimizedJobCard = memo(({ job, onStartInterview, formatTimeAgo }: 
           />
         </CardHeader>
         
-        <CardContent>
-          <p className="text-sm text-muted-foreground leading-relaxed mb-4">
+        <CardContent className="p-4 sm:p-6 pt-0 sm:pt-0">
+          <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed mb-3 sm:mb-4">
             {job.general_statement || job.description}
           </p>
 
@@ -145,6 +149,7 @@ export const OptimizedJobCard = memo(({ job, onStartInterview, formatTimeAgo }: 
               <Button
                 variant="outline"
                 size="sm"
+                className="min-h-[44px] sm:min-h-0"
                 onClick={() => window.open(job.external_job_url, '_blank')}
               >
                 View Full Job Details
