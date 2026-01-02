@@ -1,9 +1,9 @@
-const CACHE_NAME = 'apply-ai-v1.0.2';
+const CACHE_NAME = 'apply-ai-v1.0.3';
 
 // Cache priority resources (only static assets that exist)
 const CORE_CACHE_URLS = [
   '/',
-  '/ai-recruit-logo-square.png',
+  '/apply-ai-logo.png',
   '/manifest.json'
 ];
 
@@ -148,8 +148,8 @@ self.addEventListener('push', (event) => {
     const data = event.data.json();
     const options = {
       body: data.body,
-      icon: '/ai-recruit-logo-square.png',
-      badge: '/ai-recruit-logo-square.png',
+      icon: '/apply-ai-logo.png',
+      badge: '/apply-ai-logo.png',
       vibrate: [100, 50, 100],
       data: data.data,
       actions: [

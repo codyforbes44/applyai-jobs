@@ -1,4 +1,3 @@
-import { BrainCircuit } from "lucide-react";
 import {
   Sidebar,
   SidebarContent,
@@ -8,6 +7,7 @@ import {
 } from "@/components/ui/sidebar";
 import SecuredNavigation from "./SecuredNavigation";
 import { Link } from "react-router-dom";
+import { Logo } from "@/components/ui/Logo";
 
 export function AppSidebar() {
   const { state } = useSidebar();
@@ -19,11 +19,8 @@ export function AppSidebar() {
       className="border-r border-border/50 bg-background/95 backdrop-blur-sm"
     >
       <SidebarHeader className="border-b border-border/50 p-4">
-        <Link to="/" className="flex items-center space-x-2">
-          <BrainCircuit className="h-6 w-6 text-primary flex-shrink-0" />
-          {!isCollapsed && (
-            <span className="text-lg font-bold text-foreground">Apply AI</span>
-          )}
+        <Link to="/">
+          <Logo size="md" showText={!isCollapsed} />
         </Link>
       </SidebarHeader>
 
