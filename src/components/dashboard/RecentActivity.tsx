@@ -1,6 +1,7 @@
 
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Clock, Briefcase, Calendar, Mic, Brain, Sparkles, MessageSquare } from 'lucide-react';
+import { ResponsiveText } from '@/components/ui/responsive-components';
 
 interface ActivityItem {
   id: string;
@@ -39,21 +40,24 @@ export function RecentActivity({ activities }: RecentActivityProps) {
 
   return (
     <Card>
-      <CardHeader>
+      <CardHeader className="pb-3 sm:pb-6">
         <CardTitle className="flex items-center gap-2">
           <Clock className="h-5 w-5" />
-          Recent Activity
+          <ResponsiveText as="span" size="lg">Recent Activity</ResponsiveText>
         </CardTitle>
       </CardHeader>
-      <CardContent>
-        <div className="space-y-4">
+      <CardContent className="pt-0">
+        <div className="space-y-2 sm:space-y-4">
           {activities.map((activity) => (
-            <div key={activity.id} className="flex items-center gap-3 p-3 rounded-lg bg-accent/50">
-              <div className="p-2 bg-primary/10 rounded-full">
+            <div 
+              key={activity.id} 
+              className="flex items-center gap-2 sm:gap-3 p-2.5 sm:p-3 rounded-lg bg-accent/50 active:bg-accent/70 transition-colors"
+            >
+              <div className="p-1.5 sm:p-2 bg-primary/10 rounded-full flex-shrink-0">
                 {getActivityIcon(activity.type)}
               </div>
-              <div className="flex-1">
-                <p className="text-sm font-medium">{activity.description}</p>
+              <div className="flex-1 min-w-0">
+                <p className="text-xs sm:text-sm font-medium line-clamp-2">{activity.description}</p>
                 <p className="text-xs text-muted-foreground">
                   {formatTimeAgo(activity.timestamp)}
                 </p>

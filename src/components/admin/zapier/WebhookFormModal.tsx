@@ -4,10 +4,18 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Plus, Webhook, Database } from 'lucide-react';
 import { WebhookPayloadPreview } from '../WebhookPayloadPreview';
 import { WebhookFormData } from './hooks/useWebhooks';
+import {
+  ResponsiveDialog,
+  ResponsiveDialogContent,
+  ResponsiveDialogDescription,
+  ResponsiveDialogHeader,
+  ResponsiveDialogTitle,
+  ResponsiveDialogTrigger,
+  ResponsiveDialogFooter,
+} from '@/components/ui/responsive-dialog';
 
 interface WebhookFormModalProps {
   onSubmit: (formData: WebhookFormData) => Promise<boolean>;
@@ -49,59 +57,61 @@ export function WebhookFormModal({ onSubmit, children }: WebhookFormModalProps) 
   };
 
   return (
-    <Dialog open={isOpen} onOpenChange={setIsOpen}>
-      <DialogTrigger asChild>
+    <ResponsiveDialog open={isOpen} onOpenChange={setIsOpen}>
+      <ResponsiveDialogTrigger asChild>
         {children || (
-          <Button>
+          <Button className="h-11 sm:h-10">
             <Plus className="w-4 h-4 mr-2" />
             Add Webhook
           </Button>
         )}
-      </DialogTrigger>
-      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
-        <DialogHeader>
-          <DialogTitle>Add Zapier Webhook</DialogTitle>
-          <DialogDescription>
+      </ResponsiveDialogTrigger>
+      <ResponsiveDialogContent className="max-w-2xl">
+        <ResponsiveDialogHeader>
+          <ResponsiveDialogTitle>Add Zapier Webhook</ResponsiveDialogTitle>
+          <ResponsiveDialogDescription>
             Create a new webhook to trigger Zapier automations based on recruitment events.
-          </DialogDescription>
-        </DialogHeader>
+          </ResponsiveDialogDescription>
+        </ResponsiveDialogHeader>
         
-        <form onSubmit={handleSubmit} className="space-y-6">
+        <form onSubmit={handleSubmit} className="space-y-4 sm:space-y-6 px-1">
           <div className="space-y-4">
-            <div>
-              <Label htmlFor="name">Webhook Name</Label>
+            <div className="space-y-1.5 sm:space-y-2">
+              <Label htmlFor="name" className="text-sm">Webhook Name</Label>
               <Input
                 id="name"
                 value={formData.name}
                 onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                 placeholder="e.g., Interview Follow-up Automation"
                 required
+                className="h-11 sm:h-10"
               />
             </div>
             
-            <div>
-              <Label htmlFor="webhook_url">Zapier Webhook URL</Label>
+            <div className="space-y-1.5 sm:space-y-2">
+              <Label htmlFor="webhook_url" className="text-sm">Zapier Webhook URL</Label>
               <Input
                 id="webhook_url"
                 value={formData.webhook_url}
                 onChange={(e) => setFormData({ ...formData, webhook_url: e.target.value })}
                 placeholder="https://hooks.zapier.com/hooks/catch/..."
                 required
+                className="h-11 sm:h-10"
               />
-              <p className="text-xs text-muted-foreground mt-1">
+              <p className="text-xs text-muted-foreground">
                 Get this URL from your Zap's "Catch Hook" trigger step
               </p>
             </div>
             
-            <div>
-              <Label htmlFor="trigger_event">Trigger Event</Label>
+            <div className="space-y-1.5 sm:space-y-2">
+              <Label htmlFor="trigger_event" className="text-sm">Trigger Event</Label>
               <Select
                 value={formData.trigger_event}
                 onValueChange={(value: string) =>
                   setFormData({ ...formData, trigger_event: value })
                 }
               >
-                <SelectTrigger>
+                <SelectTrigger className="h-11 sm:h-10">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -127,28 +137,37 @@ export function WebhookFormModal({ onSubmit, children }: WebhookFormModalProps) 
               </Select>
             </div>
             
-            <div className="flex items-center space-x-2">
+            <div className="flex items-center space-x-3 py-2">
               <Switch
                 id="is_active"
                 checked={formData.is_active}
                 onCheckedChange={(checked: boolean) => setFormData({ ...formData, is_active: checked })}
               />
-              <Label htmlFor="is_active">Active</Label>
+              <Label htmlFor="is_active" className="text-sm cursor-pointer">Active</Label>
             </div>
           </div>
           
           <WebhookPayloadPreview triggerEvent={formData.trigger_event} />
           
-          <div className="flex justify-end space-x-2 pt-4 border-t">
-            <Button type="button" variant="outline" onClick={() => setIsOpen(false)}>
+          <ResponsiveDialogFooter className="flex-col-reverse sm:flex-row gap-2 pt-4 border-t">
+            <Button 
+              type="button" 
+              variant="outline" 
+              onClick={() => setIsOpen(false)}
+              className="w-full sm:w-auto h-11 sm:h-10"
+            >
               Cancel
             </Button>
-            <Button type="submit" disabled={isSubmitting}>
+            <Button 
+              type="submit" 
+              disabled={isSubmitting}
+              className="w-full sm:w-auto h-11 sm:h-10"
+            >
               {isSubmitting ? "Creating..." : "Create Webhook"}
             </Button>
-          </div>
+          </ResponsiveDialogFooter>
         </form>
-      </DialogContent>
-    </Dialog>
+      </ResponsiveDialogContent>
+    </ResponsiveDialog>
   );
 }
