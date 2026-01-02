@@ -7,10 +7,10 @@ interface JobRecommendation {
   id: string;
   title: string;
   company: string;
-  job_type: string;
-  description: string;
+  job_type?: string;
+  description?: string;
   salary_range?: string;
-  // Location and application_count removed per admin requirements
+  score?: number;
 }
 
 interface DashboardRecommendationsProps {
@@ -35,7 +35,11 @@ export function DashboardRecommendations({ recommendations }: DashboardRecommend
         {recommendations.map((job) => (
           <OptimizedRecommendationCard
             key={job.id}
-            job={job}
+            job={{
+              ...job,
+              job_type: job.job_type || 'Full-time',
+              description: job.description || ''
+            }}
             variant="compact"
           />
         ))}

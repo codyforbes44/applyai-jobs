@@ -8,16 +8,14 @@ import { DashboardRecommendations } from '@/components/dashboard/DashboardRecomm
 import { QuickActions } from '@/components/dashboard/QuickActions';
 import { RecentActivity } from '@/components/dashboard/RecentActivity';
 import { useRequireAuth } from '@/hooks/useRequireAuth';
-import { useJobs } from '@/hooks/useJobs';
 import { useDashboardData } from '@/hooks/useDashboardData';
 
 const OptimizedDashboard = () => {
   const { user } = useRequireAuth();
-  const { jobs } = useJobs();
-  const { stats } = useDashboardData();
+  const { stats, loading } = useDashboardData();
 
-  // Get top 3 job recommendations
-  const jobRecommendations = jobs.slice(0, 3);
+  // Use real recommendations from stats (fetched from job_recommendations table)
+  const jobRecommendations = stats.recommendations.slice(0, 3);
 
   return (
     <Layout>
