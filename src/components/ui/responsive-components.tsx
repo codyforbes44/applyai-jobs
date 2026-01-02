@@ -1,5 +1,5 @@
 
-import { ReactNode } from 'react';
+import { ReactNode, ElementType } from 'react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
@@ -142,5 +142,161 @@ export function ResponsiveContainer({
     )}>
       {children}
     </div>
+  );
+}
+
+interface ResponsiveGridProps {
+  children: ReactNode;
+  className?: string;
+  cols?: {
+    mobile?: 1 | 2 | 3 | 4;
+    tabletPortrait?: 1 | 2 | 3 | 4;
+    tabletLandscape?: 1 | 2 | 3 | 4;
+    desktop?: 1 | 2 | 3 | 4;
+  };
+  gap?: 'xs' | 'sm' | 'md' | 'lg';
+}
+
+export function ResponsiveGrid({ 
+  children, 
+  className,
+  cols = { mobile: 1, tabletPortrait: 2, desktop: 2 },
+  gap = 'md'
+}: ResponsiveGridProps) {
+  const colClasses = {
+    1: 'grid-cols-1',
+    2: 'grid-cols-2',
+    3: 'grid-cols-3',
+    4: 'grid-cols-4'
+  };
+
+  const gapClasses = {
+    xs: 'gap-1 sm:gap-2',
+    sm: 'gap-2 sm:gap-3 md:gap-4',
+    md: 'gap-3 sm:gap-4 md:gap-6',
+    lg: 'gap-4 sm:gap-6 md:gap-8'
+  };
+
+  const gridClasses = [
+    'grid',
+    colClasses[cols.mobile || 1],
+    cols.tabletPortrait && `sm:${colClasses[cols.tabletPortrait]}`,
+    cols.tabletLandscape && `md:${colClasses[cols.tabletLandscape]}`,
+    cols.desktop && `lg:${colClasses[cols.desktop]}`,
+    gapClasses[gap]
+  ].filter(Boolean).join(' ');
+
+  return (
+    <div className={cn(gridClasses, className)}>
+      {children}
+    </div>
+  );
+}
+
+interface ResponsiveStackProps {
+  children: ReactNode;
+  className?: string;
+  direction?: {
+    mobile?: 'row' | 'col';
+    tabletPortrait?: 'row' | 'col';
+    tabletLandscape?: 'row' | 'col';
+    desktop?: 'row' | 'col';
+  };
+  gap?: 'xs' | 'sm' | 'md' | 'lg';
+  align?: 'start' | 'center' | 'end' | 'stretch';
+  justify?: 'start' | 'center' | 'end' | 'between' | 'around';
+}
+
+export function ResponsiveStack({
+  children,
+  className,
+  direction = { mobile: 'col', desktop: 'row' },
+  gap = 'md',
+  align = 'stretch',
+  justify = 'start'
+}: ResponsiveStackProps) {
+  const gapClasses = {
+    xs: 'gap-1 sm:gap-2',
+    sm: 'gap-2 sm:gap-3 md:gap-4',
+    md: 'gap-3 sm:gap-4 md:gap-6',
+    lg: 'gap-4 sm:gap-6 md:gap-8'
+  };
+
+  const alignClasses = {
+    start: 'items-start',
+    center: 'items-center',
+    end: 'items-end',
+    stretch: 'items-stretch'
+  };
+
+  const justifyClasses = {
+    start: 'justify-start',
+    center: 'justify-center',
+    end: 'justify-end',
+    between: 'justify-between',
+    around: 'justify-around'
+  };
+
+  const directionClasses = [
+    direction.mobile === 'row' ? 'flex-row' : 'flex-col',
+    direction.tabletPortrait && `sm:${direction.tabletPortrait === 'row' ? 'flex-row' : 'flex-col'}`,
+    direction.tabletLandscape && `md:${direction.tabletLandscape === 'row' ? 'flex-row' : 'flex-col'}`,
+    direction.desktop && `lg:${direction.desktop === 'row' ? 'flex-row' : 'flex-col'}`
+  ].filter(Boolean).join(' ');
+
+  return (
+    <div className={cn(
+      'flex',
+      directionClasses,
+      gapClasses[gap],
+      alignClasses[align],
+      justifyClasses[justify],
+      className
+    )}>
+      {children}
+    </div>
+  );
+}
+
+interface ResponsiveTextProps {
+  children: ReactNode;
+  as?: ElementType;
+  size?: 'xs' | 'sm' | 'base' | 'lg' | 'xl' | '2xl' | '3xl';
+  weight?: 'normal' | 'medium' | 'semibold' | 'bold';
+  className?: string;
+}
+
+export function ResponsiveText({
+  children,
+  as: Component = 'p',
+  size = 'base',
+  weight = 'normal',
+  className
+}: ResponsiveTextProps) {
+  const sizeClasses = {
+    xs: 'text-xs',
+    sm: 'text-xs sm:text-sm',
+    base: 'text-sm sm:text-base',
+    lg: 'text-base sm:text-lg',
+    xl: 'text-lg sm:text-xl md:text-2xl',
+    '2xl': 'text-xl sm:text-2xl md:text-3xl',
+    '3xl': 'text-2xl sm:text-3xl md:text-4xl'
+  };
+
+  const weightClasses = {
+    normal: 'font-normal',
+    medium: 'font-medium',
+    semibold: 'font-semibold',
+    bold: 'font-bold'
+  };
+
+  return (
+    <Component className={cn(
+      sizeClasses[size],
+      weightClasses[weight],
+      className
+    )}>
+      {children}
+    </Component>
   );
 }

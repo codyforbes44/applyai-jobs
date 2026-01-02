@@ -11,6 +11,7 @@ import {
   Brain, 
   Mic 
 } from 'lucide-react';
+import { ResponsiveGrid, ResponsiveText } from '@/components/ui/responsive-components';
 
 export function QuickActions() {
   const navigate = useNavigate();
@@ -56,34 +57,39 @@ export function QuickActions() {
 
   return (
     <Card>
-      <CardHeader>
+      <CardHeader className="pb-3 sm:pb-6">
         <CardTitle className="flex items-center gap-2">
           <TrendingUp className="h-5 w-5" />
-          Quick Actions
+          <ResponsiveText as="span" size="lg">Quick Actions</ResponsiveText>
         </CardTitle>
       </CardHeader>
-      <CardContent>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <CardContent className="pt-0">
+        <ResponsiveGrid 
+          cols={{ mobile: 1, tabletPortrait: 2, desktop: 2 }}
+          gap="sm"
+        >
           {actions.map((action) => {
             const Icon = action.icon;
             return (
               <Button 
                 key={action.title}
                 variant="outline" 
-                className="h-auto p-4 justify-start"
+                className="h-auto min-h-[64px] sm:min-h-[72px] p-3 sm:p-4 justify-start active:scale-[0.98] transition-transform"
                 onClick={() => navigate(action.path)}
               >
-                <div className="flex items-center gap-3">
-                  <Icon className="h-6 w-6 text-primary" />
-                  <div className="text-left">
-                    <div className="font-medium">{action.title}</div>
-                    <div className="text-sm text-muted-foreground">{action.description}</div>
+                <div className="flex items-center gap-3 w-full">
+                  <div className="p-2 bg-primary/10 rounded-lg flex-shrink-0">
+                    <Icon className="h-5 w-5 sm:h-6 sm:w-6 text-primary" />
+                  </div>
+                  <div className="text-left min-w-0">
+                    <div className="font-medium text-sm sm:text-base truncate">{action.title}</div>
+                    <div className="text-xs sm:text-sm text-muted-foreground truncate">{action.description}</div>
                   </div>
                 </div>
               </Button>
             );
           })}
-        </div>
+        </ResponsiveGrid>
       </CardContent>
     </Card>
   );
