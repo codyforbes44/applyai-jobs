@@ -2,11 +2,12 @@ import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { ShieldCheck, Lock } from "lucide-react";
+import { ResponsiveInput, ResponsiveTextarea } from "@/components/ui/responsive-input";
+import { ResponsiveStack, ResponsiveText } from "@/components/ui/responsive";
+import { ResponsiveButton } from "@/components/ui/responsive-components";
 
 const LeadSchema = z.object({
   name: z.string().min(2, { message: "Please enter your full name" }),
@@ -27,7 +28,6 @@ export function EmployerLeadForm() {
 
   const onSubmit = async (values: LeadFormValues) => {
     try {
-      // Submit to secure edge function
       const { data, error } = await supabase.functions.invoke('submit-employer-lead', {
         body: {
           name: values.name,
@@ -58,52 +58,97 @@ export function EmployerLeadForm() {
   };
 
   return (
-    <section aria-labelledby="lead-form-title" className="bg-card border rounded-xl p-6 shadow-sm">
-      <h2 id="lead-form-title" className="text-2xl font-bold mb-2">Speak with our partnership team</h2>
-      <p className="text-muted-foreground mb-6">Share a few details and we'll tailor a walkthrough to your goals.</p>
-      <form onSubmit={handleSubmit(onSubmit)} className="grid gap-4" noValidate>
-        <div>
-          <label htmlFor="name" className="block text-sm font-medium mb-1">Full name</label>
-          <Input id="name" aria-invalid={!!errors.name} aria-describedby={errors.name ? "name-error" : undefined} {...register("name")} />
-          {errors.name && <p id="name-error" className="text-destructive text-sm mt-1">{errors.name.message}</p>}
-        </div>
-        <div>
-          <label htmlFor="email" className="block text-sm font-medium mb-1">Work email</label>
-          <Input id="email" type="email" aria-invalid={!!errors.email} aria-describedby={errors.email ? "email-error" : undefined} {...register("email")} />
-          {errors.email && <p id="email-error" className="text-destructive text-sm mt-1">{errors.email.message}</p>}
-        </div>
-        <div>
-          <label htmlFor="company" className="block text-sm font-medium mb-1">Company</label>
-          <Input id="company" aria-invalid={!!errors.company} aria-describedby={errors.company ? "company-error" : undefined} {...register("company")} />
-          {errors.company && <p id="company-error" className="text-destructive text-sm mt-1">{errors.company.message}</p>}
-        </div>
-        <div>
-          <label htmlFor="needs" className="block text-sm font-medium mb-1">Hiring needs</label>
-          <Textarea id="needs" rows={4} aria-invalid={!!errors.needs} aria-describedby={errors.needs ? "needs-error" : undefined} {...register("needs")} />
-          {errors.needs && <p id="needs-error" className="text-destructive text-sm mt-1">{errors.needs.message}</p>}
-        </div>
-        <div className="flex items-start gap-2">
-          <input id="consent" type="checkbox" className="mt-1 focus:ring-ring" {...register("consent")} />
-          <label htmlFor="consent" className="text-sm text-muted-foreground">
+    <section aria-labelledby="lead-form-title" className="bg-card border rounded-xl p-4 sm:p-6 shadow-sm">
+      <h2 
+        id="lead-form-title" 
+        className="text-xl sm:text-2xl font-bold mb-2"
+      >
+        Speak with our partnership team
+      </h2>
+      <ResponsiveText
+        size={{ mobile: 'sm', tabletPortrait: 'base' }}
+        className="text-muted-foreground mb-4 sm:mb-6"
+      >
+        Share a few details and we'll tailor a walkthrough to your goals.
+      </ResponsiveText>
+      
+      <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
+        <ResponsiveInput
+          label="Full name"
+          id="name"
+          aria-invalid={!!errors.name}
+          aria-describedby={errors.name ? "name-error" : undefined}
+          error={errors.name?.message}
+          {...register("name")}
+        />
+        
+        <ResponsiveInput
+          label="Work email"
+          id="email"
+          type="email"
+          aria-invalid={!!errors.email}
+          aria-describedby={errors.email ? "email-error" : undefined}
+          error={errors.email?.message}
+          {...register("email")}
+        />
+        
+        <ResponsiveInput
+          label="Company"
+          id="company"
+          aria-invalid={!!errors.company}
+          aria-describedby={errors.company ? "company-error" : undefined}
+          error={errors.company?.message}
+          {...register("company")}
+        />
+        
+        <ResponsiveTextarea
+          label="Hiring needs"
+          id="needs"
+          rows={4}
+          aria-invalid={!!errors.needs}
+          aria-describedby={errors.needs ? "needs-error" : undefined}
+          error={errors.needs?.message}
+          {...register("needs")}
+        />
+        
+        <div className="flex items-start gap-3">
+          <input 
+            id="consent" 
+            type="checkbox" 
+            className="mt-1 h-4 w-4 sm:h-5 sm:w-5 focus:ring-ring rounded" 
+            {...register("consent")} 
+          />
+          <label htmlFor="consent" className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
             I agree to the privacy policy and understand Apply AI processes data in accordance with GDPR and CCPA.
           </label>
         </div>
-        {errors.consent && <p className="text-destructive text-sm -mt-2">{errors.consent.message}</p>}
+        {errors.consent && (
+          <p className="text-destructive text-xs sm:text-sm -mt-2">{errors.consent.message}</p>
+        )}
 
-        <Button type="submit" size="lg" disabled={isSubmitting} className="w-full sm:w-auto">
+        <ResponsiveButton 
+          type="submit" 
+          size={{ mobile: "lg", desktop: "lg" }}
+          fullWidth={{ mobile: true, tabletPortrait: false }}
+          disabled={isSubmitting}
+        >
           {isSubmitting ? "Submitting..." : "Request a demo"}
-        </Button>
+        </ResponsiveButton>
       </form>
 
-      <div className="mt-6 grid gap-3 text-sm text-muted-foreground">
-        <div className="flex items-center gap-2">
-          <ShieldCheck className="h-4 w-4 text-success" />
-          <span>Data encrypted in transit and at rest</span>
-        </div>
-        <div className="flex items-center gap-2">
-          <Lock className="h-4 w-4 text-primary" />
-          <span>GDPR/CCPA compliant. No selling of personal data.</span>
-        </div>
+      <div className="mt-4 sm:mt-6 space-y-2 sm:space-y-3">
+        <ResponsiveStack direction={{ mobile: 'row' }} gap="sm" align="center">
+          <ShieldCheck className="h-4 w-4 text-success shrink-0" />
+          <ResponsiveText size={{ mobile: 'xs', tabletPortrait: 'sm' }} className="text-muted-foreground">
+            Data encrypted in transit and at rest
+          </ResponsiveText>
+        </ResponsiveStack>
+        <ResponsiveStack direction={{ mobile: 'row' }} gap="sm" align="center">
+          <Lock className="h-4 w-4 text-primary shrink-0" />
+          <ResponsiveText size={{ mobile: 'xs', tabletPortrait: 'sm' }} className="text-muted-foreground">
+            GDPR/CCPA compliant. No selling of personal data.
+          </ResponsiveText>
+        </ResponsiveStack>
       </div>
     </section>
   );

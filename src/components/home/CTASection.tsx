@@ -1,28 +1,24 @@
-
 import { Button } from "@/components/ui/button";
 import { ArrowRight, MessageSquare, Mic, Loader2, Phone } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useState } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
-import { useIsMobile, useIsTablet } from "@/hooks/use-mobile";
+import { ResponsiveContainer, ResponsiveGrid, ResponsiveStack, ResponsiveText } from "@/components/ui/responsive";
+import { ResponsiveButton } from "@/components/ui/responsive-components";
+import { TOUCH_TARGETS } from "@/config/responsiveConfig";
 
 export const CTASection = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
   const [isStarting, setIsStarting] = useState(false);
-  const isMobile = useIsMobile();
-  const isTablet = useIsTablet();
-  const isNonDesktop = isMobile || isTablet;
 
   const handleStartInterview = async () => {
     try {
       setIsStarting(true);
       
-      // Request microphone permission
       await navigator.mediaDevices.getUserMedia({ audio: true });
       
-      // Get signed URL for voice job search agent
       const { data, error } = await supabase.functions.invoke('voice-job-search', {
         body: { 
           action: 'start',
@@ -66,79 +62,134 @@ export const CTASection = () => {
   };
 
   return (
-    <section className="py-16 md:py-24 bg-gradient-to-br from-primary/10 via-background to-accent/10">
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="bg-gradient-to-r from-primary/10 to-primary-hover/10 rounded-2xl p-8 md:p-12 border border-primary/20 shadow-xl">
-          <div className="text-center mb-8">
-            <div className="inline-flex items-center gap-2 px-4 py-2 bg-primary/20 rounded-full text-sm font-medium text-primary mb-4">
+    <section className="py-12 sm:py-16 md:py-24 bg-gradient-to-br from-primary/10 via-background to-accent/10">
+      <ResponsiveContainer maxWidth="lg" padding="lg">
+        <div className="bg-gradient-to-r from-primary/10 to-primary-hover/10 rounded-xl sm:rounded-2xl p-6 sm:p-8 md:p-12 border border-primary/20 shadow-xl">
+          <div className="text-center mb-6 sm:mb-8">
+            <div className="inline-flex items-center gap-2 px-3 py-1.5 sm:px-4 sm:py-2 bg-primary/20 rounded-full text-xs sm:text-sm font-medium text-primary mb-3 sm:mb-4">
               🎙️ AI-Powered Voice Interviews
             </div>
             
-            <h2 className="text-3xl md:text-5xl font-bold mb-4 animate-fade-in-up">
+            <ResponsiveText
+              as="h2"
+              size={{ mobile: '2xl', tabletPortrait: '3xl', desktop: '5xl' }}
+              weight="bold"
+              className="mb-3 sm:mb-4 animate-fade-in-up"
+            >
               Take the First Step Toward{" "}
               <span className="bg-gradient-to-r from-primary to-primary-hover bg-clip-text text-transparent">
                 Your Next Role
               </span>
-            </h2>
+            </ResponsiveText>
             
-            <p className="text-lg md:text-xl text-muted-foreground mb-8 max-w-2xl mx-auto animate-fade-in">
+            <ResponsiveText
+              size={{ mobile: 'base', tabletPortrait: 'lg', desktop: 'xl' }}
+              className="text-muted-foreground mb-6 sm:mb-8 max-w-2xl mx-auto animate-fade-in"
+            >
               Complete your AI interview and share your verified experience with employers 
               looking for candidates like you.
-            </p>
+            </ResponsiveText>
           </div>
           
-          <div className="flex flex-col sm:flex-row gap-4 justify-center mb-6 animate-slide-in-up">
-            <Button 
-              size="lg" 
+          <ResponsiveStack
+            direction={{ mobile: 'col', tabletPortrait: 'row' }}
+            gap="sm"
+            justify="center"
+            className="mb-4 sm:mb-6 animate-slide-in-up"
+          >
+            <ResponsiveButton 
+              size={{ mobile: "lg", desktop: "lg" }}
+              fullWidth={{ mobile: true, tabletPortrait: false }}
               onClick={handleStartInterview}
               disabled={isStarting}
-              className="w-full sm:w-auto min-h-[56px] bg-gradient-to-r from-primary to-primary-hover hover:from-primary-hover hover:to-primary shadow-lg text-base sm:text-lg px-6 sm:px-8 py-4 sm:py-6 active:scale-95 transition-transform"
+              className="bg-gradient-to-r from-primary to-primary-hover hover:from-primary-hover hover:to-primary shadow-lg active:scale-95 transition-transform"
             >
               {isStarting ? (
                 <>
-                  <Loader2 className="ml-2 h-5 w-5 animate-spin" />
+                  <Loader2 className="ml-2 h-4 w-4 sm:h-5 sm:w-5 animate-spin" />
                   Connecting...
                 </>
               ) : (
                 <>
                   Start Your Free AI Interview
-                  <Mic className="ml-2 h-5 w-5" />
+                  <Mic className="ml-2 h-4 w-4 sm:h-5 sm:w-5" />
                 </>
               )}
-            </Button>
+            </ResponsiveButton>
             
-            <Button 
-              variant="outline" 
-              size="lg"
+            <ResponsiveButton 
+              variant="outline"
+              size={{ mobile: "lg", desktop: "lg" }}
+              fullWidth={{ mobile: true, tabletPortrait: false }}
               onClick={() => navigate('/dashboard')}
-              className="w-full sm:w-auto min-h-[56px] text-base sm:text-lg px-6 sm:px-8 py-4 sm:py-6 active:scale-95 transition-transform"
+              className="active:scale-95 transition-transform"
             >
               Take 2-Min Career Assessment
-            </Button>
-          </div>
+            </ResponsiveButton>
+          </ResponsiveStack>
 
           <div className="text-center">
-            <p className="text-sm text-muted-foreground">
+            <ResponsiveText
+              size={{ mobile: 'xs', tabletPortrait: 'sm' }}
+              className="text-muted-foreground"
+            >
               ✓ No credit card required • ✓ Always free for job seekers • ✓ Secure & Verified
-            </p>
+            </ResponsiveText>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-8 pt-8 border-t border-primary/20">
+          <ResponsiveGrid
+            cols={{ mobile: 1, tabletPortrait: 3 }}
+            gap="md"
+            className="mt-6 sm:mt-8 pt-6 sm:pt-8 border-t border-primary/20"
+          >
             <div className="text-center">
-              <div className="text-2xl font-bold text-primary mb-1">Quick Process</div>
-              <div className="text-sm text-muted-foreground">Complete in one session</div>
+              <ResponsiveText
+                size={{ mobile: 'xl', tabletPortrait: '2xl' }}
+                weight="bold"
+                className="text-primary mb-1"
+              >
+                Quick Process
+              </ResponsiveText>
+              <ResponsiveText
+                size={{ mobile: 'xs', tabletPortrait: 'sm' }}
+                className="text-muted-foreground"
+              >
+                Complete in one session
+              </ResponsiveText>
             </div>
             <div className="text-center">
-              <div className="text-2xl font-bold text-primary mb-1">AI-Verified</div>
-              <div className="text-sm text-muted-foreground">Skills & experience validated</div>
+              <ResponsiveText
+                size={{ mobile: 'xl', tabletPortrait: '2xl' }}
+                weight="bold"
+                className="text-primary mb-1"
+              >
+                AI-Verified
+              </ResponsiveText>
+              <ResponsiveText
+                size={{ mobile: 'xs', tabletPortrait: 'sm' }}
+                className="text-muted-foreground"
+              >
+                Skills & experience validated
+              </ResponsiveText>
             </div>
             <div className="text-center">
-              <div className="text-2xl font-bold text-primary mb-1">Employer Access</div>
-              <div className="text-sm text-muted-foreground">Share with hiring companies</div>
+              <ResponsiveText
+                size={{ mobile: 'xl', tabletPortrait: '2xl' }}
+                weight="bold"
+                className="text-primary mb-1"
+              >
+                Employer Access
+              </ResponsiveText>
+              <ResponsiveText
+                size={{ mobile: 'xs', tabletPortrait: 'sm' }}
+                className="text-muted-foreground"
+              >
+                Share with hiring companies
+              </ResponsiveText>
             </div>
-          </div>
+          </ResponsiveGrid>
         </div>
-      </div>
+      </ResponsiveContainer>
     </section>
   );
 };

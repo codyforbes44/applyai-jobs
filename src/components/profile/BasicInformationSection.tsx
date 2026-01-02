@@ -1,8 +1,6 @@
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Textarea } from '@/components/ui/textarea';
 import { type Profile } from '@/types/common';
+import { ResponsiveInput, ResponsiveTextarea, ResponsiveFormGroup } from '@/components/ui/responsive-input';
 
 interface BasicInformationSectionProps {
   profile: Profile;
@@ -12,40 +10,35 @@ interface BasicInformationSectionProps {
 export const BasicInformationSection = ({ profile, setProfile }: BasicInformationSectionProps) => {
   return (
     <Card>
-      <CardHeader>
-        <CardTitle>Basic Information</CardTitle>
+      <CardHeader className="p-4 sm:p-6">
+        <CardTitle className="text-lg sm:text-xl">Basic Information</CardTitle>
       </CardHeader>
-      <CardContent className="space-y-4">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div className="space-y-2">
-            <Label htmlFor="full_name">Full Name</Label>
-            <Input
-              id="full_name"
-              value={profile.full_name || ''}
-              onChange={(e) => setProfile({ ...profile, full_name: e.target.value })}
-              placeholder="Enter your full name"
-            />
-          </div>
-          <div className="space-y-2">
-            <Label htmlFor="email">Email</Label>
-            <Input
-              id="email"
-              value={profile.email || ''}
-              disabled
-              className="bg-muted"
-            />
-          </div>
-        </div>
-        <div className="space-y-2">
-          <Label htmlFor="bio">Bio</Label>
-          <Textarea
-            id="bio"
-            value={profile.bio || ''}
-            onChange={(e) => setProfile({ ...profile, bio: e.target.value })}
-            placeholder="Tell us about yourself..."
-            rows={3}
+      <CardContent className="p-4 sm:p-6 pt-0 sm:pt-0 space-y-4 sm:space-y-6">
+        <ResponsiveFormGroup columns={{ mobile: 1, tablet: 2 }}>
+          <ResponsiveInput
+            label="Full Name"
+            id="full_name"
+            value={profile.full_name || ''}
+            onChange={(e) => setProfile({ ...profile, full_name: e.target.value })}
+            placeholder="Enter your full name"
           />
-        </div>
+          <ResponsiveInput
+            label="Email"
+            id="email"
+            value={profile.email || ''}
+            disabled
+            className="bg-muted"
+          />
+        </ResponsiveFormGroup>
+        
+        <ResponsiveTextarea
+          label="Bio"
+          id="bio"
+          value={profile.bio || ''}
+          onChange={(e) => setProfile({ ...profile, bio: e.target.value })}
+          placeholder="Tell us about yourself..."
+          rows={4}
+        />
       </CardContent>
     </Card>
   );
