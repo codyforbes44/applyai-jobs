@@ -6,7 +6,7 @@ export const homePageSeo = {
     '@type': 'Organization',
     name: 'Apply AI',
     url: 'https://applyai.jobs',
-    logo: 'https://applyai.jobs/apply-ai-logo.png',
+    logo: 'https://applyai.jobs/ai-recruit-logo-square.png',
     description: 'Stop fraudulent applicants and protect your earnings with AI-powered interviews. Multi-layer fraud protection focused on occupancy and retention.',
     sameAs: [
       'https://www.linkedin.com/company/108142287',

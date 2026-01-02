@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { Separator } from "@/components/ui/separator";
-import { Menu, Shield } from "lucide-react";
+import { BrainCircuit, Menu, Shield } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { ModeToggle } from "@/components/ui/mode-toggle";
 import SecuredNavigation from "@/components/navigation/SecuredNavigation";
@@ -13,7 +13,6 @@ import NavigationLink from "@/components/navigation/NavigationLink";
 import Footer from "@/components/Footer";
 import { publicNavigation } from "@/config/navigation";
 import { AppSidebar } from "@/components/navigation/AppSidebar";
-import { Logo } from "@/components/ui/Logo";
 
 interface LayoutProps {
   children: ReactNode;
@@ -42,8 +41,9 @@ const Layout = ({ children }: LayoutProps) => {
                   {/* Desktop Sidebar Trigger */}
                   <SidebarTrigger className="hidden lg:flex" />
                   
-                  <Link to="/">
-                    <Logo size="lg" />
+                  <Link to="/" className="flex items-center space-x-2">
+                    <BrainCircuit className="h-6 w-6 sm:h-7 sm:w-7 lg:h-8 lg:w-8 text-primary" />
+                    <span className="text-lg sm:text-xl lg:text-2xl font-bold text-foreground">Apply AI</span>
                   </Link>
                 </div>
                 
@@ -67,7 +67,10 @@ const Layout = ({ children }: LayoutProps) => {
                         <div className="flex flex-col h-full bg-background">
                           {/* Header */}
                           <div className="flex items-center justify-between p-4 sm:p-6 border-b bg-background">
-                            <Logo size="md" />
+                            <div className="flex items-center space-x-2">
+                              <BrainCircuit className="h-6 w-6 text-primary" />
+                              <span className="text-lg font-bold text-foreground">Apply AI</span>
+                            </div>
                           </div>
                           
                           {/* Navigation Content */}
@@ -101,8 +104,9 @@ const Layout = ({ children }: LayoutProps) => {
       <header className="border-b border-border/50 bg-background sticky top-0 z-50">
         <div className="max-w-7xl mx-auto px-3 sm:px-4 md:px-6 lg:px-8">
           <div className="flex justify-between items-center h-14 sm:h-16">
-            <Link to="/">
-              <Logo size="lg" />
+            <Link to="/" className="flex items-center space-x-2">
+              <BrainCircuit className="h-6 w-6 sm:h-7 sm:w-7 lg:h-8 lg:w-8 text-primary" />
+              <span className="text-lg sm:text-xl lg:text-2xl font-bold text-foreground">Apply AI</span>
             </Link>
             
             {/* Desktop/Tablet Navigation */}
@@ -144,7 +148,10 @@ const Layout = ({ children }: LayoutProps) => {
                   <div className="flex flex-col h-full bg-background">
                     {/* Header */}
                     <div className="flex items-center justify-between p-4 sm:p-6 border-b bg-background">
-                      <Logo size="md" />
+                      <div className="flex items-center space-x-2">
+                        <BrainCircuit className="h-6 w-6 text-primary" />
+                        <span className="text-lg font-bold text-foreground">Apply AI</span>
+                      </div>
                     </div>
                     
                     {/* Navigation Content */}

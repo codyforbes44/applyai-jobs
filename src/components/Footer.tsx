@@ -1,7 +1,6 @@
 import { Link } from "react-router-dom";
-import { Mail, Linkedin } from "lucide-react";
+import { BrainCircuit, Mail, Linkedin } from "lucide-react";
 import { ResponsiveContainer, ResponsiveGrid, ResponsiveStack } from "@/components/ui/responsive-components";
-import { Logo } from "@/components/ui/Logo";
 
 const Footer = () => {
   const currentYear = new Date().getFullYear();
@@ -37,8 +36,9 @@ const Footer = () => {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-6 sm:gap-8 lg:gap-12">
           {/* Brand Section */}
           <div className="space-y-4 col-span-1 sm:col-span-2 lg:col-span-2">
-            <Link to="/" className="group min-h-[44px] flex items-center">
-              <Logo size="lg" className="group-hover:scale-105 transition-transform" />
+            <Link to="/" className="flex items-center space-x-2 group min-h-[44px]">
+              <BrainCircuit className="h-8 w-8 text-primary group-hover:scale-110 transition-transform" />
+              <span className="text-xl font-bold text-foreground">Apply AI</span>
             </Link>
             <p className="text-sm text-muted-foreground leading-relaxed">
               Revolutionizing hiring with AI-powered interviews and intelligent job matching.
