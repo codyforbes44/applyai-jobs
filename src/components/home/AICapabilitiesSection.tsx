@@ -1,7 +1,7 @@
-
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Mic, BrainCircuit, MessageSquare, BarChart3 } from "lucide-react";
+import { ResponsiveContainer, ResponsiveGrid, ResponsiveText } from "@/components/ui/responsive";
 
 interface AICapability {
   icon: any;
@@ -59,40 +59,53 @@ export const AICapabilitiesSection = () => {
   ];
 
   return (
-    <section className="py-12 md:py-16 bg-gradient-to-br from-accent/20 via-muted/10 to-primary/5 md:bg-accent/30">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center mb-8 md:mb-12 animate-fade-in md:animate-none">
-          <h2 className="text-2xl md:text-3xl lg:text-4xl font-bold mb-3 md:mb-4 animate-fade-in-up md:animate-none">
+    <section className="py-10 sm:py-12 md:py-16 bg-gradient-to-br from-accent/20 via-muted/10 to-primary/5 md:bg-accent/30">
+      <ResponsiveContainer maxWidth="xl" padding="lg">
+        <div className="text-center mb-6 sm:mb-8 md:mb-12 animate-fade-in md:animate-none">
+          <ResponsiveText
+            as="h2"
+            size={{ mobile: 'xl', tabletPortrait: '2xl', tabletLandscape: '3xl', desktop: '4xl' }}
+            weight="bold"
+            align={{ mobile: 'center' }}
+            className="mb-2 sm:mb-3 md:mb-4 animate-fade-in-up md:animate-none"
+          >
             <span className="md:hidden">Powered by Advanced AI</span>
             <span className="hidden md:inline">Advanced AI Technology</span>
-          </h2>
-          <p className="text-base md:text-xl text-muted-foreground max-w-2xl mx-auto leading-relaxed animate-slide-in-left md:animate-none">
+          </ResponsiveText>
+          <ResponsiveText
+            size={{ mobile: 'sm', tabletPortrait: 'base', tabletLandscape: 'lg', desktop: 'xl' }}
+            align={{ mobile: 'center' }}
+            className="text-muted-foreground max-w-2xl mx-auto leading-relaxed animate-slide-in-left md:animate-none"
+          >
             <span className="md:hidden">Next-generation hiring technology</span>
             <span className="hidden md:inline">Powered by cutting-edge AI for superior hiring experiences</span>
-          </p>
+          </ResponsiveText>
         </div>
         
-        <div className="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
+        <ResponsiveGrid
+          cols={{ mobile: 2, tabletLandscape: 2, desktop: 4 }}
+          gap="sm"
+        >
           {aiCapabilities.map((capability, index) => (
             <Card 
               key={index} 
               className="group hover:shadow-lg transition-all duration-300 border-0 bg-background/80 md:bg-background/80 backdrop-blur-md md:backdrop-blur-sm hover:bg-background hover:scale-105 md:hover:scale-100 rounded-2xl md:rounded-lg animate-scale-in md:animate-none"
               style={{ animationDelay: `${index * 0.1}s` }}
             >
-              <CardContent className="p-4 md:p-6">
+              <CardContent className="p-3 sm:p-4 md:p-6">
                 <div className="flex flex-col items-center text-center">
-                  <div className="w-12 h-12 md:w-16 md:h-16 bg-primary/10 rounded-full flex items-center justify-center mb-3 md:mb-4 group-hover:bg-primary/20 transition-colors">
-                    <capability.icon className="h-6 w-6 md:h-8 md:w-8 text-primary" />
+                  <div className="w-10 h-10 sm:w-12 sm:h-12 md:w-16 md:h-16 bg-primary/10 rounded-full flex items-center justify-center mb-2 sm:mb-3 md:mb-4 group-hover:bg-primary/20 transition-colors">
+                    <capability.icon className="h-5 w-5 sm:h-6 sm:w-6 md:h-8 md:w-8 text-primary" />
                   </div>
-                  <h3 className="font-semibold text-sm md:text-lg mb-2">
+                  <h3 className="font-semibold text-xs sm:text-sm md:text-lg mb-1 sm:mb-2">
                     <span className="md:hidden">{capability.mobileTitle}</span>
                     <span className="hidden md:inline">{capability.title}</span>
                   </h3>
-                  <p className="text-xs md:text-sm text-muted-foreground mb-3 leading-relaxed">
+                  <p className="text-[10px] sm:text-xs md:text-sm text-muted-foreground mb-2 sm:mb-3 leading-relaxed">
                     <span className="md:hidden">{capability.mobileDescription}</span>
                     <span className="hidden md:inline">{capability.description}</span>
                   </p>
-                  <Badge variant="secondary" className="text-xs py-1 px-3 bg-primary/10 text-primary border-primary/20 md:bg-secondary md:text-secondary-foreground md:border-secondary">
+                  <Badge variant="secondary" className="text-[10px] sm:text-xs py-0.5 sm:py-1 px-2 sm:px-3 bg-primary/10 text-primary border-primary/20 md:bg-secondary md:text-secondary-foreground md:border-secondary">
                     <span className="md:hidden">{capability.mobileFeature}</span>
                     <span className="hidden md:inline">{capability.feature}</span>
                   </Badge>
@@ -100,8 +113,8 @@ export const AICapabilitiesSection = () => {
               </CardContent>
             </Card>
           ))}
-        </div>
-      </div>
+        </ResponsiveGrid>
+      </ResponsiveContainer>
     </section>
   );
 };

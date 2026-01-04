@@ -1,10 +1,10 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
-import { Mic, MicOff, Phone, PhoneOff, Volume2, Clock } from "lucide-react";
+import { Mic, Volume2, Clock, PhoneOff } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import Layout from "@/components/Layout";
 import { useAiSettings } from "@/hooks/useAiSettings";
@@ -12,6 +12,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAnonymousUserContext } from "@/components/AnonymousUserProvider";
 import OpenAIRealtimeInterview from "@/components/interview/OpenAIRealtimeInterview";
 import { ResponsiveContainer, ResponsiveGrid, ResponsiveStack, ResponsiveText } from "@/components/ui/responsive";
+import { VoiceAgentWidget } from "@/components/voice/VoiceAgentWidget";
+import type { TranscriptMessage } from "@/components/voice/TranscriptDisplay";
 
 interface Message {
   type: 'user' | 'assistant';
@@ -127,6 +129,29 @@ const LiveInterview = () => {
     }
   };
 
+  // Handler for when the voice interview ends
+  const handleInterviewEnd = useCallback(() => {
+    endInterview();
+  }, [interviewSessionId]);
+
+  // Handler for receiving conversation ID from ElevenLabs
+  const handleConversationId = useCallback((convId: string) => {
+    setConversationId(convId);
+    setInterviewStatus('active');
+    recordVoiceInteraction('system', 'conversation_started', 'Interview started');
+  }, []);
+
+  // Handler for transcript updates - sync with UI messages
+  const handleTranscriptUpdate = useCallback((transcript: TranscriptMessage[]) => {
+    const convertedMessages: Message[] = transcript.map(msg => ({
+      type: msg.role === 'user' ? 'user' : 'assistant',
+      content: msg.text,
+      timestamp: msg.timestamp?.getTime() || Date.now(),
+      isTranscribing: msg.isPartial
+    }));
+    setMessages(convertedMessages);
+  }, []);
+
   useEffect(() => {
     if (interviewStatus === 'active' && aiSettings?.interview_duration) {
       const totalSeconds = aiSettings.interview_duration * 60;
@@ -235,15 +260,28 @@ const LiveInterview = () => {
                 </ResponsiveText>
                 
                 {!useOpenAIFallback ? (
-                  <div className="p-4 sm:p-6 text-center">
-                    <ResponsiveText
-                      size={{ mobile: 'sm', tabletPortrait: 'base' }}
-                      className="text-muted-foreground mb-4"
+                  <div className="space-y-3 sm:space-y-4">
+                    <VoiceAgentWidget
+                      agentId="agent_3001k1v7zbqdf80txwzf51e209rm"
+                      jobContext={jobData ? {
+                        jobId: jobData.id,
+                        jobTitle: jobData.title,
+                        company: jobData.company,
+                        description: jobData.description || '',
+                        requirements: jobData.requirements || [],
+                        benefits: jobData.benefits || []
+                      } : undefined}
+                      onEnd={handleInterviewEnd}
+                      onConversationId={handleConversationId}
+                      onTranscriptUpdate={handleTranscriptUpdate}
+                      showTranscript={false}
+                    />
+                    <Button 
+                      variant="outline" 
+                      onClick={() => setUseOpenAIFallback(true)}
+                      className="text-xs sm:text-sm min-h-[44px]"
                     >
-                      Voice interview functionality will be reimplemented soon.
-                    </ResponsiveText>
-                    <Button onClick={() => navigate(-1)} className="min-h-[44px]">
-                      Go Back
+                      Use OpenAI Alternative
                     </Button>
                   </div>
                 ) : (
@@ -258,18 +296,6 @@ const LiveInterview = () => {
                       className="text-xs sm:text-sm min-h-[44px]"
                     >
                       Try ElevenLabs Instead
-                    </Button>
-                  </div>
-                )}
-                
-                {!useOpenAIFallback && (
-                  <div className="mt-3 sm:mt-4">
-                    <Button 
-                      variant="outline" 
-                      onClick={() => setUseOpenAIFallback(true)}
-                      className="text-xs sm:text-sm min-h-[44px]"
-                    >
-                      Use OpenAI Alternative
                     </Button>
                   </div>
                 )}
