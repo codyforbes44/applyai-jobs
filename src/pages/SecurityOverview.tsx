@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Shield, Lock, Eye, FileCheck, Users, Bell, CheckCircle2, Mail } from "lucide-react";
 import { Link } from "react-router-dom";
+import { ResponsiveContainer, ResponsiveGrid, ResponsiveText, ResponsiveStack } from "@/components/ui/responsive";
 
 const SecurityOverview = () => {
   const securityPillars = [
@@ -148,61 +149,79 @@ const SecurityOverview = () => {
       
       <div className="min-h-screen bg-gradient-to-b from-background via-accent/20 to-background">
         {/* Hero Section */}
-        <section className="py-20 px-4">
-          <div className="container mx-auto max-w-4xl text-center">
+        <section className="py-12 sm:py-16 md:py-20">
+          <ResponsiveContainer maxWidth="lg" padding="md" className="text-center">
             <div className="inline-flex items-center gap-2 mb-6 px-4 py-2 bg-success/10 border border-success/20 rounded-full">
               <Shield className="h-4 w-4 text-success" />
-              <span className="text-sm font-medium text-success">Enterprise-Grade Security</span>
+              <span className="text-xs sm:text-sm font-medium text-success">Enterprise-Grade Security</span>
             </div>
             
-            <h1 className="text-4xl md:text-5xl font-bold mb-6 text-foreground">
+            <ResponsiveText
+              as="h1"
+              size={{ mobile: '2xl', tabletPortrait: '3xl', desktop: '4xl' }}
+              weight="bold"
+              align={{ mobile: 'center' }}
+              className="mb-4 sm:mb-6 text-foreground"
+            >
               Your Security is Our Priority
-            </h1>
+            </ResponsiveText>
             
-            <p className="text-xl text-muted-foreground mb-8 max-w-2xl mx-auto">
+            <ResponsiveText
+              size={{ mobile: 'base', tabletPortrait: 'lg', desktop: 'xl' }}
+              align={{ mobile: 'center' }}
+              className="text-muted-foreground mb-6 sm:mb-8 max-w-2xl mx-auto"
+            >
               We implement industry-leading security practices, maintain rigorous compliance standards, 
               and put you in control of your data every step of the way.
-            </p>
+            </ResponsiveText>
 
-            <div className="flex flex-wrap gap-3 justify-center">
+            <div className="flex flex-wrap gap-2 sm:gap-3 justify-center">
               {certifications.map((cert) => (
                 <Badge 
                   key={cert.name}
                   variant={cert.color === "success" ? "default" : cert.color === "warning" ? "secondary" : "outline"}
-                  className="px-4 py-2 text-sm"
+                  className="px-3 sm:px-4 py-1.5 sm:py-2 text-xs sm:text-sm"
                 >
                   <CheckCircle2 className="h-3 w-3 mr-1" />
                   {cert.name}
                 </Badge>
               ))}
             </div>
-          </div>
+          </ResponsiveContainer>
         </section>
 
         {/* Security Pillars */}
-        <section className="py-16 px-4">
-          <div className="container mx-auto max-w-6xl">
-            <div className="text-center mb-12">
-              <h2 className="text-3xl font-bold mb-4 text-foreground">Six Pillars of Security</h2>
-              <p className="text-muted-foreground">
+        <section className="py-12 sm:py-16">
+          <ResponsiveContainer maxWidth="xl" padding="md">
+            <div className="text-center mb-8 sm:mb-12">
+              <ResponsiveText
+                as="h2"
+                size={{ mobile: '2xl', tabletPortrait: '3xl' }}
+                weight="bold"
+                align={{ mobile: 'center' }}
+                className="mb-4 text-foreground"
+              >
+                Six Pillars of Security
+              </ResponsiveText>
+              <p className="text-sm sm:text-base text-muted-foreground">
                 Comprehensive protection across all aspects of our platform
               </p>
             </div>
 
-            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <ResponsiveGrid cols={{ mobile: 1, tabletPortrait: 2, desktop: 3 }} gap="md">
               {securityPillars.map((pillar) => (
                 <Card key={pillar.title} className="border-border hover:shadow-lg transition-shadow">
                   <CardHeader>
                     <div className="w-12 h-12 bg-primary/10 rounded-lg flex items-center justify-center mb-4">
                       <pillar.icon className="h-6 w-6 text-primary" />
                     </div>
-                    <CardTitle className="text-xl">{pillar.title}</CardTitle>
-                    <CardDescription>{pillar.description}</CardDescription>
+                    <CardTitle className="text-lg sm:text-xl">{pillar.title}</CardTitle>
+                    <CardDescription className="text-sm">{pillar.description}</CardDescription>
                   </CardHeader>
                   <CardContent>
                     <ul className="space-y-2">
                       {pillar.details.map((detail, idx) => (
-                        <li key={idx} className="flex items-start gap-2 text-sm text-muted-foreground">
+                        <li key={idx} className="flex items-start gap-2 text-xs sm:text-sm text-muted-foreground">
                           <CheckCircle2 className="h-4 w-4 text-success mt-0.5 flex-shrink-0" />
                           <span>{detail}</span>
                         </li>
@@ -211,123 +230,108 @@ const SecurityOverview = () => {
                   </CardContent>
                 </Card>
               ))}
-            </div>
-          </div>
+            </ResponsiveGrid>
+          </ResponsiveContainer>
         </section>
 
         {/* Data Protection Practices */}
-        <section className="py-16 px-4 bg-muted/30">
-          <div className="container mx-auto max-w-4xl">
-            <div className="text-center mb-12">
-              <h2 className="text-3xl font-bold mb-4 text-foreground">Data Protection Practices</h2>
-              <p className="text-muted-foreground">
+        <section className="py-12 sm:py-16 bg-muted/30">
+          <ResponsiveContainer maxWidth="lg" padding="md">
+            <div className="text-center mb-8 sm:mb-12">
+              <ResponsiveText
+                as="h2"
+                size={{ mobile: '2xl', tabletPortrait: '3xl' }}
+                weight="bold"
+                align={{ mobile: 'center' }}
+                className="mb-4 text-foreground"
+              >
+                Data Protection Practices
+              </ResponsiveText>
+              <p className="text-sm sm:text-base text-muted-foreground">
                 How we keep your information safe and give you control
               </p>
             </div>
 
-            <div className="grid md:grid-cols-2 gap-6">
-              <Card>
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-2">
-                    <Lock className="h-5 w-5 text-primary" />
-                    Data Encryption
-                  </CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-3 text-sm text-muted-foreground">
-                  <p>All data is encrypted using industry-standard AES-256 encryption at rest and TLS 1.3 in transit.</p>
-                  <p>Database backups are encrypted and stored in geographically distributed locations.</p>
-                </CardContent>
-              </Card>
-
-              <Card>
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-2">
-                    <Eye className="h-5 w-5 text-primary" />
-                    Data Retention
-                  </CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-3 text-sm text-muted-foreground">
-                  <p>We retain your data only as long as necessary to provide our services or as required by law.</p>
-                  <p>You can request data deletion at any time through your account settings.</p>
-                </CardContent>
-              </Card>
-
-              <Card>
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-2">
-                    <Users className="h-5 w-5 text-primary" />
-                    Access Controls
-                  </CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-3 text-sm text-muted-foreground">
-                  <p>Strict role-based access controls ensure that only authorized personnel can access sensitive data.</p>
-                  <p>All access is logged and regularly audited for compliance.</p>
-                </CardContent>
-              </Card>
-
-              <Card>
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-2">
-                    <Bell className="h-5 w-5 text-primary" />
-                    Continuous Monitoring
-                  </CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-3 text-sm text-muted-foreground">
-                  <p>24/7 security monitoring with automated threat detection and incident response.</p>
-                  <p>Regular penetration testing and vulnerability assessments by third-party experts.</p>
-                </CardContent>
-              </Card>
-            </div>
-          </div>
+            <ResponsiveGrid cols={{ mobile: 1, tabletPortrait: 2 }} gap="md">
+              {[
+                { icon: Lock, title: "Data Encryption", content: ["All data is encrypted using industry-standard AES-256 encryption at rest and TLS 1.3 in transit.", "Database backups are encrypted and stored in geographically distributed locations."] },
+                { icon: Eye, title: "Data Retention", content: ["We retain your data only as long as necessary to provide our services or as required by law.", "You can request data deletion at any time through your account settings."] },
+                { icon: Users, title: "Access Controls", content: ["Strict role-based access controls ensure that only authorized personnel can access sensitive data.", "All access is logged and regularly audited for compliance."] },
+                { icon: Bell, title: "Continuous Monitoring", content: ["24/7 security monitoring with automated threat detection and incident response.", "Regular penetration testing and vulnerability assessments by third-party experts."] },
+              ].map((item, idx) => (
+                <Card key={idx}>
+                  <CardHeader>
+                    <CardTitle className="flex items-center gap-2 text-base sm:text-lg">
+                      <item.icon className="h-5 w-5 text-primary" />
+                      {item.title}
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent className="space-y-3 text-xs sm:text-sm text-muted-foreground">
+                    {item.content.map((p, pIdx) => (
+                      <p key={pIdx}>{p}</p>
+                    ))}
+                  </CardContent>
+                </Card>
+              ))}
+            </ResponsiveGrid>
+          </ResponsiveContainer>
         </section>
 
         {/* Security FAQ */}
-        <section className="py-16 px-4">
-          <div className="container mx-auto max-w-3xl">
-            <div className="text-center mb-12">
-              <h2 className="text-3xl font-bold mb-4 text-foreground">Security Questions</h2>
-              <p className="text-muted-foreground">
+        <section className="py-12 sm:py-16">
+          <ResponsiveContainer maxWidth="md" padding="md">
+            <div className="text-center mb-8 sm:mb-12">
+              <ResponsiveText
+                as="h2"
+                size={{ mobile: '2xl', tabletPortrait: '3xl' }}
+                weight="bold"
+                align={{ mobile: 'center' }}
+                className="mb-4 text-foreground"
+              >
+                Security Questions
+              </ResponsiveText>
+              <p className="text-sm sm:text-base text-muted-foreground">
                 Common questions about our security practices
               </p>
             </div>
 
-            <Accordion type="single" collapsible className="w-full">
+            <Accordion type="single" collapsible className="w-full space-y-3">
               {faqs.map((faq, index) => (
-                <AccordionItem key={index} value={`item-${index}`}>
-                  <AccordionTrigger className="text-left">
+                <AccordionItem key={index} value={`item-${index}`} className="border rounded-lg px-4">
+                  <AccordionTrigger className="text-left text-sm sm:text-base min-h-[56px]">
                     {faq.question}
                   </AccordionTrigger>
-                  <AccordionContent className="text-muted-foreground">
+                  <AccordionContent className="text-xs sm:text-sm text-muted-foreground pb-4">
                     {faq.answer}
                   </AccordionContent>
                 </AccordionItem>
               ))}
             </Accordion>
-          </div>
+          </ResponsiveContainer>
         </section>
 
         {/* Responsible Disclosure */}
-        <section className="py-16 px-4 bg-muted/30">
-          <div className="container mx-auto max-w-4xl">
+        <section className="py-12 sm:py-16 bg-muted/30">
+          <ResponsiveContainer maxWidth="lg" padding="md">
             <Card className="border-2 border-primary/20">
               <CardHeader>
-                <CardTitle className="flex items-center gap-2 text-2xl">
-                  <Mail className="h-6 w-6 text-primary" />
+                <CardTitle className="flex items-center gap-2 text-xl sm:text-2xl">
+                  <Mail className="h-5 w-5 sm:h-6 sm:w-6 text-primary" />
                   Responsible Disclosure
                 </CardTitle>
-                <CardDescription>
+                <CardDescription className="text-sm">
                   Help us keep Apply AI secure
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
-                <p className="text-muted-foreground">
+                <p className="text-sm sm:text-base text-muted-foreground">
                   We value the security research community and welcome responsible disclosure of security vulnerabilities. 
                   If you've discovered a security issue, please report it to us privately.
                 </p>
                 
                 <div className="bg-accent/50 border border-border rounded-lg p-4 space-y-2">
-                  <p className="font-medium text-foreground">To report a security vulnerability:</p>
-                  <ul className="list-disc list-inside space-y-1 text-sm text-muted-foreground ml-2">
+                  <p className="font-medium text-sm sm:text-base text-foreground">To report a security vulnerability:</p>
+                  <ul className="list-disc list-inside space-y-1 text-xs sm:text-sm text-muted-foreground ml-2">
                     <li>Email us at <a href="mailto:security@applyai.jobs" className="text-primary hover:underline">security@applyai.jobs</a></li>
                     <li>Include detailed steps to reproduce the vulnerability</li>
                     <li>Allow us reasonable time to address the issue before public disclosure</li>
@@ -335,32 +339,38 @@ const SecurityOverview = () => {
                   </ul>
                 </div>
 
-                <p className="text-sm text-muted-foreground">
+                <p className="text-xs sm:text-sm text-muted-foreground">
                   We commit to acknowledging receipt within 48 hours and providing regular updates on resolution progress.
                 </p>
               </CardContent>
             </Card>
-          </div>
+          </ResponsiveContainer>
         </section>
 
         {/* CTA Section */}
-        <section className="py-16 px-4">
-          <div className="container mx-auto max-w-3xl text-center">
-            <h2 className="text-3xl font-bold mb-4 text-foreground">
+        <section className="py-12 sm:py-16">
+          <ResponsiveContainer maxWidth="md" padding="md" className="text-center">
+            <ResponsiveText
+              as="h2"
+              size={{ mobile: '2xl', tabletPortrait: '3xl' }}
+              weight="bold"
+              align={{ mobile: 'center' }}
+              className="mb-4 text-foreground"
+            >
               Have More Security Questions?
-            </h2>
-            <p className="text-muted-foreground mb-8">
+            </ResponsiveText>
+            <p className="text-sm sm:text-base text-muted-foreground mb-6 sm:mb-8">
               Our security team is here to help. Reach out with any concerns or questions.
             </p>
-            <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <Button asChild size="lg">
+            <ResponsiveStack direction={{ mobile: 'col', tabletPortrait: 'row' }} gap="sm" justify="center">
+              <Button asChild size="lg" className="min-h-[48px] w-full sm:w-auto">
                 <a href="mailto:security@applyai.jobs">Contact Security Team</a>
               </Button>
-              <Button asChild variant="outline" size="lg">
+              <Button asChild variant="outline" size="lg" className="min-h-[48px] w-full sm:w-auto">
                 <Link to="/privacy">View Privacy Policy</Link>
               </Button>
-            </div>
-          </div>
+            </ResponsiveStack>
+          </ResponsiveContainer>
         </section>
       </div>
     </Layout>

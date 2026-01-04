@@ -21,6 +21,7 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 import { Link } from "react-router-dom";
+import { ResponsiveContainer, ResponsiveGrid, ResponsiveText } from "@/components/ui/responsive";
 
 const HelpCenter = () => {
   const [searchQuery, setSearchQuery] = useState("");
@@ -181,19 +182,29 @@ const HelpCenter = () => {
         }}
       />
 
-      <div className="min-h-screen bg-gradient-to-br from-background via-accent/10 to-background py-12">
-        <div className="container mx-auto px-4 max-w-5xl">
+      <div className="min-h-screen bg-gradient-to-br from-background via-accent/10 to-background py-8 sm:py-12">
+        <ResponsiveContainer maxWidth="xl" padding="md">
           {/* Header */}
-          <div className="text-center mb-12">
+          <div className="text-center mb-8 sm:mb-12">
             <Badge variant="secondary" className="mb-4">
               Help & Support
             </Badge>
-            <h1 className="text-4xl md:text-5xl font-bold mb-6 text-foreground">
+            <ResponsiveText
+              as="h1"
+              size={{ mobile: '2xl', tabletPortrait: '3xl', desktop: '4xl' }}
+              weight="bold"
+              align={{ mobile: 'center' }}
+              className="mb-4 sm:mb-6 text-foreground"
+            >
               How Can We <span className="text-primary">Help You?</span>
-            </h1>
-            <p className="text-xl text-muted-foreground max-w-2xl mx-auto mb-8">
+            </ResponsiveText>
+            <ResponsiveText
+              size={{ mobile: 'base', tabletPortrait: 'lg', desktop: 'xl' }}
+              align={{ mobile: 'center' }}
+              className="text-muted-foreground max-w-2xl mx-auto mb-6 sm:mb-8"
+            >
               Search our knowledge base or browse by category to find answers to common questions.
-            </p>
+            </ResponsiveText>
 
             {/* Search */}
             <div className="relative max-w-2xl mx-auto">
@@ -201,7 +212,7 @@ const HelpCenter = () => {
               <Input
                 type="text"
                 placeholder="Search for help..."
-                className="pl-12 py-6 text-lg"
+                className="pl-12 py-5 sm:py-6 text-base sm:text-lg min-h-[48px]"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
               />
@@ -209,60 +220,60 @@ const HelpCenter = () => {
           </div>
 
           {/* Quick Links */}
-          <div className="grid md:grid-cols-3 gap-4 mb-12">
+          <ResponsiveGrid cols={{ mobile: 1, tabletPortrait: 3 }} gap="sm" className="mb-8 sm:mb-12">
             <Link to="/privacy">
-              <Card className="border-border hover:border-primary/30 transition-colors cursor-pointer">
-                <CardContent className="p-6 text-center">
-                  <Shield className="h-8 w-8 text-primary mx-auto mb-2" />
-                  <h3 className="font-semibold">Privacy Policy</h3>
+              <Card className="border-border hover:border-primary/30 transition-colors cursor-pointer active:scale-[0.98]">
+                <CardContent className="p-4 sm:p-6 text-center">
+                  <Shield className="h-6 w-6 sm:h-8 sm:w-8 text-primary mx-auto mb-2" />
+                  <h3 className="font-semibold text-sm sm:text-base">Privacy Policy</h3>
                 </CardContent>
               </Card>
             </Link>
             <Link to="/terms">
-              <Card className="border-border hover:border-primary/30 transition-colors cursor-pointer">
-                <CardContent className="p-6 text-center">
-                  <HelpCircle className="h-8 w-8 text-primary mx-auto mb-2" />
-                  <h3 className="font-semibold">Terms of Service</h3>
+              <Card className="border-border hover:border-primary/30 transition-colors cursor-pointer active:scale-[0.98]">
+                <CardContent className="p-4 sm:p-6 text-center">
+                  <HelpCircle className="h-6 w-6 sm:h-8 sm:w-8 text-primary mx-auto mb-2" />
+                  <h3 className="font-semibold text-sm sm:text-base">Terms of Service</h3>
                 </CardContent>
               </Card>
             </Link>
             <Link to="/security-overview">
-              <Card className="border-border hover:border-primary/30 transition-colors cursor-pointer">
-                <CardContent className="p-6 text-center">
-                  <Shield className="h-8 w-8 text-primary mx-auto mb-2" />
-                  <h3 className="font-semibold">Security Overview</h3>
+              <Card className="border-border hover:border-primary/30 transition-colors cursor-pointer active:scale-[0.98]">
+                <CardContent className="p-4 sm:p-6 text-center">
+                  <Shield className="h-6 w-6 sm:h-8 sm:w-8 text-primary mx-auto mb-2" />
+                  <h3 className="font-semibold text-sm sm:text-base">Security Overview</h3>
                 </CardContent>
               </Card>
             </Link>
-          </div>
+          </ResponsiveGrid>
 
           {/* FAQ Categories */}
-          <div className="space-y-8">
+          <div className="space-y-6 sm:space-y-8">
             {filteredCategories.length > 0 ? (
               filteredCategories.map((category, catIndex) => {
                 const Icon = category.icon;
                 return (
                   <Card key={catIndex}>
-                    <CardHeader>
+                    <CardHeader className="p-4 sm:p-6">
                       <div className="flex items-center gap-3">
-                        <div className={`p-3 rounded-lg ${category.bgColor}`}>
-                          <Icon className={`h-6 w-6 ${category.color}`} />
+                        <div className={`p-2 sm:p-3 rounded-lg ${category.bgColor}`}>
+                          <Icon className={`h-5 w-5 sm:h-6 sm:w-6 ${category.color}`} />
                         </div>
-                        <CardTitle className="text-2xl">{category.category}</CardTitle>
+                        <CardTitle className="text-lg sm:text-2xl">{category.category}</CardTitle>
                       </div>
                     </CardHeader>
-                    <CardContent>
+                    <CardContent className="p-4 sm:p-6 pt-0">
                       <Accordion type="single" collapsible className="space-y-2">
                         {category.faqs.map((faq, faqIndex) => (
                           <AccordionItem
                             key={faqIndex}
                             value={`item-${catIndex}-${faqIndex}`}
-                            className="border border-border rounded-lg px-4"
+                            className="border border-border rounded-lg px-3 sm:px-4"
                           >
-                            <AccordionTrigger className="text-left hover:no-underline">
-                              <span className="font-medium">{faq.question}</span>
+                            <AccordionTrigger className="text-left hover:no-underline text-sm sm:text-base min-h-[56px]">
+                              <span className="font-medium pr-2">{faq.question}</span>
                             </AccordionTrigger>
-                            <AccordionContent className="text-muted-foreground pt-2 pb-4">
+                            <AccordionContent className="text-xs sm:text-sm text-muted-foreground pt-2 pb-4">
                               {faq.answer}
                             </AccordionContent>
                           </AccordionItem>
@@ -274,10 +285,10 @@ const HelpCenter = () => {
               })
             ) : (
               <Card>
-                <CardContent className="p-12 text-center">
-                  <HelpCircle className="h-16 w-16 text-muted-foreground mx-auto mb-4" />
-                  <h3 className="text-xl font-semibold text-foreground mb-2">No results found</h3>
-                  <p className="text-muted-foreground">
+                <CardContent className="p-8 sm:p-12 text-center">
+                  <HelpCircle className="h-12 w-12 sm:h-16 sm:w-16 text-muted-foreground mx-auto mb-4" />
+                  <h3 className="text-lg sm:text-xl font-semibold text-foreground mb-2">No results found</h3>
+                  <p className="text-sm sm:text-base text-muted-foreground">
                     Try different keywords or contact our support team for assistance.
                   </p>
                 </CardContent>
@@ -286,23 +297,23 @@ const HelpCenter = () => {
           </div>
 
           {/* Contact Support */}
-          <Card className="mt-12 bg-gradient-to-r from-primary/10 to-secondary/10 border-primary/30">
-            <CardContent className="p-8 text-center">
-              <Mail className="h-12 w-12 text-primary mx-auto mb-4" />
-              <h2 className="text-2xl font-bold text-foreground mb-2">
+          <Card className="mt-8 sm:mt-12 bg-gradient-to-r from-primary/10 to-secondary/10 border-primary/30">
+            <CardContent className="p-6 sm:p-8 text-center">
+              <Mail className="h-10 w-10 sm:h-12 sm:w-12 text-primary mx-auto mb-4" />
+              <h2 className="text-xl sm:text-2xl font-bold text-foreground mb-2">
                 Still Need Help?
               </h2>
-              <p className="text-muted-foreground mb-6">
+              <p className="text-sm sm:text-base text-muted-foreground mb-6">
                 Can't find what you're looking for? Our support team is here to help.
               </p>
               <a href="mailto:support@aiapply.dev">
-                <button className="px-8 py-3 bg-primary text-white rounded-lg hover:bg-primary-hover transition-colors font-medium">
+                <button className="px-6 sm:px-8 py-3 bg-primary text-white rounded-lg hover:bg-primary-hover transition-colors font-medium min-h-[48px] w-full sm:w-auto active:scale-95">
                   Contact Support
                 </button>
               </a>
             </CardContent>
           </Card>
-        </div>
+        </ResponsiveContainer>
       </div>
     </Layout>
   );

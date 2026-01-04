@@ -14,6 +14,7 @@ import {
   ExternalLink 
 } from "lucide-react";
 import { Link } from "react-router-dom";
+import { ResponsiveContainer, ResponsiveGrid, ResponsiveText, ResponsiveStack } from "@/components/ui/responsive";
 
 const IntegrationsOverview = () => {
   const atsIntegrations = [
@@ -70,46 +71,61 @@ const IntegrationsOverview = () => {
         }}
       />
 
-      <div className="min-h-screen bg-gradient-to-br from-background via-accent/10 to-background py-12">
-        <div className="container mx-auto px-4 max-w-7xl">
+      <div className="min-h-screen bg-gradient-to-br from-background via-accent/10 to-background py-8 sm:py-12">
+        <ResponsiveContainer maxWidth="xl" padding="md">
           {/* Header */}
-          <div className="text-center mb-16">
+          <div className="text-center mb-10 sm:mb-16">
             <Badge variant="secondary" className="mb-4">
               Seamless Integrations
             </Badge>
-            <h1 className="text-4xl md:text-5xl font-bold mb-6 text-foreground">
+            <ResponsiveText
+              as="h1"
+              size={{ mobile: '2xl', tabletPortrait: '3xl', desktop: '4xl' }}
+              weight="bold"
+              align={{ mobile: 'center' }}
+              className="mb-4 sm:mb-6 text-foreground"
+            >
               Connect with Your <span className="text-primary">Existing Tools</span>
-            </h1>
-            <p className="text-xl text-muted-foreground max-w-3xl mx-auto">
+            </ResponsiveText>
+            <ResponsiveText
+              size={{ mobile: 'base', tabletPortrait: 'lg', desktop: 'xl' }}
+              align={{ mobile: 'center' }}
+              className="text-muted-foreground max-w-3xl mx-auto"
+            >
               Apply AI integrates with your ATS, leverages cutting-edge AI technology, 
               and connects with your team's communication tools for a seamless hiring experience.
-            </p>
+            </ResponsiveText>
           </div>
 
           {/* ATS Integrations */}
-          <section className="mb-16">
-            <h2 className="text-3xl font-bold text-foreground mb-8">
+          <section className="mb-10 sm:mb-16">
+            <ResponsiveText
+              as="h2"
+              size={{ mobile: '2xl', tabletPortrait: '3xl' }}
+              weight="bold"
+              className="mb-6 sm:mb-8"
+            >
               ATS & HRIS Integrations
-            </h2>
+            </ResponsiveText>
             <Card>
-              <CardContent className="p-8">
-                <p className="text-muted-foreground mb-8">
+              <CardContent className="p-4 sm:p-8">
+                <p className="text-sm sm:text-base text-muted-foreground mb-6 sm:mb-8">
                   Sync candidate data, job postings, and hiring workflows with your existing Applicant Tracking System. 
                   We support all major ATS platforms with bi-directional data sync.
                 </p>
                 
-                <div className="grid md:grid-cols-3 gap-6">
+                <ResponsiveGrid cols={{ mobile: 1, tabletPortrait: 2, desktop: 3 }} gap="md">
                   {atsIntegrations.map((ats, index) => {
                     const Icon = ats.logo;
                     return (
                       <Card key={index} className="border-border hover:border-primary/30 transition-colors">
-                        <CardContent className="p-6 flex items-center gap-4">
-                          <div className="p-3 bg-muted rounded-lg">
-                            <Icon className="h-6 w-6 text-foreground" />
+                        <CardContent className="p-4 sm:p-6 flex items-center gap-3 sm:gap-4">
+                          <div className="p-2 sm:p-3 bg-muted rounded-lg flex-shrink-0">
+                            <Icon className="h-5 w-5 sm:h-6 sm:w-6 text-foreground" />
                           </div>
                           <div>
-                            <h3 className="font-semibold text-foreground">{ats.name}</h3>
-                            <Badge variant="secondary" className="mt-1 text-xs">
+                            <h3 className="font-semibold text-sm sm:text-base text-foreground">{ats.name}</h3>
+                            <Badge variant="secondary" className="mt-1 text-[10px] sm:text-xs">
                               {ats.type}
                             </Badge>
                           </div>
@@ -117,10 +133,10 @@ const IntegrationsOverview = () => {
                       </Card>
                     );
                   })}
-                </div>
+                </ResponsiveGrid>
                 
                 <div className="mt-6 p-4 bg-primary/5 rounded-lg border border-primary/20">
-                  <p className="text-sm text-muted-foreground">
+                  <p className="text-xs sm:text-sm text-muted-foreground">
                     <strong className="text-foreground">Enterprise customers:</strong> We offer custom integrations via REST API 
                     and webhooks for any ATS platform. Contact our sales team for details.
                   </p>
@@ -130,29 +146,34 @@ const IntegrationsOverview = () => {
           </section>
 
           {/* AI Technology Partners */}
-          <section className="mb-16">
-            <h2 className="text-3xl font-bold text-foreground mb-8">
+          <section className="mb-10 sm:mb-16">
+            <ResponsiveText
+              as="h2"
+              size={{ mobile: '2xl', tabletPortrait: '3xl' }}
+              weight="bold"
+              className="mb-6 sm:mb-8"
+            >
               Powered by Advanced AI Technology
-            </h2>
-            <div className="grid md:grid-cols-3 gap-6">
+            </ResponsiveText>
+            <ResponsiveGrid cols={{ mobile: 1, tabletPortrait: 2, desktop: 3 }} gap="md">
               {aiPartners.map((partner, index) => {
                 const Icon = partner.icon;
                 return (
                   <Card key={index} className="border-border hover:border-primary/30 transition-colors">
-                    <CardHeader>
-                      <div className={`w-16 h-16 ${partner.bgColor} rounded-lg flex items-center justify-center mb-4`}>
-                        <Icon className={`h-8 w-8 ${partner.color}`} />
+                    <CardHeader className="p-4 sm:p-6">
+                      <div className={`w-12 h-12 sm:w-16 sm:h-16 ${partner.bgColor} rounded-lg flex items-center justify-center mb-4`}>
+                        <Icon className={`h-6 w-6 sm:h-8 sm:w-8 ${partner.color}`} />
                       </div>
-                      <CardTitle className="text-xl">{partner.name}</CardTitle>
+                      <CardTitle className="text-base sm:text-xl">{partner.name}</CardTitle>
                     </CardHeader>
-                    <CardContent>
-                      <p className="text-sm text-muted-foreground mb-4">
+                    <CardContent className="p-4 sm:p-6 pt-0">
+                      <p className="text-xs sm:text-sm text-muted-foreground mb-4">
                         {partner.description}
                       </p>
                       <div className="space-y-2">
                         {partner.features.map((feature, featureIndex) => (
-                          <div key={featureIndex} className="flex items-center gap-2 text-sm">
-                            <CheckCircle className="h-4 w-4 text-green-600 flex-shrink-0" />
+                          <div key={featureIndex} className="flex items-center gap-2 text-xs sm:text-sm">
+                            <CheckCircle className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-green-600 flex-shrink-0" />
                             <span className="text-muted-foreground">{feature}</span>
                           </div>
                         ))}
@@ -161,45 +182,50 @@ const IntegrationsOverview = () => {
                   </Card>
                 );
               })}
-            </div>
+            </ResponsiveGrid>
             
-            <div className="mt-6 p-6 bg-gradient-to-r from-primary/5 to-secondary/5 rounded-lg border border-primary/20">
-              <h3 className="font-semibold text-foreground mb-2">Enterprise-Grade Security & Compliance</h3>
-              <p className="text-sm text-muted-foreground mb-4">
+            <div className="mt-6 p-4 sm:p-6 bg-gradient-to-r from-primary/5 to-secondary/5 rounded-lg border border-primary/20">
+              <h3 className="font-semibold text-sm sm:text-base text-foreground mb-2">Enterprise-Grade Security & Compliance</h3>
+              <p className="text-xs sm:text-sm text-muted-foreground mb-4">
                 All AI processing is performed with enterprise-grade encryption. We maintain data processing agreements 
                 with all AI providers and ensure GDPR/CCPA compliance. Your proprietary data is never used to train AI models.
               </p>
-              <Link to="/security-overview">
-                <Button variant="outline" size="sm">
+              <Button asChild variant="outline" size="sm" className="min-h-[44px]">
+                <Link to="/security-overview">
                   Learn More About Security
                   <ExternalLink className="ml-2 h-4 w-4" />
-                </Button>
-              </Link>
+                </Link>
+              </Button>
             </div>
           </section>
 
           {/* Communication Integrations */}
-          <section className="mb-16">
-            <h2 className="text-3xl font-bold text-foreground mb-8">
+          <section className="mb-10 sm:mb-16">
+            <ResponsiveText
+              as="h2"
+              size={{ mobile: '2xl', tabletPortrait: '3xl' }}
+              weight="bold"
+              className="mb-6 sm:mb-8"
+            >
               Team Communication Tools
-            </h2>
+            </ResponsiveText>
             <Card>
-              <CardContent className="p-8">
-                <p className="text-muted-foreground mb-6">
+              <CardContent className="p-4 sm:p-8">
+                <p className="text-sm sm:text-base text-muted-foreground mb-6">
                   Stay updated with real-time notifications through your team's preferred communication channels.
                 </p>
                 
-                <div className="grid md:grid-cols-3 gap-6">
+                <ResponsiveGrid cols={{ mobile: 1, tabletPortrait: 3 }} gap="md">
                   {communicationTools.map((tool, index) => {
                     const Icon = tool.icon;
                     return (
-                      <div key={index} className="flex items-center gap-4 p-4 bg-muted/50 rounded-lg">
-                        <Icon className="h-6 w-6 text-primary" />
-                        <span className="font-medium text-foreground">{tool.name}</span>
+                      <div key={index} className="flex items-center gap-3 sm:gap-4 p-4 bg-muted/50 rounded-lg">
+                        <Icon className="h-5 w-5 sm:h-6 sm:w-6 text-primary" />
+                        <span className="font-medium text-sm sm:text-base text-foreground">{tool.name}</span>
                       </div>
                     );
                   })}
-                </div>
+                </ResponsiveGrid>
               </CardContent>
             </Card>
           </section>
@@ -207,28 +233,36 @@ const IntegrationsOverview = () => {
           {/* API Access */}
           <section>
             <Card className="bg-gradient-to-r from-primary/10 to-secondary/10 border-primary/30">
-              <CardContent className="p-8 text-center">
-                <h2 className="text-3xl font-bold text-foreground mb-4">
+              <CardContent className="p-6 sm:p-8 text-center">
+                <ResponsiveText
+                  as="h2"
+                  size={{ mobile: '2xl', tabletPortrait: '3xl' }}
+                  weight="bold"
+                  align={{ mobile: 'center' }}
+                  className="text-foreground mb-4"
+                >
                   Need a Custom Integration?
-                </h2>
-                <p className="text-lg text-muted-foreground mb-6 max-w-2xl mx-auto">
+                </ResponsiveText>
+                <ResponsiveText
+                  size={{ mobile: 'base', desktop: 'lg' }}
+                  align={{ mobile: 'center' }}
+                  className="text-muted-foreground mb-6 max-w-2xl mx-auto"
+                >
                   Enterprise customers get full API access with webhooks, custom endpoints, 
                   and dedicated integration support for any third-party system.
-                </p>
-                <div className="flex flex-col sm:flex-row gap-4 justify-center">
-                  <Button size="lg" onClick={() => window.location.href = "mailto:sales@aiapply.dev?subject=Enterprise API Access"}>
+                </ResponsiveText>
+                <ResponsiveStack direction={{ mobile: 'col', tabletPortrait: 'row' }} gap="sm" justify="center">
+                  <Button size="lg" onClick={() => window.location.href = "mailto:sales@aiapply.dev?subject=Enterprise API Access"} className="min-h-[48px] w-full sm:w-auto">
                     Contact Sales Team
                   </Button>
-                  <Link to="/pricing">
-                    <Button size="lg" variant="outline">
-                      View Enterprise Pricing
-                    </Button>
-                  </Link>
-                </div>
+                  <Button asChild size="lg" variant="outline" className="min-h-[48px] w-full sm:w-auto">
+                    <Link to="/pricing">View Enterprise Pricing</Link>
+                  </Button>
+                </ResponsiveStack>
               </CardContent>
             </Card>
           </section>
-        </div>
+        </ResponsiveContainer>
       </div>
     </Layout>
   );
