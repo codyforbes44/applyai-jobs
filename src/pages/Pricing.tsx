@@ -5,6 +5,7 @@ import { SecurityBadges } from "@/components/common/SecurityBadges";
 import { FreeForJobSeekersBanner } from "@/components/pricing/FreeForJobSeekersBanner";
 import { RefundPolicyCard } from "@/components/pricing/RefundPolicyCard";
 import { SecurityFeaturesByTier } from "@/components/pricing/SecurityFeaturesByTier";
+import { ResponsiveContainer, ResponsiveText } from "@/components/ui/responsive";
 
 const Pricing = () => {
   return (
@@ -31,31 +32,37 @@ const Pricing = () => {
           }
         }}
       />
-      <div className="container mx-auto px-4 py-8 max-w-6xl">
+      <ResponsiveContainer maxWidth="xl" padding="md" className="py-6 sm:py-8">
         <FreeForJobSeekersBanner />
-      </div>
+      </ResponsiveContainer>
       <PricingSection />
       
-      <section className="py-16 px-4">
-        <div className="container mx-auto max-w-6xl space-y-12">
+      <section className="py-12 sm:py-16">
+        <ResponsiveContainer maxWidth="xl" padding="md" className="space-y-8 sm:space-y-12">
           <RefundPolicyCard />
           <SecurityFeaturesByTier />
-        </div>
+        </ResponsiveContainer>
       </section>
       
       {/* Security Trust Section */}
-      <section className="py-16 px-4 bg-muted/30">
-        <div className="container mx-auto max-w-4xl">
-          <div className="text-center mb-8">
-            <h2 className="text-2xl md:text-3xl font-bold mb-3 text-foreground">
+      <section className="py-12 sm:py-16 bg-muted/30">
+        <ResponsiveContainer maxWidth="lg" padding="md">
+          <div className="text-center mb-6 sm:mb-8">
+            <ResponsiveText
+              as="h2"
+              size={{ mobile: 'xl', tabletPortrait: '2xl', desktop: '3xl' }}
+              weight="bold"
+              align={{ mobile: 'center' }}
+              className="mb-3 text-foreground"
+            >
               Enterprise-Grade Security on All Plans
-            </h2>
-            <p className="text-muted-foreground">
+            </ResponsiveText>
+            <p className="text-sm sm:text-base text-muted-foreground">
               Every tier includes our comprehensive security features and compliance standards
             </p>
           </div>
           <SecurityBadges variant="detailed" />
-        </div>
+        </ResponsiveContainer>
       </section>
     </Layout>
   );

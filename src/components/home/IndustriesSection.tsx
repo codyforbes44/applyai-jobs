@@ -1,5 +1,6 @@
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { 
   Building2, 
   Shield, 
@@ -11,6 +12,7 @@ import {
   TrendingUp 
 } from "lucide-react";
 import { Link } from "react-router-dom";
+import { ResponsiveContainer, ResponsiveGrid, ResponsiveText, ResponsiveStack } from "@/components/ui/responsive";
 
 export const IndustriesSection = () => {
   const industries = [
@@ -82,47 +84,61 @@ export const IndustriesSection = () => {
   ];
 
   return (
-    <section className="py-20 px-4 bg-gradient-to-br from-background via-accent/5 to-background">
-      <div className="container mx-auto max-w-7xl">
-        <div className="text-center mb-16">
+    <section className="py-12 sm:py-16 md:py-20 bg-gradient-to-br from-background via-accent/5 to-background">
+      <ResponsiveContainer maxWidth="xl" padding="md">
+        <div className="text-center mb-10 sm:mb-16">
           <Badge variant="secondary" className="mb-4">
             Multiple Industries Supported
           </Badge>
-          <h2 className="text-4xl md:text-5xl font-bold mb-6 text-foreground">
+          <ResponsiveText
+            as="h2"
+            size={{ mobile: '2xl', tabletPortrait: '3xl', desktop: '4xl' }}
+            weight="bold"
+            align={{ mobile: 'center' }}
+            className="mb-4 sm:mb-6 text-foreground"
+          >
             AI-Powered Hiring Across <span className="text-primary">All Industries</span>
-          </h2>
-          <p className="text-xl text-muted-foreground max-w-3xl mx-auto">
+          </ResponsiveText>
+          <ResponsiveText
+            size={{ mobile: 'base', tabletPortrait: 'lg', desktop: 'xl' }}
+            align={{ mobile: 'center' }}
+            className="text-muted-foreground max-w-3xl mx-auto"
+          >
             From tech startups to Fortune 500 enterprises, Apply AI serves diverse industries 
             with specialized job matching and intelligent screening.
-          </p>
+          </ResponsiveText>
         </div>
 
-        <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
+        <ResponsiveGrid 
+          cols={{ mobile: 1, tabletPortrait: 2, desktop: 4 }} 
+          gap="md"
+          className="mb-8 sm:mb-12"
+        >
           {industries.map((industry, index) => {
             const Icon = industry.icon;
             return (
               <Card 
                 key={index} 
-                className={`border-border hover:border-primary/30 transition-all duration-300 hover:shadow-lg ${
+                className={`border-border hover:border-primary/30 transition-all duration-300 hover:shadow-lg active:scale-[0.98] ${
                   industry.featured ? "ring-2 ring-primary/20" : ""
                 }`}
               >
-                <CardContent className="p-6">
+                <CardContent className="p-5 sm:p-6">
                   <div className="flex items-start justify-between mb-4">
                     <div className={`p-3 rounded-lg ${industry.bgColor}`}>
-                      <Icon className={`h-6 w-6 ${industry.color}`} />
+                      <Icon className={`h-5 w-5 sm:h-6 sm:w-6 ${industry.color}`} />
                     </div>
                     {industry.featured && (
-                      <Badge className="bg-primary text-white">
+                      <Badge className="bg-primary text-white text-xs">
                         Most Popular
                       </Badge>
                     )}
                   </div>
                   
-                  <h3 className="text-lg font-semibold text-foreground mb-2">
+                  <h3 className="text-base sm:text-lg font-semibold text-foreground mb-2">
                     {industry.name}
                   </h3>
-                  <p className="text-sm text-muted-foreground mb-3">
+                  <p className="text-xs sm:text-sm text-muted-foreground mb-3">
                     {industry.description}
                   </p>
                   <Badge variant="outline" className="text-xs">
@@ -132,26 +148,26 @@ export const IndustriesSection = () => {
               </Card>
             );
           })}
-        </div>
+        </ResponsiveGrid>
 
         <div className="text-center">
-          <p className="text-muted-foreground mb-6">
+          <p className="text-sm sm:text-base text-muted-foreground mb-6">
             Don't see your industry? We support hundreds of additional roles and specializations.
           </p>
-          <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Link to="/jobs">
-              <button className="px-8 py-3 bg-primary text-white rounded-lg hover:bg-primary-hover transition-colors font-medium">
-                Browse All Jobs
-              </button>
-            </Link>
-            <Link to="/employer-partnership">
-              <button className="px-8 py-3 border border-border rounded-lg hover:border-primary/30 transition-colors font-medium">
-                For Employers
-              </button>
-            </Link>
-          </div>
+          <ResponsiveStack 
+            direction={{ mobile: 'col', tabletPortrait: 'row' }} 
+            gap="sm" 
+            justify="center"
+          >
+            <Button asChild size="lg" className="min-h-[48px] w-full sm:w-auto">
+              <Link to="/jobs">Browse All Jobs</Link>
+            </Button>
+            <Button asChild variant="outline" size="lg" className="min-h-[48px] w-full sm:w-auto">
+              <Link to="/employer-partnership">For Employers</Link>
+            </Button>
+          </ResponsiveStack>
         </div>
-      </div>
+      </ResponsiveContainer>
     </section>
   );
 };

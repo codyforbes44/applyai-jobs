@@ -7,6 +7,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { MessageSquare } from "lucide-react";
 import { useNavigate } from "react-router-dom";
+import { ResponsiveContainer, ResponsiveText } from "@/components/ui/responsive";
 
 export const FAQSection = () => {
   const navigate = useNavigate();
@@ -55,51 +56,62 @@ export const FAQSection = () => {
   ];
 
   return (
-    <section className="py-16 md:py-24 bg-gradient-to-b from-accent/5 to-background">
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center mb-12">
-          <h2 className="text-3xl md:text-4xl font-bold mb-4">
+    <section className="py-12 sm:py-16 md:py-24 bg-gradient-to-b from-accent/5 to-background">
+      <ResponsiveContainer maxWidth="lg" padding="md">
+        <div className="text-center mb-8 sm:mb-12">
+          <ResponsiveText
+            as="h2"
+            size={{ mobile: '2xl', tabletPortrait: '3xl', desktop: '4xl' }}
+            weight="bold"
+            align={{ mobile: 'center' }}
+            className="mb-4"
+          >
             Frequently Asked{" "}
             <span className="bg-gradient-to-r from-primary to-primary-hover bg-clip-text text-transparent">
               Questions
             </span>
-          </h2>
-          <p className="text-lg text-muted-foreground">
+          </ResponsiveText>
+          <ResponsiveText
+            size={{ mobile: 'base', desktop: 'lg' }}
+            align={{ mobile: 'center' }}
+            className="text-muted-foreground"
+          >
             Everything you need to know about AI-powered job interviews
-          </p>
+          </ResponsiveText>
         </div>
 
-        <Accordion type="single" collapsible className="space-y-4">
+        <Accordion type="single" collapsible className="space-y-3 sm:space-y-4">
           {faqs.map((faq, index) => (
             <AccordionItem 
               key={index} 
               value={`item-${index}`}
-              className="bg-card border rounded-lg px-6"
+              className="bg-card border rounded-lg px-4 sm:px-6"
             >
-              <AccordionTrigger className="text-left hover:no-underline">
-                <span className="font-semibold">{faq.question}</span>
+              <AccordionTrigger className="text-left hover:no-underline py-4 sm:py-5 min-h-[56px]">
+                <span className="font-semibold text-sm sm:text-base pr-4">{faq.question}</span>
               </AccordionTrigger>
-              <AccordionContent className="text-muted-foreground">
+              <AccordionContent className="text-sm sm:text-base text-muted-foreground pb-4 sm:pb-5">
                 {faq.answer}
               </AccordionContent>
             </AccordionItem>
           ))}
         </Accordion>
 
-        <div className="mt-12 text-center bg-primary/5 rounded-xl p-8 border border-primary/20">
-          <h3 className="text-xl font-bold mb-3">Still have questions?</h3>
-          <p className="text-muted-foreground mb-6">
+        <div className="mt-8 sm:mt-12 text-center bg-primary/5 rounded-xl p-6 sm:p-8 border border-primary/20">
+          <h3 className="text-lg sm:text-xl font-bold mb-3">Still have questions?</h3>
+          <p className="text-sm sm:text-base text-muted-foreground mb-6">
             Contact our support team for personalized assistance
           </p>
           <Button 
             onClick={() => navigate('/help')}
             size="lg"
+            className="min-h-[48px] w-full sm:w-auto"
           >
             <MessageSquare className="mr-2 h-5 w-5" />
             Visit Help Center
           </Button>
         </div>
-      </div>
+      </ResponsiveContainer>
     </section>
   );
 };

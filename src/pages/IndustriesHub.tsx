@@ -8,6 +8,7 @@ import {
   Wrench, TrendingUp, ArrowRight, Users 
 } from "lucide-react";
 import { Link } from "react-router-dom";
+import { ResponsiveContainer, ResponsiveGrid, ResponsiveText, ResponsiveStack } from "@/components/ui/responsive";
 
 const IndustriesHub = () => {
   const industries = [
@@ -99,69 +100,77 @@ const IndustriesHub = () => {
         }}
       />
 
-      <div className="min-h-screen bg-gradient-to-br from-background via-accent/10 to-background py-12">
-        <div className="container mx-auto px-4 max-w-7xl">
+      <div className="min-h-screen bg-gradient-to-br from-background via-accent/10 to-background py-8 sm:py-12">
+        <ResponsiveContainer maxWidth="xl" padding="md">
           {/* Header */}
-          <div className="text-center mb-16">
+          <div className="text-center mb-10 sm:mb-16">
             <Badge variant="secondary" className="mb-4 flex items-center gap-2 w-fit mx-auto">
               <Users className="h-4 w-4" />
               All Industries Welcome
             </Badge>
-            <h1 className="text-4xl md:text-5xl font-bold mb-6 text-foreground">
+            <ResponsiveText
+              as="h1"
+              size={{ mobile: '2xl', tabletPortrait: '3xl', desktop: '4xl' }}
+              weight="bold"
+              align={{ mobile: 'center' }}
+              className="mb-4 sm:mb-6 text-foreground"
+            >
               Find Your Next Career Across <span className="text-primary">Any Industry</span>
-            </h1>
-            <p className="text-xl text-muted-foreground max-w-3xl mx-auto mb-8">
+            </ResponsiveText>
+            <ResponsiveText
+              size={{ mobile: 'base', tabletPortrait: 'lg', desktop: 'xl' }}
+              align={{ mobile: 'center' }}
+              className="text-muted-foreground max-w-3xl mx-auto mb-6 sm:mb-8"
+            >
               Apply AI serves diverse industries with intelligent job matching, AI interviews, 
               and personalized career guidance. Browse opportunities in your field.
-            </p>
-            <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <Link to="/interview">
-                <Button size="lg">
+            </ResponsiveText>
+            <ResponsiveStack direction={{ mobile: 'col', tabletPortrait: 'row' }} gap="sm" justify="center">
+              <Button asChild size="lg" className="min-h-[48px] w-full sm:w-auto">
+                <Link to="/interview">
                   Start AI Interview
                   <ArrowRight className="ml-2 h-5 w-5" />
-                </Button>
-              </Link>
-              <Link to="/jobs">
-                <Button size="lg" variant="outline">
-                  Browse All Jobs
-                </Button>
-              </Link>
-            </div>
+                </Link>
+              </Button>
+              <Button asChild size="lg" variant="outline" className="min-h-[48px] w-full sm:w-auto">
+                <Link to="/jobs">Browse All Jobs</Link>
+              </Button>
+            </ResponsiveStack>
           </div>
 
           {/* Industries Grid */}
-          <div className="grid md:grid-cols-2 gap-8 mb-16">
+          <ResponsiveGrid cols={{ mobile: 1, tabletPortrait: 2 }} gap="md" className="mb-10 sm:mb-16">
             {industries.map((industry, index) => {
               const Icon = industry.icon;
               return (
                 <Card 
                   key={index}
-                  className={`border-border hover:border-primary/30 transition-all duration-300 hover:shadow-lg ${
+                  className={`border-border hover:border-primary/30 transition-all duration-300 hover:shadow-lg active:scale-[0.98] ${
                     industry.featured ? "ring-2 ring-primary/20" : ""
                   }`}
                 >
-                  <CardHeader>
+                  <CardHeader className="p-4 sm:p-6">
                     <div className="flex items-start justify-between mb-4">
-                      <div className={`p-4 rounded-lg ${industry.bgColor}`}>
-                        <Icon className={`h-8 w-8 ${industry.color}`} />
+                      <div className={`p-3 sm:p-4 rounded-lg ${industry.bgColor}`}>
+                        <Icon className={`h-6 w-6 sm:h-8 sm:w-8 ${industry.color}`} />
                       </div>
                       {industry.featured && (
-                        <Badge className="bg-primary text-white">
+                        <Badge className="bg-primary text-white text-xs">
                           Specialized Hub
                         </Badge>
                       )}
                     </div>
-                    <CardTitle className="text-2xl mb-2">{industry.name}</CardTitle>
-                    <p className="text-muted-foreground">{industry.description}</p>
+                    <CardTitle className="text-lg sm:text-2xl mb-2">{industry.name}</CardTitle>
+                    <p className="text-sm sm:text-base text-muted-foreground">{industry.description}</p>
                   </CardHeader>
                   
-                  <CardContent>
+                  <CardContent className="p-4 sm:p-6 pt-0">
                     <div className="space-y-4">
                       <div>
-                        <p className="text-sm font-semibold text-foreground mb-2">Common Roles:</p>
-                        <div className="flex flex-wrap gap-2">
+                        <p className="text-xs sm:text-sm font-semibold text-foreground mb-2">Common Roles:</p>
+                        <div className="flex flex-wrap gap-1.5 sm:gap-2">
                           {industry.roles.map((role, roleIndex) => (
-                            <Badge key={roleIndex} variant="secondary" className="text-xs">
+                            <Badge key={roleIndex} variant="secondary" className="text-[10px] sm:text-xs">
                               {role}
                             </Badge>
                           ))}
@@ -169,21 +178,21 @@ const IndustriesHub = () => {
                       </div>
                       
                       <div className="pt-4 border-t border-border flex items-center justify-between">
-                        <span className="text-sm font-medium text-primary">{industry.stats}</span>
+                        <span className="text-xs sm:text-sm font-medium text-primary">{industry.stats}</span>
                         {industry.link ? (
-                          <Link to={industry.link}>
-                            <Button variant="outline" size="sm">
+                          <Button asChild variant="outline" size="sm" className="min-h-[44px]">
+                            <Link to={industry.link}>
                               Explore Hub
                               <ArrowRight className="ml-2 h-4 w-4" />
-                            </Button>
-                          </Link>
+                            </Link>
+                          </Button>
                         ) : (
-                          <Link to="/jobs">
-                            <Button variant="outline" size="sm">
+                          <Button asChild variant="outline" size="sm" className="min-h-[44px]">
+                            <Link to="/jobs">
                               View Jobs
                               <ArrowRight className="ml-2 h-4 w-4" />
-                            </Button>
-                          </Link>
+                            </Link>
+                          </Button>
                         )}
                       </div>
                     </div>
@@ -191,33 +200,39 @@ const IndustriesHub = () => {
                 </Card>
               );
             })}
-          </div>
+          </ResponsiveGrid>
 
           {/* CTA Section */}
           <Card className="bg-gradient-to-r from-primary/10 to-secondary/10 border-primary/30">
-            <CardContent className="p-12 text-center">
-              <h2 className="text-3xl font-bold text-foreground mb-4">
+            <CardContent className="p-6 sm:p-12 text-center">
+              <ResponsiveText
+                as="h2"
+                size={{ mobile: '2xl', tabletPortrait: '3xl' }}
+                weight="bold"
+                align={{ mobile: 'center' }}
+                className="text-foreground mb-4"
+              >
                 Don't See Your Industry?
-              </h2>
-              <p className="text-lg text-muted-foreground mb-8 max-w-2xl mx-auto">
+              </ResponsiveText>
+              <ResponsiveText
+                size={{ mobile: 'base', desktop: 'lg' }}
+                align={{ mobile: 'center' }}
+                className="text-muted-foreground mb-6 sm:mb-8 max-w-2xl mx-auto"
+              >
                 We support hundreds of additional specializations and roles. Our AI matching 
                 works across all industries to connect you with the right opportunities.
-              </p>
-              <div className="flex flex-col sm:flex-row gap-4 justify-center">
-                <Link to="/jobs">
-                  <Button size="lg">
-                    Browse All Jobs
-                  </Button>
-                </Link>
-                <Link to="/guide">
-                  <Button size="lg" variant="outline">
-                    Career Guidance
-                  </Button>
-                </Link>
-              </div>
+              </ResponsiveText>
+              <ResponsiveStack direction={{ mobile: 'col', tabletPortrait: 'row' }} gap="sm" justify="center">
+                <Button asChild size="lg" className="min-h-[48px] w-full sm:w-auto">
+                  <Link to="/jobs">Browse All Jobs</Link>
+                </Button>
+                <Button asChild size="lg" variant="outline" className="min-h-[48px] w-full sm:w-auto">
+                  <Link to="/guide">Career Guidance</Link>
+                </Button>
+              </ResponsiveStack>
             </CardContent>
           </Card>
-        </div>
+        </ResponsiveContainer>
       </div>
     </Layout>
   );
