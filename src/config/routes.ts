@@ -41,6 +41,7 @@ const SIGINTAdmin = lazy(() => import('@/pages/SIGINTAdmin'));
 const SOC2ComplianceAdmin = lazy(() => import('@/pages/SOC2ComplianceAdmin'));
 const NotFound = lazy(() => import('@/pages/NotFound'));
 const ConversationHistoryPage = lazy(() => import('@/pages/ConversationHistoryPage'));
+const Accessibility = lazy(() => import('@/pages/Accessibility'));
 // ATSIntegrationDashboard is a named export, wrap it for lazy loading
 const ATSIntegrationDashboard = lazy(() => 
   import('@/components/ats/ATSIntegrationDashboard').then(module => ({
@@ -91,6 +92,7 @@ export const protectedRoutes: RouteConfig[] = [
   { path: '/ats-integrations', component: ATSIntegrationDashboard },
   { path: '/ats-partner-redirect', component: ATSPartnerRedirect },
   { path: '/conversation-history', component: ConversationHistoryPage },
+  { path: '/accessibility', component: Accessibility },
   { path: '/employer-interview', component: EmployerInterview, roles: ['employer', 'hr', 'admin'] },
 ];
 
