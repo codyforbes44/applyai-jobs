@@ -1,5 +1,6 @@
 import { Card, CardContent } from "@/components/ui/card";
-import { Plug, Webhook, RefreshCw, Link2, Cloud, Code, Mail, Calendar } from "lucide-react";
+import { Plug, Link2, Webhook, Mail, Calendar, Cloud, Code } from "lucide-react";
+import { ResponsiveContainer, ResponsiveGrid, ResponsiveText, ResponsiveStack } from "@/components/ui/responsive";
 
 export default function IntegrationFeatures() {
   const integrations = [
@@ -42,44 +43,54 @@ export default function IntegrationFeatures() {
   ];
 
   return (
-    <section className="py-20 bg-background">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center mb-16 animate-fade-in">
-          <h2 className="text-3xl sm:text-4xl font-bold text-foreground mb-4">
+    <section className="py-12 sm:py-16 lg:py-20 bg-background">
+      <ResponsiveContainer maxWidth="xl" padding="md">
+        <div className="text-center mb-10 sm:mb-12 lg:mb-16 animate-fade-in">
+          <ResponsiveText
+            as="h2"
+            size={{ mobile: '2xl', tabletPortrait: '3xl', desktop: '4xl' }}
+            className="font-bold text-foreground mb-3 sm:mb-4"
+          >
             Seamless Integrations
-          </h2>
-          <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
+          </ResponsiveText>
+          <ResponsiveText
+            size={{ mobile: 'base', desktop: 'lg' }}
+            className="text-muted-foreground max-w-2xl mx-auto"
+          >
             Connect Apply AI with your existing tools and workflows for a unified experience
-          </p>
+          </ResponsiveText>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+        <ResponsiveGrid
+          cols={{ mobile: 1, tabletPortrait: 2, desktop: 3 }}
+          gap="md"
+        >
           {integrations.map((integration, idx) => (
             <Card 
               key={idx}
               className="group hover:shadow-lg transition-all duration-300 hover:scale-105 animate-fade-in border-primary/10 hover:border-primary/30"
               style={{ animationDelay: `${idx * 80}ms` }}
             >
-              <CardContent className="p-6">
-                <div className="flex items-start gap-4 mb-4">
-                  <div className="p-3 rounded-lg bg-primary/10 group-hover:bg-primary/20 transition-colors">
-                    <integration.icon className="h-6 w-6 text-primary" />
+              <CardContent className="p-4 sm:p-6">
+                <div className="flex items-start gap-3 sm:gap-4 mb-3 sm:mb-4">
+                  <div className="p-2 sm:p-3 rounded-lg bg-primary/10 group-hover:bg-primary/20 transition-colors">
+                    <integration.icon className="h-5 w-5 sm:h-6 sm:w-6 text-primary" />
                   </div>
                   <div className="flex-1">
-                    <h3 className="text-xl font-semibold text-foreground mb-2">
+                    <h3 className="text-lg sm:text-xl font-semibold text-foreground mb-1 sm:mb-2">
                       {integration.title}
                     </h3>
-                    <p className="text-sm text-muted-foreground mb-4">
+                    <p className="text-xs sm:text-sm text-muted-foreground">
                       {integration.description}
                     </p>
                   </div>
                 </div>
                 
-                <div className="flex flex-wrap gap-2">
+                <div className="flex flex-wrap gap-1.5 sm:gap-2">
                   {integration.systems.map((system, systemIdx) => (
                     <span 
                       key={systemIdx}
-                      className="text-xs px-3 py-1 rounded-full bg-secondary/20 text-foreground hover:bg-secondary/30 transition-colors"
+                      className="text-xs px-2 sm:px-3 py-1 rounded-full bg-secondary/20 text-foreground hover:bg-secondary/30 transition-colors"
                     >
                       {system}
                     </span>
@@ -88,26 +99,31 @@ export default function IntegrationFeatures() {
               </CardContent>
             </Card>
           ))}
-        </div>
+        </ResponsiveGrid>
 
         {/* API Documentation CTA */}
-        <div className="mt-12 text-center">
-          <Card className="inline-block hover:shadow-lg transition-all duration-300">
-            <CardContent className="p-8">
-              <div className="flex items-center gap-4 mb-4">
-                <div className="p-3 rounded-lg bg-primary/10">
-                  <Plug className="h-6 w-6 text-primary" />
+        <div className="mt-8 sm:mt-12 text-center">
+          <Card className="inline-block hover:shadow-lg transition-all duration-300 max-w-full">
+            <CardContent className="p-4 sm:p-6 lg:p-8">
+              <ResponsiveStack
+                direction={{ mobile: 'col', tabletPortrait: 'row' }}
+                gap="md"
+                align="center"
+                className="mb-3 sm:mb-4"
+              >
+                <div className="p-2 sm:p-3 rounded-lg bg-primary/10">
+                  <Plug className="h-5 w-5 sm:h-6 sm:w-6 text-primary" />
                 </div>
-                <div className="text-left">
-                  <h3 className="text-xl font-semibold text-foreground mb-1">
+                <div className="text-center sm:text-left">
+                  <h3 className="text-lg sm:text-xl font-semibold text-foreground mb-1">
                     Need a Custom Integration?
                   </h3>
-                  <p className="text-sm text-muted-foreground">
+                  <p className="text-xs sm:text-sm text-muted-foreground">
                     Our API makes it easy to build custom integrations for your specific needs
                   </p>
                 </div>
-              </div>
-              <div className="flex gap-3 justify-center">
+              </ResponsiveStack>
+              <div className="flex justify-center">
                 <a 
                   href="/integrations" 
                   className="text-sm font-medium text-primary hover:underline"
@@ -118,7 +134,7 @@ export default function IntegrationFeatures() {
             </CardContent>
           </Card>
         </div>
-      </div>
+      </ResponsiveContainer>
     </section>
   );
 }
