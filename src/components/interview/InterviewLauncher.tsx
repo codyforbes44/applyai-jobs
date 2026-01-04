@@ -2,11 +2,12 @@ import { useState, useCallback } from 'react';
 import { Button } from '@/components/ui/button';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Shield, Mic, Zap, Info } from 'lucide-react';
-import { VoiceAgentWidget } from '@/components/voice/VoiceAgentWidget';
+import { VoiceAgentWidget, TranscriptMessage } from '@/components/voice/VoiceAgentWidget';
 import { SecureInterviewWizard } from './SecureInterviewWizard';
 import { CaptchaVerification } from '@/components/security/CaptchaVerification';
 import { useAuth } from '@/hooks/useAuth';
 import { toast } from 'sonner';
+import TranscriptDisplay from '@/components/voice/TranscriptDisplay';
 import {
   ResponsiveDialog,
   ResponsiveDialogContent,
@@ -44,6 +45,11 @@ export const InterviewLauncher = ({
   const [error, setError] = useState<string | null>(null);
   const [captchaToken, setCaptchaToken] = useState<string | null>(null);
   const [conversationId, setConversationId] = useState<string | null>(null);
+  const [transcriptMessages, setTranscriptMessages] = useState<TranscriptMessage[]>([]);
+
+  const handleTranscriptUpdate = useCallback((messages: TranscriptMessage[]) => {
+    setTranscriptMessages(messages);
+  }, []);
 
   const handleStartInterview = () => {
     setError(null);
@@ -83,11 +89,13 @@ export const InterviewLauncher = ({
     setStep('intro');
     setCaptchaToken(null);
     setConversationId(null);
+    setTranscriptMessages([]);
   }, [conversationId, onClose]);
 
   const handleInterviewError = (errorMessage: string) => {
     setError(errorMessage);
     setStep('intro');
+    setTranscriptMessages([]);
   };
 
   return (
@@ -233,7 +241,7 @@ export const InterviewLauncher = ({
             </ResponsiveDialogHeader>
             
             {mode === 'instant' ? (
-              <div className="p-2 sm:p-4">
+              <div className="p-2 sm:p-4 space-y-4">
                 <VoiceAgentWidget
                   agentId="agent_3001k1v7zbqdf80txwzf51e209rm"
                   jobContext={{
@@ -246,6 +254,9 @@ export const InterviewLauncher = ({
                   }}
                   onEnd={handleInterviewComplete}
                   onConversationId={handleConversationId}
+                  onTranscriptUpdate={handleTranscriptUpdate}
+                  showTranscript={true}
+                  transcriptHeight="180px"
                 />
               </div>
             ) : (

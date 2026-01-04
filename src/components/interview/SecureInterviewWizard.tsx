@@ -3,7 +3,7 @@ import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import { Shield, CheckCircle2, Video, Lock, FileCheck } from 'lucide-react';
 import MFAVerificationStep from '@/components/application/MFAVerificationStep';
-import { VoiceAgentWidget } from '@/components/voice/VoiceAgentWidget';
+import { VoiceAgentWidget, TranscriptMessage } from '@/components/voice/VoiceAgentWidget';
 import { useSecureInterviewSession } from '@/hooks/useSecureInterviewSession';
 import { toast } from 'sonner';
 
@@ -36,10 +36,15 @@ export const SecureInterviewWizard = ({
     phone: '',
   });
   const [interviewConversationId, setInterviewConversationId] = useState<string | null>(null);
+  const [transcriptMessages, setTranscriptMessages] = useState<TranscriptMessage[]>([]);
 
   const handleConversationId = useCallback((convId: string) => {
     console.log('Secure interview conversation ID:', convId);
     setInterviewConversationId(convId);
+  }, []);
+
+  const handleTranscriptUpdate = useCallback((messages: TranscriptMessage[]) => {
+    setTranscriptMessages(messages);
   }, []);
 
   const steps = [
@@ -300,6 +305,9 @@ export const SecureInterviewWizard = ({
               }}
               onEnd={handleInterviewComplete}
               onConversationId={handleConversationId}
+              onTranscriptUpdate={handleTranscriptUpdate}
+              showTranscript={true}
+              transcriptHeight="200px"
             />
           </div>
         )}
