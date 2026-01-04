@@ -14,6 +14,7 @@ import { ATSIntegrationList } from "./ATSIntegrationList";
 import { SupportSLACard } from "./SupportSLACard";
 import { SuccessMetrics } from "./SuccessMetrics";
 import { ROICalculator } from "./ROICalculator";
+import { ResponsiveContainer, ResponsiveGrid, ResponsiveText } from "@/components/ui/responsive";
 
 export default function EmployerPartnershipPage() {
   const {
@@ -21,6 +22,24 @@ export default function EmployerPartnershipPage() {
     handleStartChat,
     handleCloseChatbot,
   } = useEmployerChat();
+
+  const securityCards = [
+    {
+      icon: Shield,
+      title: "Secure Candidate Data",
+      description: "All candidate information is encrypted end-to-end with 256-bit AES encryption. Access controls ensure only authorized personnel can view sensitive data."
+    },
+    {
+      icon: Lock,
+      title: "Compliance Ready",
+      description: "SOC 2 Type II monitoring, GDPR and CCPA compliance built-in. We help you maintain regulatory compliance throughout the hiring process."
+    },
+    {
+      icon: TrendingUp,
+      title: "Data Ownership",
+      description: "Your candidate data remains yours. We never train AI models on your proprietary information or share data with third parties."
+    }
+  ];
 
   return (
     <Layout>
@@ -35,77 +54,68 @@ export default function EmployerPartnershipPage() {
         <EmployerBenefitsSection />
         
         {/* Implementation & Support Section */}
-        <section className="py-20 px-4">
-          <div className="container mx-auto max-w-7xl space-y-12">
+        <section className="py-12 sm:py-16 lg:py-20">
+          <ResponsiveContainer maxWidth="xl" padding="md" className="space-y-8 sm:space-y-10 lg:space-y-12">
             <ImplementationTimeline />
             <ATSIntegrationList />
             <SupportSLACard />
-          </div>
+          </ResponsiveContainer>
         </section>
         
         {/* Success Metrics */}
-        <section className="py-20 px-4 bg-muted/30">
-          <div className="container mx-auto max-w-7xl">
+        <section className="py-12 sm:py-16 lg:py-20 bg-muted/30">
+          <ResponsiveContainer maxWidth="xl" padding="md">
             <SuccessMetrics />
-          </div>
+          </ResponsiveContainer>
         </section>
         
         {/* ROI Calculator */}
-        <section className="py-20 px-4">
-          <div className="container mx-auto max-w-7xl">
+        <section className="py-12 sm:py-16 lg:py-20">
+          <ResponsiveContainer maxWidth="xl" padding="md">
             <ROICalculator />
-          </div>
+          </ResponsiveContainer>
         </section>
         
         {/* Enterprise Security Section */}
-        <section className="py-20 px-4 bg-muted/30">
-          <div className="container mx-auto max-w-6xl">
-            <div className="text-center mb-12">
-              <h2 className="text-3xl md:text-4xl font-bold mb-4 text-foreground">
+        <section className="py-12 sm:py-16 lg:py-20 bg-muted/30">
+          <ResponsiveContainer maxWidth="lg" padding="md">
+            <div className="text-center mb-8 sm:mb-10 lg:mb-12">
+              <ResponsiveText 
+                as="h2" 
+                size={{ mobile: '2xl', tabletPortrait: '3xl', desktop: '4xl' }} 
+                weight="bold"
+                className="mb-3 sm:mb-4 text-foreground"
+              >
                 Enterprise-Grade Security for Your Data
-              </h2>
-              <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
+              </ResponsiveText>
+              <ResponsiveText 
+                size={{ mobile: 'base', tabletPortrait: 'lg' }}
+                className="text-muted-foreground max-w-2xl mx-auto"
+              >
                 We take data protection seriously. Our platform meets the highest security and compliance standards.
-              </p>
+              </ResponsiveText>
             </div>
 
-            <SecurityBadges variant="detailed" className="mb-12" />
+            <SecurityBadges variant="detailed" className="mb-8 sm:mb-10 lg:mb-12" />
 
-            <div className="grid md:grid-cols-3 gap-6 mt-12">
-              <Card className="border-border">
-                <CardHeader>
-                  <Shield className="h-8 w-8 text-primary mb-2" />
-                  <CardTitle>Secure Candidate Data</CardTitle>
-                </CardHeader>
-                <CardContent className="text-muted-foreground">
-                  All candidate information is encrypted end-to-end with 256-bit AES encryption. 
-                  Access controls ensure only authorized personnel can view sensitive data.
-                </CardContent>
-              </Card>
-
-              <Card className="border-border">
-                <CardHeader>
-                  <Lock className="h-8 w-8 text-primary mb-2" />
-                  <CardTitle>Compliance Ready</CardTitle>
-                </CardHeader>
-                <CardContent className="text-muted-foreground">
-                  SOC 2 Type II monitoring, GDPR and CCPA compliance built-in. 
-                  We help you maintain regulatory compliance throughout the hiring process.
-                </CardContent>
-              </Card>
-
-              <Card className="border-border">
-                <CardHeader>
-                  <TrendingUp className="h-8 w-8 text-primary mb-2" />
-                  <CardTitle>Data Ownership</CardTitle>
-                </CardHeader>
-                <CardContent className="text-muted-foreground">
-                  Your candidate data remains yours. We never train AI models on your proprietary information 
-                  or share data with third parties.
-                </CardContent>
-              </Card>
-            </div>
-          </div>
+            <ResponsiveGrid 
+              cols={{ mobile: 1, tabletLandscape: 3 }} 
+              gap="md"
+              className="mt-8 sm:mt-10 lg:mt-12"
+            >
+              {securityCards.map((card, idx) => (
+                <Card key={idx} className="border-border">
+                  <CardHeader className="pb-2 sm:pb-4">
+                    <card.icon className="h-6 w-6 sm:h-8 sm:w-8 text-primary mb-2" />
+                    <CardTitle className="text-base sm:text-lg">{card.title}</CardTitle>
+                  </CardHeader>
+                  <CardContent className="text-sm sm:text-base text-muted-foreground">
+                    {card.description}
+                  </CardContent>
+                </Card>
+              ))}
+            </ResponsiveGrid>
+          </ResponsiveContainer>
         </section>
 
         <EmployerProofSection />
