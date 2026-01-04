@@ -291,6 +291,7 @@ export const FloatingVoiceCTA = ({
                   onTranscriptUpdate={handleTranscriptUpdate}
                   onConversationId={handleConversationId}
                   onEnd={handleCallEnd}
+                  showTranscript={false}
                 />
               </VoiceErrorBoundary>
             </div>

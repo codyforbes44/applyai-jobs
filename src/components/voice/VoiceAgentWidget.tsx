@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useVoiceTranscript } from '@/hooks/useVoiceTranscript';
 import { supabase } from '@/integrations/supabase/client';
 import { useAnonymousUserContext } from '@/components/AnonymousUserProvider';
+import TranscriptDisplay from './TranscriptDisplay';
 import type { 
   ElevenLabsConversationEvent, 
   ElevenLabsMessageEvent, 
@@ -13,6 +14,7 @@ export interface TranscriptMessage {
   role: 'user' | 'agent';
   text: string;
   timestamp: Date;
+  isPartial?: boolean;
 }
 
 interface JobContext {
@@ -30,6 +32,10 @@ interface VoiceAgentWidgetProps {
   onConversationId?: (conversationId: string) => void;
   agentId?: string;
   jobContext?: JobContext;
+  /** Show built-in transcript display (default: true) */
+  showTranscript?: boolean;
+  /** Height for transcript area (default: "200px") */
+  transcriptHeight?: string;
 }
 
 export const VoiceAgentWidget = ({ 
@@ -37,7 +43,9 @@ export const VoiceAgentWidget = ({
   onTranscriptUpdate, 
   onConversationId,
   agentId: customAgentId,
-  jobContext
+  jobContext,
+  showTranscript = true,
+  transcriptHeight = '200px'
 }: VoiceAgentWidgetProps) => {
   // CRITICAL: Check agent ID FIRST, before any hooks are called
   // This prevents React Rules of Hooks violations
@@ -65,6 +73,8 @@ export const VoiceAgentWidget = ({
     onTranscriptUpdate={onTranscriptUpdate}
     onConversationId={onConversationId}
     jobContext={jobContext}
+    showTranscript={showTranscript}
+    transcriptHeight={transcriptHeight}
   />;
 };
 
@@ -74,18 +84,24 @@ const VoiceAgentWidgetInner = ({
   onEnd, 
   onTranscriptUpdate, 
   onConversationId,
-  jobContext
+  jobContext,
+  showTranscript,
+  transcriptHeight
 }: {
   agentId: string;
   onEnd?: () => void;
   onTranscriptUpdate?: (messages: TranscriptMessage[]) => void;
   onConversationId?: (conversationId: string) => void;
   jobContext?: JobContext;
+  showTranscript: boolean;
+  transcriptHeight: string;
 }) => {
   const widgetRef = useRef<HTMLDivElement>(null);
   const messagesRef = useRef<TranscriptMessage[]>([]);
+  const [messages, setMessages] = useState<TranscriptMessage[]>([]);
   const [conversationId, setConversationId] = useState<string | null>(null);
   const [callEnded, setCallEnded] = useState(false);
+  const [isConnecting, setIsConnecting] = useState(true);
   const { anonymousUser } = useAnonymousUserContext();
 
   // Fetch transcript from database when call ends
@@ -129,6 +145,10 @@ const VoiceAgentWidgetInner = ({
     const handleConversationStart = async (event: ElevenLabsConversationEvent) => {
       const detail = event.detail || {};
       const convId = detail.conversationId || detail.conversation_id;
+      
+      // Mark as connected when conversation starts
+      setIsConnecting(false);
+      
       if (convId) {
         console.log('Conversation started with ID:', convId);
         setConversationId(convId);
@@ -175,6 +195,7 @@ const VoiceAgentWidgetInner = ({
         };
         
         messagesRef.current = [...messagesRef.current, newMessage];
+        setMessages([...messagesRef.current]);
         onTranscriptUpdate?.(messagesRef.current);
       }
     };
@@ -215,14 +236,30 @@ const VoiceAgentWidgetInner = ({
   return (
     <div 
       ref={widgetRef} 
-      className="flex flex-col items-center justify-center min-h-[400px] sm:min-h-[500px] w-full"
+      className="flex flex-col items-center w-full gap-4"
     >
-      <elevenlabs-convai 
-        agent-id={agentId}
-        {...(dynamicVariables && { 'dynamic-variables': dynamicVariables })}
-      />
+      <div className="flex flex-col items-center justify-center min-h-[300px] sm:min-h-[350px] w-full">
+        <elevenlabs-convai 
+          agent-id={agentId}
+          {...(dynamicVariables && { 'dynamic-variables': dynamicVariables })}
+        />
+      </div>
+      
+      {showTranscript && (
+        <div className="w-full">
+          <p className="text-xs font-medium text-muted-foreground mb-2">Live Transcript</p>
+          <TranscriptDisplay
+            messages={messages}
+            maxHeight={transcriptHeight}
+            isLoading={isConnecting}
+            showSpeakerLabels={true}
+            emptyMessage="Start speaking to see the transcript..."
+          />
+        </div>
+      )}
+      
       {callEnded && transcriptLoading && (
-        <div className="mt-4 text-sm text-muted-foreground animate-pulse">
+        <div className="text-sm text-muted-foreground animate-pulse">
           Loading complete transcript...
         </div>
       )}

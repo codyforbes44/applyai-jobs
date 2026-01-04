@@ -6,6 +6,7 @@ import { useDeviceType } from '@/hooks/use-mobile';
 import { Mic, MicOff, Loader2, Zap } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { VoiceAgentAvatar, VoiceAgentStatus } from './VoiceAgentAvatar';
+import TranscriptDisplay from './TranscriptDisplay';
 
 interface TranscriptMessage {
   id: string;
@@ -20,6 +21,10 @@ interface VoiceAgentProps {
   onConversationId?: (conversationId: string) => void;
   jobContext?: string;
   preferWebRTC?: boolean;
+  /** Show built-in transcript display (default: true) */
+  showTranscript?: boolean;
+  /** Height for transcript area (default: "180px") */
+  transcriptHeight?: string;
 }
 
 type ConnectionType = 'websocket' | 'webrtc';
@@ -29,7 +34,9 @@ export const VoiceAgent = ({
   onTranscriptUpdate,
   onConversationId,
   jobContext, 
-  preferWebRTC = true 
+  preferWebRTC = true,
+  showTranscript = true,
+  transcriptHeight = '180px'
 }: VoiceAgentProps) => {
   const { toast } = useToast();
   const deviceType = useDeviceType();
@@ -304,7 +311,7 @@ export const VoiceAgent = ({
   const gap = deviceType === 'mobile' ? 'gap-4' : 'gap-6';
 
   return (
-    <div className={`flex flex-col items-center justify-center ${gap} ${padding} min-h-[400px] sm:min-h-[500px]`}>
+    <div className={`flex flex-col items-center justify-center ${gap} ${padding} w-full`}>
       {/* Voice Agent Avatar */}
       <VoiceAgentAvatar 
         status={getAvatarStatus()} 
@@ -354,8 +361,22 @@ export const VoiceAgent = ({
         )}
       </div>
 
+      {/* Real-time Transcript Display */}
+      {showTranscript && (isConnected || transcriptMessages.length > 0) && (
+        <div className="w-full max-w-md px-4">
+          <p className="text-xs font-medium text-muted-foreground mb-2">Live Transcript</p>
+          <TranscriptDisplay
+            messages={transcriptMessages}
+            maxHeight={transcriptHeight}
+            isLoading={isInitializing}
+            showSpeakerLabels={true}
+            emptyMessage="Start speaking to see the transcript..."
+          />
+        </div>
+      )}
+
       {/* Tips - only show when not connected */}
-      {!isConnected && !isInitializing && (
+      {!isConnected && !isInitializing && transcriptMessages.length === 0 && (
         <div className={`${deviceType === 'mobile' ? 'text-[10px]' : 'text-xs'} text-muted-foreground text-center max-w-md px-4`}>
           <p>💡 Tip: Make sure your microphone and speakers are enabled for the best experience.</p>
         </div>
