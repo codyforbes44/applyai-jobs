@@ -1,5 +1,6 @@
 import { Card, CardContent } from "@/components/ui/card";
 import { Brain, MessageSquare, BarChart3, Lightbulb, Zap, Target } from "lucide-react";
+import { ResponsiveContainer, ResponsiveGrid, ResponsiveText } from "@/components/ui/responsive";
 
 export default function AIFeatures() {
   const features = [
@@ -42,44 +43,54 @@ export default function AIFeatures() {
   ];
 
   return (
-    <section className="py-20 bg-background">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center mb-16 animate-fade-in">
-          <h2 className="text-3xl sm:text-4xl font-bold text-foreground mb-4">
+    <section className="py-12 sm:py-16 lg:py-20 bg-background">
+      <ResponsiveContainer maxWidth="xl" padding="md">
+        <div className="text-center mb-10 sm:mb-12 lg:mb-16 animate-fade-in">
+          <ResponsiveText
+            as="h2"
+            size={{ mobile: '2xl', tabletPortrait: '3xl', desktop: '4xl' }}
+            className="font-bold text-foreground mb-3 sm:mb-4"
+          >
             Powered by Advanced AI
-          </h2>
-          <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
+          </ResponsiveText>
+          <ResponsiveText
+            size={{ mobile: 'base', desktop: 'lg' }}
+            className="text-muted-foreground max-w-2xl mx-auto"
+          >
             Cutting-edge artificial intelligence that understands both technical skills and human potential
-          </p>
+          </ResponsiveText>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <ResponsiveGrid
+          cols={{ mobile: 1, tabletPortrait: 2, desktop: 3 }}
+          gap="md"
+        >
           {features.map((feature, idx) => (
             <Card 
               key={idx} 
               className="group hover:shadow-lg transition-all duration-300 hover:scale-105 animate-fade-in border-primary/10 hover:border-primary/30"
               style={{ animationDelay: `${idx * 100}ms` }}
             >
-              <CardContent className="p-6">
-                <div className="flex items-start gap-4 mb-4">
-                  <div className="p-3 rounded-lg bg-primary/10 group-hover:bg-primary/20 transition-colors">
-                    <feature.icon className="h-6 w-6 text-primary" />
+              <CardContent className="p-4 sm:p-6">
+                <div className="flex items-start gap-3 sm:gap-4 mb-3 sm:mb-4">
+                  <div className="p-2 sm:p-3 rounded-lg bg-primary/10 group-hover:bg-primary/20 transition-colors">
+                    <feature.icon className="h-5 w-5 sm:h-6 sm:w-6 text-primary" />
                   </div>
                   <div className="flex-1">
-                    <h3 className="text-xl font-semibold text-foreground mb-2">
+                    <h3 className="text-lg sm:text-xl font-semibold text-foreground mb-1 sm:mb-2">
                       {feature.title}
                     </h3>
                   </div>
                 </div>
                 
-                <p className="text-muted-foreground mb-4">
+                <p className="text-sm sm:text-base text-muted-foreground mb-3 sm:mb-4">
                   {feature.description}
                 </p>
                 
-                <ul className="space-y-2">
+                <ul className="space-y-1.5 sm:space-y-2">
                   {feature.benefits.map((benefit, benefitIdx) => (
-                    <li key={benefitIdx} className="flex items-center gap-2 text-sm text-muted-foreground">
-                      <div className="h-1.5 w-1.5 rounded-full bg-primary" />
+                    <li key={benefitIdx} className="flex items-center gap-2 text-xs sm:text-sm text-muted-foreground">
+                      <div className="h-1.5 w-1.5 rounded-full bg-primary flex-shrink-0" />
                       {benefit}
                     </li>
                   ))}
@@ -87,8 +98,8 @@ export default function AIFeatures() {
               </CardContent>
             </Card>
           ))}
-        </div>
-      </div>
+        </ResponsiveGrid>
+      </ResponsiveContainer>
     </section>
   );
 }

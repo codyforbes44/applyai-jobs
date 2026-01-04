@@ -1,6 +1,7 @@
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Clock, Calendar, Mic, Video, FileText, Award, TrendingUp, Shield } from "lucide-react";
+import { ResponsiveContainer, ResponsiveGrid, ResponsiveText } from "@/components/ui/responsive";
 
 export default function InterviewFeatures() {
   const features = [
@@ -55,46 +56,56 @@ export default function InterviewFeatures() {
   ];
 
   return (
-    <section className="py-20 bg-gradient-to-br from-secondary/5 to-background">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center mb-16 animate-fade-in">
-          <h2 className="text-3xl sm:text-4xl font-bold text-foreground mb-4">
+    <section className="py-12 sm:py-16 lg:py-20 bg-gradient-to-br from-secondary/5 to-background">
+      <ResponsiveContainer maxWidth="xl" padding="md">
+        <div className="text-center mb-10 sm:mb-12 lg:mb-16 animate-fade-in">
+          <ResponsiveText
+            as="h2"
+            size={{ mobile: '2xl', tabletPortrait: '3xl', desktop: '4xl' }}
+            className="font-bold text-foreground mb-3 sm:mb-4"
+          >
             Revolutionary Interview Experience
-          </h2>
-          <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
+          </ResponsiveText>
+          <ResponsiveText
+            size={{ mobile: 'base', desktop: 'lg' }}
+            className="text-muted-foreground max-w-2xl mx-auto"
+          >
             Say goodbye to scheduling headaches and hello to instant, intelligent interviews
-          </p>
+          </ResponsiveText>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        <ResponsiveGrid
+          cols={{ mobile: 1, tabletPortrait: 2, tabletLandscape: 3, desktop: 4 }}
+          gap="md"
+        >
           {features.map((feature, idx) => (
             <Card 
               key={idx}
               className="group hover:shadow-lg transition-all duration-300 hover:scale-105 animate-fade-in border-primary/10 hover:border-primary/30"
               style={{ animationDelay: `${idx * 80}ms` }}
             >
-              <CardContent className="p-6">
-                <div className="flex items-center justify-between mb-4">
-                  <div className="p-3 rounded-lg bg-primary/10 group-hover:bg-primary/20 transition-colors">
-                    <feature.icon className="h-5 w-5 text-primary" />
+              <CardContent className="p-4 sm:p-6">
+                <div className="flex items-center justify-between mb-3 sm:mb-4">
+                  <div className="p-2 sm:p-3 rounded-lg bg-primary/10 group-hover:bg-primary/20 transition-colors">
+                    <feature.icon className="h-4 w-4 sm:h-5 sm:w-5 text-primary" />
                   </div>
-                  <Badge variant="secondary" className="text-xs">
+                  <Badge variant="secondary" className="text-[10px] sm:text-xs">
                     {feature.badge}
                   </Badge>
                 </div>
                 
-                <h3 className="text-lg font-semibold text-foreground mb-2">
+                <h3 className="text-base sm:text-lg font-semibold text-foreground mb-1.5 sm:mb-2">
                   {feature.title}
                 </h3>
                 
-                <p className="text-sm text-muted-foreground">
+                <p className="text-xs sm:text-sm text-muted-foreground">
                   {feature.description}
                 </p>
               </CardContent>
             </Card>
           ))}
-        </div>
-      </div>
+        </ResponsiveGrid>
+      </ResponsiveContainer>
     </section>
   );
 }
