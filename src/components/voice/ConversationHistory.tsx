@@ -53,7 +53,7 @@ export const ConversationHistory = () => {
 
   if (error) {
     return (
-      <Card className="w-full max-w-4xl mx-auto">
+      <Card className="w-full max-w-4xl mx-auto px-4 sm:px-0">
         <CardContent className="pt-6">
           <div className="text-center text-destructive">
             <p>Error loading conversation history: {error}</p>
@@ -64,7 +64,7 @@ export const ConversationHistory = () => {
   }
 
   return (
-    <Card className="w-full max-w-4xl mx-auto">
+    <Card className="w-full max-w-4xl mx-auto px-4 sm:px-0">
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <MessageSquare className="h-5 w-5 text-primary" />

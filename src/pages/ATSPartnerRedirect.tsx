@@ -59,13 +59,13 @@ const ATSPartnerRedirect = () => {
         description="Complete your application with our ATS partner"
       />
       
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-16">
         <Card className="border-2 border-primary/20">
           <CardHeader className="text-center">
             <div className="mx-auto mb-4 w-16 h-16 bg-success/10 rounded-full flex items-center justify-center">
               <CheckCircle className="h-8 w-8 text-success" />
             </div>
-            <CardTitle className="text-3xl mb-2">Interview Complete!</CardTitle>
+            <CardTitle className="text-2xl sm:text-3xl mb-2">Interview Complete!</CardTitle>
             <p className="text-muted-foreground">
               Great job, {candidateName}! Your interview for <strong>{jobTitle}</strong> at <strong>{company}</strong> has been completed.
             </p>

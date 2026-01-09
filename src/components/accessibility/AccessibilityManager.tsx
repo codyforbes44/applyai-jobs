@@ -193,23 +193,23 @@ export default function AccessibilityManager() {
   }
 
   return (
-    <div className="max-w-4xl mx-auto p-6 space-y-6">
-      <div className="flex items-center justify-between">
+    <div className="max-w-4xl mx-auto p-4 sm:p-6 space-y-6">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold text-foreground">Accessibility Accommodations</h1>
+          <h1 className="text-2xl sm:text-3xl font-bold text-foreground">Accessibility Accommodations</h1>
           <p className="text-muted-foreground mt-2">
             Manage your accessibility needs and accommodation requests
           </p>
         </div>
-        <Button onClick={() => setShowForm(!showForm)}>
+        <Button onClick={() => setShowForm(!showForm)} className="min-h-[44px]">
           {showForm ? 'Cancel' : 'Request Accommodation'}
         </Button>
       </div>
 
       <Tabs defaultValue="my-accommodations" className="w-full">
-        <TabsList className="grid w-full grid-cols-2">
-          <TabsTrigger value="my-accommodations">My Accommodations</TabsTrigger>
-          <TabsTrigger value="request-new">Request New</TabsTrigger>
+        <TabsList className="grid w-full grid-cols-2 min-h-[44px]">
+          <TabsTrigger value="my-accommodations" className="min-h-[40px]">My Accommodations</TabsTrigger>
+          <TabsTrigger value="request-new" className="min-h-[40px]">Request New</TabsTrigger>
         </TabsList>
 
         <TabsContent value="my-accommodations" className="space-y-6">

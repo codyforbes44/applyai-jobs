@@ -124,7 +124,7 @@ const SecureInterviewSessionsManager = () => {
   return (
     <div className="space-y-6 p-6">
       {/* Statistics Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4">
         <SecureInterviewSessionCard
           title="Total Sessions"
           value={statistics.total_sessions}
@@ -164,15 +164,15 @@ const SecureInterviewSessionsManager = () => {
       </div>
 
       {/* Filters */}
-      <div className="flex flex-col md:flex-row gap-4">
+      <div className="flex flex-col sm:flex-row gap-4">
         <Input
           placeholder="Search by name, email, or job title..."
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
-          className="md:w-96"
+          className="sm:w-96 min-h-[44px]"
         />
         <Select value={statusFilter} onValueChange={setStatusFilter}>
-          <SelectTrigger className="w-full md:w-48">
+          <SelectTrigger className="w-full sm:w-48 min-h-[44px]">
             <SelectValue placeholder="Status" />
           </SelectTrigger>
           <SelectContent>

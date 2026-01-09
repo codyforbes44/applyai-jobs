@@ -318,7 +318,7 @@ const AdvancedAIControls = () => {
               </CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
                 <Button 
                   onClick={testCandidateMatching}
                   disabled={testingMatch}
@@ -385,7 +385,7 @@ const AdvancedAIControls = () => {
                       </Badge>
                     </div>
                     
-                    <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 text-sm">
                       <div>
                         <Label className="text-muted-foreground">Response Time</Label>
                         <p className="font-medium">{model.responseTime}s</p>

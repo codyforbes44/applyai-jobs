@@ -212,7 +212,7 @@ export default function MockInterviewSession({
             <p className="text-muted-foreground">Completion Rate</p>
           </div>
 
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
             <div className="text-center p-3 bg-accent/50 rounded-lg">
               <div className="font-semibold text-lg">{sessionStats.completedQuestions}</div>
               <div className="text-xs text-muted-foreground">Questions Answered</div>
