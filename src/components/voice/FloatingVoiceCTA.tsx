@@ -175,7 +175,7 @@ export const FloatingVoiceCTA = ({
         </div>
       ) : (
         // Expanded: Panel with widget and transcript
-        <Card className="w-full md:w-[500px] h-[70vh] md:h-[650px] max-h-[700px] shadow-2xl animate-in slide-in-from-bottom-4 fade-in zoom-in-95 duration-300 flex flex-col">
+        <Card className="w-full sm:w-[500px] h-[70vh] sm:h-[650px] max-h-[700px] shadow-2xl animate-in slide-in-from-bottom-4 fade-in zoom-in-95 duration-300 flex flex-col">
           <CardHeader className="flex-shrink-0 flex flex-row items-center justify-between space-y-0 pb-4">
             <div className="space-y-1">
               <CardTitle className="flex items-center gap-2 text-foreground">

@@ -257,7 +257,7 @@ export const AIAccessManager = () => {
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <Label htmlFor="keyName">Key Name</Label>
                   <Input
@@ -290,7 +290,7 @@ export const AIAccessManager = () => {
                   {Object.entries(groupPermissionsByCategory()).map(([category, categoryPermissions]) => (
                     <div key={category} className="space-y-2">
                       <h4 className="font-medium capitalize">{category}</h4>
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                         {categoryPermissions.map((permission) => (
                           <div key={permission.permission_name} className="flex items-center space-x-2">
                             <Checkbox
@@ -315,7 +315,7 @@ export const AIAccessManager = () => {
                 </div>
               </div>
 
-              <Button onClick={generateApiKey} disabled={creating}>
+              <Button onClick={generateApiKey} disabled={creating} className="min-h-[44px]">
                 {creating ? "Generating..." : "Generate API Key"}
               </Button>
             </CardContent>

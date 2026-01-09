@@ -187,7 +187,7 @@ const SecureInterviewSessionsManager = () => {
           </SelectContent>
         </Select>
         <Select value={dateRangeFilter} onValueChange={setDateRangeFilter}>
-          <SelectTrigger className="w-full md:w-48">
+          <SelectTrigger className="w-full sm:w-48 min-h-[44px]">
             <SelectValue placeholder="Date Range" />
           </SelectTrigger>
           <SelectContent>
@@ -197,7 +197,7 @@ const SecureInterviewSessionsManager = () => {
             <SelectItem value="30days">Last 30 Days</SelectItem>
           </SelectContent>
         </Select>
-        <Button onClick={handleFilterChange}>Apply Filters</Button>
+        <Button onClick={handleFilterChange} className="min-h-[44px]">Apply Filters</Button>
       </div>
 
       {/* Sessions Table */}

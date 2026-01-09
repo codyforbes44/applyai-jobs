@@ -62,7 +62,7 @@ const JobBookmarks = ({ jobId, className }: JobBookmarksProps) => {
       size="sm"
       onClick={toggleBookmark}
       disabled={loading}
-      className={cn("p-2 h-auto", className)}
+      className={cn("p-2 min-h-[44px] min-w-[44px]", className)}
     >
       <Heart 
         className={cn(
