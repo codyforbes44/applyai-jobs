@@ -4,6 +4,7 @@ import { Badge } from "@/components/ui/badge";
 import { useLocation, useParams, Link } from "react-router-dom";
 import { Calendar, Clock, Video, CheckCircle, MessageSquare, Lightbulb } from "lucide-react";
 import Layout from "@/components/Layout";
+import { ResponsiveContainer, ResponsiveGrid } from "@/components/ui/responsive";
 
 const InterviewScheduled = () => {
   const { jobId } = useParams();
@@ -22,45 +23,45 @@ const InterviewScheduled = () => {
 
   return (
     <Layout>
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <ResponsiveContainer maxWidth="lg" padding="md" className="py-6 sm:py-8">
         {/* Enhanced Success Header */}
-        <div className="text-center mb-12">
-          <div className="w-24 h-24 bg-success/20 rounded-full flex items-center justify-center mx-auto mb-6">
-            <CheckCircle className="h-12 w-12 text-success" />
+        <div className="text-center mb-8 sm:mb-12">
+          <div className="w-20 h-20 sm:w-24 sm:h-24 bg-success/20 rounded-full flex items-center justify-center mx-auto mb-4 sm:mb-6">
+            <CheckCircle className="h-10 w-10 sm:h-12 sm:w-12 text-success" />
           </div>
-          <h1 className="text-4xl font-bold text-foreground mb-4">
+          <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-foreground mb-3 sm:mb-4">
             AI Interview Ready!
           </h1>
-          <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
+          <p className="text-base sm:text-lg lg:text-xl text-muted-foreground max-w-2xl mx-auto">
             Hello <span className="font-semibold text-primary">{applicantName}</span>, your personalized AI interview experience is prepared and waiting
           </p>
         </div>
 
-        <div className="grid lg:grid-cols-3 gap-6 lg:gap-8">
+        <ResponsiveGrid cols={{ mobile: 1, desktop: 3 }} gap="md">
           {/* Main Interview Card */}
           <div className="lg:col-span-2">
             <Card className="shadow-2xl border-primary/20 bg-gradient-to-br from-background to-primary/5">
               <CardHeader className="bg-gradient-to-r from-primary/10 to-secondary/10 border-b">
-                <div className="flex items-center justify-between">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div>
-                     <CardTitle className="text-2xl">{jobTitles[jobId || "1"]}</CardTitle>
-                     <CardDescription className="text-base mt-2 font-medium">
+                     <CardTitle className="text-xl sm:text-2xl">{jobTitles[jobId || "1"]}</CardTitle>
+                     <CardDescription className="text-sm sm:text-base mt-2 font-medium">
                        Next-Generation AI Interview • Estimated Duration: 40 minutes
                        {!interviewReady && <span className="text-orange-600 font-semibold"> • Under Review</span>}
                      </CardDescription>
                   </div>
-                   <Badge variant="default" className={`px-3 py-1 ${interviewReady ? "bg-success text-success-foreground" : "bg-orange-500 text-white"}`}>
+                   <Badge variant="default" className={`px-3 py-1 self-start sm:self-auto ${interviewReady ? "bg-success text-success-foreground" : "bg-orange-500 text-white"}`}>
                      {interviewReady ? "Ready to Start" : "Under Review"}
                    </Badge>
                 </div>
               </CardHeader>
               
-              <CardContent className="p-6">
+              <CardContent className="p-4 sm:p-6">
                 <div className="space-y-6">
                    {/* Interview Details */}
                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div className="flex items-center gap-3">
-                      <Calendar className="h-5 w-5 text-primary" />
+                      <Calendar className="h-5 w-5 text-primary flex-shrink-0" />
                       <div>
                         <p className="font-medium">Available</p>
                         <p className="text-sm text-muted-foreground">24/7 - Start anytime</p>
@@ -68,7 +69,7 @@ const InterviewScheduled = () => {
                     </div>
                     
                     <div className="flex items-center gap-3">
-                      <Clock className="h-5 w-5 text-primary" />
+                      <Clock className="h-5 w-5 text-primary flex-shrink-0" />
                       <div>
                         <p className="font-medium">Duration</p>
                         <p className="text-sm text-muted-foreground">~40 minutes</p>
@@ -76,7 +77,7 @@ const InterviewScheduled = () => {
                     </div>
                     
                     <div className="flex items-center gap-3">
-                      <Video className="h-5 w-5 text-primary" />
+                      <Video className="h-5 w-5 text-primary flex-shrink-0" />
                       <div>
                         <p className="font-medium">Format</p>
                         <p className="text-sm text-muted-foreground">Video + Audio</p>
@@ -84,7 +85,7 @@ const InterviewScheduled = () => {
                     </div>
                     
                     <div className="flex items-center gap-3">
-                      <MessageSquare className="h-5 w-5 text-primary" />
+                      <MessageSquare className="h-5 w-5 text-primary flex-shrink-0" />
                       <div>
                         <p className="font-medium">Response Time</p>
                         <p className="text-sm text-muted-foreground">Within 48 hours</p>
@@ -93,9 +94,9 @@ const InterviewScheduled = () => {
                   </div>
 
                   {/* What to Expect */}
-                  <div className="bg-gradient-to-r from-accent/30 to-primary/10 rounded-xl p-6">
-                    <h3 className="font-bold text-lg mb-4 flex items-center gap-2">
-                      <Lightbulb className="h-6 w-6 text-primary" />
+                  <div className="bg-gradient-to-r from-accent/30 to-primary/10 rounded-xl p-4 sm:p-6">
+                    <h3 className="font-bold text-base sm:text-lg mb-4 flex items-center gap-2">
+                      <Lightbulb className="h-5 w-5 sm:h-6 sm:w-6 text-primary flex-shrink-0" />
                       Advanced AI Interview Features
                     </h3>
                     <ul className="space-y-3 text-sm text-muted-foreground">
@@ -119,11 +120,11 @@ const InterviewScheduled = () => {
                   </div>
 
                    {/* Enhanced CTA Button */}
-                   <div className="text-center pt-6">
+                   <div className="text-center pt-4 sm:pt-6">
                      {interviewReady ? (
                        <Button 
                          size="lg" 
-                         className="w-full md:w-auto px-12 py-4 text-lg bg-gradient-to-r from-primary to-secondary hover:from-primary/90 hover:to-secondary/90"
+                         className="w-full sm:w-auto px-8 sm:px-12 py-4 text-base sm:text-lg bg-gradient-to-r from-primary to-secondary hover:from-primary/90 hover:to-secondary/90 min-h-[44px]"
                          asChild
                        >
                          <Link 
@@ -135,7 +136,7 @@ const InterviewScheduled = () => {
                        </Button>
                      ) : (
                        <div className="text-center">
-                         <Button size="lg" variant="outline" disabled className="w-full md:w-auto px-8">
+                         <Button size="lg" variant="outline" disabled className="w-full sm:w-auto px-8 min-h-[44px]">
                            Interview Under Review
                          </Button>
                          <p className="text-sm text-muted-foreground mt-2">
@@ -153,7 +154,7 @@ const InterviewScheduled = () => {
           </div>
 
           {/* Sidebar */}
-          <div className="space-y-6">
+          <div className="space-y-4 sm:space-y-6">
             {/* Preparation Tips */}
             <Card>
               <CardHeader>
@@ -213,8 +214,8 @@ const InterviewScheduled = () => {
               </CardContent>
             </Card>
           </div>
-        </div>
-      </div>
+        </ResponsiveGrid>
+      </ResponsiveContainer>
     </Layout>
   );
 };

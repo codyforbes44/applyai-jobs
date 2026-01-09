@@ -8,6 +8,7 @@ import { CompanyProfileForm } from "./CompanyProfileForm";
 import CompanyProfileLoading from "./CompanyProfileLoading";
 import CompanyProfileError from "./CompanyProfileError";
 import { useCompanyProfile } from "@/hooks/useCompanyProfile";
+import { ResponsiveContainer } from "@/components/ui/responsive";
 
 export default function CompanyProfilePage() {
   const { user } = useAuth();
@@ -44,7 +45,7 @@ export default function CompanyProfilePage() {
           title="Company Profile"
           description="Create and manage your company profile to attract top talent"
         />
-        <div className="container mx-auto px-4 py-8">
+        <ResponsiveContainer maxWidth="lg" padding="md" className="py-6 sm:py-8">
           <CompanyProfileHeader 
             title={profile ? "Edit Company Profile" : "Create Company Profile"}
             description={profile ? "Update your company information" : "Create a compelling company profile to attract the best candidates"}
@@ -59,13 +60,13 @@ export default function CompanyProfilePage() {
             <div className="mt-6 text-center">
               <button 
                 onClick={() => setIsEditing(false)}
-                className="text-muted-foreground hover:text-foreground"
+                className="text-muted-foreground hover:text-foreground min-h-[44px]"
               >
                 Cancel
               </button>
             </div>
           )}
-        </div>
+        </ResponsiveContainer>
       </Layout>
     );
   }
@@ -76,13 +77,13 @@ export default function CompanyProfilePage() {
         title={`${profile.company_name} - Company Profile`}
         description={profile.description || `Learn more about ${profile.company_name}`}
       />
-      <div className="container mx-auto px-4 py-8 max-w-4xl">
+      <ResponsiveContainer maxWidth="lg" padding="md" className="py-6 sm:py-8">
         <CompanyProfileContent
           profile={profile}
           onEdit={() => setIsEditing(true)}
           onDelete={deleteProfile}
         />
-      </div>
+      </ResponsiveContainer>
     </Layout>
   );
 }
