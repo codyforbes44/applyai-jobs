@@ -72,7 +72,7 @@ export function IntegrationsCatalog() {
         />
       </div>
 
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+      <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
         {filteredIntegrations.map((integration) => (
           <Card key={integration.id} className="hover:border-primary/50 transition-colors">
             <CardHeader className="pb-3">

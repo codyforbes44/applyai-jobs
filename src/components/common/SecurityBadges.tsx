@@ -41,7 +41,7 @@ export const SecurityBadges = ({ variant = "compact", className = "" }: Security
           <h3 className="font-semibold text-foreground">Enterprise-Grade Security</h3>
         </div>
         
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
           {badges.map((badge) => (
             <div key={badge.label} className="text-center p-3 rounded-lg bg-accent/50 border border-border">
               <badge.icon className="h-6 w-6 text-primary mx-auto mb-2" />
