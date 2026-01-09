@@ -2,11 +2,12 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Shield, Lock, Phone, Mic, Database, Users } from "lucide-react";
+import { ResponsiveContainer, ResponsiveGrid } from "@/components/ui/responsive";
 
 export default function SecurityExplanation() {
   return (
-    <div className="max-w-4xl mx-auto px-4 py-8">
-      <div className="text-center mb-8">
+    <ResponsiveContainer maxWidth="lg" padding="md" className="py-6 sm:py-8">
+      <div className="text-center mb-6 sm:mb-8">
         <div className="flex items-center justify-center gap-2 mb-4">
           <Shield className="h-8 w-8 text-primary" />
           <h2 className="text-3xl font-bold">Your Security & Privacy</h2>
@@ -25,7 +26,7 @@ export default function SecurityExplanation() {
           </AlertDescription>
         </Alert>
 
-        <div className="grid gap-6 md:grid-cols-2">
+        <ResponsiveGrid cols={{ mobile: 1, tabletLandscape: 2 }} gap="md">
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
@@ -101,7 +102,7 @@ export default function SecurityExplanation() {
               </ul>
             </CardContent>
           </Card>
-        </div>
+        </ResponsiveGrid>
 
         <Card>
           <CardHeader>
@@ -116,7 +117,7 @@ export default function SecurityExplanation() {
               <p className="text-sm">
                 When you interact with our voice agents, we implement multiple layers of verification:
               </p>
-              <div className="grid gap-4 md:grid-cols-3">
+              <ResponsiveGrid cols={{ mobile: 1, tabletLandscape: 3 }} gap="sm">
                 <div className="text-center">
                   <Badge variant="secondary" className="mb-2">Step 1</Badge>
                   <p className="text-sm">Phone number verification</p>
@@ -129,7 +130,7 @@ export default function SecurityExplanation() {
                   <Badge variant="secondary" className="mb-2">Step 3</Badge>
                   <p className="text-sm">Voice pattern recognition</p>
                 </div>
-              </div>
+              </ResponsiveGrid>
             </div>
           </CardContent>
         </Card>
@@ -142,6 +143,6 @@ export default function SecurityExplanation() {
           </AlertDescription>
         </Alert>
       </div>
-    </div>
+    </ResponsiveContainer>
   );
 }

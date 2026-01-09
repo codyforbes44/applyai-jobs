@@ -6,6 +6,7 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Badge } from "@/components/ui/badge";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Skeleton } from "@/components/ui/skeleton";
 import { useToast } from "@/components/ui/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { 
@@ -256,14 +257,50 @@ export const XMLJobFeedManager = () => {
   };
 
   if (isLoading) {
-    return <div>Loading...</div>;
+    return (
+      <div className="space-y-6">
+        <Card>
+          <CardHeader>
+            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+              <div>
+                <Skeleton className="h-6 w-48 mb-2" />
+                <Skeleton className="h-4 w-72" />
+              </div>
+              <Skeleton className="h-10 w-32" />
+            </div>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <Skeleton className="h-16 w-full rounded-lg" />
+            {[1, 2].map((i) => (
+              <Card key={i}>
+                <CardContent className="pt-6">
+                  <div className="flex flex-col sm:flex-row items-start justify-between gap-4">
+                    <div className="flex-1 space-y-2">
+                      <Skeleton className="h-5 w-48" />
+                      <Skeleton className="h-4 w-full max-w-md" />
+                      <Skeleton className="h-4 w-32" />
+                    </div>
+                    <div className="flex gap-2">
+                      <Skeleton className="h-9 w-16" />
+                      <Skeleton className="h-9 w-9" />
+                      <Skeleton className="h-9 w-9" />
+                      <Skeleton className="h-9 w-9" />
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            ))}
+          </CardContent>
+        </Card>
+      </div>
+    );
   }
 
   return (
     <div className="space-y-6">
       <Card>
         <CardHeader>
-          <div className="flex items-center justify-between">
+          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             <div>
               <CardTitle className="flex items-center gap-2">
                 <Download className="h-5 w-5" />
@@ -273,7 +310,7 @@ export const XMLJobFeedManager = () => {
                 Import job listings from external XML feeds with custom field mapping
               </CardDescription>
             </div>
-            <Button onClick={() => handleOpenDialog()}>
+            <Button onClick={() => handleOpenDialog()} className="min-h-[44px] w-full sm:w-auto">
               <Plus className="h-4 w-4 mr-2" />
               Add Feed
             </Button>
@@ -336,10 +373,11 @@ export const XMLJobFeedManager = () => {
                         </div>
                       </div>
 
-                      <div className="flex gap-2">
+                      <div className="flex gap-2 flex-wrap sm:flex-nowrap mt-4 sm:mt-0">
                         <Button
                           size="sm"
                           variant="outline"
+                          className="min-h-[44px]"
                           onClick={() => handleSyncFeed(feed.id, true)}
                           disabled={isSyncing === feed.id}
                         >
@@ -348,6 +386,7 @@ export const XMLJobFeedManager = () => {
                         <Button
                           size="sm"
                           variant="outline"
+                          className="min-h-[44px] min-w-[44px]"
                           onClick={() => handleSyncFeed(feed.id, false)}
                           disabled={isSyncing === feed.id}
                         >
@@ -356,6 +395,7 @@ export const XMLJobFeedManager = () => {
                         <Button
                           size="sm"
                           variant="outline"
+                          className="min-h-[44px] min-w-[44px]"
                           onClick={() => handleOpenDialog(feed)}
                         >
                           <Edit className="h-4 w-4" />
@@ -363,6 +403,7 @@ export const XMLJobFeedManager = () => {
                         <Button
                           size="sm"
                           variant="outline"
+                          className="min-h-[44px] min-w-[44px]"
                           onClick={() => handleDeleteFeed(feed.id)}
                         >
                           <Trash2 className="h-4 w-4" />

@@ -6,11 +6,13 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
+import { Skeleton } from "@/components/ui/skeleton";
 import { useAuth } from "@/hooks/useAuth";
 import { useUserRoles } from "@/hooks/useUserRoles";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { ResponsiveContainer, ResponsiveGrid } from "@/components/ui/responsive";
 
 const sb = supabase as any;
 import { ShieldAlert, Upload, ListFilter, AlertTriangle } from "lucide-react";
@@ -146,37 +148,47 @@ export default function SIGINTManager() {
   });
   if (rolesLoading) {
     return (
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <ResponsiveContainer maxWidth="xl" padding="md" className="py-6 sm:py-8">
         <Card>
           <CardHeader>
-            <CardTitle>Loading</CardTitle>
-            <CardDescription>Checking access...</CardDescription>
+            <Skeleton className="h-6 w-32 mb-2" />
+            <Skeleton className="h-4 w-48" />
           </CardHeader>
+          <CardContent>
+            <div className="space-y-4">
+              <Skeleton className="h-10 w-full" />
+              <Skeleton className="h-10 w-full" />
+              <Skeleton className="h-10 w-full" />
+            </div>
+          </CardContent>
         </Card>
-      </div>
+      </ResponsiveContainer>
     );
   }
   if (!isAdmin) {
-    return <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    return (
+      <ResponsiveContainer maxWidth="xl" padding="md" className="py-6 sm:py-8">
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2"><ShieldAlert className="h-5 w-5" /> Restricted</CardTitle>
             <CardDescription>Only admins or HR can access SIGINT.</CardDescription>
           </CardHeader>
         </Card>
-      </div>;
+      </ResponsiveContainer>
+    );
   }
-  return <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+  return (
+    <ResponsiveContainer maxWidth="xl" padding="md" className="py-6 sm:py-8">
       <div className="mb-6">
-        <h1 className="text-3xl font-bold">SIGINT Collection & Analysis</h1>
-        <p className="text-muted-foreground">Ingest signals, auto-extract entities, and compute risk.</p>
+        <h1 className="text-2xl sm:text-3xl font-bold">SIGINT Collection & Analysis</h1>
+        <p className="text-muted-foreground text-sm sm:text-base">Ingest signals, auto-extract entities, and compute risk.</p>
       </div>
 
-      <Tabs defaultValue="ingest" className="space-y-6">
-        <TabsList className="grid grid-cols-3 w-full">
-          <TabsTrigger value="ingest">Ingest</TabsTrigger>
-          <TabsTrigger value="events">Recent Events</TabsTrigger>
-          <TabsTrigger value="notes">Notes</TabsTrigger>
+      <Tabs defaultValue="ingest" className="space-y-4 sm:space-y-6">
+        <TabsList className="grid grid-cols-3 w-full min-h-[44px]">
+          <TabsTrigger value="ingest" className="min-h-[44px]">Ingest</TabsTrigger>
+          <TabsTrigger value="events" className="min-h-[44px]">Recent Events</TabsTrigger>
+          <TabsTrigger value="notes" className="min-h-[44px]">Notes</TabsTrigger>
         </TabsList>
 
         <TabsContent value="ingest">
@@ -186,7 +198,7 @@ export default function SIGINTManager() {
               <CardDescription>Paste JSON or text. We will parse, extract entities, and score risk.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <ResponsiveGrid cols={{ mobile: 1, tabletLandscape: 3 }} gap="sm">
                 <div>
                   <label className="text-sm font-medium">Source Name</label>
                   <Input value={sourceName} onChange={e => setSourceName(e.target.value)} placeholder="Manual Uploads" />
@@ -207,13 +219,13 @@ export default function SIGINTManager() {
                   <label className="text-sm font-medium">Tags (comma-separated)</label>
                   <Input value={tags} onChange={e => setTags(e.target.value)} placeholder="network, phishing" />
                 </div>
-              </div>
+              </ResponsiveGrid>
               <div>
                 <label className="text-sm font-medium">Payload</label>
                 <Textarea value={payloadText} onChange={e => setPayloadText(e.target.value)} placeholder='{"event":"..."} or free text' rows={10} />
               </div>
               <div className="flex justify-end">
-                <Button onClick={() => ingest.mutate()} disabled={ingest.isPending}>
+                <Button onClick={() => ingest.mutate()} disabled={ingest.isPending} className="min-h-[44px]">
                   {ingest.isPending ? 'Ingesting...' : 'Ingest & Analyze'}
                 </Button>
               </div>
@@ -259,5 +271,6 @@ export default function SIGINTManager() {
           </Card>
         </TabsContent>
       </Tabs>
-    </div>;
+    </ResponsiveContainer>
+  );
 }

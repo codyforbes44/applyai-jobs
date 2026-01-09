@@ -1,5 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { Building2, MessageSquare } from "lucide-react";
+import { ResponsiveContainer } from "@/components/ui/responsive";
 
 interface EmployerHeroSectionProps {
   onStartChat: () => void;
@@ -7,9 +8,9 @@ interface EmployerHeroSectionProps {
 
 export default function EmployerHeroSection({ onStartChat }: EmployerHeroSectionProps) {
   return (
-    <section className="relative overflow-hidden bg-gradient-to-br from-primary/10 via-background to-accent/20 py-20">
+    <section className="relative overflow-hidden bg-gradient-to-br from-primary/10 via-background to-accent/20 py-12 sm:py-16 lg:py-20">
       <div className="absolute inset-0 bg-grid-pattern opacity-5"></div>
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
+      <ResponsiveContainer maxWidth="2xl" padding="lg" className="relative">
         <div className="text-center animate-fade-in">
           <div className="inline-flex items-center px-4 py-2 bg-primary/10 rounded-full mb-6 animate-scale-in">
             <Building2 className="h-5 w-5 text-primary mr-2" />
@@ -32,7 +33,7 @@ export default function EmployerHeroSection({ onStartChat }: EmployerHeroSection
             <Button 
               size="lg" 
               onClick={onStartChat}
-              className="bg-gradient-to-r from-primary to-primary-hover hover:from-primary-hover hover:to-primary shadow-lg"
+              className="bg-gradient-to-r from-primary to-primary-hover hover:from-primary-hover hover:to-primary shadow-lg min-h-[44px] w-full sm:w-auto"
             >
               <MessageSquare className="h-5 w-5 mr-2" />
               Chat with Our Partnership Team
@@ -40,7 +41,7 @@ export default function EmployerHeroSection({ onStartChat }: EmployerHeroSection
           </div>
           
         </div>
-      </div>
+      </ResponsiveContainer>
     </section>
   );
 }

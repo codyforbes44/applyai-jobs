@@ -6,6 +6,8 @@ import { supabase } from '@/integrations/supabase/client';
 import Layout from '@/components/Layout';
 import { SEO } from '@/components/SEO';
 import { InterviewPrepPage } from '@/components/interview-prep/InterviewPrepPage';
+import { Skeleton } from '@/components/ui/skeleton';
+import { ResponsiveContainer, ResponsiveGrid } from '@/components/ui/responsive';
 
 export interface PrepModule {
   id: string;
@@ -225,11 +227,19 @@ export default function InterviewPrep() {
   if (authLoading || loading) {
     return (
       <Layout>
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-          <div className="flex items-center justify-center min-h-[400px]">
-            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
+        <ResponsiveContainer maxWidth="xl" padding="md" className="py-6 sm:py-8">
+          <div className="space-y-6">
+            <div className="text-center mb-8">
+              <Skeleton className="h-10 w-64 mx-auto mb-4" />
+              <Skeleton className="h-4 w-96 mx-auto" />
+            </div>
+            <ResponsiveGrid cols={{ mobile: 1, tabletPortrait: 2 }} gap="md">
+              {[1, 2, 3, 4].map((i) => (
+                <Skeleton key={i} className="h-48 w-full rounded-lg" />
+              ))}
+            </ResponsiveGrid>
           </div>
-        </div>
+        </ResponsiveContainer>
       </Layout>
     );
   }

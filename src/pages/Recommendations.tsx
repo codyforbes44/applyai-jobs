@@ -7,6 +7,8 @@ import { AIService } from '@/utils/aiService';
 import Layout from '@/components/Layout';
 import { SEO } from '@/components/SEO';
 import { RecommendationsPage } from '@/components/recommendations/RecommendationsPage';
+import { Skeleton } from '@/components/ui/skeleton';
+import { ResponsiveContainer, ResponsiveGrid } from '@/components/ui/responsive';
 
 export interface JobRecommendation {
   id: string;
@@ -278,11 +280,22 @@ export default function Recommendations() {
           title="Job Recommendations - Apply AI"
           description="AI-powered job recommendations matched to your skills and preferences."
         />
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-          <div className="flex items-center justify-center min-h-[400px]">
-            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
+        <ResponsiveContainer maxWidth="xl" padding="md" className="py-6 sm:py-8">
+          <div className="space-y-6">
+            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+              <div>
+                <Skeleton className="h-8 w-48 mb-2" />
+                <Skeleton className="h-4 w-72" />
+              </div>
+              <Skeleton className="h-10 w-40" />
+            </div>
+            <ResponsiveGrid cols={{ mobile: 1, tabletPortrait: 2, desktop: 3 }} gap="md">
+              {[1, 2, 3, 4, 5, 6].map((i) => (
+                <Skeleton key={i} className="h-48 w-full rounded-lg" />
+              ))}
+            </ResponsiveGrid>
           </div>
-        </div>
+        </ResponsiveContainer>
       </Layout>
     );
   }

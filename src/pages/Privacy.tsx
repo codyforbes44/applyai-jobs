@@ -2,6 +2,7 @@ import { SEO } from '@/components/SEO';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
 import { Shield, Lock, Eye, Database, Globe, Mail } from 'lucide-react';
+import { ResponsiveContainer } from '@/components/ui/responsive';
 
 export default function Privacy() {
   return (
@@ -11,7 +12,7 @@ export default function Privacy() {
         description="Learn how Apply AI collects, uses, and protects your personal information. Your privacy and data security are our top priorities."
       />
       <div className="min-h-screen bg-background">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <ResponsiveContainer maxWidth="lg" padding="md" className="py-8 sm:py-12">
           {/* Header */}
           <div className="text-center mb-12">
             <div className="flex justify-center mb-4">
@@ -356,7 +357,7 @@ export default function Privacy() {
               </div>
             </CardContent>
           </Card>
-        </div>
+        </ResponsiveContainer>
       </div>
     </>
   );
