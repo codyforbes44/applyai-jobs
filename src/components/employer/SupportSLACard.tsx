@@ -54,7 +54,7 @@ export const SupportSLACard = () => {
         </p>
       </CardHeader>
       <CardContent>
-        <div className="grid md:grid-cols-3 gap-6 mb-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 mb-6">
           {supportTiers.map((tier, index) => {
             const Icon = tier.icon;
             return (
@@ -100,7 +100,7 @@ export const SupportSLACard = () => {
           })}
         </div>
         
-        <div className="grid md:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div className="p-4 bg-muted/50 rounded-lg">
             <h4 className="font-semibold text-foreground mb-2 flex items-center gap-2">
               <Shield className="h-5 w-5 text-primary" />

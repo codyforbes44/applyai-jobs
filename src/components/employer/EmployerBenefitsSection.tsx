@@ -1,6 +1,7 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Users, Zap, TrendingUp, Building2 } from "lucide-react";
+import { ResponsiveContainer, ResponsiveGrid } from "@/components/ui/responsive";
 
 export default function EmployerBenefitsSection() {
   const benefits = [
@@ -31,19 +32,19 @@ export default function EmployerBenefitsSection() {
   ];
 
   return (
-    <section className="py-20 bg-secondary/5">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center mb-16">
-          <h2 className="text-3xl md:text-4xl font-bold text-foreground mb-4">
+    <section className="py-16 sm:py-20 bg-secondary/5">
+      <ResponsiveContainer maxWidth="xl" padding="md">
+        <div className="text-center mb-10 sm:mb-16">
+          <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-foreground mb-4">
             Why Partner with Apply AI?
           </h2>
-          <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
+          <p className="text-base sm:text-lg text-muted-foreground max-w-2xl mx-auto">
             Transform your recruitment process with cutting-edge AI technology and access to 
             a curated talent pool.
           </p>
         </div>
 
-        <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
+        <ResponsiveGrid cols={{ mobile: 1, tabletPortrait: 2, desktop: 4 }} gap="md">
           {benefits.map((benefit, index) => {
             const Icon = benefit.icon;
             return (
@@ -67,8 +68,8 @@ export default function EmployerBenefitsSection() {
               </Card>
             );
           })}
-        </div>
-      </div>
+        </ResponsiveGrid>
+      </ResponsiveContainer>
     </section>
   );
 }
