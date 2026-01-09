@@ -14,6 +14,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { format } from 'date-fns';
+import { Skeleton } from '@/components/ui/skeleton';
 
 export const ConversationHistory = () => {
   const [searchQuery, setSearchQuery] = useState('');
@@ -89,11 +90,14 @@ export const ConversationHistory = () => {
         {/* Conversations List */}
         <ScrollArea className="h-[600px] w-full rounded-md border">
           {loading ? (
-            <div className="flex items-center justify-center h-full p-8">
-              <div className="text-center space-y-2">
-                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto" />
-                <p className="text-sm text-muted-foreground">Loading conversations...</p>
-              </div>
+            <div className="p-4 space-y-4">
+              {[1, 2, 3, 4].map((i) => (
+                <div key={i} className="space-y-2">
+                  <Skeleton className="h-5 w-48" />
+                  <Skeleton className="h-4 w-full" />
+                  <Skeleton className="h-4 w-3/4" />
+                </div>
+              ))}
             </div>
           ) : conversations.length === 0 ? (
             <div className="flex items-center justify-center h-full p-8">

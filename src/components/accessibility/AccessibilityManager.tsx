@@ -13,7 +13,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { toast } from 'sonner';
 import { uploadDocument } from '@/utils/documentUpload';
 import { logger } from '@/utils/logger';
-
+import { Skeleton } from '@/components/ui/skeleton';
 
 import { 
   Eye, 
@@ -189,7 +189,22 @@ export default function AccessibilityManager() {
   };
 
   if (loading && accommodations.length === 0) {
-    return <div className="text-center py-8">Loading accommodations...</div>;
+    return (
+      <div className="max-w-4xl mx-auto p-4 sm:p-6 space-y-6">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="space-y-2">
+            <Skeleton className="h-8 w-64" />
+            <Skeleton className="h-4 w-48" />
+          </div>
+          <Skeleton className="h-10 w-40" />
+        </div>
+        <div className="space-y-4">
+          {[1, 2, 3].map((i) => (
+            <Skeleton key={i} className="h-24 w-full" />
+          ))}
+        </div>
+      </div>
+    );
   }
 
   return (
