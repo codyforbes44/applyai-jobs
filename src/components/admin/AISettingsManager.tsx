@@ -13,6 +13,7 @@ import { Brain, Settings, Save, Eye, TestTube, Zap, Plus, Trash2, Edit } from "l
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { supabase } from "@/integrations/supabase/client";
 import { createComponentLogger } from "@/utils/logger";
+import { Skeleton } from "@/components/ui/skeleton";
 
 const logger = createComponentLogger('AISettingsManager');
 
@@ -278,13 +279,18 @@ const AISettingsManager = () => {
   };
 
   if (loading) {
-    return <Card>
-        <CardContent className="p-6">
-          <div className="flex items-center justify-center h-32">
-            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+    return (
+      <Card>
+        <CardContent className="p-6 space-y-4">
+          <Skeleton className="h-8 w-48" />
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <Skeleton className="h-20" />
+            <Skeleton className="h-20" />
           </div>
+          <Skeleton className="h-32" />
         </CardContent>
-      </Card>;
+      </Card>
+    );
   }
   if (error || !settings) {
     return <Card>
