@@ -5,6 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Plus, Edit, Trash2, CheckCircle, XCircle } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
@@ -102,19 +103,42 @@ export const JobCatalogManager = () => {
   };
 
   if (isLoading) {
-    return <div className="text-center py-8">Loading catalog...</div>;
+    return (
+      <div className="space-y-6">
+        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+          <div>
+            <Skeleton className="h-8 w-48 mb-2" />
+            <Skeleton className="h-4 w-72" />
+          </div>
+          <Skeleton className="h-10 w-32" />
+        </div>
+        <div className="grid gap-4">
+          {[1, 2, 3].map((i) => (
+            <Card key={i}>
+              <CardHeader>
+                <Skeleton className="h-6 w-48 mb-2" />
+                <Skeleton className="h-4 w-full" />
+              </CardHeader>
+              <CardContent>
+                <Skeleton className="h-24 w-full" />
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      </div>
+    );
   }
 
   return (
     <div className="space-y-6">
-      <div className="flex justify-between items-center">
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
-          <h2 className="text-2xl font-bold">Job Catalog Manager</h2>
-          <p className="text-muted-foreground">
+          <h2 className="text-xl sm:text-2xl font-bold">Job Catalog Manager</h2>
+          <p className="text-muted-foreground text-sm sm:text-base">
             Manage standardized position templates for multi-company applications
           </p>
         </div>
-        <Button onClick={() => setIsCreating(true)}>
+        <Button onClick={() => setIsCreating(true)} className="min-h-[44px] w-full sm:w-auto">
           <Plus className="h-4 w-4 mr-2" />
           Add Position
         </Button>
@@ -148,10 +172,11 @@ export const JobCatalogManager = () => {
                     {item.position_category.replace(/_/g, ' ')}
                   </Badge>
                 </div>
-                <div className="flex gap-2">
+                <div className="flex gap-2 flex-wrap sm:flex-nowrap">
                   <Button
                     variant="ghost"
                     size="sm"
+                    className="min-h-[44px]"
                     onClick={() => toggleActiveMutation.mutate({ 
                       id: item.id, 
                       is_active: item.is_active 
@@ -162,6 +187,7 @@ export const JobCatalogManager = () => {
                   <Button
                     variant="ghost"
                     size="icon"
+                    className="min-h-[44px] min-w-[44px]"
                     onClick={() => setEditingId(item.id)}
                   >
                     <Edit className="h-4 w-4" />
@@ -169,6 +195,7 @@ export const JobCatalogManager = () => {
                   <Button
                     variant="ghost"
                     size="icon"
+                    className="min-h-[44px] min-w-[44px]"
                     onClick={() => {
                       if (confirm('Delete this catalog item?')) {
                         deleteMutation.mutate(item.id);
