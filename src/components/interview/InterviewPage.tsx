@@ -11,6 +11,7 @@ import { MobileInterviewProgress } from "./MobileInterviewProgress";
 import { InterviewLoadingState, InterviewErrorState, InterviewInvalidState } from "./InterviewStates";
 import { InterviewHeader } from "./InterviewHeader";
 import { JOB_TITLES } from "@/config/constants";
+import { ResponsiveContainer } from "@/components/ui/responsive";
 
 export const InterviewPage = () => {
   const isMobile = useIsMobile();
@@ -92,9 +93,9 @@ const InterviewSetupLayout = ({ isMobile, jobTitle, interviewData }: InterviewSe
   return isMobile ? (
     <MobileInterviewSetup {...setupProps} />
   ) : (
-    <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <ResponsiveContainer maxWidth="lg" padding="md" className="py-6 sm:py-8">
       <InterviewSetup {...setupProps} />
-    </div>
+    </ResponsiveContainer>
   );
 };
 
@@ -200,7 +201,7 @@ const DesktopInterviewLayout = ({ jobTitle, interviewData, onCompleteInterview }
   } = interviewData;
 
   return (
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <ResponsiveContainer maxWidth="xl" padding="md" className="py-6 sm:py-8">
       <InterviewHeader
         isMobile={false}
         jobTitle={jobTitle}
@@ -240,6 +241,6 @@ const DesktopInterviewLayout = ({ jobTitle, interviewData, onCompleteInterview }
           <TechnicalStatus />
         </div>
       </div>
-    </div>
+    </ResponsiveContainer>
   );
 };

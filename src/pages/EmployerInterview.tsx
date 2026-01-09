@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Mic, Video, FileText, CheckCircle, Clock, Briefcase } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
+import { ResponsiveContainer, ResponsiveGrid, ResponsiveText } from '@/components/ui/responsive';
 
 const EMPLOYER_INTERVIEW_QUESTIONS = [
   {
@@ -79,15 +80,22 @@ const EmployerInterview = () => {
   if (!user) {
     return (
       <Layout>
-        <div className="max-w-4xl mx-auto px-4 py-16 text-center">
-          <h1 className="text-3xl font-bold mb-4">Authentication Required</h1>
+        <ResponsiveContainer maxWidth="lg" padding="md" className="py-12 sm:py-16 text-center">
+          <ResponsiveText 
+            as="h1" 
+            size={{ mobile: '2xl', tabletPortrait: '3xl' }} 
+            weight="bold" 
+            className="mb-4"
+          >
+            Authentication Required
+          </ResponsiveText>
           <p className="text-muted-foreground mb-8">
             Please log in to access the employer interview recorder.
           </p>
-          <Button onClick={() => navigate('/auth')}>
+          <Button onClick={() => navigate('/auth')} className="min-h-[44px]">
             Log In
           </Button>
-        </div>
+        </ResponsiveContainer>
       </Layout>
     );
   }
@@ -102,22 +110,32 @@ const EmployerInterview = () => {
         description="Record comprehensive job context interviews to improve candidate matching"
       />
       
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <ResponsiveContainer maxWidth="xl" padding="md" className="py-6 sm:py-8">
         {/* Hero Section */}
-        <div className="text-center mb-12">
+        <div className="text-center mb-8 sm:mb-12">
           <Badge className="mb-4" variant="secondary">
             <Briefcase className="h-3 w-3 mr-1" />
             For Hiring Managers & HR
           </Badge>
-          <h1 className="text-4xl font-bold mb-4">Employer Interview Recorder</h1>
-          <p className="text-xl text-muted-foreground max-w-3xl mx-auto">
+          <ResponsiveText 
+            as="h1" 
+            size={{ mobile: '2xl', tabletPortrait: '3xl', desktop: '4xl' }} 
+            weight="bold" 
+            className="mb-4"
+          >
+            Employer Interview Recorder
+          </ResponsiveText>
+          <ResponsiveText 
+            size={{ mobile: 'base', tabletPortrait: 'lg', desktop: 'xl' }} 
+            className="text-muted-foreground max-w-3xl mx-auto"
+          >
             Create a comprehensive job profile by answering guided questions about the role. 
             Your responses help our AI better match candidates to your specific needs.
-          </p>
+          </ResponsiveText>
         </div>
 
         {/* Overview Stats */}
-        <div className="grid md:grid-cols-3 gap-6 mb-12">
+        <ResponsiveGrid cols={{ mobile: 1, tabletLandscape: 3 }} gap="md" className="mb-8 sm:mb-12">
           <Card>
             <CardContent className="p-6 text-center">
               <Clock className="h-8 w-8 text-primary mx-auto mb-3" />
@@ -141,7 +159,7 @@ const EmployerInterview = () => {
               <p className="text-sm text-muted-foreground">Guided Questions</p>
             </CardContent>
           </Card>
-        </div>
+        </ResponsiveGrid>
 
         {/* Interview Questions Preview */}
         <Card className="mb-8">
@@ -185,7 +203,7 @@ const EmployerInterview = () => {
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="grid md:grid-cols-2 gap-4">
+            <ResponsiveGrid cols={{ mobile: 1, tabletPortrait: 2 }} gap="sm">
               <div className="flex items-start gap-3">
                 <div className="w-2 h-2 bg-primary rounded-full mt-2" />
                 <div>
@@ -225,14 +243,21 @@ const EmployerInterview = () => {
                   </p>
                 </div>
               </div>
-            </div>
+            </ResponsiveGrid>
           </CardContent>
         </Card>
 
         {/* CTA Section */}
         <Card className="text-center">
-          <CardContent className="p-8">
-            <h3 className="text-2xl font-bold mb-4">Ready to Start?</h3>
+          <CardContent className="p-6 sm:p-8">
+            <ResponsiveText 
+              as="h3" 
+              size={{ mobile: 'xl', tabletPortrait: '2xl' }} 
+              weight="bold" 
+              className="mb-4"
+            >
+              Ready to Start?
+            </ResponsiveText>
             <p className="text-muted-foreground mb-6 max-w-2xl mx-auto">
               Choose a job posting to create a comprehensive interview profile. 
               You can record audio or video responses to each question.
@@ -241,7 +266,7 @@ const EmployerInterview = () => {
             <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
               <Button 
                 size="lg"
-                className="bg-gradient-to-r from-primary to-secondary hover:from-primary/90 hover:to-secondary/90"
+                className="w-full sm:w-auto min-h-[44px] bg-gradient-to-r from-primary to-secondary hover:from-primary/90 hover:to-secondary/90"
                 onClick={() => navigate('/employer-dashboard')}
               >
                 <Video className="h-4 w-4 mr-2" />
@@ -251,6 +276,7 @@ const EmployerInterview = () => {
               <Button 
                 size="lg"
                 variant="outline"
+                className="w-full sm:w-auto min-h-[44px]"
                 onClick={() => navigate('/employer-partnership')}
               >
                 Learn More About the Process
@@ -262,7 +288,7 @@ const EmployerInterview = () => {
             </p>
           </CardContent>
         </Card>
-      </div>
+      </ResponsiveContainer>
     </Layout>
   );
 };
