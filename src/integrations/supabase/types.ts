@@ -3906,6 +3906,18 @@ export type Database = {
           }
       hash_mfa_code: { Args: { p_code: string }; Returns: string }
       hash_pii: { Args: { p_text: string }; Returns: string }
+      insert_soc2_audit_event: {
+        Args: {
+          p_action?: string
+          p_control_id?: string
+          p_details?: Json
+          p_event_type: string
+          p_resource_id?: string
+          p_resource_type?: string
+          p_status?: string
+        }
+        Returns: string
+      }
       is_job_owner: {
         Args: { p_job_id: string; p_user_id: string }
         Returns: boolean

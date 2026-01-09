@@ -245,20 +245,48 @@ Format your response as JSON:
       aiResponse = openaiData.choices[0].message.content;
     }
 
-    // Parse AI response
+    // Parse AI response with retry logic
     let evaluation;
-    try {
-      evaluation = JSON.parse(aiResponse);
-    } catch (e) {
-      console.error('Failed to parse AI response:', e);
-      // Fallback evaluation
-      evaluation = {
-        score: 75,
-        feedback: aiResponse,
-        strengths: ['Good communication'],
-        improvements: ['More specific examples needed'],
-        recommendation: 'Consider for next round'
-      };
+    let parseAttempts = 0;
+    const maxParseAttempts = 2;
+    
+    while (parseAttempts < maxParseAttempts) {
+      try {
+        // Try to extract JSON from the response
+        const jsonMatch = aiResponse.match(/\{[\s\S]*\}/);
+        if (jsonMatch) {
+          evaluation = JSON.parse(jsonMatch[0]);
+          break;
+        }
+        throw new Error('No JSON found in response');
+      } catch (e) {
+        parseAttempts++;
+        if (parseAttempts >= maxParseAttempts) {
+          console.error('Failed to parse AI response after retries:', e);
+          
+          // Log for admin review
+          await supabase.from('error_logs').insert({
+            error_type: 'ai_parse_failure',
+            error_message: 'Failed to parse AI interview evaluation response',
+            context: { 
+              applicationId: actualApplicationId, 
+              aiProvider: aiSettings.default_ai_provider,
+              responsePreview: aiResponse?.substring(0, 200) 
+            },
+            severity: 'warning'
+          });
+          
+          // Provide fallback with review flag
+          evaluation = {
+            score: null,
+            feedback: 'Your interview responses are being reviewed. Our team will provide detailed feedback within 24-48 hours.',
+            strengths: [],
+            improvements: [],
+            recommendation: 'Pending manual review',
+            requiresManualReview: true
+          };
+        }
+      }
     }
 
     // Create interview session record

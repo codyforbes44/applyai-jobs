@@ -5,7 +5,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Badge } from "@/components/ui/badge";
 import { CheckCircle, Clock, Star, MessageSquare, Home, Search, UserPlus } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
-
+import { ResponsiveContainer, ResponsiveGrid } from "@/components/ui/responsive";
 const InterviewComplete = () => {
   const location = useLocation();
   const navigate = useNavigate();
@@ -28,25 +28,29 @@ const InterviewComplete = () => {
 
   return (
     <Layout>
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <ResponsiveContainer maxWidth="lg" padding="lg" className="py-6 sm:py-8">
         <Card className="shadow-xl">
-          <CardHeader className="text-center bg-gradient-to-r from-success/10 to-success/5 border-b">
-            <div className="w-24 h-24 bg-success/20 rounded-full flex items-center justify-center mx-auto mb-6">
-              <CheckCircle className="h-12 w-12 text-success" />
+          <CardHeader className="text-center bg-gradient-to-r from-success/10 to-success/5 border-b px-4 sm:px-6 py-6 sm:py-8">
+            <div className="w-16 h-16 sm:w-24 sm:h-24 bg-success/20 rounded-full flex items-center justify-center mx-auto mb-4 sm:mb-6">
+              <CheckCircle className="h-8 w-8 sm:h-12 sm:w-12 text-success" />
             </div>
-            <CardTitle className="text-4xl text-success mb-2">Interview Complete!</CardTitle>
-            <CardDescription className="text-xl">
+            <CardTitle className="text-2xl sm:text-4xl text-success mb-2">Interview Complete!</CardTitle>
+            <CardDescription className="text-base sm:text-xl">
               Thank you for completing your AI interview for <span className="font-semibold">{jobTitles[jobId] || "the position"}</span>
             </CardDescription>
           </CardHeader>
           
-          <CardContent className="p-8 space-y-6">
+          <CardContent className="p-4 sm:p-8 space-y-6">
             {/* Interview Summary */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 text-center">
+            <ResponsiveGrid 
+              cols={{ mobile: 1, tabletPortrait: 2, desktop: 3 }} 
+              gap="sm" 
+              className="text-center"
+            >
               <div className="bg-accent/30 rounded-lg p-4">
-                <Clock className="h-6 w-6 text-primary mx-auto mb-2" />
-                <p className="font-semibold">Completed</p>
-                <p className="text-sm text-muted-foreground">
+                <Clock className="h-5 w-5 sm:h-6 sm:w-6 text-primary mx-auto mb-2" />
+                <p className="font-semibold text-sm sm:text-base">Completed</p>
+                <p className="text-xs sm:text-sm text-muted-foreground">
                   {new Date(completedAt).toLocaleDateString()} at{" "}
                   {new Date(completedAt).toLocaleTimeString()}
                 </p>
@@ -54,20 +58,20 @@ const InterviewComplete = () => {
               
               {score && (
                 <div className="bg-success/10 rounded-lg p-4">
-                  <Star className="h-6 w-6 text-success mx-auto mb-2" />
-                  <p className="font-semibold">Preliminary Score</p>
-                  <Badge variant="success" className="text-lg px-3 py-1">
+                  <Star className="h-5 w-5 sm:h-6 sm:w-6 text-success mx-auto mb-2" />
+                  <p className="font-semibold text-sm sm:text-base">Preliminary Score</p>
+                  <Badge variant="success" className="text-base sm:text-lg px-3 py-1">
                     {score}/100
                   </Badge>
                 </div>
               )}
               
               <div className="bg-primary/10 rounded-lg p-4">
-                <MessageSquare className="h-6 w-6 text-primary mx-auto mb-2" />
-                <p className="font-semibold">Response Time</p>
-                <p className="text-sm text-muted-foreground">Within 48 hours</p>
+                <MessageSquare className="h-5 w-5 sm:h-6 sm:w-6 text-primary mx-auto mb-2" />
+                <p className="font-semibold text-sm sm:text-base">Response Time</p>
+                <p className="text-xs sm:text-sm text-muted-foreground">Within 48 hours</p>
               </div>
-            </div>
+            </ResponsiveGrid>
 
             {/* AI Feedback */}
             {feedback && (
@@ -118,7 +122,7 @@ const InterviewComplete = () => {
                   <Button 
                     onClick={() => navigate('/auth?returnTo=/dashboard')} 
                     size="lg" 
-                    className="w-full"
+                    className="w-full min-h-[48px] active:scale-[0.98] transition-transform"
                     variant="gradient"
                   >
                     <UserPlus className="h-4 w-4 mr-2" />
@@ -174,13 +178,13 @@ const InterviewComplete = () => {
             </div>
 
             {/* Action Buttons */}
-            <div className="flex flex-col sm:flex-row gap-4 pt-6">
+            <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 pt-6">
               {!isAnonymousUser && (
                 <Button 
                   onClick={() => navigate("/dashboard")}
                   variant="gradient" 
                   size="lg"
-                  className="flex-1"
+                  className="flex-1 min-h-[48px] active:scale-[0.98] transition-transform"
                 >
                   <MessageSquare className="h-4 w-4 mr-2" />
                   Track Application Status
@@ -191,7 +195,7 @@ const InterviewComplete = () => {
                 onClick={() => navigate("/jobs")}
                 variant="outline" 
                 size="lg"
-                className="flex-1"
+                className="flex-1 min-h-[48px] active:scale-[0.98] transition-transform"
               >
                 <Search className="h-4 w-4 mr-2" />
                 Explore More Opportunities
@@ -201,7 +205,7 @@ const InterviewComplete = () => {
                 onClick={() => navigate("/")}
                 variant="ghost" 
                 size="lg"
-                className="flex-1"
+                className="flex-1 min-h-[48px] active:scale-[0.98] transition-transform"
               >
                 <Home className="h-4 w-4 mr-2" />
                 Return Home
@@ -210,17 +214,17 @@ const InterviewComplete = () => {
 
             {/* Contact Information */}
             <div className="text-center pt-6 border-t border-border/50">
-              <p className="text-sm text-muted-foreground mb-2">
+              <p className="text-xs sm:text-sm text-muted-foreground mb-2">
                 Have questions about your interview or application?
               </p>
-              <p className="text-sm">
+              <p className="text-xs sm:text-sm">
                 <strong>Email:</strong> support@aiapply.dev |{" "}
                 <strong>Response time:</strong> Within 2 hours
               </p>
             </div>
           </CardContent>
         </Card>
-      </div>
+      </ResponsiveContainer>
     </Layout>
   );
 };
