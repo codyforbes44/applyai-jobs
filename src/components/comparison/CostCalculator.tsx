@@ -14,11 +14,11 @@ export const CostCalculator = () => {
   const applyAiCost = positions * 199;
 
   return (
-    <section className="py-16 px-4 bg-muted/30">
+    <section className="py-12 sm:py-16 px-4 bg-muted/30">
       <div className="container mx-auto max-w-6xl">
-        <div className="text-center mb-12">
-          <h2 className="text-3xl md:text-4xl font-bold mb-4">Cost Comparison Calculator</h2>
-          <p className="text-lg text-muted-foreground">See your potential savings with Apply AI</p>
+        <div className="text-center mb-8 sm:mb-12">
+          <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold mb-4">Cost Comparison Calculator</h2>
+          <p className="text-base sm:text-lg text-muted-foreground">See your potential savings with Apply AI</p>
         </div>
 
         <Card className="mb-8">
@@ -51,7 +51,7 @@ export const CostCalculator = () => {
           </CardContent>
         </Card>
 
-        <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
           <Card className="border-muted">
             <CardHeader>
               <CardTitle className="text-lg">Traditional ATS</CardTitle>

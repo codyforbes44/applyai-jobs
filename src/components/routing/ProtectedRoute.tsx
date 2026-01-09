@@ -1,6 +1,8 @@
 import { ReactNode } from 'react';
 import { usePageAuth } from '@/hooks/usePageAuth';
 import { type AppRole } from '@/types/common';
+import { ResponsiveContainer, ResponsiveGrid } from '@/components/ui/responsive';
+import { Skeleton } from '@/components/ui/skeleton';
 
 interface ProtectedRouteProps {
   children: ReactNode;
@@ -29,20 +31,20 @@ export function ProtectedRoute({
   if (loading) {
     return (
       <div className="min-h-screen bg-background">
-        <div className="animate-pulse">
-          {/* Header skeleton */}
-          <div className="h-16 bg-muted border-b" />
-          {/* Content skeleton */}
-          <div className="max-w-7xl mx-auto p-6 space-y-4">
-            <div className="h-8 bg-muted rounded w-1/3" />
-            <div className="h-4 bg-muted rounded w-2/3" />
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-8">
-              <div className="h-32 bg-muted rounded" />
-              <div className="h-32 bg-muted rounded" />
-              <div className="h-32 bg-muted rounded" />
-            </div>
+        {/* Header skeleton */}
+        <div className="h-14 sm:h-16 bg-muted border-b" />
+        {/* Content skeleton */}
+        <ResponsiveContainer maxWidth="xl" padding="md" className="py-6">
+          <div className="space-y-4">
+            <Skeleton className="h-8 w-1/3" />
+            <Skeleton className="h-4 w-2/3" />
+            <ResponsiveGrid cols={{ mobile: 1, tabletLandscape: 3 }} gap="md" className="mt-8">
+              <Skeleton className="h-32 rounded-lg" />
+              <Skeleton className="h-32 rounded-lg" />
+              <Skeleton className="h-32 rounded-lg" />
+            </ResponsiveGrid>
           </div>
-        </div>
+        </ResponsiveContainer>
       </div>
     );
   }
