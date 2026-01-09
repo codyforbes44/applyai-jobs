@@ -6,6 +6,7 @@ import { SkillsSection } from './SkillsSection';
 import { CareerPreferencesSection } from './CareerPreferencesSection';
 import { JobMatchingSection } from './JobMatchingSection';
 import { SaveButton } from './SaveButton';
+import { ResponsiveContainer } from '@/components/ui/responsive';
 
 interface ProfilePageProps {
   profile: Profile;
@@ -23,7 +24,7 @@ export const ProfilePage = ({
   saving
 }: ProfilePageProps) => {
   return (
-    <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <ResponsiveContainer maxWidth="lg" padding="md" className="py-6 sm:py-8">
       <ProfileHeader profile={profile} onVoiceDataCollected={onVoiceDataCollected} />
       
       <div className="space-y-6">
@@ -33,6 +34,6 @@ export const ProfilePage = ({
         <JobMatchingSection profile={profile} setProfile={setProfile} />
         <SaveButton onSave={onSaveProfile} saving={saving} />
       </div>
-    </div>
+    </ResponsiveContainer>
   );
 };

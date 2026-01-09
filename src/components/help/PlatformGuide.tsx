@@ -17,6 +17,7 @@ import {
   CheckCircle,
   MicOff
 } from "lucide-react";
+import { ResponsiveContainer, ResponsiveGrid, ResponsiveText } from "@/components/ui/responsive";
 
 export default function PlatformGuide() {
   const [isConnecting, setIsConnecting] = useState(false);
@@ -30,25 +31,35 @@ export default function PlatformGuide() {
     setCurrentTranscript("");
   };
   return (
-    <div className="max-w-6xl mx-auto px-4 py-8">
-      <div className="text-center mb-8">
-        <h1 className="text-3xl font-bold mb-4">How Apply AI Works</h1>
-        <p className="text-muted-foreground max-w-2xl mx-auto">
+    <ResponsiveContainer maxWidth="xl" padding="md" className="py-6 sm:py-8">
+      <div className="text-center mb-6 sm:mb-8">
+        <ResponsiveText 
+          as="h1" 
+          size={{ mobile: '2xl', tabletPortrait: '3xl' }} 
+          weight="bold" 
+          className="mb-4"
+        >
+          How Apply AI Works
+        </ResponsiveText>
+        <ResponsiveText 
+          size={{ mobile: 'sm', tabletPortrait: 'base' }} 
+          className="text-muted-foreground max-w-2xl mx-auto"
+        >
           Learn how our AI-powered platform revolutionizes hiring 
           through voice interactions and intelligent matching across all industries
-        </p>
+        </ResponsiveText>
       </div>
 
       <Tabs defaultValue="overview" className="space-y-6">
-        <TabsList className="grid w-full grid-cols-4">
-          <TabsTrigger value="overview">Overview</TabsTrigger>
-          <TabsTrigger value="job-seekers">Job Seekers</TabsTrigger>
-          <TabsTrigger value="employers">Employers</TabsTrigger>
-          <TabsTrigger value="voice-system">Voice System</TabsTrigger>
+        <TabsList className="grid w-full grid-cols-2 sm:grid-cols-4 min-h-[44px]">
+          <TabsTrigger value="overview" className="min-h-[44px]">Overview</TabsTrigger>
+          <TabsTrigger value="job-seekers" className="min-h-[44px]">Job Seekers</TabsTrigger>
+          <TabsTrigger value="employers" className="min-h-[44px]">Employers</TabsTrigger>
+          <TabsTrigger value="voice-system" className="min-h-[44px]">Voice System</TabsTrigger>
         </TabsList>
 
         <TabsContent value="overview" className="space-y-6">
-          <div className="grid gap-6 md:grid-cols-3">
+          <ResponsiveGrid cols={{ mobile: 1, tabletLandscape: 3 }} gap="md">
             <Card>
               <CardHeader>
                 <div className="flex items-center gap-2">
@@ -108,7 +119,7 @@ export default function PlatformGuide() {
                 </p>
               </CardContent>
             </Card>
-          </div>
+          </ResponsiveGrid>
 
           <Card>
             <CardHeader>
@@ -116,7 +127,7 @@ export default function PlatformGuide() {
               <CardDescription>How our platform works end-to-end</CardDescription>
             </CardHeader>
             <CardContent>
-              <div className="grid gap-4 md:grid-cols-4">
+              <ResponsiveGrid cols={{ mobile: 2, tabletPortrait: 4 }} gap="sm">
                 <div className="text-center">
                   <div className="w-12 h-12 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-3">
                     <span className="text-primary font-semibold">1</span>
@@ -153,13 +164,13 @@ export default function PlatformGuide() {
                     Optimal candidate-opportunity pairing
                   </p>
                 </div>
-              </div>
+              </ResponsiveGrid>
             </CardContent>
           </Card>
         </TabsContent>
 
         <TabsContent value="job-seekers" className="space-y-6">
-          <div className="grid gap-6 md:grid-cols-2">
+          <ResponsiveGrid cols={{ mobile: 1, tabletPortrait: 2 }} gap="md">
             <Card>
               <CardHeader>
                 <CardTitle>Getting Started</CardTitle>
@@ -235,7 +246,7 @@ export default function PlatformGuide() {
                 </div>
               </CardContent>
             </Card>
-          </div>
+          </ResponsiveGrid>
 
           <Card>
             <CardHeader>
@@ -277,7 +288,7 @@ export default function PlatformGuide() {
         </TabsContent>
 
         <TabsContent value="employers" className="space-y-6">
-          <div className="grid gap-6 md:grid-cols-2">
+          <ResponsiveGrid cols={{ mobile: 1, tabletPortrait: 2 }} gap="md">
             <Card>
               <CardHeader>
                 <CardTitle>Critical Position Focus</CardTitle>
@@ -327,7 +338,7 @@ export default function PlatformGuide() {
                 </div>
               </CardContent>
             </Card>
-          </div>
+          </ResponsiveGrid>
 
           <Card>
             <CardHeader>
@@ -335,7 +346,7 @@ export default function PlatformGuide() {
               <CardDescription>Efficient, bias-free candidate evaluation</CardDescription>
             </CardHeader>
             <CardContent>
-              <div className="grid gap-4 md:grid-cols-3">
+              <ResponsiveGrid cols={{ mobile: 1, tabletLandscape: 3 }} gap="sm">
                 <div>
                   <h4 className="font-medium mb-2">Voice Interviews</h4>
                   <p className="text-sm text-muted-foreground">
@@ -354,13 +365,13 @@ export default function PlatformGuide() {
                     Final hiring decisions always remain with your team
                   </p>
                 </div>
-              </div>
+              </ResponsiveGrid>
             </CardContent>
           </Card>
         </TabsContent>
 
         <TabsContent value="voice-system" className="space-y-6">
-          <div className="grid gap-6 md:grid-cols-2">
+          <ResponsiveGrid cols={{ mobile: 1, tabletPortrait: 2 }} gap="md">
             <Card>
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
@@ -422,7 +433,7 @@ export default function PlatformGuide() {
                 </div>
               </CardContent>
             </Card>
-          </div>
+          </ResponsiveGrid>
 
           <Card>
             <CardHeader>
@@ -462,6 +473,6 @@ export default function PlatformGuide() {
           </Card>
         </TabsContent>
       </Tabs>
-    </div>
+    </ResponsiveContainer>
   );
 }
