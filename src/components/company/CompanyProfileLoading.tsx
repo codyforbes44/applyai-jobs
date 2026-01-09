@@ -1,11 +1,12 @@
 import Layout from "@/components/Layout";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
+import { ResponsiveContainer } from "@/components/ui/responsive";
 
 export default function CompanyProfileLoading() {
   return (
     <Layout>
-      <div className="container mx-auto px-4 py-8 max-w-4xl">
+      <ResponsiveContainer maxWidth="lg" padding="md" className="py-6 sm:py-8">
         <div className="space-y-6">
           <Skeleton className="h-8 w-64" />
           <Card>
@@ -20,7 +21,7 @@ export default function CompanyProfileLoading() {
             </CardContent>
           </Card>
         </div>
-      </div>
+      </ResponsiveContainer>
     </Layout>
   );
 }

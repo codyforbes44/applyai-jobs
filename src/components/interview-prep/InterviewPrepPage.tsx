@@ -6,6 +6,7 @@ import { StudyModulesTab } from './StudyModulesTab';
 import { MockInterviewsTab } from './MockInterviewsTab';
 import { ProgressTab } from './ProgressTab';
 import { TipsTab } from './TipsTab';
+import { ResponsiveContainer } from '@/components/ui/responsive';
 
 interface InterviewPrepPageProps {
   modules: PrepModule[];
@@ -27,21 +28,21 @@ export const InterviewPrepPage = ({
   const [activeTab, setActiveTab] = useState<string>('modules');
 
   return (
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <ResponsiveContainer maxWidth="xl" padding="md" className="py-6 sm:py-8">
       <InterviewPrepHeader />
 
       <Tabs value={activeTab} onValueChange={setActiveTab} className="mb-8">
-        <TabsList className="grid w-full grid-cols-4">
-          <TabsTrigger value="modules" className="flex items-center gap-2">
+        <TabsList className="grid w-full grid-cols-2 sm:grid-cols-4 min-h-[44px]">
+          <TabsTrigger value="modules" className="flex items-center gap-2 min-h-[44px]">
             Study Modules
           </TabsTrigger>
-          <TabsTrigger value="practice" className="flex items-center gap-2">
+          <TabsTrigger value="practice" className="flex items-center gap-2 min-h-[44px]">
             Mock Interviews
           </TabsTrigger>
-          <TabsTrigger value="progress" className="flex items-center gap-2">
+          <TabsTrigger value="progress" className="flex items-center gap-2 min-h-[44px]">
             My Progress
           </TabsTrigger>
-          <TabsTrigger value="tips" className="flex items-center gap-2">
+          <TabsTrigger value="tips" className="flex items-center gap-2 min-h-[44px]">
             Interview Tips
           </TabsTrigger>
         </TabsList>
@@ -67,6 +68,6 @@ export const InterviewPrepPage = ({
           <TipsTab />
         </TabsContent>
       </Tabs>
-    </div>
+    </ResponsiveContainer>
   );
 };
