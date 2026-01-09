@@ -98,7 +98,7 @@ export const OnetJobImporter = () => {
             <Button 
               onClick={handleImport}
               disabled={isImporting}
-              className="flex items-center gap-2"
+              className="flex items-center gap-2 min-h-[44px]"
             >
               <Download className="h-4 w-4" />
               {isImporting ? "Importing..." : "Import O*NET Jobs"}

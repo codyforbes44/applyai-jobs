@@ -48,7 +48,7 @@ const JobFiltersComponent = ({ filters, onFiltersChange, onClearFilters, totalRe
           <div className="flex items-center gap-2 text-sm text-muted-foreground">
             <span>{totalResults} jobs found</span>
             {activeFiltersCount > 0 && (
-              <Button variant="ghost" size="sm" onClick={onClearFilters}>
+              <Button variant="ghost" size="sm" onClick={onClearFilters} className="min-h-[44px]">
                 <X className="h-4 w-4 mr-1" />
                 Clear
               </Button>

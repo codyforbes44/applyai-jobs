@@ -19,7 +19,7 @@ export const EmptyRecommendationsState = ({
         <p className="text-muted-foreground mb-6 max-w-md mx-auto">
           Click "Generate New" to get AI-powered job recommendations based on your profile and preferences.
         </p>
-        <Button onClick={onGenerateRecommendations} disabled={generating}>
+        <Button onClick={onGenerateRecommendations} disabled={generating} className="min-h-[44px]">
           <RefreshCw className={`h-4 w-4 mr-2 ${generating ? 'animate-spin' : ''}`} />
           {generating ? 'Generating...' : 'Generate Recommendations'}
         </Button>
