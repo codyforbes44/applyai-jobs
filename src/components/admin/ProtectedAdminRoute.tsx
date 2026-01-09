@@ -1,4 +1,6 @@
 import { usePageAuth } from "@/hooks/usePageAuth";
+import { ResponsiveContainer } from "@/components/ui/responsive";
+import { Skeleton } from "@/components/ui/skeleton";
 
 interface ProtectedAdminRouteProps {
   children: React.ReactNode;
@@ -18,12 +20,14 @@ export function ProtectedAdminRoute({ children, requireAdmin = false }: Protecte
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-background animate-pulse">
-        <div className="h-16 bg-muted border-b" />
-        <div className="max-w-7xl mx-auto p-6 space-y-4">
-          <div className="h-8 bg-muted rounded w-1/4" />
-          <div className="h-64 bg-muted rounded" />
-        </div>
+      <div className="min-h-screen bg-background">
+        <div className="h-14 sm:h-16 bg-muted border-b" />
+        <ResponsiveContainer maxWidth="xl" padding="md" className="py-6">
+          <div className="space-y-4">
+            <Skeleton className="h-8 w-1/4" />
+            <Skeleton className="h-64 rounded-lg" />
+          </div>
+        </ResponsiveContainer>
       </div>
     );
   }
