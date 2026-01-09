@@ -10,6 +10,8 @@ import IntegrationDetailsModal from './IntegrationDetailsModal';
 import IntegrationConfigModal from './IntegrationConfigModal';
 import IntegrationDashboard from './IntegrationDashboard';
 import { Integration, UserIntegration } from '@/types/integration';
+import { ResponsiveContainer, ResponsiveGrid } from '@/components/ui/responsive';
+import { Skeleton } from '@/components/ui/skeleton';
 
 export default function IntegrationsPage() {
   const { user, loading: authLoading } = useAuth();
@@ -206,18 +208,24 @@ export default function IntegrationsPage() {
   if (authLoading || loading) {
     return (
       <Layout>
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-          <div className="flex items-center justify-center min-h-[400px]">
-            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
+        <ResponsiveContainer maxWidth="xl" padding="md" className="py-6 sm:py-8">
+          <div className="space-y-6">
+            <Skeleton className="h-10 w-1/3" />
+            <Skeleton className="h-4 w-1/2" />
+            <ResponsiveGrid cols={{ mobile: 1, tabletPortrait: 2, desktop: 3 }} gap="md">
+              {[1, 2, 3, 4, 5, 6].map((i) => (
+                <Skeleton key={i} className="h-48 w-full rounded-lg" />
+              ))}
+            </ResponsiveGrid>
           </div>
-        </div>
+        </ResponsiveContainer>
       </Layout>
     );
   }
 
   return (
     <Layout>
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <ResponsiveContainer maxWidth="xl" padding="md" className="py-6 sm:py-8">
         <IntegrationsHeader
           viewMode={viewMode}
           onViewModeChange={setViewMode}
@@ -261,7 +269,7 @@ export default function IntegrationsPage() {
           onUpdate={handleConfigUpdate}
           userId={user?.id || ''}
         />
-      </div>
+      </ResponsiveContainer>
     </Layout>
   );
 }
