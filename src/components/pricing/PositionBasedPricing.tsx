@@ -73,18 +73,18 @@ export const PositionBasedPricing = () => {
   };
 
   return (
-    <section className="py-16 px-4">
+    <section className="py-12 sm:py-16 px-4">
       <div className="max-w-7xl mx-auto">
         {/* Header */}
-        <div className="text-center mb-12">
+        <div className="text-center mb-8 sm:mb-12">
           <Badge variant="secondary" className="mb-4">
             <TrendingUp className="h-4 w-4 mr-2" />
             Position-Based Pricing
           </Badge>
-          <h2 className="text-4xl font-bold mb-4">
+          <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold mb-4">
             Simple, Transparent Pricing
           </h2>
-          <p className="text-xl text-muted-foreground max-w-3xl mx-auto">
+          <p className="text-base sm:text-lg lg:text-xl text-muted-foreground max-w-3xl mx-auto">
             Pay per position annually. Includes 30% overhead calculation for true cost visibility.
             Maximum 5 positions per contract ensures commitment and quality.
           </p>
@@ -111,7 +111,7 @@ export const PositionBasedPricing = () => {
         </Card>
 
         {/* Pricing Tiers */}
-        <div className="grid md:grid-cols-3 gap-8 mb-12">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8 mb-8 sm:mb-12">
           {pricingTiers.map((tier) => (
             <Card 
               key={tier.name}
@@ -167,7 +167,7 @@ export const PositionBasedPricing = () => {
                 </div>
 
                 <Button 
-                  className="w-full" 
+                  className="w-full min-h-[44px]" 
                   variant={tier.recommended ? "default" : "outline"}
                   size="lg"
                 >
@@ -179,7 +179,7 @@ export const PositionBasedPricing = () => {
         </div>
 
         {/* Additional Info */}
-        <div className="grid md:grid-cols-2 gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
           <Card>
             <CardHeader>
               <CardTitle>Contract Terms</CardTitle>

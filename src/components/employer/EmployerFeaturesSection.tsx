@@ -1,6 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { CheckCircle, MessageSquare } from "lucide-react";
+import { ResponsiveContainer, ResponsiveGrid } from "@/components/ui/responsive";
 
 interface EmployerFeaturesSectionProps {
   onStartChat: () => void;
@@ -17,14 +18,14 @@ export default function EmployerFeaturesSection({ onStartChat }: EmployerFeature
   ];
 
   return (
-    <section className="py-16">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid lg:grid-cols-2 gap-12 items-center">
+    <section className="py-12 sm:py-16">
+      <ResponsiveContainer maxWidth="xl" padding="md">
+        <ResponsiveGrid cols={{ mobile: 1, desktop: 2 }} gap="lg" className="items-center">
           <div>
-            <h3 className="text-3xl font-bold text-foreground mb-6">
+            <h3 className="text-2xl sm:text-3xl font-bold text-foreground mb-4 sm:mb-6">
               Comprehensive Partnership Benefits
             </h3>
-            <p className="text-lg text-muted-foreground mb-8">
+            <p className="text-base sm:text-lg text-muted-foreground mb-6 sm:mb-8">
               As an Apply AI community partner, you'll gain access to exclusive features 
               and services designed to streamline your hiring process.
             </p>
@@ -40,17 +41,17 @@ export default function EmployerFeaturesSection({ onStartChat }: EmployerFeature
           </div>
           
           <div className="relative">
-            <Card className="p-8 bg-gradient-to-br from-primary/5 to-accent/10 border-primary/20">
+            <Card className="p-6 sm:p-8 bg-gradient-to-br from-primary/5 to-accent/10 border-primary/20">
               <CardHeader className="text-center pb-6">
-                <CardTitle className="text-2xl">Partnership Benefits</CardTitle>
-                <CardDescription className="text-lg">
+                <CardTitle className="text-xl sm:text-2xl">Partnership Benefits</CardTitle>
+                <CardDescription className="text-base sm:text-lg">
                   Exclusive features and services to streamline your hiring process
                 </CardDescription>
               </CardHeader>
             </Card>
           </div>
-        </div>
-      </div>
+        </ResponsiveGrid>
+      </ResponsiveContainer>
     </section>
   );
 }

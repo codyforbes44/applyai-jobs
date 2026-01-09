@@ -50,7 +50,7 @@ export const ROICalculator = () => {
         </p>
       </CardHeader>
       <CardContent>
-        <div className="grid md:grid-cols-2 gap-8">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-8">
           {/* Input Section */}
           <div className="space-y-6">
             <h3 className="text-lg font-semibold text-foreground mb-4">Your Hiring Metrics</h3>
@@ -205,7 +205,7 @@ export const ROICalculator = () => {
               </p>
             </div>
 
-            <Button size="lg" className="w-full" onClick={() => window.location.href = "mailto:sales@aiapply.dev?subject=Occupancy ROI - Schedule Demo"}>
+            <Button size="lg" className="w-full min-h-[44px]" onClick={() => window.location.href = "mailto:sales@aiapply.dev?subject=Occupancy ROI - Schedule Demo"}>
               Schedule a Demo to Protect Your Earnings
             </Button>
           </div>
