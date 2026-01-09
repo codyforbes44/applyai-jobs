@@ -4,6 +4,8 @@ import { SEO } from '@/components/SEO';
 import { usePageAuth } from '@/hooks/usePageAuth';
 import { type AppRole } from '@/types/common';
 import { Card, CardContent } from '@/components/ui/card';
+import { ResponsiveContainer } from '@/components/ui/responsive';
+import { Skeleton } from '@/components/ui/skeleton';
 
 interface PageContainerProps {
   children: ReactNode;
@@ -33,14 +35,38 @@ export default function PageContainer({
     allowedRoles
   });
 
-  // Loading state
+  // Map PageContainer maxWidth to ResponsiveContainer maxWidth
+  const getResponsiveMaxWidth = (width: typeof maxWidth): 'sm' | 'md' | 'lg' | 'xl' | '2xl' | '3xl' | 'full' => {
+    const mapping = {
+      sm: 'sm' as const,
+      md: 'md' as const, 
+      lg: 'lg' as const,
+      xl: 'xl' as const,
+      '2xl': '2xl' as const,
+      '4xl': '2xl' as const,
+      '6xl': '3xl' as const,
+      '7xl': '3xl' as const,
+      full: 'full' as const
+    };
+    return mapping[width];
+  };
+
+  // Loading state with skeleton
   if (authLoading || loading) {
     return (
       <Layout>
         <SEO title={title} description={description} />
-        <div className="flex items-center justify-center min-h-[60vh]">
-          <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-primary" />
-        </div>
+        <ResponsiveContainer maxWidth={getResponsiveMaxWidth(maxWidth)} padding="md" className="py-6 sm:py-8">
+          <div className="space-y-6">
+            <Skeleton className="h-10 w-1/3" />
+            <Skeleton className="h-4 w-2/3" />
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {[1, 2, 3].map((i) => (
+                <Skeleton key={i} className="h-48 w-full rounded-lg" />
+              ))}
+            </div>
+          </div>
+        </ResponsiveContainer>
       </Layout>
     );
   }
@@ -50,26 +76,16 @@ export default function PageContainer({
     return null; // usePageAuth handles redirect
   }
 
-  const maxWidthClasses = {
-    sm: 'max-w-sm',
-    md: 'max-w-md', 
-    lg: 'max-w-lg',
-    xl: 'max-w-xl',
-    '2xl': 'max-w-2xl',
-    '4xl': 'max-w-4xl',
-    '6xl': 'max-w-6xl',
-    '7xl': 'max-w-7xl',
-    full: 'max-w-full'
-  };
-
   return (
     <Layout>
       <SEO title={title} description={description} />
-      <div className={`${maxWidthClasses[maxWidth]} mx-auto px-4 sm:px-6 lg:px-8 py-8 ${
-        centered ? 'min-h-[60vh] flex items-center justify-center' : ''
-      } ${className}`}>
+      <ResponsiveContainer 
+        maxWidth={getResponsiveMaxWidth(maxWidth)} 
+        padding="md" 
+        className={`py-6 sm:py-8 ${centered ? 'min-h-[60vh] flex items-center justify-center' : ''} ${className}`}
+      >
         {children}
-      </div>
+      </ResponsiveContainer>
     </Layout>
   );
 }
