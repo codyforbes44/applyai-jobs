@@ -184,13 +184,16 @@ Deno.serve(async (req) => {
 
   } catch (error) {
     console.error('Error running access review:', error);
+    // Sanitize error message to prevent information disclosure
+    const isAuthError = error.message === 'Unauthorized' || error.message === 'Insufficient permissions';
     return new Response(
       JSON.stringify({
-        error: error.message
+        error: isAuthError ? error.message : 'An error occurred processing your request. Please try again.',
+        code: isAuthError ? 'AUTH_ERROR' : 'INTERNAL_ERROR'
       }),
       {
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-        status: 400,
+        status: isAuthError ? 403 : 500,
       }
     );
   }

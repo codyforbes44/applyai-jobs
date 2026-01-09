@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect, useCallback, useMemo, memo } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -19,6 +18,7 @@ import {
   MemoizedJobStats, 
   MemoizedJobCardSkeleton 
 } from "@/components/performance/MemoizedComponents";
+import { ResponsiveContainer, ResponsiveGrid } from "@/components/ui/responsive";
 import type { Job } from "@/types/job";
 
 interface JobFiltersState {
@@ -158,13 +158,13 @@ const OptimizedJobs = memo(() => {
     return (
       <Layout>
         <SEO title="Jobs - Apply AI" description="Browse AI-matched jobs and start instant AI interviews." />
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <ResponsiveContainer maxWidth="xl" padding="lg" className="py-6 sm:py-8">
           <div className="space-y-4">
             {Array.from({ length: isMobile ? 5 : 10 }).map((_, i) => (
               <MemoizedJobCardSkeleton key={i} />
             ))}
           </div>
-        </div>
+        </ResponsiveContainer>
       </Layout>
     );
   }
@@ -172,7 +172,7 @@ const OptimizedJobs = memo(() => {
   return (
     <Layout>
       <SEO title="Jobs - Apply AI" description="Browse AI-matched jobs and start instant AI interviews." />
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <ResponsiveContainer maxWidth="xl" padding="lg" className="py-6 sm:py-8">
 
         {/* Enhanced Mobile Header */}
         {isMobile && (
@@ -183,7 +183,7 @@ const OptimizedJobs = memo(() => {
                 variant={aiMatchingEnabled ? "default" : "outline"}
                 size="sm"
                 onClick={handleToggleAI}
-                className="ml-2"
+                className="ml-2 min-h-[44px] min-w-[44px] active:scale-[0.98] transition-transform"
               >
                 <Brain className="h-4 w-4 mr-1" />
                 AI Match
@@ -205,14 +205,18 @@ const OptimizedJobs = memo(() => {
 
         {/* Enhanced Job Listings */}
         {filteredJobs.length === 0 && !loading && jobs.length > 0 && (
-          <Card className="text-center py-12">
-            <CardContent>
-              <Filter className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
-              <h3 className="text-xl font-semibold mb-2">No jobs match your filters</h3>
-              <p className="text-muted-foreground mb-4">
+          <Card className="text-center py-8 sm:py-12">
+            <CardContent className="px-4 sm:px-6">
+              <Filter className="h-10 w-10 sm:h-12 sm:w-12 text-muted-foreground mx-auto mb-4" />
+              <h3 className="text-lg sm:text-xl font-semibold mb-2">No jobs match your filters</h3>
+              <p className="text-sm sm:text-base text-muted-foreground mb-4">
                 Try adjusting your search criteria or clearing filters to see more results.
               </p>
-              <Button onClick={handleClearFilters} variant="outline">
+              <Button 
+                onClick={handleClearFilters} 
+                variant="outline"
+                className="min-h-[44px] active:scale-[0.98] transition-transform"
+              >
                 Clear All Filters
               </Button>
             </CardContent>
@@ -220,16 +224,21 @@ const OptimizedJobs = memo(() => {
         )}
 
         {jobs.length === 0 ? (
-          <Card className="text-center py-16 bg-gradient-to-br from-accent/30 to-background">
-            <CardContent>
-              <div className="w-20 h-20 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-6">
-                <Briefcase className="h-10 w-10 text-primary" />
+          <Card className="text-center py-12 sm:py-16 bg-gradient-to-br from-accent/30 to-background">
+            <CardContent className="px-4 sm:px-6">
+              <div className="w-16 h-16 sm:w-20 sm:h-20 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-4 sm:mb-6">
+                <Briefcase className="h-8 w-8 sm:h-10 sm:w-10 text-primary" />
               </div>
-              <h3 className="text-2xl font-bold mb-3">No Active Positions</h3>
-              <p className="text-muted-foreground mb-8 max-w-md mx-auto">
+              <h3 className="text-xl sm:text-2xl font-bold mb-2 sm:mb-3">No Active Positions</h3>
+              <p className="text-sm sm:text-base text-muted-foreground mb-6 sm:mb-8 max-w-md mx-auto">
                 We're constantly adding new AI-powered job opportunities. Check back soon for exciting positions that match your skills.
               </p>
-              <Button asChild variant="outline" size="lg">
+              <Button 
+                asChild 
+                variant="outline" 
+                size="lg"
+                className="min-h-[48px] active:scale-[0.98] transition-transform"
+              >
                 <Link to="/">Return Home</Link>
               </Button>
             </CardContent>
@@ -286,7 +295,7 @@ const OptimizedJobs = memo(() => {
         )}
         
         <FloatingVoiceCTA alwaysVisible position="bottom-right" />
-      </div>
+      </ResponsiveContainer>
     </Layout>
   );
 });

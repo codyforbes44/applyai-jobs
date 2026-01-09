@@ -225,8 +225,10 @@ Remember: You're here to empower job seekers to achieve their career goals throu
 
   } catch (error) {
     console.error('Error in ai-career-chat function:', error);
+    // Sanitize error to prevent information disclosure
     return new Response(JSON.stringify({ 
-      error: error instanceof Error ? error.message : 'Internal server error' 
+      error: 'An error occurred processing your request. Please try again.',
+      code: 'INTERNAL_ERROR'
     }), {
       status: 500,
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
