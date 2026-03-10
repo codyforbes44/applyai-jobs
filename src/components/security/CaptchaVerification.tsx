@@ -32,6 +32,12 @@ export const CaptchaVerification = ({ onVerify, onError }: CaptchaVerificationPr
   const timeoutRef = useRef<NodeJS.Timeout | null>(null);
   const mountedRef = useRef(true);
 
+  // Store callbacks in refs to avoid re-render cascades
+  const onVerifyRef = useRef(onVerify);
+  const onErrorRef = useRef(onError);
+  onVerifyRef.current = onVerify;
+  onErrorRef.current = onError;
+
   const clearWidget = useCallback(() => {
     if (widgetIdRef.current && window.turnstile) {
       try {
@@ -55,7 +61,7 @@ export const CaptchaVerification = ({ onVerify, onError }: CaptchaVerificationPr
         callback: (token: string) => {
           if (mountedRef.current) {
             setError(null);
-            onVerify(token);
+            onVerifyRef.current(token);
           }
         },
         'error-callback': () => {
@@ -63,7 +69,7 @@ export const CaptchaVerification = ({ onVerify, onError }: CaptchaVerificationPr
             const errorMsg = 'CAPTCHA verification failed. Please try again.';
             setError(errorMsg);
             setStatus('error');
-            onError?.(errorMsg);
+            onErrorRef.current?.(errorMsg);
           }
         },
         'expired-callback': () => {
@@ -81,10 +87,10 @@ export const CaptchaVerification = ({ onVerify, onError }: CaptchaVerificationPr
         const errorMsg = 'Failed to initialize verification';
         setError(errorMsg);
         setStatus('error');
-        onError?.(errorMsg);
+        onErrorRef.current?.(errorMsg);
       }
     }
-  }, [onVerify, onError, clearWidget]);
+  }, [clearWidget]);
 
   const loadScript = useCallback(() => {
     // Check if turnstile is already available
