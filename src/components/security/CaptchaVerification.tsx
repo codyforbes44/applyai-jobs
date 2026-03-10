@@ -147,7 +147,7 @@ export const CaptchaVerification = ({ onVerify, onError }: CaptchaVerificationPr
         const errorMsg = 'Failed to load security verification. This may be blocked by an ad blocker or privacy extension.';
         setError(errorMsg);
         setStatus('error');
-        onError?.(errorMsg);
+        onErrorRef.current?.(errorMsg);
       }
     };
 
@@ -160,7 +160,7 @@ export const CaptchaVerification = ({ onVerify, onError }: CaptchaVerificationPr
     }, LOAD_TIMEOUT_MS);
 
     document.head.appendChild(script);
-  }, [renderWidget, onError]);
+  }, [renderWidget]);
 
   const handleRetry = useCallback(() => {
     setError(null);
