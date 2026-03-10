@@ -343,6 +343,14 @@ export default function Auth() {
                   {isFormLoading ? "Verifying..." : "Sign In as Administrator"}
                 </Button>
 
+                <button
+                  type="button"
+                  onClick={() => setShowPasswordReset(true)}
+                  className="w-full text-sm text-muted-foreground hover:text-primary transition-colors"
+                >
+                  Forgot your password?
+                </button>
+
                 <div className="mt-6 text-center text-sm text-muted-foreground">
                   <p>Not an administrator?</p>
                   <Link to="/auth" className="text-primary hover:underline">
