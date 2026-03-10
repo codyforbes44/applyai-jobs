@@ -99,7 +99,6 @@ export const CaptchaVerification = ({ onVerify, onError }: CaptchaVerificationPr
     ) as HTMLScriptElement | null;
 
     if (existingScript) {
-      // Script exists, wait for it to load
       if (window.turnstile) {
         renderWidget();
       } else {
@@ -148,14 +147,14 @@ export const CaptchaVerification = ({ onVerify, onError }: CaptchaVerificationPr
 
     // Set a timeout in case the script hangs
     timeoutRef.current = setTimeout(() => {
-      if (mountedRef.current && status === 'loading') {
+      if (mountedRef.current) {
         setError('Security verification is taking too long. Please try again.');
         setStatus('error');
       }
     }, LOAD_TIMEOUT_MS);
 
     document.head.appendChild(script);
-  }, [renderWidget, onError, status]);
+  }, [renderWidget, onError]);
 
   const handleRetry = useCallback(() => {
     setError(null);
